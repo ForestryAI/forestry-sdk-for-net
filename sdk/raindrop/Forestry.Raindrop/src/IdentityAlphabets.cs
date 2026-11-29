@@ -122,7 +122,25 @@ namespace Forestry.Raindrop
                 return;
             }
 
-            throw new NotImplementedException($"The {Name} alphabet is written from spec 001's US2 and US3 on.");
+            RefuseUntilImplemented();
+            UInt128 divisor = (uint)Base;
+
+            for (int i = destination.Length - 1; i >= 0; i--)
+            {
+                (value, UInt128 remainder) = UInt128.DivRem(value, divisor);
+                destination[i] = Characters[(int)remainder];
+            }
+        }
+
+        /// <summary>
+        /// The full alphabet and letters only come with spec 001's US3
+        /// </summary>
+        private void RefuseUntilImplemented()
+        {
+            if (Alphabet is IdentityAlphabet.Full or IdentityAlphabet.Letters)
+            {
+                throw new NotImplementedException($"The {Name} alphabet is written and read from spec 001's US3 on.");
+            }
         }
 
         /// <summary>
@@ -134,9 +152,11 @@ namespace Forestry.Raindrop
             value = 0;
             invalidIndex = -1;
 
-            if (Alphabet != IdentityAlphabet.Crockford)
+            bool shifts = Alphabet == IdentityAlphabet.Crockford;
+
+            if (!shifts)
             {
-                throw new NotImplementedException($"The {Name} alphabet is read from spec 001's US2 and US3 on.");
+                RefuseUntilImplemented();
             }
 
             for (int i = 0; i < text.Length; i++)
@@ -150,7 +170,7 @@ namespace Forestry.Raindrop
                     return false;
                 }
 
-                value = (value << 5) | (uint)digit;
+                value = shifts ? (value << 5) | (uint)digit : value * (uint)Base + (uint)digit;
             }
 
             return bits >= 128 || value >> bits == 0;

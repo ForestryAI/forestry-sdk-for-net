@@ -121,12 +121,12 @@ back equal (quickstart 6).
 
 ### Review gate
 
-- [ ] T036 [US2] **Test review gate**: the developer reviews T032-T035 on the board (#163) before T037 (C5)
+- [x] T036 [US2] **Test review gate**: the developer reviews T032-T035 on the board (#163) before T037 (C5) (developer, 2026-11-29: passed with no changes)
 
 ### Implementation for User Story 2
 
-- [ ] T037 [US2] `Digits` codec in `src/IdentityAlphabets.cs` (R3): write by dividing a `UInt128` by 10 from the last character back, read by multiplying and adding, checked against `2^bits`
-- [ ] T038 [US2] Run `dotnet test Forestry.Raindrop.slnx`: T032-T035 and every US1 test pass; then the performance gate
+- [x] T037 [US2] `Digits` codec in `src/IdentityAlphabets.cs` (R3): write by dividing a `UInt128` by 10 from the last character back, read by multiplying and adding, checked against `2^bits` (2026-11-29: one division path for alphabets whose size is not a power of two (`UInt128.DivRem` per character when writing, multiply and add when reading); the full alphabet and letters only still refuse until US3)
+- [x] T038 [US2] Run `dotnet test Forestry.Raindrop.slnx`: T032-T035 and every US1 test pass; then the performance gate (2026-11-29: 62 tests pass, 0 warnings; performance gate passes: create 141 ns, `ToString` 115 ns, parse 40 ns, `Equals` 9.2 ns, `GetHashCode` 13.7 ns)
 
 **Checkpoint**: #155's masked contract numbers can be generated.
 
