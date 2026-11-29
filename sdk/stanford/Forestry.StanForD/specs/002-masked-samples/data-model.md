@@ -20,7 +20,7 @@ Keyed by real values, by kind, not by file:
 |---|---|
 | `contracts` | real contract number → masked 8-digit Raindrop identity |
 | `labels` | per kind (`Operator`, `Business`, …): real value → `<Kind> <n>`, and the next `n` |
-| `digits`, `guids`, `emails`, `phones` | real value → its mask |
+| `codes`, `guids`, `emails`, `phones` | real value → its mask |
 | `names` | real file and folder names → masked ones |
 | `objects` | real forest object identity → pivot (first coordinate), angle (degrees), target (latitude, longitude), altitude offset |
 
