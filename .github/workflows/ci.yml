@@ -82,6 +82,9 @@ jobs:
           - package: Forestry.Serialization.Xml
             test-folder: sdk/serialization/Forestry.Serialization.Xml/test
             test-project: sdk/serialization/Forestry.Serialization.Xml/test/Forestry.Serialization.Xml.Tests.csproj
+          - package: Forestry.Raindrop
+            test-folder: sdk/raindrop/Forestry.Raindrop/test
+            test-project: sdk/raindrop/Forestry.Raindrop/test/Forestry.Raindrop.Tests.csproj
     uses: ./.github/workflows/performance.yml
     with:
       package: ${{ matrix.package }}

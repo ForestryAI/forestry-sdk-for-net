@@ -201,6 +201,23 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 - **Decision**: Before changing code, measure today's Crockford identities (create, `ToString`, parse,
   compare) with the same performance tests against `Profile` and record the numbers here; afterwards
   the new code must be no slower (SC-005). Raindrop is added to CI's performance matrix.
+- **Baseline** (T002, 2026-11-29, the developer's Windows 11 machine, .NET 10.0.7, Release, 1,000,000
+  each after 10,000 warm-up; `Profile.Create("FOR", 12, 17 years, 2^20 per second, 64 nodes)`, node 5;
+  the rate is high so a million identities do not wait out real seconds):
+
+  | Operation | Time per call | Allocated per call |
+  |---|---|---|
+  | `Identity.NewIdentity(profile, 5)` | 999 ns | 104 bytes |
+  | `ToString("d")` | 277 ns | 192 bytes |
+  | `new Identity(string)` | 164 ns | 0 bytes |
+  | `Equals` | 8.6 ns | 0 bytes |
+  | `GetHashCode` | 25.5 ns | 0 bytes |
+
+  Today's `NewIdentity` builds the suffix as a string and parses it back, hence its allocation; the
+  reworked factory packs the value directly.
+- **How "no slower" is checked**: the performance tests assert allocations exactly (C4) and print the
+  times; times are asserted against this table times 1.1 on the developer's machine at each story's
+  performance gate, and against times 2 in CI, whose machines differ.
 - **Rationale**: SC-005 needs a "today" that is written down.
 - **Alternatives considered**: BenchmarkDotNet (a new dependency; the other silos use test-based gates).
 
