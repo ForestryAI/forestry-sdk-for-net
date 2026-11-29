@@ -1,0 +1,126 @@
+using Xunit;
+
+namespace Forestry.Raindrop.Tests
+{
+    /// <summary>
+    /// Raindrop spec 001: writing and reading identities (FR-014 to FR-017, clarification 2; tasks.md T015)
+    /// </summary>
+    public sealed partial class IdentityTests
+    {
+        // T015 - FR-014 / FR-015: round trips with prefix and separator, prefix only, neither
+        [Theory]
+        [InlineData("FOR", '-', 12)]
+        [InlineData("FOR", null, 11)]
+        [InlineData("", null, 8)]
+        [InlineData("", '-', 8)]
+        public void Text_ForCrockfordIdentities_ItShould_ReadBackEqual(string prefix, char? separator, int length)
+        {
+            // Arrange
+            IdentityOptions options = IdentityFixtures.Sample();
+            options.Prefix = prefix;
+            options.Separator = separator;
+            options.Length = length;
+            IdentityFactory factory = new(options, 3, IdentityFixtures.Clock());
+            Identity identity = factory.NewIdentity();
+
+            // Act
+            string text = identity.ToString();
+            Identity read = Identity.Parse(text, options);
+
+            // Assert
+            Assert.Equal(length, text.Length);
+            Assert.StartsWith(prefix.Length > 0 && separator is { } s ? $"{prefix}{s}" : prefix, text);   // the separator only with a prefix (R10)
+            Assert.Equal(identity, read);
+            Assert.Equal(3, read.GetNode(options));
+        }
+
+        // T015 - FR-016: surrounding whitespace ignored, lower case read
+        [Fact]
+        public void Text_WithWhitespaceAndLowerCase_ItShould_ReadBackEqual()
+        {
+            // Arrange
+            IdentityOptions options = IdentityFixtures.Sample();
+            Identity identity = new IdentityFactory(options, 0, IdentityFixtures.Clock()).NewIdentity();
+
+            // Act
+            Identity read = Identity.Parse($"  {identity.ToString().ToLowerInvariant()}\t", options);
+
+            // Assert
+            Assert.Equal(identity, read);
+        }
+
+        // T015 - clarification 2 / FR-016: I and L read as 1, O as 0
+        [Theory]
+        [InlineData("FOR-0000001I", "FOR-00000011")]
+        [InlineData("FOR-0000001l", "FOR-00000011")]
+        [InlineData("FOR-L0000000", "FOR-10000000")]
+        [InlineData("FOR-0000000O", "FOR-00000000")]
+        [InlineData("FOR-o0000000", "FOR-00000000")]
+        public void Text_ForCrockfordsForgivenLetters_ItShould_ReadThemAsDigits(string forgiven, string exact)
+        {
+            // Arrange
+            IdentityOptions options = IdentityFixtures.Sample();
+            _ = new IdentityFactory(options, 0, IdentityFixtures.Clock());
+
+            // Act
+            Identity read = Identity.Parse(forgiven, options);
+
+            // Assert
+            Assert.Equal(Identity.Parse(exact, options), read);
+            Assert.Equal(exact, read.ToString());
+        }
+
+        // T015 - clarification 2 / FR-016: U is refused, naming it and its position
+        [Theory]
+        [InlineData("FOR-000U0000", 'U', 8)]
+        [InlineData("FOR-0000000u", 'u', 12)]
+        [InlineData("FOR-0000#000", '#', 9)]
+        public void Text_ForACharacterOutsideCrockford_ItShould_FailNamingIt(string text, char character, int position)
+        {
+            // Arrange
+            IdentityOptions options = IdentityFixtures.Sample();
+
+            // Act
+            FormatException exception = Assert.Throws<FormatException>(() => Identity.Parse(text, options));
+
+            // Assert
+            Assert.Contains($"'{character}'", exception.Message);
+            Assert.Contains(position.ToString(), exception.Message);
+            Assert.False(Identity.TryParse(text, options, out _));
+        }
+
+        // T015 - FR-015: a wrong length or prefix fails
+        [Theory]
+        [InlineData("FOR-0000000", "12")]
+        [InlineData("FOR-000000000", "12")]
+        [InlineData("BAR-00000000", "FOR")]
+        [InlineData("FOR_00000000", "-")]
+        public void Text_ForAWrongLengthPrefixOrSeparator_ItShould_FailSayingWhatWasExpected(string text, string expected)
+        {
+            // Arrange
+            IdentityOptions options = IdentityFixtures.Sample();
+
+            // Act
+            FormatException exception = Assert.Throws<FormatException>(() => Identity.Parse(text, options));
+
+            // Assert
+            Assert.Contains(expected, exception.Message);
+            Assert.False(Identity.TryParse(text, options, out _));
+        }
+
+        // T015 - FR-015: TryParse never throws for text that cannot be read
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void Text_ForNoText_ItShould_NotBeRead(string? text)
+        {
+            // Act
+            bool read = Identity.TryParse(text, IdentityFixtures.Sample(), out Identity identity);
+
+            // Assert
+            Assert.False(read);
+            Assert.Equal(default, identity);
+        }
+    }
+}

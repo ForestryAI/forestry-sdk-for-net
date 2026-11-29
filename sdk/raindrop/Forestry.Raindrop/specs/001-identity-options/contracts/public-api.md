@@ -39,6 +39,8 @@ public sealed class IdentityFactory
 
 public readonly struct Identity : IEquatable<Identity>, IComparable<Identity>
 {
+    public const string CreationRateOverflowEventName = "IdentityCreationRateOverflow";   // kept: the event a waiting factory writes
+
     public static Identity Parse(string text, IdentityOptions options);
     public static bool TryParse(string? text, IdentityOptions options, out Identity identity);
 
