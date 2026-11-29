@@ -1,0 +1,7 @@
+<!-- StanForD samples (StanForD spec 002, research R10) -->
+<Solution>
+  <Project Path="masking/src/Forestry.Samples.StanForD.Masking.csproj" />
+  <Project Path="masking/test/Forestry.Samples.StanForD.Masking.Tests.csproj" />
+  <Project Path="harvesting/src/Forestry.Samples.StanForD.Harvesting.csproj" />
+  <Project Path="harvesting/test/Forestry.Samples.StanForD.Harvesting.Tests.csproj" />
+</Solution>

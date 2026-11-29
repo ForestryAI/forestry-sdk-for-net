@@ -9,6 +9,11 @@
         <PackageVersion Include="System.Memory.Data" Version="10.0.14" />
     </ItemGroup>
 
+    <!-- Forestry packages as published on nuget.org, for samples that use them as others do (StanForD spec 002, R20) -->
+    <ItemGroup>
+        <PackageVersion Include="Forestry.Raindrop" Version="1.0.0-rc.1" />
+    </ItemGroup>
+
     <!-- Build -->
     <ItemGroup>
         <PackageVersion Include="coverlet.collector" Version="10.1.0" />

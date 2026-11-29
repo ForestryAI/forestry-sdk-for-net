@@ -42,12 +42,12 @@ more contracts than the first two.
 
 ## Phase 1: Setup
 
-- [ ] T001 Developer confirms R10-R21 and R11a (C7); any change goes into research.md and the contracts first
-- [ ] T002 [P] `samples/README.md` (why samples exist: runnable examples of what the SDK is for, apart from the packages, never shipped; FR-001) and `samples/Directory.Build.props` importing the root `Directory.Build.props`, without `IsShippingLibrary` (R10)
-- [ ] T003 [P] Projects (R10): `samples/stanford/masking/src/Forestry.Samples.StanForD.Masking.csproj` (console, `net10.0`, `PackageReference` Forestry.Raindrop), `samples/stanford/masking/test/Forestry.Samples.StanForD.Masking.Tests.csproj`, `samples/stanford/harvesting/src/Forestry.Samples.StanForD.Harvesting.csproj` (console; project references to Forestry.StanForD, Forestry.Serialization.Xml, Forestry.Serialization.JsonLines), `samples/stanford/harvesting/test/Forestry.Samples.StanForD.Harvesting.Tests.csproj`, and `samples/stanford/Forestry.Samples.StanForD.slnx` holding all four; each test project with a `.runsettings` as the packages have
-- [ ] T004 [P] `<PackageVersion Include="Forestry.Raindrop" Version="1.0.0-rc.1" />` in `eng/packaging/Directory.Packages.props` (R20)
-- [ ] T005 [P] `build-test` entry `Forestry.Samples.StanForD` with `samples/stanford/Forestry.Samples.StanForD.slnx` in `.github/workflows/ci.yml` (R18); `samples/stanford/harvesting/out/` in `.gitignore`
-- [ ] T006 `dotnet build samples/stanford/Forestry.Samples.StanForD.slnx` passes with empty programs
+- [x] T001 Developer confirms R10-R21 and R11a (C7); any change goes into research.md and the contracts first (developer, 2026-11-29: confirmed, R10-R22 with R11a)
+- [x] T002 [P] `samples/README.md` (why samples exist: runnable examples of what the SDK is for, apart from the packages, never shipped; FR-001) and `samples/Directory.Build.props` importing the root `Directory.Build.props`, without `IsShippingLibrary` (R10) (2026-11-29: done)
+- [x] T003 [P] Projects (R10): `samples/stanford/masking/src/Forestry.Samples.StanForD.Masking.csproj` (console, `net10.0`, `PackageReference` Forestry.Raindrop), `samples/stanford/masking/test/Forestry.Samples.StanForD.Masking.Tests.csproj`, `samples/stanford/harvesting/src/Forestry.Samples.StanForD.Harvesting.csproj` (console; project references to Forestry.StanForD, Forestry.Serialization.Xml, Forestry.Serialization.JsonLines), `samples/stanford/harvesting/test/Forestry.Samples.StanForD.Harvesting.Tests.csproj`, and `samples/stanford/Forestry.Samples.StanForD.slnx` holding all four; each test project with a `.runsettings` as the packages have (2026-11-29: done; programs are placeholders until their stories, `rules.json` an empty list)
+- [x] T004 [P] `<PackageVersion Include="Forestry.Raindrop" Version="1.0.0-rc.1" />` in `eng/packaging/Directory.Packages.props` (R20) (2026-11-29: done)
+- [x] T005 [P] `build-test` entry `Forestry.Samples.StanForD` with `samples/stanford/Forestry.Samples.StanForD.slnx` in `.github/workflows/ci.yml` (R18); `samples/stanford/harvesting/out/` in `.gitignore` (2026-11-29: done)
+- [x] T006 `dotnet build samples/stanford/Forestry.Samples.StanForD.slnx` passes with empty programs (2026-11-29: build and `dotnet test` pass, 0 warnings; the test projects hold no tests yet)
 
 ---
 

@@ -39,6 +39,8 @@ jobs:
             slnx: sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
           - package: Forestry.Raindrop
             slnx: sdk/raindrop/Forestry.Raindrop/Forestry.Raindrop.slnx
+          - package: Forestry.Samples.StanForD
+            slnx: samples/stanford/Forestry.Samples.StanForD.slnx
           # Checked but not released (spec 001): it shares the central package versions (FR-015)
           - package: Forestry.Core
             slnx: sdk/core/Forestry.Core/Forestry.Core.slnx

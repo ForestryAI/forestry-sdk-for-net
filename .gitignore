@@ -180,3 +180,6 @@ TempTypeSpecFiles/
 
 # Common toolchain intermediate files
 temp
+
+# The Harvesting sample's output (StanForD spec 002)
+samples/stanford/harvesting/out/
