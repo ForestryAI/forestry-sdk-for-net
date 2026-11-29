@@ -56,8 +56,96 @@ namespace Forestry.Samples.StanForD.Masking
 
             // Check every rule first, so a refused document is left as it was
             Check(root, null, root.Name.LocalName);
-            Walk(root, null, document);
+            List<XElement> names = [];
+            Walk(root, null, document, names);
+            ReplaceNames(names);
             return document;
+        }
+
+        /// <summary>
+        /// The label kinds whose real values are names of actors and places: replaced where kept text, such as
+        /// a product's name, holds them (rule <c>names</c>)
+        /// </summary>
+        private static readonly string[] s_nameKinds = ["Business", "Delivery", "Destination", "Location", "Object", "SubObject", "RealEstate", "LastName", "District", "Team", "Street", "City"];
+
+        /// <summary>
+        /// Shorter names are left, so a common word is not taken for one
+        /// </summary>
+        private const int ShortestName = 5;
+
+        /// <summary>
+        /// In each element of rule <c>names</c>, every known name, as a whole word, replaced by its mask; done
+        /// after the walk, so names later in the document count too
+        /// </summary>
+        private void ReplaceNames(List<XElement> elements)
+        {
+            if (elements.Count == 0)
+            {
+                return;
+            }
+
+            List<(string Real, string Mask)> names =
+            [
+                .. s_nameKinds
+                    .Where(_map.Values.ContainsKey)
+                    .SelectMany(kind => _map.Values[kind])
+                    .Where(name => name.Key.Trim().Length >= ShortestName)
+                    .Select(name => (name.Key.Trim(), name.Value))
+                    .OrderByDescending(name => name.Item1.Length)
+                    .ThenBy(name => name.Item1, StringComparer.Ordinal),
+            ];
+
+            foreach (XElement element in elements)
+            {
+                string text = element.Value;
+
+                foreach ((string real, string mask) in names)
+                {
+                    text = ReplaceWord(text, real, mask);
+                }
+
+                if (text != element.Value)
+                {
+                    element.Value = text;
+                }
+            }
+        }
+
+        /// <summary>
+        /// <paramref name="text"/> with each <paramref name="word"/> (ignoring case) that starts or ends a word
+        /// replaced by <paramref name="replacement"/>: the whole word, so a genitive or compound such as
+        /// <c>Names timmer</c> goes too; one inside a longer word is left
+        /// </summary>
+        public static string ReplaceWord(string text, string word, string replacement)
+        {
+            for (int at = text.IndexOf(word, StringComparison.OrdinalIgnoreCase); at >= 0; at = text.IndexOf(word, at, StringComparison.OrdinalIgnoreCase))
+            {
+                int end = at + word.Length;
+                bool starts = at == 0 || !char.IsLetterOrDigit(text[at - 1]);
+                bool ends = end == text.Length || !char.IsLetterOrDigit(text[end]);
+
+                if (starts || ends)
+                {
+                    while (at > 0 && char.IsLetterOrDigit(text[at - 1]))
+                    {
+                        at--;
+                    }
+
+                    while (end < text.Length && char.IsLetterOrDigit(text[end]))
+                    {
+                        end++;
+                    }
+
+                    text = string.Concat(text.AsSpan(0, at), replacement, text.AsSpan(end));
+                    at += replacement.Length;
+                }
+                else
+                {
+                    at = end;
+                }
+            }
+
+            return text;
         }
 
         /// <summary>
@@ -109,7 +197,7 @@ namespace Forestry.Samples.StanForD.Masking
             }
         }
 
-        private void Walk(XElement element, string? parent, XDocument document)
+        private void Walk(XElement element, string? parent, XDocument document, List<XElement> names)
         {
             string name = element.Name.LocalName;
             string rule = _rules.ForElement(parent, name)!;
@@ -122,6 +210,10 @@ namespace Forestry.Samples.StanForD.Masking
 
                 case "coordinates":
                     MoveCoordinates(element, document);
+                    return;
+
+                case "names" when !element.HasElements:
+                    names.Add(element);
                     return;
             }
 
@@ -145,7 +237,7 @@ namespace Forestry.Samples.StanForD.Masking
             {
                 foreach (XElement child in element.Elements().ToList())
                 {
-                    Walk(child, name, document);
+                    Walk(child, name, document, names);
                 }
 
                 return;
@@ -181,12 +273,27 @@ namespace Forestry.Samples.StanForD.Masking
             return rule switch
             {
                 "contract" => _map.MaskOf(name, real, () => _contracts.NewIdentity().ToString()),
-                "code" => _map.MaskOf(name, real, () => Code(real)),
+                "code" => CodeMask(name, real),
                 "guid" => _map.MaskOf(name, real, () => real.Any(char.IsUpper) ? Guid.NewGuid().ToString().ToUpperInvariant() : Guid.NewGuid().ToString()),
                 "email" => _map.MaskOf(name, real, () => $"person{_map.NextLabel("Email")}@example.com"),
                 "phone" => _map.MaskOf(name, real, Phone),
                 _ => throw new InvalidOperationException($"rules.json names an unknown rule '{rule}' for '{name}'."),
             };
+        }
+
+        /// <summary>
+        /// A code's mask, of the same shape; when 50 attempts find none free (a 1-digit id holds only 10), one
+        /// more character of the same kind as the last, and so on
+        /// </summary>
+        private string CodeMask(string name, string real)
+        {
+            int attempts = 0;
+            return _map.MaskOf(name, real, () =>
+            {
+                int longer = attempts++ / 50;
+                char last = real.Length > 0 && char.IsLetterOrDigit(real[^1]) ? real[^1] : '0';
+                return Code(real + new string(last, longer));
+            });
         }
 
         /// <summary>

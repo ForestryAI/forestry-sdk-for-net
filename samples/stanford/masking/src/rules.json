@@ -57,10 +57,8 @@
     {"match": "MeasurementDate", "rule": "keep", "note": "a date or time"},
     {"match": "SpeciesGroupUserID", "rule": "keep", "note": "species and products"},
     {"match": "SpeciesGroupName", "rule": "keep", "note": "species and products"},
-    {"match": "ProductName", "rule": "keep", "note": "species and products"},
     {"match": "ProductInfo", "rule": "keep", "note": "species and products"},
     {"match": "ProductVersion", "rule": "keep", "note": "species and products"},
-    {"match": "ProductUserID", "rule": "keep", "note": "species and products"},
     {"match": "ProcessingCategory", "rule": "keep", "note": "how a stem or log was processed"},
     {"match": "CuttingReason", "rule": "keep", "note": "how a stem or log was processed"},
     {"match": "TopSawing", "rule": "keep", "note": "how a stem or log was processed"},
@@ -120,6 +118,8 @@
     {"match": "DeliveryUserID", "rule": "code", "note": "a place (FR-008)"},
     {"match": "MachineKey", "rule": "guid", "note": "a device (FR-007)"},
     {"match": "SessionId", "rule": "guid", "note": "a session (FR-008)"},
+    {"match": "ProductName", "rule": "names", "note": "kept, but a business's or delivery's name in it is replaced by its mask (FR-006, FR-008)"},
+    {"match": "ProductUserID", "rule": "names", "note": "kept, but a business's or delivery's name in it is replaced by its mask (FR-006, FR-008)"},
     {"match": "StemCoordinates", "rule": "coordinates", "note": "geography: moved and turned per forest object (FR-009, R14)"},
     {"match": "LocationCoordinates", "rule": "coordinates", "note": "geography: moved and turned per forest object (FR-009, R14)"},
     {"match": "AuditingOrganisation", "rule": "keep", "note": "structure"},
@@ -263,5 +263,7 @@
     {"match": "DeliveryDestination", "rule": "label:Destination", "note": "a place (FR-008)"},
     {"match": "@modificationAuthor", "rule": "label:Author", "note": "a person (FR-006)"},
     {"match": "TrackCoordinates", "rule": "coordinates", "note": "geography: moved and turned per forest object (FR-009, R14)"}
-  ]
+  ],
+  "notIdentifyingNote": "Kept elements naming software, makes, models or codes: a real value equal to their text is not a leak (deny list, R16).",
+  "notIdentifying": ["MachineBaseManufacturer", "MachineBaseModel", "MachineHeadManufacturer", "MachineHeadModel", "ApplicationVersionCreated", "ApplicationVersionModified", "MachineApplicationVersion", "SenderApplication", "CaliperApplication", "ProductInfo", "LoggingFormCode", "LoggingFormDescription"]
 }

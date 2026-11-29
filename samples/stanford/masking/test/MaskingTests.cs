@@ -318,6 +318,41 @@ namespace Forestry.Samples.StanForD.Masking.Tests
             Assert.Contains("repository", exception.Message);
         }
 
+        // T008 - FR-006, FR-008: a business's name inside a product's name is replaced by its mask, the rest kept
+        [Fact]
+        public void Mask_ForABusinessNameInAProductName_ItShould_ReplaceJustTheName()
+        {
+            // Arrange: the product named after its buyer, whose name comes later in the document
+            MaskingMap map = new();
+            XDocument document = Fragment.Load("Harvesting.xml");
+            document.Descendants(Fragment.StanForD + "ProductName").First().Value = "Example Sawmill spruce sawlog";
+            document.Descendants(Fragment.StanForD + "ProductUserID").First().Value = "Example_Sawmill_Gran";
+
+            // Act
+            XDocument masked = new DocumentMasker(MaskingRules.FromTool(), map).Mask(document);
+
+            // Assert
+            string business = map.Values["Business"]["Example Sawmill"];
+            Assert.Equal($"{business} spruce sawlog", Fragment.Value(masked, "ProductName"));
+            Assert.Equal("Example_Sawmill_Gran", Fragment.Value(masked, "ProductUserID"));   // not a whole word here: '_' joins words
+        }
+
+        // T008 - a known name starting or ending a word takes the word; one inside a longer word is left
+        [Theory]
+        [InlineData("Testberg timber", "LastName 1 timber")]
+        [InlineData("Testbergs timber", "LastName 1 timber")]
+        [InlineData("Gran_Testbergsmassa", "Gran_LastName 1")]
+        [InlineData("Storatestbergsvik", "Storatestbergsvik")]
+        [InlineData("Spruce", "Spruce")]
+        public void ReplaceWord_ForAWord_ItShould_ReplaceOnlyWholeWords(string text, string expected)
+        {
+            // Act
+            string replaced = DocumentMasker.ReplaceWord(text, "Testberg", "LastName 1");
+
+            // Assert
+            Assert.Equal(expected, replaced);
+        }
+
         // T008 - the map never holds a mask that is itself a real value
         [Fact]
         public void Mask_ForTheHarvestingFragment_ItShould_LeaveNoRealValueInTheText()

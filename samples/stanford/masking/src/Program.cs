@@ -1,10 +1,12 @@
 // The masking tool (StanForD spec 002, contracts/masking-tool.md): run on the developer's machine only
 //
 //   dotnet run --project samples/stanford/masking/src -- --staging <folder> --contracts <name> [<name> …] [--output <folder>]
+//   dotnet run --project samples/stanford/masking/src -- --staging <folder> --check <masked folder>
 using Forestry.Samples.StanForD.Masking;
 
 string? staging = null;
 string? output = null;
+string? check = null;
 List<string> contracts = [];
 
 for (int i = 0; i < args.Length; i++)
@@ -19,6 +21,10 @@ for (int i = 0; i < args.Length; i++)
             output = args[++i];
             break;
 
+        case "--check" when i + 1 < args.Length:
+            check = args[++i];
+            break;
+
         case "--contracts":
             while (i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
             {
@@ -30,6 +36,20 @@ for (int i = 0; i < args.Length; i++)
         default:
             return Usage($"Unknown option '{args[i]}'.");
     }
+}
+
+if (staging is not null && check is not null)
+{
+    // The deny list (research R16): masked documents checked against the mapping's real values
+    IReadOnlyList<DenyListHit> hits = DenyList.FromMap(MaskingMap.Load(Path.Combine(staging, "mapping.json"))).Check(check);
+
+    foreach (DenyListHit hit in hits)
+    {
+        Console.WriteLine($"{hit.File}: a real {hit.Kind}");
+    }
+
+    Console.WriteLine($"{hits.Count} real values found.");
+    return hits.Count == 0 ? 0 : 1;
 }
 
 if (staging is null || contracts.Count == 0)
@@ -71,5 +91,6 @@ static int Usage(string problem)
 {
     Console.Error.WriteLine(problem);
     Console.Error.WriteLine("Usage: --staging <folder> --contracts <name> [<name> …] [--output <folder>]");
+    Console.Error.WriteLine("       --staging <folder> --check <masked folder>");
     return 2;
 }

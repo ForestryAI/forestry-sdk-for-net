@@ -9,7 +9,7 @@ namespace Forestry.Samples.StanForD.Masking
     /// <remarks>
     /// A rule matches an element by <c>Name</c> or <c>Parent/Name</c> (the more specific wins), an attribute by
     /// <c>@name</c> or <c>Element/@name</c>; names are local (no namespace). A rule is <c>keep</c>, <c>remove</c>,
-    /// <c>coordinates</c>, or a masking kind: <c>contract</c>, <c>label:&lt;Kind&gt;</c>, <c>code</c>, <c>guid</c>,
+    /// <c>coordinates</c>, <c>names</c> (kept, but known names in it replaced by their masks), or a masking kind: <c>contract</c>, <c>label:&lt;Kind&gt;</c>, <c>code</c>, <c>guid</c>,
     /// <c>email</c>, <c>phone</c>.
     /// </remarks>
     public sealed class MaskingRules
@@ -42,8 +42,21 @@ namespace Forestry.Samples.StanForD.Masking
                 }
             }
 
-            return new MaskingRules(rules);
+            HashSet<string> notIdentifying = new(StringComparer.Ordinal);
+
+            if (json.RootElement.TryGetProperty("notIdentifying", out JsonElement names))
+            {
+                notIdentifying.UnionWith(names.EnumerateArray().Select(name => name.GetString()!));
+            }
+
+            return new MaskingRules(rules) { NotIdentifying = notIdentifying };
         }
+
+        /// <summary>
+        /// Kept elements naming software, makes, models or codes: a real value equal to their text is not a leak,
+        /// so the deny list does not read them (research R16)
+        /// </summary>
+        public IReadOnlySet<string> NotIdentifying { get; private init; } = new HashSet<string>();
 
         /// <summary>
         /// The rule for an element named <paramref name="name"/> under <paramref name="parent"/>, or null

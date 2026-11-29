@@ -1,4 +1,7 @@
 using System.IO.Compression;
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
 
 namespace Forestry.Samples.StanForD.Masking
 {
@@ -13,8 +16,10 @@ namespace Forestry.Samples.StanForD.Masking
     /// </summary>
     /// <remarks>
     /// Values shorter than 6 characters are left out (R16), so a short first name or a key does not match by
-    /// chance. Files are read as text, <c>.gz</c> unzipped; file and folder names are checked too. Matching
-    /// ignores case.
+    /// chance; a value of digits matches only as a whole number. Files are read as text, <c>.gz</c> unzipped;
+    /// file and folder names are checked too. Matching ignores case. In an XML document the elements the
+    /// rules call not identifying (software, makes, models, codes) are not read: a masked value that equals
+    /// one of theirs, such as a machine's model in a serial number's place, is not a leak.
     /// </remarks>
     public sealed class DenyList
     {
@@ -22,13 +27,24 @@ namespace Forestry.Samples.StanForD.Masking
 
         private readonly IReadOnlyList<(string Kind, string Value)> _values;
 
-        private DenyList(IReadOnlyList<(string Kind, string Value)> values) => _values = values;
+        private readonly IReadOnlySet<string> _notIdentifying;
+
+        private DenyList(IReadOnlyList<(string Kind, string Value)> values, IReadOnlySet<string> notIdentifying)
+        {
+            _values = values;
+            _notIdentifying = notIdentifying;
+        }
 
         /// <summary>
-        /// The deny list of <paramref name="map"/>'s real values
+        /// The deny list of <paramref name="map"/>'s real values, with the tool's own rules
         /// </summary>
-        public static DenyList FromMap(MaskingMap map) =>
-            new([.. map.RealValues.Where(real => real.Value.Trim().Length >= Shortest).Distinct()]);
+        public static DenyList FromMap(MaskingMap map) => FromMap(map, MaskingRules.FromTool());
+
+        /// <summary>
+        /// The deny list of <paramref name="map"/>'s real values; <paramref name="rules"/> name the elements not read
+        /// </summary>
+        public static DenyList FromMap(MaskingMap map, MaskingRules rules) =>
+            new([.. map.RealValues.Select(real => (real.Kind, real.Value.Trim())).Where(real => real.Item2.Length >= Shortest).Distinct()], rules.NotIdentifying);
 
         /// <summary>
         /// Every file under <paramref name="folder"/> holding a real value in its text or its name, by
@@ -41,12 +57,9 @@ namespace Forestry.Samples.StanForD.Masking
             foreach (string file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
             {
                 string relative = Path.GetRelativePath(folder, file).Replace('\\', '/');
-                string text = Read(file);
+                string text = relative + "\n" + Read(file);
 
-                foreach (string kind in _values
-                    .Where(real => relative.Contains(real.Value, StringComparison.OrdinalIgnoreCase) || text.Contains(real.Value, StringComparison.OrdinalIgnoreCase))
-                    .Select(real => real.Kind)
-                    .Distinct())
+                foreach (string kind in _values.Where(real => Holds(text, real.Value)).Select(real => real.Kind).Distinct())
                 {
                     hits.Add(new DenyListHit(relative, kind));
                 }
@@ -55,16 +68,84 @@ namespace Forestry.Samples.StanForD.Masking
             return hits;
         }
 
-        private static string Read(string file)
+        /// <summary>
+        /// Whether <paramref name="text"/> holds <paramref name="value"/>; digits only as a whole number
+        /// </summary>
+        private static bool Holds(string text, string value)
         {
+            if (!value.All(char.IsAsciiDigit))
+            {
+                return text.Contains(value, StringComparison.OrdinalIgnoreCase);
+            }
+
+            for (int at = text.IndexOf(value, StringComparison.Ordinal); at >= 0; at = text.IndexOf(value, at + 1, StringComparison.Ordinal))
+            {
+                int end = at + value.Length;
+
+                if ((at == 0 || !char.IsAsciiDigit(text[at - 1])) && (end == text.Length || !char.IsAsciiDigit(text[end])))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The file's text: an XML document's text and attribute values but the not identifying elements', or
+        /// the whole text when it does not load as XML
+        /// </summary>
+        private string Read(string file)
+        {
+            string text;
+
             if (file.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
             {
                 using GZipStream gzip = new(File.OpenRead(file), CompressionMode.Decompress);
                 using StreamReader reader = new(gzip);
-                return reader.ReadToEnd();
+                text = reader.ReadToEnd();
+            }
+            else
+            {
+                text = File.ReadAllText(file);
             }
 
-            return File.ReadAllText(file);
+            XDocument document;
+
+            try
+            {
+                document = XDocument.Parse(text);
+            }
+            catch (XmlException)
+            {
+                return text;
+            }
+
+            StringBuilder read = new();
+
+            foreach (XNode node in document.DescendantNodes())
+            {
+                switch (node)
+                {
+                    case XElement element:
+                        foreach (XAttribute attribute in element.Attributes())
+                        {
+                            read.Append(attribute.Value).Append('\n');
+                        }
+
+                        break;
+
+                    case XText leaf when node.Parent is not XElement parent || !_notIdentifying.Contains(parent.Name.LocalName):
+                        read.Append(leaf.Value).Append('\n');
+                        break;
+
+                    case XComment comment:
+                        read.Append(comment.Value).Append('\n');
+                        break;
+                }
+            }
+
+            return read.ToString();
         }
     }
 }

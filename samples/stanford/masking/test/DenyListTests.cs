@@ -75,6 +75,42 @@ namespace Forestry.Samples.StanForD.Masking.Tests
             Assert.Contains(hits, hit => hit.File.EndsWith("Provsson.hpr.xml", StringComparison.Ordinal));
         }
 
+        // T013 - R16: digits match only as a whole number, not inside a longer one
+        [Fact]
+        public void Check_ForDigitsInsideALongerNumber_ItShould_NotFindThem()
+        {
+            // Arrange
+            using TemporaryFolder folder = TemporaryFolder.Create();   // deleted when the test ends
+            MaskingMap map = new();
+            Fragment.MaskInMemory("Harvesting.xml", map);   // the contract 10000001 is on the list
+            File.WriteAllText(Path.Combine(folder.Path, "inside.hpr.xml"), "<x>0.0310000001</x>");
+            File.WriteAllText(Path.Combine(folder.Path, "whole.hpr.xml"), "<x>10000001</x>");
+
+            // Act
+            IReadOnlyList<DenyListHit> hits = DenyList.FromMap(map).Check(folder.Path);
+
+            // Assert
+            DenyListHit hit = Assert.Single(hits);
+            Assert.Equal(("whole.hpr.xml", "ContractNumber"), (hit.File, hit.Kind));
+        }
+
+        // T013 - R16: the elements naming software, makes and models are not read
+        [Fact]
+        public void Check_ForAValueInANotIdentifyingElement_ItShould_NotFindIt()
+        {
+            // Arrange
+            using TemporaryFolder folder = TemporaryFolder.Create();   // deleted when the test ends
+            MaskingMap map = new();
+            Fragment.MaskInMemory("Harvesting.xml", map);
+            File.WriteAllText(Path.Combine(folder.Path, "model.hpr.xml"), "<Machine><MachineBaseModel>EX-H01</MachineBaseModel></Machine>");
+
+            // Act
+            IReadOnlyList<DenyListHit> hits = DenyList.FromMap(map).Check(folder.Path);
+
+            // Assert
+            Assert.Empty(hits);
+        }
+
         // T013 - R16: short values are not on the list, so chance matches do not fail
         [Fact]
         public void Check_ForAShortRealValue_ItShould_NotFindIt()

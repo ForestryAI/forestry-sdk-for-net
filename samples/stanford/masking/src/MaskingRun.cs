@@ -62,6 +62,34 @@ namespace Forestry.Samples.StanForD.Masking
             List<string> reported = [];
             int masked = 0;
             int refused = 0;
+            contracts = [.. contracts];
+
+            // First pass: every document masked and dropped, so the mapping knows every name before product
+            // names are written (rule names); the second pass masks the same way, all from the mapping
+            foreach (string contract in contracts)
+            {
+                foreach ((string message, string extension) in s_messages)
+                {
+                    string messageFolder = Path.Combine(staging, contract, message);
+
+                    if (!Directory.Exists(messageFolder))
+                    {
+                        continue;
+                    }
+
+                    foreach (string file in Directory.GetFiles(messageFolder).Order(StringComparer.Ordinal).Where(file => ExtensionOf(Path.GetFileName(file)) == extension))
+                    {
+                        try
+                        {
+                            masker.Mask(Load(file));
+                        }
+                        catch (Exception exception) when (exception is MaskingRefusedException or XmlException or InvalidDataException or FormatException)
+                        {
+                            // reported by the second pass
+                        }
+                    }
+                }
+            }
 
             foreach (string contract in contracts)
             {
