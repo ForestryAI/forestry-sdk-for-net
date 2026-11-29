@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A handwritten Forwarding document for the masking tests (tasks.md T007): the same made-up contract as
+  Harvesting.xml, with a forest owner, a landing location with coordinates, a delivery, a session and a
+  load. Every value is made up.
+-->
+<ForwardedProduction xmlns="urn:skogforsk:stanford2010" messageType="fpr" version="3.5">
+  <ForwardedProductionHeader>
+    <CreationDate>2026-01-16T11:46:30+01:00</CreationDate>
+    <SessionId>0a1b2c3d-1111-4222-8333-944455556666</SessionId>
+  </ForwardedProductionHeader>
+  <Machine>
+    <MachineKey>0b9e8d7c-6f5a-4b3c-9d2e-1f0a9b8c7d6e</MachineKey>
+    <MachineUserID agency="Other">EX-F01</MachineUserID>
+    <ObjectDefinition>
+      <ObjectUserID>4200001</ObjectUserID>
+      <ObjectName>Exempelskogen 1:2</ObjectName>
+      <ContractNumber>10000001</ContractNumber>
+      <ObjectKey>12</ObjectKey>
+      <ForestOwner>
+        <BusinessName>Skogsägare Exempelsson</BusinessName>
+        <ContactInformation>
+          <Street>Påhittad väg 3</Street>
+          <City>Exempelby</City>
+          <Province>Exempellän</Province>
+          <Country>SE</Country>
+          <Fax>+46 8 465 004 10</Fax>
+        </ContactInformation>
+      </ForestOwner>
+    </ObjectDefinition>
+    <LocationDefinition>
+      <LocationKey>4</LocationKey>
+      <LocationName>Avlägget vid bäcken</LocationName>
+      <LocationUserID>loc-0004</LocationUserID>
+      <LocationCoordinates receiverPosition="Base machine position" coordinateReferenceSystem="WGS84">
+        <Latitude latitudeCategory="North">56.6361002</Latitude>
+        <Longitude longitudeCategory="East">15.1952003</Longitude>
+        <Altitude>137</Altitude>
+      </LocationCoordinates>
+    </LocationDefinition>
+    <DeliveryDefinition>
+      <DeliveryKey>7</DeliveryKey>
+      <DeliveryName>Leverans Exempelsågen</DeliveryName>
+      <DeliveryUserID>del-0007</DeliveryUserID>
+    </DeliveryDefinition>
+    <Load>
+      <LoadKey>31</LoadKey>
+      <LoadNumber>31</LoadNumber>
+      <UnloadingTime>2026-01-16T10:12:00+01:00</UnloadingTime>
+      <PartialLoad>
+        <PartialLoadKey>1</PartialLoadKey>
+        <LocationKey>4</LocationKey>
+        <DeliveryKey>7</DeliveryKey>
+        <LoadVolume>12.5</LoadVolume>
+      </PartialLoad>
+    </Load>
+  </Machine>
+</ForwardedProduction>

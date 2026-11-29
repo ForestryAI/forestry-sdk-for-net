@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A handwritten Harvesting quality-control document for the masking tests (tasks.md T007): its root
+  declares xsi before the default namespace, as real ones do; a measurer, a caliper and a head. Every
+  value is made up.
+-->
+<HarvestingQualityControl xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="urn:skogforsk:stanford2010" messageType="hqc" version="3.5">
+  <HarvestingQualityControlHeader>
+    <CreationDate>2026-01-13T14:30:00+01:00</CreationDate>
+  </HarvestingQualityControlHeader>
+  <Machine>
+    <MachineKey>6f1d2c3b-4a5e-4f60-8a71-92b3c4d5e6f7</MachineKey>
+    <CaliperID>CAL-55021</CaliperID>
+    <HeadUserID>HEAD-88310</HeadUserID>
+    <ObjectDefinition>
+      <ObjectUserID>4200001</ObjectUserID>
+      <ContractNumber>10000001</ContractNumber>
+      <ObjectKey>283</ObjectKey>
+    </ObjectDefinition>
+    <ControlStemInfo>
+      <Measurer>Mätare Provsdotter</Measurer>
+      <MeasurementDate>2026-01-13T14:00:00+01:00</MeasurementDate>
+      <ControlLogDiameter>312</ControlLogDiameter>
+    </ControlStemInfo>
+  </Machine>
+</HarvestingQualityControl>

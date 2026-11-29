@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The next handwritten Harvesting document of the same made-up contract (tasks.md T007, T009, T011): the
+  same machine, operator, contract and object as Harvesting.xml, and one more stem.
+-->
+<HarvestedProduction xmlns="urn:skogforsk:stanford2010" messageType="hpr" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" version="3.5">
+  <HarvestedProductionHeader>
+    <CreationDate>2026-01-15T09:10:02+01:00</CreationDate>
+  </HarvestedProductionHeader>
+  <Machine>
+    <MachineKey>6f1d2c3b-4a5e-4f60-8a71-92b3c4d5e6f7</MachineKey>
+    <MachineUserID agency="Other">EX-H01</MachineUserID>
+    <OperatorDefinition>
+      <OperatorKey>2</OperatorKey>
+      <OperatorUserID>op-0002</OperatorUserID>
+      <ContactInformation>
+        <FirstName>Olle</FirstName>
+        <LastName>Provsson</LastName>
+        <BusinessName>Example Logging AB</BusinessName>
+      </ContactInformation>
+    </OperatorDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupUserID agency="Seller">EX_Gran</SpeciesGroupUserID>
+      <SpeciesGroupName>GRAN</SpeciesGroupName>
+      <SpeciesGroupKey>221</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <ProductDefinition>
+      <ProductKey>3350</ProductKey>
+      <ClassifiedProductDefinition>
+        <ProductName>Spruce sawlog</ProductName>
+        <ProductInfo>012-EX</ProductInfo>
+        <ProductVersion>EX121</ProductVersion>
+        <ProductUserID agency="LoggingOrganisation">Gran_timmer_EX</ProductUserID>
+      </ClassifiedProductDefinition>
+    </ProductDefinition>
+    <ObjectDefinition>
+      <ObjectUserID>4200001</ObjectUserID>
+      <ObjectName>Exempelskogen 1:2</ObjectName>
+      <ContractNumber>10000001</ContractNumber>
+      <ObjectKey>283</ObjectKey>
+      <SubObject>
+        <SubObjectUserID>sub-0001</SubObjectUserID>
+        <SubObjectName>Avdelning Norr</SubObjectName>
+        <SubObjectKey>1</SubObjectKey>
+      </SubObject>
+    </ObjectDefinition>
+    <Stem>
+      <StemKey>619256</StemKey>
+      <ObjectKey>283</ObjectKey>
+      <SubObjectKey>1</SubObjectKey>
+      <SpeciesGroupKey>221</SpeciesGroupKey>
+      <OperatorKey>2</OperatorKey>
+      <StemNumber>529</StemNumber>
+      <ProcessingCategory>SingleTreeProcessing</ProcessingCategory>
+      <StemCoordinates receiverPosition="Base machine position" coordinateReferenceSystem="WGS84">
+        <Latitude latitudeCategory="North">56.6355127</Latitude>
+        <Longitude longitudeCategory="East">15.1938840</Longitude>
+        <Altitude>142.0</Altitude>
+      </StemCoordinates>
+      <SingleTreeProcessedStem>
+        <DBH>310</DBH>
+        <Log>
+          <LogKey>1</LogKey>
+          <ProductKey>3350</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.3900000</LogVolume>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Top ob">290</LogDiameter>
+            <LogLength>460</LogLength>
+          </LogMeasurement>
+        </Log>
+      </SingleTreeProcessedStem>
+    </Stem>
+  </Machine>
+</HarvestedProduction>

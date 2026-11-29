@@ -74,7 +74,7 @@ values copied) are marked **Checked**.
   - `keep`: copied as it is (measurements, keys, species, products, prices, dates and times, FR-011);
   - `remove`: dropped with its children (Sender's `Extension`, FR-010; the five trimmed definitions,
     R22);
-  - a masking kind (R13): `contract`, `label:<Kind>`, `digits`, `guid`, `email`, `phone`, `latitude`,
+  - a masking kind (R13): `contract`, `label:<Kind>`, `code`, `guid`, `email`, `phone`, `latitude`,
     `longitude`, `altitude`, `session`.
   Rules match an element by its name, or by `parent/name` where a name means different things under
   different parents. An element or attribute without a rule refuses the whole document, naming it and
@@ -93,7 +93,7 @@ values copied) are marked **Checked**.
   |---|---|---|
   | `contract` | an 8-digit Forestry.Raindrop identity, Digits alphabet, no prefix or separator, epoch an hour before the run, 12 hours, 1,000 per second (FR-004, FR-021) | `ContractNumber` |
   | `label:<Kind>` | `<Kind> <n>`, numbered in order first met (clarification 2): `Object 1`, `Operator 3`, `Business 2`, `Delivery 4`, `Location 1`, `Measurer 1`, `Street 1`, `City 1` … | names, business names, team, district, forest owner, auditing organisation, addresses, location and delivery names (FR-005, FR-006, FR-008) |
-  | `digits` | random digits of the same length | user ids, business ids, real-estate ids, machine owner and user ids, caliper and head ids (FR-005 to FR-007) |
+  | `code` | the same shape: each digit a random digit, each letter a random letter, other characters kept (`op-0002`, `CAL-55021`, plain digits) | user ids, business ids, real-estate ids, machine owner and user ids, caliper and head ids (FR-005 to FR-007) |
   | `guid` | a new random GUID | `MachineKey`, session ids (FR-007, FR-008) |
   | `email` | `<label>@example.com` | `Email` |
   | `phone` | a number in the range Sweden reserves for fiction (070-174 06 05 to 070-174 06 99) | `Phone`, `Fax` |
