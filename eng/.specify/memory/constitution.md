@@ -7,8 +7,9 @@ Terms are defined under Definitions. Agreed by the developer in #71 (2026-11-07)
 **Scope**: what every package in `forestry-sdk-for-net` is built, tested, versioned, packed and
 published with: `eng/`, the root `Directory.Build.props` and `Directory.Build.targets`,
 `global.json`, `NuGet.Config`, `.github/` (workflows, Dependabot) and `doc/dev/`. A package's own
-code and tests are governed by that package's silo (`sdk/xml/Forestry.Xml/`,
-`sdk/serialization/Forestry.Serialization/`), whose rule A3 points here.
+code and tests are governed by that package's silo (e.g. `sdk/xml/Forestry.Xml/`,
+`sdk/serialization/Forestry.Serialization/`, `sdk/stanford/Forestry.StanForD/`,
+`sdk/raindrop/Forestry.Raindrop/`), whose shared-engineering rule points here.
 
 ## Core Principles
 
@@ -37,8 +38,8 @@ code and tests are governed by that package's silo (`sdk/xml/Forestry.Xml/`,
   it rejects, passing tests on every supported target framework, and a passing performance gate.
 - **Rationale**: Published APIs are what others judge the SDK by; the package silos deferred usage
   tests for public settings to this gate (Forestry.Xml spec 001, research).
-- **Checked by**: The pipeline runs the gate before publishing; a package failing it is not
-  published.
+- **Checked by**: The pipeline runs the gate before publishing, the performance gate included for a
+  package that has performance tests; a package failing it is not published.
 
 ### C3. Same build locally and in CI
 
@@ -72,6 +73,17 @@ code and tests are governed by that package's silo (`sdk/xml/Forestry.Xml/`,
   publish steps are first tried as a dry run (pack without push, or a preview feed).
 - **Rationale**: A broken pipeline on `main` blocks every package.
 - **Checked by**: The pull request's checks; a dry run before the first real publish.
+
+### C7. Approved before public
+
+- **Covers**: Workflow
+- **Rule**: A release MUST reach nuget.org only after the developer approves it in the protected
+  `nuget` environment. Versions on nuget.org are permanent (unlisted, never deleted): a broken release
+  is fixed with a new version, and a package's first nuget.org release is a prerelease (`-rc.N`).
+- **Rationale**: nuget.org is where others install from and cannot be undone; the preview feed is
+  where a release can be tried first.
+- **Checked by**: The publish job runs in the `nuget` environment with the developer as required
+  reviewer; the release notes of a first nuget.org release show a prerelease version.
 
 ### D0. Engineering is documented
 
@@ -129,7 +141,12 @@ code and tests are governed by that package's silo (`sdk/xml/Forestry.Xml/`,
 
 ## Amendments
 
+- **1.1.0** (2026-11-29, agreed by the developer in #160, takes effect on merge to `main`). Reason:
+  publishing to nuget.org (eng spec 002). MINOR: C7 added (approved before public); C2's check names
+  the performance gate in the release run, which spec 001's release did not run; the Scope's silo
+  examples add StanForD and Raindrop.
+
 - **1.0.0** (2026-11-07, agreed by the developer in #71, takes effect on merge to `main`). First
   version.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-07
+**Version**: 1.1.0 | **Ratified**: 2026-11-07 | **Last Amended**: 2026-11-29
