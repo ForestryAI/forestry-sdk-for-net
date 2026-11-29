@@ -90,11 +90,11 @@ nuget.org chosen passes the first-release check (quickstart 1, 3).
 
 ### Implementation for User Story 3
 
-- [ ] T012 [P] [US3] `<IsShippingLibrary>true</IsShippingLibrary>` in `sdk/raindrop/Forestry.Raindrop/Directory.Build.props`, as `sdk/xml/Forestry.Xml/Directory.Build.props`
-- [ ] T013 [P] [US3] `<Version>1.0.0-beta.3</Version>` in `sdk/raindrop/Forestry.Raindrop/src/Forestry.Raindrop.csproj`, matching the top heading of its `CHANGELOG.md`
-- [ ] T014 [P] [US3] `Forestry.Raindrop` in the `pack` matrix of `.github/workflows/ci.yml`; the "checked but not released" comment left on Forestry.Core alone
-- [ ] T015 [US3] `Forestry.Raindrop` in the `package` choices and the folder case of `.github/workflows/release.yml` (with its test project and test folder, T008)
-- [ ] T016 [US3] Local gate: `dotnet pack sdk/raindrop/Forestry.Raindrop/src/Forestry.Raindrop.csproj -c Release -p:ContinuousIntegrationBuild=true` gives a `.nupkg` with `README.md`, and a `.snupkg`; `dotnet test` and the performance gate pass
+- [x] T012 [P] [US3] `<IsShippingLibrary>true</IsShippingLibrary>` in `sdk/raindrop/Forestry.Raindrop/Directory.Build.props`, as `sdk/xml/Forestry.Xml/Directory.Build.props` (2026-11-29: done)
+- [x] T013 [P] [US3] `<Version>1.0.0-beta.3</Version>` in `sdk/raindrop/Forestry.Raindrop/src/Forestry.Raindrop.csproj`, matching the top heading of its `CHANGELOG.md` (2026-11-29: done)
+- [x] T014 [P] [US3] `Forestry.Raindrop` in the `pack` matrix of `.github/workflows/ci.yml`; the "checked but not released" comment left on Forestry.Core alone (2026-11-29: done)
+- [x] T015 [US3] `Forestry.Raindrop` in the `package` choices and the folder case of `.github/workflows/release.yml` (with its test project and test folder, T008) (2026-11-29: done)
+- [x] T016 [US3] Local gate: `dotnet pack sdk/raindrop/Forestry.Raindrop/src/Forestry.Raindrop.csproj -c Release -p:ContinuousIntegrationBuild=true` gives a `.nupkg` with `README.md`, and a `.snupkg`; `dotnet test` and the performance gate pass (2026-11-29: the `.nupkg` holds `README.md`, the XML docs, MIT, the description and tags, the repository and commit; a `.snupkg` beside it; CI's pack with `-p:VersionSuffixCi=1` gives `1.0.0-beta.3.ci.1`; `-p:Release=true` refuses with FSDK00003 until #161 dates the heading, as intended; 81 tests pass; the performance gate failed in Debug, since Raindrop's timing test held a Debug run to the Release baseline: fixed in Raindrop (#159) to assert timings only in Release builds, both configurations now pass)
 - [ ] T017 [US3] **Review gate**: the developer reviews the diff of T012-T016 (depends on T012-T016)
 
 ---

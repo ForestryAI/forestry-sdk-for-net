@@ -19,6 +19,7 @@ on:
           - Forestry.Serialization
           - Forestry.Serialization.Xml
           - Forestry.Serialization.JsonLines
+          - Forestry.Raindrop
       dry-run:
         description: Check and pack only, publish nothing
         required: true
@@ -84,6 +85,7 @@ jobs:
             Forestry.Serialization) folder=sdk/serialization/Forestry.Serialization ;;
             Forestry.Serialization.Xml) folder=sdk/serialization/Forestry.Serialization.Xml ;;
             Forestry.Serialization.JsonLines) folder=sdk/serialization/Forestry.Serialization.JsonLines ;;
+            Forestry.Raindrop) folder=sdk/raindrop/Forestry.Raindrop ;;
             *) echo "::error::Unknown package $PACKAGE"; exit 1 ;;
           esac
           {
