@@ -36,3 +36,5 @@
 - Clarified 2026-11-29 (3 questions): geography shifted far away and rotated per forest object
   (FR-009); names as numbered labels by kind, `example.com` e-mails, fictional phones (FR-012); an
   element without a rule refuses the whole document (FR-014). Re-validated: all items pass.
+- Clarified at the tasks (2026-11-29): the five trimmed definitions (FR-022); samples not schema-valid;
+  US4 merged into US1. Re-validated: all items pass.

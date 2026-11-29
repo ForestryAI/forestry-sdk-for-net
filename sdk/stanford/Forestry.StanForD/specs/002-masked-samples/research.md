@@ -72,7 +72,8 @@ values copied) are marked **Checked**.
 - **Decision**: `masking/src/rules.json` (committed: element names only) lists every element and
   attribute the tool may meet, each with one rule:
   - `keep`: copied as it is (measurements, keys, species, products, prices, dates and times, FR-011);
-  - `remove`: dropped with its children (Sender's `Extension`, FR-010; trimmed elements, FR-022);
+  - `remove`: dropped with its children (Sender's `Extension`, FR-010; the five trimmed definitions,
+    R22);
   - a masking kind (R13): `contract`, `label:<Kind>`, `digits`, `guid`, `email`, `phone`, `latitude`,
     `longitude`, `altitude`, `session`.
   Rules match an element by its name, or by `parent/name` where a name means different things under
@@ -187,3 +188,16 @@ values copied) are marked **Checked**.
 - **Decision**: the developer chooses two contracts in the staging folder covering the three messages
   (the spec's assumption); they are named on the tool's command line only, never in the repository.
 - **Rationale**: S1; the developer's data choice (C7).
+
+## R22 - Trimming
+
+- **Decision** (developer, 2026-11-29): `remove` rules in `rules.json` for `SpeciesGroupDefinition/Grades`, `SpeciesGroupDefinition/ButtEndProfileExtrapolation`, `ClassifiedProductDefinition/DiameterDefinition`, `ClassifiedProductDefinition/LengthDefinition` and `ClassifiedProductDefinition/ProductMatrixes`, each noted
+  "trimmed: unrelated to stem and log telemetries". Removing an element with its children is
+  `XElement.Remove()` (R15). Done in the first masking run.
+- **Checked**: Forestry.StanForD's code reads none of them; in the largest staging document they are
+  about 2% of its size (Sender's `Extension` about 9%); `Grades`, `DiameterDefinition`,
+  `LengthDefinition` and `ProductMatrixes` are required by the V4p1 schema, `ButtEndProfileExtrapolation`
+  is optional.
+- **Rationale**: samples that hold what the SDK uses are easier to read; the SDK does not validate
+  documents, so the tests and the Harvesting sample work on trimmed ones.
+- **Alternatives considered**: trimming only optional elements (the developer chose all five).

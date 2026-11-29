@@ -56,6 +56,10 @@ real-shaped documents in CI; give `Forestry.StanForD.Harvesting`, collections (#
 - Q: What does masking do with an element it has no rule for? → A: It refuses the whole document,
   naming the element; the developer adds the element to the kept, masked or removed list, then masks
   again.
+- Q: Which elements does masking trim, and may samples stop being schema-valid? → A: Besides Sender's
+  `Extension`, five definitions that have nothing to do with stem or log telemetries: `SpeciesGroupDefinition/Grades`, `SpeciesGroupDefinition/ButtEndProfileExtrapolation`, `ClassifiedProductDefinition/DiameterDefinition`, `ClassifiedProductDefinition/LengthDefinition` and `ClassifiedProductDefinition/ProductMatrixes`
+  (developer, 2026-11-29). Four are required by the V4p1 schema, so the samples are not schema-valid; the
+  samples' README says so. Trimming is done in the first masking run (US1), so US4 is merged into US1.
 
 ## What exists today
 
@@ -103,6 +107,9 @@ is unchanged, and the deny-list test finds no real value in any sample.
 6. **Given** the masked coordinates of one object, **When** compared with the originals, **Then** the
    distances between stems are unchanged, but they lie far from the real forest and turned, so the
    harvest's shape no longer lines up with a map of the real land.
+7. **Given** a Harvesting document, **When** masked, **Then** Sender's `Extension` elements and the five
+   trimmed definitions (FR-022) are gone, and the document deserializes to the same stems and logs as
+   its original.
 
 ---
 
@@ -152,25 +159,10 @@ many lines as the cap allows, the last stem's logs included.
 
 ---
 
-### User Story 4 - Smaller samples by trimming unused elements (Priority: P3)
+### User Story 4 - Smaller samples by trimming unused elements (merged into US1)
 
-Masking also removes optional elements the SDK does not read and that take a lot of space, chosen by
-the developer from real documents, so the samples stay small; their README lists what was trimmed.
-
-**Why this priority**: Size matters for a repository, but the samples are useful untrimmed; the list
-comes from the developer's look at real documents.
-
-**Independent Test**: With the developer's list, masked samples have none of the listed elements, stay
-valid against Skogforsk's schemas, and deserialize to the same stems and logs.
-
-**Acceptance Scenarios**:
-
-1. **Given** the developer's trimming list, **When** documents are masked, **Then** the listed elements
-   are gone, and only elements the schema marks optional are listed.
-2. **Given** trimmed and untrimmed samples, **When** both are deserialized, **Then** the stems and logs
-   are the same.
-3. **Given** the samples' README, **When** read, **Then** it lists the trimmed elements and says the
-   samples are not complete StanForD documents.
+Merged into US1 (clarified 2026-11-29): the trimming list is known, so the first masking run trims; see
+FR-022 and US1's acceptance scenario 7.
 
 ### Edge Cases
 
@@ -257,8 +249,10 @@ valid against Skogforsk's schemas, and deserialize to the same stems and logs.
 
 **Trimming**
 
-- **FR-022**: Masking MAY remove optional elements on the developer's trimming list; only elements the
-  schema marks optional, so samples stay schema-valid, and the samples' README lists them.
+- **FR-022**: Masking MUST also remove five definitions that have nothing to do with stem or log
+  telemetries: `SpeciesGroupDefinition/Grades`, `SpeciesGroupDefinition/ButtEndProfileExtrapolation`, `ClassifiedProductDefinition/DiameterDefinition`, `ClassifiedProductDefinition/LengthDefinition` and `ClassifiedProductDefinition/ProductMatrixes`, as `remove` rules in the configuration. Four of them are required by the
+  V4p1 schema, so the samples are not schema-valid StanForD documents; the samples' README lists what
+  was removed and says so. Stems and logs deserialize as from the originals.
 
 **Documentation**
 
@@ -273,7 +267,7 @@ valid against Skogforsk's schemas, and deserialize to the same stems and logs.
   and the key for every other masked value; outside the repository, never committed.
 - **Deny list**: the real values the deny-list test looks for; outside the repository.
 - **Masked sample**: a masked document under `samples/stanford/documents/`.
-- **Trimming list**: optional elements removed, chosen by the developer.
+- **Trimming list**: the five definitions removed besides `Extension` (FR-022), chosen by the developer.
 
 ## Success Criteria *(mandatory)*
 
@@ -299,8 +293,8 @@ valid against Skogforsk's schemas, and deserialize to the same stems and logs.
   compressed before trimming; more added later by the same masking. Real contract numbers name the
   staging folders and never leave them: specs, issues, commits and samples refer to contracts only by
   their masked names.
-- **Trimming** is decided by the developer after loading real documents; until then samples are
-  untrimmed (US4).
+- **Trimming**: the developer's five definitions (FR-022), trimmed from the first masking run; more can be
+  added to the configuration later.
 - **Reading Forwarding and quality-control documents** is a later feature; only their masked documents
   come now.
 - **The local keys, mapping and deny list** live beside the staging folder, on the developer's disk, backed

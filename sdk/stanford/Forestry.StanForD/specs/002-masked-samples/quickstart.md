@@ -21,7 +21,7 @@ Expected: all pass; the StanForD real-document tests run (not skipped) over the 
 
 | # | Scenario | Where | Expected |
 |---|---|---|---|
-| 1 | Each masking kind over a fragment | masking tests | masked and of the same kind; kept values equal (US1-2) |
+| 1 | Each masking kind over a fragment | masking tests | masked and of the same kind; kept values equal; `Extension` and the five definitions removed, the same stems and logs (US1-2, US1-7) |
 | 2 | One value in two fragments; a rerun with the mapping | masking tests | the same mask; the same bytes (US1-3, US1-4) |
 | 3 | A fragment with an element without a rule | masking tests | the document refused, naming the element (FR-014) |
 | 4 | Stem coordinates of one object | masking tests | distances within 0.5 m; far away and turned (US1-6) |

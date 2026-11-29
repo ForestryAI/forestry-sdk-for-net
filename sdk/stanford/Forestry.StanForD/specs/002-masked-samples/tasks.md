@@ -23,14 +23,14 @@ code); then implementation. A story's shells may not compile until its implement
   tool's command line; tests, specs, commits and issues use masked names only. Before any commit that
   adds samples, the deny-list test passes locally (T020).
 
-**Organization**: Setup, then US1 (P1, masked documents), US2 (P1, real-document tests in CI, needs US1's
-samples), US3 (P2, the Harvesting sample, needs US1), US4 (P3, trimming, needs the developer's list),
-then Polish.
+**Organization**: Setup, then US1 (P1, masked and trimmed documents), US2 (P1, real-document tests in CI,
+needs US1's samples), US3 (P2, the Harvesting sample, needs US1), then Polish. US4 (trimming) is merged into
+US1.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
-- **[Story]**: The user story the task belongs to (US1-US4)
+- **[Story]**: The user story the task belongs to (US1-US3)
 - Paths are relative to the repository root
 
 ## Not in this spec
@@ -61,8 +61,8 @@ deny-list test passes; the developer's review finds nothing identifying (quickst
 
 ### Test shells for User Story 1 ⚠️
 
-- [ ] T007 [P] [US1] Fragments in `samples/stanford/masking/test/Fragments/`: `Harvesting.xml` (a header with contract, object, sub-object, real-estate ids; contact information with names, e-mail, phone, address, business; machine with key, owner and user ids; an operator; two stems with coordinates and logs; an `Extension`), `HarvestingNext.xml` (the same contract, operator and machine, one more stem), `Forwarding.xml` (forest owner, location and delivery names, location coordinates, session id), `QualityControl.xml` (a `HarvestingQualityControl` root with measurer, caliper and head ids), `Unknown.xml` (an element without a rule); handwritten, no real values
-- [ ] T008 [P] [US1] Masking kinds in `samples/stanford/masking/test/MaskingTests.cs` (US1-2, FR-004 to FR-012, quickstart 1): each kind of R13 masked and of its kind (8 digits for the contract; `Operator 1` style labels; same-length digits; a GUID; `…@example.com`; a phone in the fiction range); every kept value (measurements, keys, species, products, prices, dates) byte for byte equal; `Extension` removed
+- [ ] T007 [P] [US1] Fragments in `samples/stanford/masking/test/Fragments/`: `Harvesting.xml` (a header with contract, object, sub-object, real-estate ids; contact information with names, e-mail, phone, address, business; machine with key, owner and user ids; an operator; a species group with `Grades` and `ButtEndProfileExtrapolation`; a product with `ClassifiedProductDefinition` holding `DiameterDefinition`, `LengthDefinition` and `ProductMatrixes`; two stems with coordinates and logs; an `Extension`), `HarvestingNext.xml` (the same contract, operator and machine, one more stem), `Forwarding.xml` (forest owner, location and delivery names, location coordinates, session id), `QualityControl.xml` (a `HarvestingQualityControl` root with measurer, caliper and head ids), `Unknown.xml` (an element without a rule); handwritten, no real values
+- [ ] T008 [P] [US1] Masking kinds in `samples/stanford/masking/test/MaskingTests.cs` (US1-2, FR-004 to FR-012, quickstart 1): each kind of R13 masked and of its kind (8 digits for the contract; `Operator 1` style labels; same-length digits; a GUID; `…@example.com`; a phone in the fiction range); every kept value (measurements, keys, species, products, prices, dates) byte for byte equal; `Extension` and the five trimmed definitions removed (US1-7, FR-022), and the masked fragment deserializing to the same stems and logs as the original
 - [ ] T009 [P] [US1] Consistency and repeatability in `MaskingTests.cs` (US1-3, US1-4, FR-012, FR-013, quickstart 2): the contract, operator and machine of `Harvesting.xml` and `HarvestingNext.xml` mask to the same values; masking both again with the saved mapping gives identical bytes; a second run adds nothing to the mapping
 - [ ] T010 [P] [US1] Refusals in `MaskingTests.cs` (FR-014, FR-015, quickstart 3): `Unknown.xml` refused, naming the element and its path, nothing written; an output folder inside the staging folder refused; a staging folder inside the repository refused
 - [ ] T011 [P] [US1] Geography in `samples/stanford/masking/test/GeographyTests.cs` (US1-6, FR-009, R14, quickstart 4): distances between the two stems within 0.5 m of the originals'; masked positions in the target area (45-55°N, 20-35°W) and more than 1,000 km from the originals; the bearing between them turned by the object's angle; decimals kept; the same transform for the object in `HarvestingNext.xml`
@@ -75,14 +75,14 @@ deny-list test passes; the developer's review finds nothing identifying (quickst
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] Rules in `samples/stanford/masking/src/rules.json` (R12): every element and attribute of the three messages' V4p1 schemas met in the fragments and in a dry run over the staging folder (T019), each `keep`, `remove` or a kind, with a note
+- [ ] T015 [US1] Rules in `samples/stanford/masking/src/rules.json` (R12): every element and attribute of the three messages' V4p1 schemas met in the fragments and in a dry run over the staging folder (T019), each `keep`, `remove` or a kind, with a note; the five trimmed definitions as `remove` (R22)
 - [ ] T016 [US1] Mapping in `samples/stanford/masking/src/Mapping.cs` (R11, data model): load and save `<staging>/mapping.json`; per kind, real value → mask, created on first use (labels numbered, digits and GUIDs random, contract numbers from a Raindrop `IdentityFactory` with digits, length 8, epoch an hour before the run, 12 hours, 1,000 per second); per object, the transform
 - [ ] T017 [US1] Masking in `samples/stanford/masking/src/Masker.cs` (R12-R15): `XDocument` with whitespace kept; walk every element and attribute; apply its rule, refusing the document on one without a rule; coordinates through `Geography.cs` (R14); names by creation time
 - [ ] T018 [US1] Command line in `samples/stanford/masking/src/Program.cs` (contract): `--staging`, `--contracts`, `--output`; fixed-depth reading (R11a); the refusals; the summary and exit code
 - [ ] T019 [US1] Run the masking tests: T008-T013 pass; then the developer runs the tool on the two chosen contracts (`--contracts` named on the command line only), adding rules for elements it reports (T015) until exit code 0
 - [ ] T020 [US1] Deny-list test locally with `STANFORD_STAGING_FOLDER` set: passes over every sample (SC-001)
 - [ ] T021 [US1] **Sample review gate** (S1): the developer opens the plain XML documents and a few unzipped ones per message, and confirms nothing identifies a device, actor, contract or place before the samples are committed; size checked (SC-006, quickstart 10)
-- [ ] T022 [US1] `samples/stanford/README.md` (FR-002): StanForD and its three messages, the layout, what was masked and how (kinds, geography on open water, labels), what was kept, and that real documents never enter the repository
+- [ ] T022 [US1] `samples/stanford/README.md` (FR-002): StanForD and its three messages, the layout, what was masked and how (kinds, geography on open water, labels), what was kept, what was trimmed (`Extension` and the five definitions, R22) and that the samples are therefore not schema-valid StanForD documents, and that real documents never enter the repository
 
 **Checkpoint**: masked documents of two contracts committed.
 
@@ -133,31 +133,17 @@ pass (quickstart 7, 8).
 
 ---
 
-## Phase 5: User Story 4 - Smaller samples by trimming unused elements (Priority: P3)
+## Phase 5: User Story 4 - Trimming (merged into US1)
 
-**Goal**: trimming the developer's list (FR-022).
-
-**Prerequisite**: the developer's list of optional, unused, space-heavy elements, from real documents.
-
-### Test shells for User Story 4 ⚠️
-
-- [ ] T032 [P] [US4] In `MaskingTests.cs` (US4-1, US4-2): a fragment with a listed element: masked without it, still valid against the V4p1 schema, and deserializing to the same stems and logs
-
-### Review gate
-
-- [ ] T033 [US4] **Test review gate**: the developer reviews T032 and the trimming list before T034 (C6)
-
-### Implementation for User Story 4
-
-- [ ] T034 [US4] The listed elements as `remove` rules in `rules.json`, each noted "trimmed: optional in the schema, unused by the SDK"; the samples masked again (T019-T021); `samples/stanford/README.md` lists what was trimmed and says the samples are not complete StanForD documents (US4-3)
+Merged into US1 (clarified 2026-11-29): the trimming list is known, so T007, T008, T015 and T022 cover it.
 
 ---
 
-## Phase 6: Polish & Cross-Cutting Concerns
+## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T035 [P] `sdk/stanford/Forestry.StanForD/README.md` and the root `README.md` (FR-023): point to `samples/stanford/`, with a few lines of the JSON Lines the sample writes (from a masked sample)
-- [ ] T036 Validate `quickstart.md` end to end; tick `checklists/requirements.md`; spec status Implemented; #155's checklist synced; reminder: add `build-test (Forestry.Samples.StanForD)` to the main ruleset's required checks
-- [ ] T037 Pull request to `main` (the developer merges); then #161's `1.0.0` once nothing in Raindrop had to change
+- [ ] T032 [P] `sdk/stanford/Forestry.StanForD/README.md` and the root `README.md` (FR-023): point to `samples/stanford/`, with a few lines of the JSON Lines the sample writes (from a masked sample)
+- [ ] T033 Validate `quickstart.md` end to end; tick `checklists/requirements.md`; spec status Implemented; #155's checklist synced; reminder: add `build-test (Forestry.Samples.StanForD)` to the main ruleset's required checks
+- [ ] T034 Pull request to `main` (the developer merges); then #161's `1.0.0` once nothing in Raindrop had to change
 
 ---
 
@@ -167,8 +153,7 @@ pass (quickstart 7, 8).
 - **US1**: shells → gate → T015-T018 → T019 (the developer's run) → T020 → T021 (the developer's review)
   → T022. Nothing with masked documents is committed before T020 and T021.
 - **US2** and **US3**: after US1's samples are committed; independent of each other.
-- **US4**: when the developer's trimming list exists; it re-runs T019-T021.
-- **Polish**: after US3 (and US4 if done).
+- **Polish**: after US2 and US3.
 
 ## Parallel Opportunities
 
@@ -176,8 +161,8 @@ pass (quickstart 7, 8).
 
 ## Implementation Strategy
 
-US1 alone gives the repository its masked documents; US2 puts them to work in CI; US3 shows the SDK on
-them; US4 makes them smaller.
+US1 alone gives the repository its masked, trimmed documents; US2 puts them to work in CI; US3 shows the
+SDK on them.
 
 ## Notes
 
