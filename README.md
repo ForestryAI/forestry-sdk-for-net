@@ -193,7 +193,7 @@ In the order of the path from a StanForD document to big data files:
 
 | Package | Path | Purpose | Status |
 |---|---|---|---|
-| [Forestry.Xml](sdk/xml/Forestry.Xml/README.md) | `sdk/xml` | Forward-only UTF-8 XML reader over byte sequences, with no allocation per value. | 1.0.0-beta.1 on GitHub releases |
+| [Forestry.Xml](sdk/xml/Forestry.Xml/README.md) | `sdk/xml` | Forward-only UTF-8 XML reader over byte sequences, with no allocation per value. | 1.0.0-beta.2 on the preview feed |
 | [Forestry.Serialization](sdk/serialization/Forestry.Serialization/README.md) | `sdk/serialization` | Flattens large documents into telemetries through type definitions and policies, without loading them fully into memory. | In development |
 | [Forestry.Serialization.Xml](sdk/serialization/Forestry.Serialization.Xml/README.md) | `sdk/serialization` | XML format for Forestry.Serialization, built on Forestry.Xml. | In development |
 | [Forestry.StanForD](sdk/stanford/Forestry.StanForD/README.md) | `sdk/stanford` | [StanForD](https://www.skogforsk.se/) Harvesting documents as Stem and Log telemetries. | In development, spec 001 done |
@@ -206,8 +206,26 @@ Outside that path:
 
 | Package | Path | Purpose | Status |
 |---|---|---|---|
-| [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | Stable |
+| [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | Reworked (Raindrop spec 001); first release on nuget.org next (#161) |
 | [Forestry.PapiNet](sdk/papinet/README.md) | `sdk/papinet` | Helper types for [PapiNet](https://www.papinet.org) business agreement documents. | Early scaffolding |
+### Installing
+
+Packages are published by the pipeline only, to two feeds ([doc/dev/Pipelines.md](doc/dev/Pipelines.md#releasing-a-package)):
+
+- **nuget.org**, for the packages ready to be public (Forestry.Raindrop from its first release on):
+
+  ```bash
+  dotnet add package Forestry.Raindrop --prerelease
+  ```
+
+- **The preview feed**, this repository's [GitHub releases](https://github.com/ForestryAI/forestry-sdk-for-net/releases),
+  for every release of every package: download the `.nupkg` into a folder, then
+
+  ```bash
+  dotnet nuget add source <folder> -n forestry-preview
+  dotnet add package <Package> --prerelease
+  ```
+
 ## Building
 
 Every package is its own MSBuild SDK-style project with a matching `.slnx`. Shared build,

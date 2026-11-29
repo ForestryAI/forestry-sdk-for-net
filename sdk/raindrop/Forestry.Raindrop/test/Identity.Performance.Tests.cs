@@ -9,8 +9,10 @@ namespace Forestry.Raindrop.Tests
     /// </summary>
     /// <remarks>
     /// Each test carries the trait <c>Category=Performance</c> (a trait on this partial would apply to the whole
-    /// class). Allocations are asserted exactly; times against research R15's baseline, times 1.1 on the
-    /// developer's machine and times 2 in CI (<c>CI</c> set), whose machines differ.
+    /// class). Allocations are asserted exactly, everywhere. Times are asserted against research R15's baseline,
+    /// times 1.1, only in a Release build on the developer's machine (the baseline was measured in Release:
+    /// <c>dotnet test -c Release -s Performance.runsettings</c>); in Debug, and in CI (<c>CI</c> set, whose shared
+    /// runners are too noisy for timings, eng spec 001 FR-007), they are printed, not asserted.
     /// </remarks>
     /// <param name="output">Where the performance tests print their times</param>
     public sealed partial class IdentityTests(ITestOutputHelper output)
@@ -22,7 +24,20 @@ namespace Forestry.Raindrop.Tests
         /// </summary>
         private static readonly (double Create, double Write, double Read, double Equal, double Hash) Baseline = (999, 277, 164, 8.6, 25.5);
 
-        private static double Tolerance => Environment.GetEnvironmentVariable("CI") is { Length: > 0 } ? 2.0 : 1.1;
+        private const double Tolerance = 1.1;
+
+        private static bool InCI => Environment.GetEnvironmentVariable("CI") is { Length: > 0 };
+
+#if DEBUG
+        private const bool IsRelease = false;
+#else
+        private const bool IsRelease = true;
+#endif
+
+        /// <summary>
+        /// Whether times are asserted: a Release build, not in CI
+        /// </summary>
+        private static bool TimingsAsserted => IsRelease && !InCI;
 
         // T018 - C4 / FR-018 / SC-005: allocations
         [Fact]
@@ -70,6 +85,12 @@ namespace Forestry.Raindrop.Tests
 
             // Assert
             output.WriteLine($"NewIdentity {create:F1} ns, ToString {write:F1} ns, Parse {read:F1} ns, Equals {equals:F1} ns, GetHashCode {hash:F1} ns");
+
+            if (!TimingsAsserted)
+            {
+                return;   // printed for the record: Debug is slower than the Release baseline, and shared runners are noisy
+            }
+
             Assert.InRange(create, 0, Baseline.Create * Tolerance);
             Assert.InRange(write, 0, Baseline.Write * Tolerance);
             Assert.InRange(read, 0, Baseline.Read * Tolerance);

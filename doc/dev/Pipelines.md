@@ -3,7 +3,8 @@
 CI runs on GitHub Actions. Every step is a plain `dotnet` command you can run on your own machine,
 so any failure in CI can be reproduced locally (eng constitution C3). Which file owns which purpose
 is mapped in [eng/README.md](../../eng/README.md); the decisions behind this page are in
-[eng/specs/001-ci-cd](../../eng/specs/001-ci-cd/).
+[eng/specs/001-ci-cd](../../eng/specs/001-ci-cd/) and, for nuget.org,
+[eng/specs/002-nuget-org](../../eng/specs/002-nuget-org/).
 
 ## What runs when
 
@@ -11,8 +12,8 @@ is mapped in [eng/README.md](../../eng/README.md); the decisions behind this pag
 |---|---|
 | A pull request to `main` is opened or updated | `ci.yml`: build and test, the performance gate, and packing (nothing is published) |
 | A push to `main` (a merged pull request) | `ci.yml`, the same |
-| Started by hand (Actions → release → Run workflow) | `release.yml`: checks, packs and publishes one package |
-| A pull request changing `release.yml`, `build-test.yml` or `Directory.Build.Common.targets` | `release.yml` as a dry run of `Forestry.Xml` |
+| Started by hand (Actions → release → Run workflow) | `release.yml`: checks, packs and publishes one package to the preview feed and, when chosen, to nuget.org after the developer's approval |
+| A pull request changing `release.yml`, `build-test.yml`, `performance.yml`, `Directory.Build.Common.targets` or `eng/actions/` | `release.yml` as a dry run of `Forestry.Xml` |
 | Weekly | Dependabot opens grouped pull requests for NuGet packages and GitHub Actions; each is checked by `ci.yml` like any change |
 
 A newer push to a pull request cancels its older run. On `main` a running run finishes, but GitHub
@@ -28,7 +29,7 @@ replaced, so some show as cancelled and the latest commit is the one that runs.
 │   ├── build-test.yml         phase: restore, build, test, coverage, summary
 │   ├── performance.yml        phase: the performance gate
 │   ├── pack.yml               phase: pack, compare with the last release, keep the packages
-│   └── release.yml            by hand: one package to the preview feed
+│   └── release.yml            by hand: one package to the preview feed, and to nuget.org after approval
 └── dependabot.yml             weekly dependency updates
 
 eng/actions/
@@ -96,23 +97,60 @@ Notes:
 
 ## Releasing a package
 
-The preview feed is this repository's GitHub releases. To release:
+Packages are published to two feeds:
+
+- **The preview feed**: this repository's GitHub releases. Every release goes here.
+- **nuget.org**: only for the packages listed in `NUGET_ORG_PACKAGES` in `release.yml` (today
+  `Forestry.Raindrop`), and only after the developer approves the push (eng constitution C7). A package
+  joins the list in its own reviewed pull request, when it is ready to be public.
+
+To release:
 
 1. In the package's `CHANGELOG.md`, change the heading from `## 1.0.0-beta.1 (Unreleased)` to the date
    (`## 1.0.0-beta.1 (2026-11-10)`), and merge that to `main`. For the next one, raise `<Version>` in
    its `.csproj` and add a new heading.
-2. Actions → **release** → Run workflow: choose the package, leave **dry-run** on. It runs the checks
-   and packs, publishing nothing; its packages and notes are attached to the run.
-3. Run it again with **dry-run** off. It creates the tag `<Package>/v<Version>` and a prerelease GitHub
-   release with the `.nupkg`, the `.snupkg` and the changelog section as notes.
+2. Actions → **release** → Run workflow: choose the package and the **destination** (`preview`, or
+   `preview and nuget.org`), leave **dry-run** on. It runs the checks, the performance gate (when the
+   package has performance tests) and packs, publishing nothing; its packages and notes are attached
+   to the run.
+3. Run it again with **dry-run** off. It creates the tag `<Package>/v<Version>` and a GitHub release
+   with the `.nupkg`, the `.snupkg` and the changelog section as notes (a prerelease when the version
+   has a label such as `-rc.1`).
+4. With `preview and nuget.org` chosen, the `publish` job then waits in the `nuget` environment:
+   **Review deployments** → approve. It signs in to nuget.org through Trusted Publishing and pushes the
+   very `.nupkg` and `.snupkg` the run built. The version appears on
+   `https://www.nuget.org/packages/<Package>` within minutes, once nuget.org has validated and indexed it.
+   Rejecting the approval publishes nothing to nuget.org; the GitHub release stays as the preview.
 
 Locally, `dotnet pack <src project> -c Release -p:Release=true` applies the same changelog check.
 
-It refuses: any branch but `main`; a version without a dated heading (FSDK00002, FSDK00003); a version
-already released; a dependency without a release, so `Forestry.Xml` and `Forestry.Serialization` are
-released before `Forestry.Serialization.Xml`.
+It refuses:
 
-A release is never redone: a fix gets a new version.
+- any branch but `main`;
+- `preview and nuget.org` for a package not in `NUGET_ORG_PACKAGES`;
+- a version without a dated heading (FSDK00002, FSDK00003);
+- a version already released, so a version on the preview feed never goes to nuget.org later: to try a
+  version first, release `1.0.0-rc.1` to the preview feed, then `1.0.0-rc.2` with nuget.org;
+- a package's first nuget.org release without a prerelease label (C7);
+- a dependency without a release, so `Forestry.Xml` and `Forestry.Serialization` are released before
+  `Forestry.Serialization.Xml`; with nuget.org chosen, a dependency not on nuget.org.
+
+A release is never redone: a fix gets a new version. On nuget.org a version cannot be deleted, only
+unlisted by hand on nuget.org; a rerun of `publish` for a version already there is reported and
+skipped.
+
+Each release step and its local command:
+
+| Job | Step | Local command | Refuses when |
+|---|---|---|---|
+| resolve | The package, its folder and test project | – | Not `main`; nuget.org for a package not listed |
+| checks | `build-test.yml` for the package | `dotnet test <slnx>` | Any failure |
+| performance | `performance.yml`, when the package has `Performance.runsettings` | `dotnet test <test project> -s <test folder>/Performance.runsettings` | A gate fails |
+| pack | Version new; first nuget.org release a prerelease | `gh release view <Package>/v<Version>`; `curl -s https://api.nuget.org/v3-flatcontainer/<package id lower case>/index.json` | Released already; a first nuget.org release without a label |
+| pack | Pack against the last release | `dotnet pack <src project> -c Release -p:ContinuousIntegrationBuild=true -p:Release=true` | No dated heading; a breaking change |
+| pack | Dependencies released | `gh release view <Dependency>/v<Version>`; `curl -sfI https://api.nuget.org/v3-flatcontainer/<id>/<version>/<id>.<version>.nupkg` | A dependency missing |
+| release | Tag and GitHub release | `gh release create …` | – |
+| publish | Approval, sign-in, push | none: only the pipeline publishes (C0); the push is `dotnet nuget push <nupkg> --api-key <short-lived key> --source https://api.nuget.org/v3/index.json --skip-duplicate` | nuget.org refuses (its message shown) |
 
 ## Target frameworks and SDK
 
@@ -133,6 +171,14 @@ all of them, and CI only proves it for the packages in the matrix.
 
 - Settings → Advanced Security: Dependabot alerts and security updates, Secret Protection and push
   protection on.
-- Settings → Rules → Rulesets → `main`: the five `build-test` jobs required before merging; deleting
+- Settings → Rules → Rulesets → `main`: the `build-test` jobs required before merging; deleting
   `main` and force-pushing to it blocked. A required name must match a job exactly: renaming a job in
   `ci.yml` means updating this list.
+- Settings → Environments → `nuget`: the developer as required reviewer, deployment branches limited
+  to `main`, and the environment variable `NUGET_USER` holding the developer's nuget.org user name (not
+  a secret: it is public on nuget.org).
+- nuget.org → Trusted Publishing: a policy for GitHub Actions with owner `ForestryAI`, repository
+  `forestry-sdk-for-net`, workflow `release.yml`, environment `nuget`, packages `Forestry.*`. It is
+  why no nuget.org API key is stored anywhere (eng constitution S0): `NuGet/login` exchanges the run's
+  GitHub token for a key that lasts one push. Renaming `release.yml` or the environment means editing
+  the policy.
