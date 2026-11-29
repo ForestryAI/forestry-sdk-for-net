@@ -8,6 +8,7 @@
 
   <PropertyGroup>
     <AssemblyName>Forestry.Raindrop.Tests</AssemblyName>
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)Forestry.Raindrop.Tests.runsettings</RunSettingsFilePath>
   </PropertyGroup>
 
   <!-- Test package references -->
@@ -22,6 +23,9 @@
 
     <PackageReference Include="Microsoft.Extensions.Options" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
 
     <PackageReference Include="Microsoft.ServiceFabric" />
 

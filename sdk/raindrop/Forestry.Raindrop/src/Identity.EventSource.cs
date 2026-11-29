@@ -3,30 +3,25 @@ using System.Diagnostics.Tracing;
 namespace Forestry.Raindrop
 {
     /// <summary>
-    /// Diagnostics with creation rate overflow when creating a suffix
+    /// Diagnostics: a factory waiting because its creation rate was reached within one time unit
     /// </summary>
     public readonly partial struct Identity
     {
         /// <summary>
-        /// Creation rate overflow event name
+        /// The event source's name, written to when a factory waits for the next time unit
         /// </summary>
         public const string CreationRateOverflowEventName = "IdentityCreationRateOverflow";
 
         /// <summary>
-        /// Creation rate overflow event counter name
+        /// The event counter's name, counting the waits (for dashboards)
         /// </summary>
         public const string IncrementingCreationRateEventCount = "creation-rate-overflow";
 
         /// <summary>
-        /// Lifetime overflow event name
-        /// </summary>
-        public const string LifetimeOverflowEventName = "IdentityLifetimeOverflow";
-
-        /// <summary>
-        /// When the creation rate exceeds the current time window and overflows
+        /// When the creation rate is reached within one time unit and the factory waits for the next
         /// </summary>
         [EventSource(Name = CreationRateOverflowEventName)]
-        private sealed class CreationRateOverflowEventSource: EventSource
+        internal sealed class CreationRateOverflowEventSource : EventSource
         {
             public static readonly CreationRateOverflowEventSource Log = new();
 
@@ -41,32 +36,22 @@ namespace Forestry.Raindrop
                 };
             }
 
-            // Counter-only (for dashboards)
+            /// <summary>
+            /// Count a wait and write the node it happened on
+            /// </summary>
             [NonEvent]
-            public void NewOverflow() { 
-                _overflow.Increment(); 
-            } 
-            
-            // Event with nodeId payload (for diagnostics)
-            [Event(1, Level = EventLevel.Warning, Message = "Creation rate overflow on node {0}")] 
-            public void NewOverflowNode(byte nodeId) { 
-                WriteEvent(1, nodeId); 
-            }
-        }
-
-        /// <summary>
-        /// When the lifetime overflow
-        /// </summary>
-        [EventSource(Name = LifetimeOverflowEventName)]
-        private sealed class LifetimeOverflowEventSource : EventSource {
-            public static readonly LifetimeOverflowEventSource Log = new();
-
-            // Event with nodeId payload (for diagnostics)
-            [Event(1, Level = EventLevel.Warning, Message = "Lifetime overflow on node {0}")]
-            public void NewOverflowNode(long now, long max, byte nodeId)
+            public void Overflow(int nodeId)
             {
-                WriteEvent(1, now, max, nodeId);
+                _overflow.Increment();
+
+                if (IsEnabled())
+                {
+                    OverflowNode(nodeId);
+                }
             }
+
+            [Event(1, Level = EventLevel.Warning, Message = "Creation rate overflow on node {0}")]
+            private void OverflowNode(int nodeId) => WriteEvent(1, nodeId);
         }
     }
 }
