@@ -40,6 +40,7 @@ on:
     paths:
       - .github/workflows/release.yml
       - .github/workflows/build-test.yml
+      - .github/workflows/performance.yml
       - eng/Directory.Build.Common.targets
       - eng/actions/**
 
@@ -54,7 +55,12 @@ jobs:
       package: ${{ steps.resolve.outputs.package }}
       slnx: ${{ steps.resolve.outputs.slnx }}
       project: ${{ steps.resolve.outputs.project }}
+      test-project: ${{ steps.resolve.outputs.test-project }}
+      test-folder: ${{ steps.resolve.outputs.test-folder }}
+      performance: ${{ steps.resolve.outputs.performance }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       # Only the packages listed in NUGET_ORG_PACKAGES may go to nuget.org (spec 002 R10a): a package is added to
       # the list, in its own reviewed pull request, when it is ready to be public; the others stay on the preview feed
       - name: Resolve the package, refuse any branch but main, and nuget.org for a package not ready for it
@@ -84,6 +90,9 @@ jobs:
             echo "package=$PACKAGE"
             echo "slnx=$folder/$PACKAGE.slnx"
             echo "project=$folder/src/$PACKAGE.csproj"
+            echo "test-project=$folder/test/$PACKAGE.Tests.csproj"
+            echo "test-folder=$folder/test"
+            if [ -f "$folder/test/Performance.runsettings" ]; then echo "performance=true"; else echo "performance=false"; fi
           } >> "$GITHUB_OUTPUT"
 
   # The very same checks as CI: the phase itself, not a copy of its steps (P10)
@@ -94,6 +103,17 @@ jobs:
     with:
       package: ${{ needs.resolve.outputs.package }}
       slnx: ${{ needs.resolve.outputs.slnx }}
+
+  # The very same performance gate as CI (eng constitution C2, spec 002 R15): allocations and memory, never timings
+  performance:
+    name: performance
+    needs: resolve
+    if: needs.resolve.outputs.performance == 'true'
+    uses: ./.github/workflows/performance.yml
+    with:
+      package: ${{ needs.resolve.outputs.package }}
+      test-project: ${{ needs.resolve.outputs.test-project }}
+      test-folder: ${{ needs.resolve.outputs.test-folder }}
 
   pack:
     name: pack
@@ -160,11 +180,13 @@ jobs:
           BASELINE_ARGUMENT: ${{ steps.baseline.outputs.argument }}
         run: dotnet pack "$PROJECT" -c Release -p:ContinuousIntegrationBuild=true $RELEASE_ARGUMENT $BASELINE_ARGUMENT
 
+      # With nuget.org chosen, a dependency must be on nuget.org too, or the package cannot be restored (spec 002 R14)
       - name: Refuse a dependency without a release
         if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          DESTINATION: ${{ inputs.destination }}
         run: |
           nupkg="artifacts/packages/Release/$PACKAGE/$PACKAGE.$VERSION.nupkg"
           status=0
@@ -172,6 +194,12 @@ jobs:
             [ -z "$id" ] && continue
             if ! gh release view "$id/v$version" > /dev/null 2>&1; then
               echo "::error::$PACKAGE depends on $id $version, which has no release"
+              status=1
+            fi
+            lower=$(echo "$id" | tr '[:upper:]' '[:lower:]')
+            if [ "$DESTINATION" = "preview and nuget.org" ] \
+              && ! curl -sfI "https://api.nuget.org/v3-flatcontainer/$lower/$version/$lower.$version.nupkg" > /dev/null; then
+              echo "::error::$PACKAGE depends on $id $version, which is not on nuget.org"
               status=1
             fi
           done < <(unzip -p "$nupkg" '*.nuspec' | grep -oE '<dependency id="Forestry\.[^"]+" version="[^"]+"' | sed -E 's/<dependency id="([^"]+)" version="([^"]+)"/\1 \2/' | sort -u)
@@ -188,8 +216,11 @@ jobs:
 
   release:
     name: release
-    needs: [resolve, pack]
-    if: github.event_name == 'workflow_dispatch' && inputs.dry-run == false && github.ref == 'refs/heads/main'
+    needs: [resolve, pack, performance]
+    if: >-
+      !cancelled() && needs.pack.result == 'success'
+      && (needs.performance.result == 'success' || needs.performance.result == 'skipped')
+      && github.event_name == 'workflow_dispatch' && inputs.dry-run == false && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -234,7 +265,10 @@ jobs:
   publish:
     name: publish
     needs: [resolve, pack, release]
-    if: github.event_name == 'workflow_dispatch' && inputs.dry-run == false && inputs.destination == 'preview and nuget.org' && github.ref == 'refs/heads/main'
+    if: >-
+      !cancelled() && needs.release.result == 'success'
+      && github.event_name == 'workflow_dispatch' && inputs.dry-run == false
+      && inputs.destination == 'preview and nuget.org' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: nuget
     permissions:
