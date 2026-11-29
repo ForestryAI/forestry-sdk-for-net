@@ -114,10 +114,10 @@ back equal (quickstart 6).
 
 ### Test shells for User Story 2 ⚠️
 
-- [ ] T032 [P] [US2] Digits in `test/Identity.Alphabets.Tests.cs` (US2-1, US2-3, SC-003, quickstart 6): `Alphabet Digits`, `Prefix ""`, `Separator null`, `Length 8`, `Epoch` = the clock's now minus one hour, `Lifetime` 12 hours, `CreationRate 1000`: 1,000 identities within one second (real clock) are 8 characters `0`-`9`, all distinct, sorted by creation; the same options with `Lifetime` 17 years → refused, the message naming the shortest length that holds it
-- [ ] T033 [P] [US2] Digits text in `test/Identity.Text.Tests.cs` (US2-2, US2-4): round trip without prefix and separator; with a prefix `CTR` and no separator; `"1234567A"` → `FormatException` naming `A` at position 8; a value of 8 digits above `2^bits` → `FormatException`
-- [ ] T034 [P] [US2] Digits bits in `test/Identity.Alphabets.Tests.cs` (FR-012, R2): `SuffixBits` for 1, 8, 38 digits are 3, 26, 126; 39 digits refused as longer than 128 bits
-- [ ] T035 [P] [US2] Digits uniqueness in `test/Identity.Factory.Tests.cs` (SC-001 for digits): T014's run with `Alphabet Digits` and a length that holds it (24)
+- [x] T032 [P] [US2] Digits in `test/Identity.Alphabets.Tests.cs` (US2-1, US2-3, SC-003, quickstart 6): `Alphabet Digits`, `Prefix ""`, `Separator null`, `Length 8`, `Epoch` = the clock's now minus one hour, `Lifetime` 12 hours, `CreationRate 1000`: 1,000 identities within one second (real clock) are 8 characters `0`-`9`, all distinct, sorted by creation; the same options with `Lifetime` 17 years → refused, the message naming the shortest length that holds it (2026-11-29: `ContractNumbers(now)` helper; the refusal names 39 bits and the shortest, 12 digits; it already passes, since US1 computes every alphabet's layout)
+- [x] T033 [P] [US2] Digits text in `test/Identity.Text.Tests.cs` (US2-2, US2-4): round trip without prefix and separator; with a prefix `CTR` and no separator; `"1234567A"` → `FormatException` naming `A` at position 8; a value of 8 digits above `2^bits` → `FormatException` (2026-11-29: also `67108863` (2^26 - 1) read and `67108864` refused)
+- [x] T034 [P] [US2] Digits bits in `test/Identity.Alphabets.Tests.cs` (FR-012, R2): `SuffixBits` for 1, 8, 38 digits are 3, 26, 126; 39 digits refused as longer than 128 bits (2026-11-29: also 12 digits = 39 bits; through the internal `IdentityCodec`; passes already)
+- [x] T035 [P] [US2] Digits uniqueness in `test/Identity.Factory.Tests.cs` (SC-001 for digits): T014's run with `Alphabet Digits` and a length that holds it (24) (2026-11-29: done; 6 shells fail until T037 writes and reads digits, 4 pass already)
 
 ### Review gate
 

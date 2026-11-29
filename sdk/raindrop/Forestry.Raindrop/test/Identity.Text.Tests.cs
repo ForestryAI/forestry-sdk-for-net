@@ -122,5 +122,57 @@ namespace Forestry.Raindrop.Tests
             Assert.False(read);
             Assert.Equal(default, identity);
         }
+
+        // T033 - US2-2: digit identities round trip, without prefix and separator, and with a prefix and no separator
+        [Theory]
+        [InlineData("", 8)]
+        [InlineData("CTR", 11)]
+        public void Text_ForDigitIdentities_ItShould_ReadBackEqual(string prefix, int length)
+        {
+            // Arrange
+            IdentityOptions options = ContractNumbers(IdentityFixtures.Now);
+            options.Prefix = prefix;
+            options.Length = length;
+            Identity identity = new IdentityFactory(options, 0, IdentityFixtures.Clock()).NewIdentity();
+
+            // Act
+            string text = identity.ToString();
+            Identity read = Identity.Parse(text, options);
+
+            // Assert
+            Assert.Matches($"^{prefix}[0-9]{{8}}$", text);
+            Assert.Equal(identity, read);
+        }
+
+        // T033 - US2-4 / FR-016: a character that is not a digit fails, naming it and its position
+        [Fact]
+        public void Text_ForALetterInADigitIdentity_ItShould_FailNamingIt()
+        {
+            // Arrange
+            IdentityOptions options = ContractNumbers(IdentityFixtures.Now);
+
+            // Act
+            FormatException exception = Assert.Throws<FormatException>(() => Identity.Parse("1234567A", options));
+
+            // Assert
+            Assert.Contains("'A' at position 8", exception.Message);
+            Assert.Contains("digit", exception.Message);
+        }
+
+        // T033 - R3: 8 digits above 2^26 were not made with these options
+        [Fact]
+        public void Text_ForDigitsAboveTheSuffixsBits_ItShould_Fail()
+        {
+            // Arrange
+            IdentityOptions options = ContractNumbers(IdentityFixtures.Now);
+
+            // Act
+            FormatException exception = Assert.Throws<FormatException>(() => Identity.Parse("99999999", options));
+
+            // Assert
+            Assert.Contains("26 bits", exception.Message);
+            Assert.True(Identity.TryParse("67108863", options, out _), "2^26 - 1 is the largest");
+            Assert.False(Identity.TryParse("67108864", options, out _));
+        }
     }
 }

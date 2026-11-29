@@ -115,6 +115,11 @@ namespace Forestry.Raindrop.Tests
         public void Factory_ForAMillionIdentitiesOn4NodesAnd8Threads_ItShould_BeUniqueAndOrderedPerNode() =>
             AssertUniqueAndOrdered(IdentityAlphabet.Crockford, 12);
 
+        // T035 - SC-001 for digits: 24 digits (79 bits) hold 17 years, 1,000 per second and 4 nodes
+        [Fact]
+        public void Factory_ForAMillionDigitIdentitiesOn4NodesAnd8Threads_ItShould_BeUniqueAndOrderedPerNode() =>
+            AssertUniqueAndOrdered(IdentityAlphabet.Digits, 24);
+
         /// <summary>
         /// SC-001 for one alphabet: 4 factories (nodes 0-3), 2 threads each, 1,000,000 identities in all, one
         /// clock moving 1 ms per read; no duplicate, and each thread's identities sorted by value and by text
