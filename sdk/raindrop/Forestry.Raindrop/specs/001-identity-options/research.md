@@ -188,6 +188,8 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
     R12).
   - `Identity.Performance.cs`: allocations and time per identity (FR-022, C4), trait
     `Category=Performance`.
+  - `Identity.Readme.cs`: the README's examples, so the README cannot drift from the code (US4,
+    SC-006; added with the tasks).
   - `Fixtures/ManualTimeProvider.cs`: a `TimeProvider` the tests move by hand.
   `Forestry.Raindrop.Tests.runsettings` leaves performance tests out; `Performance.runsettings` runs
   only them (as the other silos).

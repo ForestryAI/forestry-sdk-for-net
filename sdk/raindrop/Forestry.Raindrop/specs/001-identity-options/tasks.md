@@ -1,0 +1,239 @@
+---
+
+description: "Task list for identity options, alphabets, README and tests (Raindrop spec 001)"
+---
+
+# Tasks: Identity options, alphabets, README and tests
+
+**Input**: Design documents from `specs/001-identity-options/` (plan.md, spec.md, research.md R1-R16,
+data-model.md, contracts/public-api.md, quickstart.md) and `.specify/memory/constitution.md` 1.0.1.
+
+**Prerequisites**: research items R1-R16 confirmed by the developer (C6), and today's performance
+recorded (R15) before any source changes.
+
+**Board**: feature #159; the release afterwards is #161 (depends on #160).
+
+**Tests**: Required (constitution C5). In every story phase: test shells first, one per acceptance
+scenario, quickstart row or edge case; then a **test review gate** (the developer reviews the shells
+before any code); then implementation. A story's shells may not compile until its implementation
+declares the surface they call (accepted in the other silos).
+
+- **Where tests live** (R14, developer): one `public partial class IdentityTests` in
+  `test/`, split by area into `Identity.Options.cs`, `Identity.Factory.cs`, `Identity.Alphabets.cs`,
+  `Identity.Text.cs`, `Identity.Values.cs`, `Identity.Services.cs` and `Identity.Performance.cs`;
+  shared helpers in `test/Fixtures/`. Each file adds tests for the story at hand; the file a task
+  names is where its tests go.
+- **Every test** uses `// Arrange`, `// Act`, `// Assert` comments (A3).
+- **Time in tests**: `Fixtures/ManualTimeProvider.cs`; no test waits on the real clock except the
+  #155 case's "within one second" (SC-003).
+- **Performance gate at the end of every story**: `dotnet test test/Forestry.Raindrop.Tests.csproj -s
+  test/Performance.runsettings`.
+- **Every commit builds** except between a story's shells and its implementation.
+
+**Organization**: Phases by user story in priority order: US1, US2 (P1), then US3, US4 (P2). US2 and US3
+each need US1 (options, factory, the Crockford codec); US4 needs US1-US3 (it documents them).
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
+- **[Story]**: The user story the task belongs to (US1-US4)
+- Paths are relative to `sdk/raindrop/Forestry.Raindrop/` unless they start at the repository root
+  (`.github/`, `eng/`)
+
+## Not in this slice
+
+- Crockford's check symbol; identities longer than 128 bits; storing or registering identities.
+- Publishing to nuget.org (#160) and Raindrop's release (#161).
+
+---
+
+## Phase 0: Confirmation and setup
+
+- [ ] T001 Developer confirms R1-R16 and the data model's defaults (length 12, separator `-`, 17 years, 32 per second, 1 node, epoch 2026-01-01 UTC) (C6); any change goes into research.md, data-model.md and the contract first
+- [ ] T002 Baseline performance (R15) against today's API, before any source change: a temporary `test/Baseline.Performance.cs` (trait `Category=Performance`) measuring, for `Profile.Create("FOR", 8, 17 years, 32, 64)`, time and allocated bytes per `Identity.NewIdentity`, `ToString`, `new Identity(string)`, `Equals` and `GetHashCode` (10,000 warm-up, 1,000,000 measured, `GC.GetAllocatedBytesForCurrentThread`); record the numbers in research.md R15 with the date and machine; delete the file in T020
+- [ ] T003 [P] Run settings: `test/Forestry.Raindrop.Tests.runsettings` (`Category!=Performance`) and `test/Performance.runsettings` (`Category=Performance`), copied from `../../serialization/Forestry.Serialization/test/`, and `<RunSettingsFilePath>$(MSBuildThisFileDirectory)Forestry.Raindrop.Tests.runsettings</RunSettingsFilePath>` in `test/Forestry.Raindrop.Tests.csproj`
+- [ ] T004 [P] Configuration test packages (R13): `Microsoft.Extensions.Configuration.Binder` and `Microsoft.Extensions.Configuration` (in-memory source) at the `10.0.14` line in `eng/packaging/Directory.Packages.props`; `PackageReference`s in `test/Forestry.Raindrop.Tests.csproj`
+- [ ] T005 [P] Raindrop in CI's performance matrix in `.github/workflows/ci.yml` (`package: Forestry.Raindrop`, its test folder and project), as the other entries
+- [ ] T006 [P] Move `test/FakeOptionsFactory.cs` and `test/ServiceFabric.Node.cs` into `test/Fixtures/` (namespaces unchanged)
+- [ ] T007 [P] `test/Fixtures/ManualTimeProvider.cs`: a `TimeProvider` with `GetUtcNow()` returning a settable `DateTimeOffset`, `Advance(TimeSpan)`, `SetUtcNow(DateTimeOffset)` and an optional `AutoAdvance` (a `TimeSpan` added on every read, so long runs move time without a driver), thread-safe (`Interlocked` on ticks)
+
+---
+
+## Phase 1: User Story 1 - Choose options and generate identities (Priority: P1) 🎯 MVP
+
+**Goal**: `IdentityOptions` locked by the first `IdentityFactory`; Crockford identities written most
+significant first; time from the epoch; refusals explaining the arithmetic (R1, R3-R12).
+
+**Independent Test**: Crockford options and a factory per node generate unique, time-ordered identities
+of the right length that read back equal; options that do not fit are refused (quickstart 1-5, 8-11).
+
+### Test shells for User Story 1 ⚠️
+
+- [ ] T008 [P] [US1] Defaults and settings in `test/Identity.Options.cs`: `new IdentityOptions()` has `Prefix ""`, `Separator '-'`, `Alphabet Crockford`, `Length 12`, `Lifetime 6209 days`, `CreationRate 32`, `Nodes 1`, `Epoch 2026-01-01T00:00:00Z`, `IsReadOnly false` (data model)
+- [ ] T009 [P] [US1] Locking in `test/Identity.Options.cs` (US1-3, FR-002): after `new IdentityFactory(options)`, `IsReadOnly` is true and every setter throws `InvalidOperationException` saying the options are locked; a second factory from the same options works
+- [ ] T010 [P] [US1] Refused options in `test/Identity.Options.cs` (US1-2, FR-003, FR-003a, SC-004, quickstart 2): `Prefix "FOR"`, `Separator '-'`, `Length 8`, 17 years, 32 per second, 64 nodes → `InvalidOperationException` whose message contains, in order, "prefix 'FOR' is 3 characters plus the separator '-'", "4 of the identity's 8 characters", "20 bits", "40", "8 characters (an identity of 12)"; and a theory over: prefix of 6 characters, prefix with `_`, `Length` filled by prefix and separator (no suffix left), `Lifetime` zero, `CreationRate` 0, `Nodes` 0, a separator that is a Crockford character (`'A'`), a suffix longer than 25 Crockford characters; each message names the setting
+- [ ] T011 [P] [US1] Epoch in `test/Identity.Options.cs` and `test/Identity.Factory.cs` (clarification 1, FR-003, FR-008, US1-7, quickstart 5): a clock past `Epoch + Lifetime` when the factory is created → refused, the message naming the epoch, the lifetime's end and "set a later epoch"; a clock before the epoch → refused; a factory whose clock passes the lifetime's end later refuses `NewIdentity` the same way, never wrapping
+- [ ] T012 [P] [US1] Factory and nodes in `test/Identity.Factory.cs` (US1-1, US1-6, FR-006, quickstart 1): `FOR`, `-`, 12, 17 years, 32, 64 nodes, node 5 → text `FOR-` + 8 Crockford characters; `identity.GetNode(options)` is 5; node -1 and 64 → `ArgumentOutOfRangeException` naming the id and the range
+- [ ] T013 [P] [US1] Creation rate and clock in `test/Identity.Factory.cs` (US1-4, US1-5, FR-009, S0, quickstart 4): with a `ManualTimeProvider` and rate 4: the 5th identity in one second waits until the clock moves (a task completing only after `Advance`), and the creation-rate overflow event is written; clock moved back 10 seconds → the next identities are not repeats and sort after the earlier ones
+- [ ] T014 [P] [US1] Uniqueness and order in `test/Identity.Factory.cs` (C0, C1, FR-010, SC-001 for Crockford, quickstart 9): options `Prefix ""`, `Length 12`, 17 years, `CreationRate 1000`, `Nodes 4`; 4 factories (nodes 0-3), 8 threads (2 per factory), 1,000,000 identities, one `ManualTimeProvider` with `AutoAdvance` of 1 ms: no duplicate (a `HashSet<Identity>`); per node, the identities in creation order are sorted both by `CompareTo` and by `string.CompareOrdinal` of their text
+- [ ] T015 [P] [US1] Text in `test/Identity.Text.cs` (FR-014-FR-017, clarification 2, quickstart 8): round trip of Crockford identities with prefix and separator, with prefix and no separator, with neither; surrounding whitespace ignored; lower case read; `i`, `I`, `l`, `L` read as `1` and `o`, `O` as `0` (equal to the identity written with `1` and `0`); `U` and `u` → `FormatException` naming the character and its position; a wrong length → `FormatException` naming the expected length; a wrong prefix → `FormatException`; `TryParse` returns false for each without throwing
+- [ ] T016 [P] [US1] Values in `test/Identity.Values.cs` (FR-018, FR-019, R11): equal identities are `==` and have equal hashes; identities differing in prefix, suffix or alphabet are not equal; `CompareTo` and `<`, `>` order by prefix then suffix; `default(Identity)` compares and hashes without throwing; equality does not depend on the separator
+- [ ] T017 [P] [US1] Services in `test/Identity.Services.cs` (FR-005, R12, R13, quickstart 10): `IdentityOptions` bound from in-memory configuration (`Prefix`, `Alphabet` as `"Digits"`, `Length`, `Lifetime` as `"1.00:00:00"`, `CreationRate`, `Nodes`, `Separator`, `Epoch`); two named options (`"Contracts"`, `"Stems"`) through `IOptionsMonitor<IdentityOptions>` giving two factories; the node id resolved through `FakeOptionsFactory` and `IOptionsMonitor<NodeId>` as today's Service Fabric example
+- [ ] T018 [P] [US1] Performance in `test/Identity.Performance.cs` (C4, FR-022, SC-005, quickstart 11), trait `Category=Performance`: for the T002 options rebuilt as `IdentityOptions` (`FOR`, `-`, 12, 17 years, 32, 64), time and allocated bytes per `NewIdentity`, `ToString`, `Parse`, `Equals`, `GetHashCode`, `CompareTo`; `NewIdentity` allocates 0 bytes, `ToString` only its string, the others 0; each no slower than R15's baseline (with a 10% tolerance for noise)
+- [ ] T019 [US1] Delete `test/IdentityTests.cs` (its scenarios are covered by T008-T018 or removed with `Profile`)
+
+### Review gate
+
+- [ ] T020 [US1] **Test review gate**: the developer reviews T008-T019 and closes the review before T021 (C5); then delete `test/Baseline.Performance.cs` (T002)
+
+### Implementation for User Story 1
+
+- [ ] T021 [P] [US1] `IdentityAlphabet` in `src/IdentityAlphabet.cs` (R1, R2): `Crockford = 0`, `Full`, `Digits`, `Letters`, each with an XML doc stating its characters and when to choose it
+- [ ] T022 [P] [US1] Internal codecs in `src/IdentityAlphabets.cs` (R2, R3): per alphabet its characters in ASCII order, base, `SuffixBits(int characters)` = `floor(log2(base^characters))` (exact, from a precomputed table, `<= 128`) and longest suffix; `Write(UInt128 value, Span<char> destination)` most significant first, padded with the first character; `TryRead(ReadOnlySpan<char>, out UInt128 value, out int invalidPosition)` upper-casing, a value at or above `2^bits` refused; Crockford with 5-bit shifts and the forgiving read (I, L → 1; O → 0; U refused); the other alphabets only declared (US2, US3 implement them)
+- [ ] T023 [US1] `IdentityOptions` in `src/IdentityOptions.cs` (R1, R7, R10, data model): the eight settings with the data model's defaults; setters throw `InvalidOperationException` when `IsReadOnly`; `internal IdentityLayout Lock(TimeProvider clock)` validating every rule (data model) and collecting every problem in one message; XML docs on each setting with its default and rule
+- [ ] T024 [US1] `IdentityLayout` in `src/IdentityLayout.cs` (R8): prefix, separator (counted only with a prefix) and suffix characters; suffix bits; unit (seconds, else milliseconds); time, node, counter and filler bits; rate per unit; the refusal when time + node + counter exceed the suffix bits in both units, with the shortest suffix that would hold them
+- [ ] T025 [US1] `Messages` in `src/Messages.cs` (R9): every refusal and format message as a format string, the size message in FR-003a's order; the old `Messages.Identity` constants replaced
+- [ ] T026 [US1] `IdentityFactory` in `src/IdentityFactory.cs` (R4-R6, R12): constructor (options locked, node id checked, `TimeProvider.System` by default, the epoch and lifetime checked against the clock); `NewIdentity()` with the state `long` (unit since the epoch, counter) by compare-and-swap, `max(now, last)`, `SpinWait` and the creation-rate event when the counter is full, refusal past the lifetime, packing `time | node | counter | filler` (filler from `RandomNumberGenerator.Fill` on a `stackalloc` span)
+- [ ] T027 [US1] `Identity` in `src/Identity.cs` (R11): fields (packed prefix `uint`, suffix `UInt128`, prefix and suffix lengths, alphabet, separator); `Equals`, `GetHashCode` (`HashCode.Combine` over prefix, suffix halves, lengths, alphabet), `CompareTo` and the six operators; the old constructor, `Alphabet`, `MaxPrefixLength`, `MaxSuffixLength` removed
+- [ ] T028 [US1] Text in `src/Identity.Text.cs` (R3, R10, R11): `ToString()` with `string.Create` (prefix, separator only with a prefix, suffix); `Parse` and `TryParse` with the options (trim, prefix and separator from the options, suffix through the codec, errors with the character and position); `GetNode(IdentityOptions)`; `ToString(string)` removed
+- [ ] T029 [US1] `src/Identity.EventSource.cs`: keep the creation-rate overflow event; remove the lifetime overflow event
+- [ ] T030 [US1] Delete `src/Profile.cs`, `src/Identity.Suffix.cs` and `src/Identity.Clock.cs`; `InternalsVisibleTo("Forestry.Raindrop.Tests")` moves to `src/Identity.cs` if still needed
+- [ ] T031 [US1] Run `dotnet test Forestry.Raindrop.slnx`: T008-T017 pass, 0 build warnings (XML docs on every public member, D0); then the performance gate (T018 against R15)
+
+**Checkpoint**: Crockford identities from options and factories, locked, time-ordered, explained when refused.
+
+---
+
+## Phase 2: User Story 2 - Digit-only identities (Priority: P1)
+
+**Goal**: The `Digits` alphabet: 8-digit identities without prefix or separator for #155 (R2, R3).
+
+**Independent Test**: digits, no prefix, no separator, length 8: exactly 8 digits, unique, ordered, read
+back equal (quickstart 6).
+
+### Test shells for User Story 2 ⚠️
+
+- [ ] T032 [P] [US2] Digits in `test/Identity.Alphabets.cs` (US2-1, US2-3, SC-003, quickstart 6): `Alphabet Digits`, `Prefix ""`, `Separator null`, `Length 8`, `Epoch` = the clock's now minus one hour, `Lifetime` 12 hours, `CreationRate 1000`: 1,000 identities within one second (real clock) are 8 characters `0`-`9`, all distinct, sorted by creation; the same options with `Lifetime` 17 years → refused, the message naming the shortest length that holds it
+- [ ] T033 [P] [US2] Digits text in `test/Identity.Text.cs` (US2-2, US2-4): round trip without prefix and separator; with a prefix `CTR` and no separator; `"1234567A"` → `FormatException` naming `A` at position 8; a value of 8 digits above `2^bits` → `FormatException`
+- [ ] T034 [P] [US2] Digits bits in `test/Identity.Alphabets.cs` (FR-012, R2): `SuffixBits` for 1, 8, 38 digits are 3, 26, 126; 39 digits refused as longer than 128 bits
+- [ ] T035 [P] [US2] Digits uniqueness in `test/Identity.Factory.cs` (SC-001 for digits): T014's run with `Alphabet Digits` and a length that holds it (24)
+
+### Review gate
+
+- [ ] T036 [US2] **Test review gate**: the developer reviews T032-T035 before T037 (C5)
+
+### Implementation for User Story 2
+
+- [ ] T037 [US2] `Digits` codec in `src/IdentityAlphabets.cs` (R3): write by dividing a `UInt128` by 10 from the last character back, read by multiplying and adding, checked against `2^bits`
+- [ ] T038 [US2] Run `dotnet test Forestry.Raindrop.slnx`: T032-T035 and every US1 test pass; then the performance gate
+
+**Checkpoint**: #155's masked contract numbers can be generated.
+
+---
+
+## Phase 3: User Story 3 - The full alphabet and letters only (Priority: P2)
+
+**Goal**: The `Full` (`0-9`, `A-Z`) and `Letters` (`A-Z`) alphabets (R2, R3; clarification 3).
+
+**Independent Test**: as US1 with each alphabet: characters, uniqueness, order, round trip (quickstart 7).
+
+### Test shells for User Story 3 ⚠️
+
+- [ ] T039 [P] [US3] Full and letters in `test/Identity.Alphabets.cs` (US3-1, US3-2, quickstart 7): identities use only their alphabet's characters (full may contain I, L, O, U; letters no digit); 17 years, 32 per second and 64 nodes fit in 8 full-alphabet characters as in Crockford, and a combination that needs 9 Crockford characters fits in 8 full ones; `SuffixBits` for full 24 = 124 and letters 27 = 126; 25 full and 28 letters refused
+- [ ] T040 [P] [US3] Text across alphabets in `test/Identity.Text.cs` (US3-3, FR-016): full and letters round trips; text in one alphabet read with another's options fails with a format error unless every character belongs to both and the value fits; full-alphabet `I`, `L`, `O` are their own letters (no forgiving read)
+- [ ] T041 [P] [US3] Uniqueness in `test/Identity.Factory.cs` (SC-001 for full and letters): T014's run with each alphabet
+
+### Review gate
+
+- [ ] T042 [US3] **Test review gate**: the developer reviews T039-T041 before T043 (C5)
+
+### Implementation for User Story 3
+
+- [ ] T043 [US3] `Full` and `Letters` codecs in `src/IdentityAlphabets.cs` (R3): division by 36 and 26, characters in ASCII order (`0-9A-Z`, `A-Z`)
+- [ ] T044 [US3] Run `dotnet test Forestry.Raindrop.slnx`: T039-T041 and every earlier test pass; then the performance gate
+
+**Checkpoint**: four alphabets, each unique, ordered and readable.
+
+---
+
+## Phase 4: User Story 4 - Learn to choose an identity from the README (Priority: P2)
+
+**Goal**: A README a developer can follow alone (FR-020, D0, R16).
+
+**Independent Test**: every README example compiles and gives what it shows (SC-006, quickstart's
+documentation check).
+
+### Test shells for User Story 4 ⚠️
+
+- [ ] T045 [P] [US4] README examples in `test/Identity.Readme.cs` (US4-1, SC-006): each code example the README will show (Crockford with `FOR`; #155's masked contract numbers; configuration binding) as a test asserting the shape the README shows (e.g. `^\d{8}$`, `^FOR-[0-9A-HJKMNP-TV-Z]{8}$`); added beside R14's files because its examples are the README's, not an area's
+
+### Review gate
+
+- [ ] T046 [US4] **Test review gate**: the developer reviews T045 and the README outline (sections of T047) before T047 (C5)
+
+### Implementation for User Story 4
+
+- [ ] T047 [US4] `README.md` rewritten (FR-020, R16): what an identity is made of (prefix, separator, suffix; time, node, counter, filler); choosing options, each setting with its default; how the prefix and separator take their characters first, with the refusal message as an example; the alphabets table (characters, bits per character, longest suffix, when to choose); why Crockford (fewer bits to save space, the reason Raindrop was built with it; no characters to mistake; I, L, O forgiven, U refused) with a link to crockford.com/base32.html; the epoch and lifetime, and why short identities need a recent epoch; node ids (Service Fabric example, Kubernetes: a StatefulSet's pod ordinal) and why two factories must not share a node id; the prefix's history (Biometria); #155's masked contract numbers; the T045 examples verbatim
+- [ ] T048 [P] [US4] `ARCHITECTURE.md` (R16): the layout, writing most significant first, time from the epoch, waiting and the clock going backwards, locking; it summarizes research R2-R8 and points to it as the truth
+- [ ] T049 [US4] Run `dotnet test Forestry.Raindrop.slnx`: T045 passes with the README's examples
+
+**Checkpoint**: Raindrop explains itself.
+
+---
+
+## Phase 5: Polish & Cross-Cutting Concerns
+
+- [ ] T050 [P] `CHANGELOG.md`: a `1.0.0-beta.3 (Unreleased)` entry with Breaking Changes (`Profile`, static `NewIdentity`, `Identity(string)`, `ToString(string)`, written most significant first, the layout's order) and Features Added (options, factory, alphabets, epoch, `TimeProvider`, refusals explained); the version itself is set by #161
+- [ ] T051 [P] Package description and tags in `src/Forestry.Raindrop.csproj` (identity, snowflake, unique id, distributed, crockford) for #161's package page
+- [ ] T052 Validate `quickstart.md` end to end (every scenario covered by a passing test); tick `checklists/requirements.md`; spec status Implemented in `spec.md`; sync #159's Requirements with this file
+- [ ] T053 Pull request to `main` (the developer merges); then #161 can start once #160 is done
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Phase 0**: T001 before any shell; T002 before any source change (it measures today's code).
+- **US1 (Phase 1)**: first; every other story needs its options, factory and Crockford codec.
+- **US2 (Phase 2)** and **US3 (Phase 3)**: each needs only US1; independent of each other (separate
+  codecs, separate tests).
+- **US4 (Phase 4)**: after US1-US3 (it documents them).
+- **Polish**: after US4.
+
+### Within Each Story
+
+Shells → review gate → implementation → test run → performance gate. In US1: T021-T022 (alphabet,
+codec) and T024-T025 (layout, messages) before T023 (options use the layout) and T026-T028 (factory and
+text use all of them).
+
+### Parallel Opportunities
+
+- Phase 0: T003-T007 in parallel after T002.
+- US1 shells T008-T018 are all [P] (different files, or independent tests in one file).
+- After US1, US2 and US3 in parallel.
+- In US4, T048 beside T047.
+
+## Parallel Example: after User Story 1
+
+```text
+US2: T032-T035 shells (digits) in Identity.Alphabets.cs, Identity.Text.cs, Identity.Factory.cs
+US3: T039-T041 shells (full, letters) in the same files, separate tests
+```
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+US1 alone replaces `Profile` with options and factories, fixes the wrap and the text order, and keeps
+Crockford identities as the default.
+
+### Incremental Delivery
+
+US1 → US2 (#155 can generate its contract numbers) → US3 (all four alphabets) → US4 (README) → polish
+and PR. Each story ends green, with its gate closed by the developer.
+
+## Notes
+
+- `tasks.md` is the truth (G0); #159's checklist mirrors it.
+- Design changes found while implementing go back to research.md and the spec first (C6, G0).
