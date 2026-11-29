@@ -105,13 +105,13 @@ sdk/raindrop/Forestry.Raindrop/
 └── test/
     ├── Forestry.Raindrop.Tests.runsettings   # new: leaves performance out
     ├── Performance.runsettings               # new: performance only
-    ├── Identity.Options.cs                   # partial class IdentityTests, by area (R14)
-    ├── Identity.Factory.cs
-    ├── Identity.Alphabets.cs
-    ├── Identity.Text.cs
-    ├── Identity.Values.cs
-    ├── Identity.Services.cs
-    ├── Identity.Performance.cs
+    ├── Identity.Options.Tests.cs                   # partial class IdentityTests, by area (R14)
+    ├── Identity.Factory.Tests.cs
+    ├── Identity.Alphabets.Tests.cs
+    ├── Identity.Text.Tests.cs
+    ├── Identity.Values.Tests.cs
+    ├── Identity.Services.Tests.cs
+    ├── Identity.Performance.Tests.cs
     ├── Fixtures/ManualTimeProvider.cs
     ├── FakeOptionsFactory.cs                 # kept, moved into Fixtures/
     ├── ServiceFabric.Node.cs                 # kept, moved into Fixtures/

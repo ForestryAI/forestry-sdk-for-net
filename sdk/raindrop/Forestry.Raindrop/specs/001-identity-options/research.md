@@ -175,20 +175,21 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 ## R14 - Tests, split by area into partial files
 
 - **Decision** (developer, 2026-11-29): the tests are one `public partial class IdentityTests`, split by
-  area into files named after the area, replacing today's single `IdentityTests.cs`:
-  - `Identity.Options.cs`: settings, locking, refusals and their messages (US1, FR-001 to FR-005).
-  - `Identity.Factory.cs`: node ids, uniqueness, waiting, the clock going backwards, the lifetime's
+  area into files named `Identity.<area>.Tests.cs` (developer, at the US1 shells: the `.Tests` makes them
+  easy to see as one class's files), replacing today's single `IdentityTests.cs`:
+  - `Identity.Options.Tests.cs`: settings, locking, refusals and their messages (US1, FR-001 to FR-005).
+  - `Identity.Factory.Tests.cs`: node ids, uniqueness, waiting, the clock going backwards, the lifetime's
     end, threads (US1, FR-006 to FR-010).
-  - `Identity.Alphabets.cs`: each alphabet's characters, bits, longest suffix, time order (US2, US3,
+  - `Identity.Alphabets.Tests.cs`: each alphabet's characters, bits, longest suffix, time order (US2, US3,
     FR-011 to FR-013).
-  - `Identity.Text.cs`: writing and reading, with and without prefix and separator, forgiving
+  - `Identity.Text.Tests.cs`: writing and reading, with and without prefix and separator, forgiving
     Crockford, refused text (FR-014 to FR-017).
-  - `Identity.Values.cs`: equality, comparison, hashing (FR-018, FR-019).
-  - `Identity.Services.cs`: configuration binding, named options, the Service Fabric example (FR-005,
+  - `Identity.Values.Tests.cs`: equality, comparison, hashing (FR-018, FR-019).
+  - `Identity.Services.Tests.cs`: configuration binding, named options, the Service Fabric example (FR-005,
     R12).
-  - `Identity.Performance.cs`: allocations and time per identity (FR-022, C4), trait
+  - `Identity.Performance.Tests.cs`: allocations and time per identity (FR-022, C4), trait
     `Category=Performance`.
-  - `Identity.Readme.cs`: the README's examples, so the README cannot drift from the code (US4,
+  - `Identity.Readme.Tests.cs`: the README's examples, so the README cannot drift from the code (US4,
     SC-006; added with the tasks).
   - `Fixtures/ManualTimeProvider.cs`: a `TimeProvider` the tests move by hand.
   `Forestry.Raindrop.Tests.runsettings` leaves performance tests out; `Performance.runsettings` runs
