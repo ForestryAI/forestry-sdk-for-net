@@ -13,6 +13,18 @@ alternatives. Facts checked on 2026-11-29 are marked **Checked**.
 - **Alternatives considered**: a boolean `nuget-org` (reads less clearly in the run form); a separate
   publish workflow (the nuget.org policy names `release.yml`, and C0 has one publishing workflow).
 
+## R10a - Which packages may go to nuget.org
+
+- **Decision** (developer, at US1's review: "we are only publishing Forestry.Raindrop"): `release.yml`'s
+  `resolve` step holds the list `NUGET_ORG_PACKAGES`, today only `Forestry.Raindrop`; with nuget.org
+  chosen, any other package is refused at the start of the run, naming the list. A package joins the
+  list in its own reviewed pull request when it is ready to be public.
+- **Rationale**: which packages are public is a decision the developer makes per package, visible in
+  the one publishing workflow; the nuget.org policy's `Forestry.*` alone would let any package through.
+- **Alternatives considered**: narrowing the nuget.org policy's glob to `Forestry.Raindrop` (also
+  works, but lives outside the repository, unreviewed; it can be narrowed as well); a property in each
+  package's project (spread over many files, easy to miss in review).
+
 ## R11 - The publish job
 
 - **Decision**: A job `publish` after `release`, run only when the destination includes nuget.org, the

@@ -55,14 +55,22 @@ jobs:
       slnx: ${{ steps.resolve.outputs.slnx }}
       project: ${{ steps.resolve.outputs.project }}
     steps:
-      - name: Resolve the package, refuse any branch but main
+      # Only the packages listed in NUGET_ORG_PACKAGES may go to nuget.org (spec 002 R10a): a package is added to
+      # the list, in its own reviewed pull request, when it is ready to be public; the others stay on the preview feed
+      - name: Resolve the package, refuse any branch but main, and nuget.org for a package not ready for it
         id: resolve
         shell: bash
         env:
           PACKAGE: ${{ inputs.package || 'Forestry.Xml' }}
+          DESTINATION: ${{ inputs.destination || 'preview' }}
+          NUGET_ORG_PACKAGES: Forestry.Raindrop
         run: |
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::A release runs from main only, not $GITHUB_REF"
+            exit 1
+          fi
+          if [ "$DESTINATION" = "preview and nuget.org" ] && ! printf '%s\n' $NUGET_ORG_PACKAGES | grep -qx "$PACKAGE"; then
+            echo "::error::$PACKAGE is not released to nuget.org (only: $NUGET_ORG_PACKAGES); choose the preview destination, or add it to NUGET_ORG_PACKAGES in release.yml"
             exit 1
           fi
           case "$PACKAGE" in

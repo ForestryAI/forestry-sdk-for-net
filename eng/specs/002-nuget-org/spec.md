@@ -174,6 +174,9 @@ nuget.org; the root README tells a user where to install from.
 
 - **FR-001**: A release run MUST offer a choice of destination: the preview feed only (default) or the
   preview feed and nuget.org.
+- **FR-001a**: Only the packages the release workflow lists as ready for nuget.org MAY be released there;
+  today only Forestry.Raindrop. Any other package with nuget.org chosen MUST be refused at the start of
+  the run, naming the list (developer, 2026-11-29).
 - **FR-002**: With nuget.org chosen, publishing to nuget.org MUST wait for the developer's approval in
   the protected `nuget` environment, limited to `main` (constitution C7).
 - **FR-003**: Publishing MUST sign in to nuget.org through Trusted Publishing; no API key or other

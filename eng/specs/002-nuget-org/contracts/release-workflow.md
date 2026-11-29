@@ -13,7 +13,7 @@ Replaces spec 001's contract (`eng/specs/001-ci-cd/contracts/release-workflow.md
 
 | # | Step | Local command | Refuses when |
 |---|---|---|---|
-| 1 | Refuse unless on `main`; resolve the package's folder, test project, and whether it has `Performance.runsettings` | – | Ref is not `main` |
+| 1 | Refuse unless on `main`; refuse nuget.org for a package not in `NUGET_ORG_PACKAGES` (today `Forestry.Raindrop`, R10a); resolve the package's folder, test project, and whether it has `Performance.runsettings` | – | Ref is not `main`; nuget.org chosen for a package not listed |
 | 2 | `checks`: `build-test.yml` for the package (unchanged) | `dotnet test <package .slnx>` | Any failure |
 | 2a | `performance`: `performance.yml` when the package has performance tests (new, C2) | `dotnet test <test project> -s <test folder>/Performance.runsettings` | A gate fails |
 | 3 | Version is new (unchanged; also rules out promotion, FR-007a) | `gh release view <PackageId>/v<Version>` | Release or tag already exists |
