@@ -113,8 +113,8 @@ nuget.org chosen passes the first-release check (quickstart 1, 3).
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T021 Pull request to `main` (the developer merges): quickstart 1 (the release dry run: `performance` run, `release` and `publish` skipped) and 2 (`pack (Forestry.Raindrop)`) green on it; #160's checklist ticked
-- [ ] T022 After merging: quickstart 3, a dry run of Forestry.Raindrop on `main` with destination `preview and nuget.org`: checks, `performance` and `pack` pass, the first-release check accepts `1.0.0-beta.3`; spec status Implemented, then #161 can start
+- [x] T021 Pull request to `main` (the developer merges): quickstart 1 (the release dry run: `performance` run, `release` and `publish` skipped) and 2 (`pack (Forestry.Raindrop)`) green on it; #160's checklist ticked (2026-11-29: #167, merged by the developer; the release dry run of Forestry.Xml ran `resolve`, `checks`, `performance` and `pack`, with `release` and `publish` skipped; `pack (Forestry.Raindrop)` and every other job passed)
+- [x] T022 After merging: quickstart 3, a dry run of Forestry.Raindrop on `main` with destination `preview and nuget.org`: checks, `performance` and `pack` pass, the first-release check accepts `1.0.0-beta.3`; spec status Implemented, then #161 can start (2026-11-29: run by the developer: `resolve`, `checks`, `performance`, and in `pack` the version, first-release (accepted `1.0.0-beta.3`) and baseline steps passed; `Pack` refused with FSDK00003, correctly: a run started by hand always packs with `-p:Release=true`, dry run or not, so a dry run needs a dated changelog heading; quickstart 3's expected result was wrong and is corrected; the dry run is repeated in #161 with `1.0.0-rc.1` dated)
 
 ---
 
