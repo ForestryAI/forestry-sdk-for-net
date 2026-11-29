@@ -146,12 +146,12 @@ back equal (quickstart 6).
 
 ### Review gate
 
-- [ ] T042 [US3] **Test review gate**: the developer reviews T039-T041 on the board (#164) before T043 (C5)
+- [x] T042 [US3] **Test review gate**: the developer reviews T039-T041 on the board (#164) before T043 (C5) (developer, 2026-11-29: passed with no changes)
 
 ### Implementation for User Story 3
 
-- [ ] T043 [US3] `Full` and `Letters` codecs in `src/IdentityAlphabets.cs` (R3): division by 36 and 26, characters in ASCII order (`0-9A-Z`, `A-Z`)
-- [ ] T044 [US3] Run `dotnet test Forestry.Raindrop.slnx`: T039-T041 and every earlier test pass; then the performance gate
+- [x] T043 [US3] `Full` and `Letters` codecs in `src/IdentityAlphabets.cs` (R3): division by 36 and 26, characters in ASCII order (`0-9A-Z`, `A-Z`) (2026-11-29: the division path written in US2 now serves both; the guard refusing them until US3 removed)
+- [x] T044 [US3] Run `dotnet test Forestry.Raindrop.slnx`: T039-T041 and every earlier test pass; then the performance gate (2026-11-29: 76 tests pass, 0 warnings; performance gate passes: create 132 ns, `ToString` 121 ns, parse 33 ns, `Equals` 7.7 ns, `GetHashCode` 13 ns)
 
 **Checkpoint**: four alphabets, each unique, ordered and readable.
 
