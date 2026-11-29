@@ -33,6 +33,6 @@
 
 - The StanForD elements to mask are named as #155 named them: they are the data, not an
   implementation. How masking is built (tool, hashing, coordinate offsets) is for the plan.
-- Candidates for `/speckit-clarify`: how far geography moves (offset only, or also rotated, and to
-  where); whether masked text values (names) read like names or like placeholders; whether masking
-  refuses unknown elements (FR-014, an allow-list) or warns.
+- Clarified 2026-11-29 (3 questions): geography shifted far away and rotated per forest object
+  (FR-009); names as numbered labels by kind, `example.com` e-mails, fictional phones (FR-012); an
+  element without a rule refuses the whole document (FR-014). Re-validated: all items pass.

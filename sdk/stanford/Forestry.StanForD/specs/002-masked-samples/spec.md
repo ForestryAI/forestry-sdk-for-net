@@ -43,6 +43,20 @@ through the SDK to JSON Lines.
 real-shaped documents in CI; give `Forestry.StanForD.Harvesting`, collections (#141) and partitions
 (#147) realistic contracts and days to be designed against; use Forestry.Raindrop for real (#161).
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: How does masking move a harvest's coordinates? → A: Each forest object is shifted far away and
+  rotated, by an offset and an angle from the local key; distances between stems stay true, but the
+  shape no longer lines up with a map of the real land.
+- Q: How do masked names and text values read? → A: Plain, numbered labels by kind (`Operator 3`,
+  `Business 2`, `Object 1`, `Delivery 4`), e-mails at `example.com`, phone numbers in fictional ranges;
+  obviously masked, and the same real value always gets the same label.
+- Q: What does masking do with an element it has no rule for? → A: It refuses the whole document,
+  naming the element; the developer adds the element to the kept, masked or removed list, then masks
+  again.
+
 ## What exists today
 
 - **Staging, outside the repository**: a local folder on the developer's external disk, prepared 2026-11-28: 8 contracts,
@@ -87,7 +101,8 @@ is unchanged, and the deny-list test finds no real value in any sample.
 5. **Given** a sample holding a real value from the local deny list, **When** the deny-list test runs,
    **Then** it fails, naming the file and the value's kind (never the value itself).
 6. **Given** the masked coordinates of one object, **When** compared with the originals, **Then** the
-   stems keep their positions relative to each other but lie elsewhere, far from the real forest.
+   distances between stems are unchanged, but they lie far from the real forest and turned, so the
+   harvest's shape no longer lines up with a map of the real land.
 
 ---
 
@@ -159,8 +174,10 @@ valid against Skogforsk's schemas, and deserialize to the same stems and logs.
 
 ### Edge Cases
 
-- **An identifying element the masking does not know**: masking refuses the document, naming the
-  element, rather than copying it through unmasked (an allow-list of elements, not a deny-list).
+- **An element the masking has no rule for** (clarified 2026-11-29): masking refuses the whole
+  document, naming the element, rather than copying it through unmasked or dropping it; the developer
+  adds the element to the kept, masked or removed list and masks again (an allow-list of elements, not a
+  deny-list).
 - **A value that appears both in an identifying and a kept element** (e.g. a contract number inside a
   free-text name): the deny-list test catches it in any element.
 - **A real value in a file or folder name**: names are masked too; the deny-list test also reads names.
@@ -201,18 +218,22 @@ valid against Skogforsk's schemas, and deserialize to the same stems and logs.
   makes and models are kept.
 - **FR-008**: Places and sessions MUST be replaced: location and delivery names and user ids, session
   ids.
-- **FR-009**: Geography MUST be moved per object: latitude, longitude, altitude and location
-  coordinates, so stems keep their positions relative to each other but not their real place.
+- **FR-009**: Geography MUST be moved per forest object: latitude, longitude and location
+  coordinates shifted far away and rotated, by an offset and an angle from the local key (the same for
+  every document of the object); altitude shifted. Distances between stems stay true; the real place,
+  and the shape's orientation on the real land, do not.
 - **FR-010**: Sender's `Extension` elements MUST be removed; file and folder names MUST be masked,
   keeping only the message and the date and time.
 - **FR-011**: Everything else MUST be kept as it is: measurements, keys between definitions and
   telemetries, species, products, prices, dates and times, and the XML structure and formatting outside
   masked text.
 - **FR-012**: Masking MUST be consistent (the same real value masks to the same value in every document)
-  and keep each value's kind (digits stay digits, a GUID a GUID, an e-mail an e-mail).
+  and keep each value's kind (digits stay digits, a GUID a GUID, an e-mail an e-mail). Names and other
+  text values become numbered labels by kind (`Operator 3`, `Business 2`, `Object 1`, `Delivery 4`), e-mail
+  addresses `<label>@example.com`, phone numbers fictional, so a masked sample is obviously masked.
 - **FR-013**: Masking MUST be repeatable: the same staging folder and local keys give the same samples.
-- **FR-014**: Masking MUST copy only elements it knows to be kept or masked, and refuse a document with
-  any other element, naming it.
+- **FR-014**: Masking MUST copy only elements on its kept, masked or removed lists, and refuse the whole
+  document when it meets any other element, naming it, so nothing unreviewed reaches a sample.
 - **FR-015**: The masking tool MUST read only from the staging folder outside the repository and write
   only masked documents into the samples; real documents never enter the working tree (S1).
 
