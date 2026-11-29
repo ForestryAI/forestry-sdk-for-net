@@ -11,7 +11,8 @@ data-model.md, contracts/public-api.md, quickstart.md) and `.specify/memory/cons
 **Prerequisites**: research items R1-R16 confirmed by the developer (C6), and today's performance
 recorded (R15) before any source changes.
 
-**Board**: feature #159; the release afterwards is #161 (depends on #160).
+**Board**: feature #159; story issues #162 (US1), #163 (US2), #164 (US3), #165 (US4), each with its
+review gate; the release afterwards is #161 (depends on #160).
 
 **Tests**: Required (constitution C5). In every story phase: test shells first, one per acceptance
 scenario, quickstart row or edge case; then a **test review gate** (the developer reviews the shells
@@ -59,7 +60,7 @@ each need US1 (options, factory, the Crockford codec); US4 needs US1-US3 (it doc
 
 ---
 
-## Phase 1: User Story 1 - Choose options and generate identities (Priority: P1) 🎯 MVP
+## Phase 1: User Story 1 - Choose options and generate identities (Priority: P1) 🎯 MVP (#162)
 
 **Goal**: `IdentityOptions` locked by the first `IdentityFactory`; Crockford identities written most
 significant first; time from the epoch; refusals explaining the arithmetic (R1, R3-R12).
@@ -84,7 +85,7 @@ of the right length that read back equal; options that do not fit are refused (q
 
 ### Review gate
 
-- [ ] T020 [US1] **Test review gate**: the developer reviews T008-T019 and closes the review before T021 (C5); then delete `test/Baseline.Performance.cs` (T002)
+- [ ] T020 [US1] **Test review gate**: the developer reviews T008-T019 on the board (#162) and closes the review before T021 (C5); then delete `test/Baseline.Performance.cs` (T002)
 
 ### Implementation for User Story 1
 
@@ -104,7 +105,7 @@ of the right length that read back equal; options that do not fit are refused (q
 
 ---
 
-## Phase 2: User Story 2 - Digit-only identities (Priority: P1)
+## Phase 2: User Story 2 - Digit-only identities (Priority: P1) (#163)
 
 **Goal**: The `Digits` alphabet: 8-digit identities without prefix or separator for #155 (R2, R3).
 
@@ -120,7 +121,7 @@ back equal (quickstart 6).
 
 ### Review gate
 
-- [ ] T036 [US2] **Test review gate**: the developer reviews T032-T035 before T037 (C5)
+- [ ] T036 [US2] **Test review gate**: the developer reviews T032-T035 on the board (#163) before T037 (C5)
 
 ### Implementation for User Story 2
 
@@ -131,7 +132,7 @@ back equal (quickstart 6).
 
 ---
 
-## Phase 3: User Story 3 - The full alphabet and letters only (Priority: P2)
+## Phase 3: User Story 3 - The full alphabet and letters only (Priority: P2) (#164)
 
 **Goal**: The `Full` (`0-9`, `A-Z`) and `Letters` (`A-Z`) alphabets (R2, R3; clarification 3).
 
@@ -145,7 +146,7 @@ back equal (quickstart 6).
 
 ### Review gate
 
-- [ ] T042 [US3] **Test review gate**: the developer reviews T039-T041 before T043 (C5)
+- [ ] T042 [US3] **Test review gate**: the developer reviews T039-T041 on the board (#164) before T043 (C5)
 
 ### Implementation for User Story 3
 
@@ -156,7 +157,7 @@ back equal (quickstart 6).
 
 ---
 
-## Phase 4: User Story 4 - Learn to choose an identity from the README (Priority: P2)
+## Phase 4: User Story 4 - Learn to choose an identity from the README (Priority: P2) (#165)
 
 **Goal**: A README a developer can follow alone (FR-020, D0, R16).
 
@@ -169,7 +170,7 @@ documentation check).
 
 ### Review gate
 
-- [ ] T046 [US4] **Test review gate**: the developer reviews T045 and the README outline (sections of T047) before T047 (C5)
+- [ ] T046 [US4] **Test review gate**: the developer reviews T045 on the board (#165) and the README outline (sections of T047) before T047 (C5)
 
 ### Implementation for User Story 4
 
@@ -185,7 +186,7 @@ documentation check).
 
 - [ ] T050 [P] `CHANGELOG.md`: a `1.0.0-beta.3 (Unreleased)` entry with Breaking Changes (`Profile`, static `NewIdentity`, `Identity(string)`, `ToString(string)`, written most significant first, the layout's order) and Features Added (options, factory, alphabets, epoch, `TimeProvider`, refusals explained); the version itself is set by #161
 - [ ] T051 [P] Package description and tags in `src/Forestry.Raindrop.csproj` (identity, snowflake, unique id, distributed, crockford) for #161's package page
-- [ ] T052 Validate `quickstart.md` end to end (every scenario covered by a passing test); tick `checklists/requirements.md`; spec status Implemented in `spec.md`; sync #159's Requirements with this file
+- [ ] T052 Validate `quickstart.md` end to end (every scenario covered by a passing test); tick `checklists/requirements.md`; spec status Implemented in `spec.md`; sync #162-#165's Requirements with this file
 - [ ] T053 Pull request to `main` (the developer merges); then #161 can start once #160 is done
 
 ---
