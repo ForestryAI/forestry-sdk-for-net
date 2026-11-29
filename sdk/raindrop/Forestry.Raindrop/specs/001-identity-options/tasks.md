@@ -184,9 +184,9 @@ documentation check).
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T050 [P] `CHANGELOG.md`: a `1.0.0-beta.3 (Unreleased)` entry with Breaking Changes (`Profile`, static `NewIdentity`, `Identity(string)`, `ToString(string)`, written most significant first, the layout's order) and Features Added (options, factory, alphabets, epoch, `TimeProvider`, refusals explained); the version itself is set by #161
-- [ ] T051 [P] Package description and tags in `src/Forestry.Raindrop.csproj` (identity, snowflake, unique id, distributed, crockford) for #161's package page
-- [ ] T052 Validate `quickstart.md` end to end (every scenario covered by a passing test); tick `checklists/requirements.md`; spec status Implemented in `spec.md`; sync #162-#165's Requirements with this file
+- [x] T050 [P] `CHANGELOG.md`: a `1.0.0-beta.3 (Unreleased)` entry with Breaking Changes (`Profile`, static `NewIdentity`, `Identity(string)`, `ToString(string)`, written most significant first, the layout's order) and Features Added (options, factory, alphabets, epoch, `TimeProvider`, refusals explained); the version itself is set by #161 (2026-11-29: done)
+- [x] T051 [P] Package description and tags in `src/Forestry.Raindrop.csproj` (identity, snowflake, unique id, distributed, crockford) for #161's package page (2026-11-29: description and space-separated tags; Raindrop is not a shipping library yet (`IsShippingLibrary`), so it does not pack until #160 adds it to the pack and release matrices)
+- [x] T052 Validate `quickstart.md` end to end (every scenario covered by a passing test); tick `checklists/requirements.md`; spec status Implemented in `spec.md`; sync #162-#165's Requirements with this file (2026-11-29: quickstart scenarios 1-11 each covered by a passing test (Options, Factory, Alphabets, Text, Services, Performance), the documentation check by `Identity.Readme.Tests.cs`; 81 tests and the performance gate pass, 0 warnings in Debug and Release; requirements checklist all ticked; spec status Implemented; #162-#165 synced)
 - [ ] T053 Pull request to `main` (the developer merges); then #161 can start once #160 is done
 
 ---

@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Implemented (2026-11-29; US1 #162, US2 #163, US3 #164, US4 #165)
 
 **Input**: User description: "Raindrop spec 001 (#159): options, alphabets (Crockford base 32, full alphabet, digits only, letters only), README and tests. Replace Profile with IdentityOptions (prefix, alphabet, suffix length, lifetime as TimeSpan, creation rate, nodes, separator) locked on first use with the layout internal; an IdentityGenerator per kind of identity replacing the static NewIdentity and its cache, clock replaceable in tests, node id a separate input; bits follow the alphabet; text round-trips; README rewritten including why Crockford; tests per alphabet for uniqueness, time order, round trips and refused options. First real use: digit-only masked contract numbers for #155."
 
