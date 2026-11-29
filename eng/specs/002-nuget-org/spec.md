@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Implemented (2026-11-29; #167)
 
 **Issue**: #160 is this spec's feature (it also records the engineering constitution 1.1.0); its
 stories become sub-issues once tasks exist. The first package to use it is Forestry.Raindrop (#161).
