@@ -12,9 +12,9 @@ See [research](research.md) for the reasons (R-numbers). No real value appears i
 
 Every element and attribute in a document needs a rule; otherwise the document is refused (FR-014).
 
-## Local folder (outside the repository, R11)
+## The mapping (`<staging>/mapping.json`, outside the repository, R11)
 
-`mapping.json`:
+Keyed by real values, by kind, not by file:
 
 | Part | Holds |
 |---|---|

@@ -33,20 +33,39 @@ values copied) are marked **Checked**.
 - **Alternatives considered**: samples under `sdk/stanford/` (they would look like packages); one
   project for tool and sample (two different jobs).
 
-## R11 - The local folder: keys, mapping and deny list
+## R11 - The mapping and deny list, in the staging folder
 
-- **Decision**: one local folder outside the repository, given to the tool as `--local <folder>`, beside
-  the staging folder on the developer's disk:
-  - `mapping.json`: every masked value, by kind, from the real value to its mask (contract numbers,
-    labels, digits, GUIDs, e-mails, phones, file names), and per forest object its coordinate transform
-    (R14). Masking reads it first and adds to it, so a rerun gives the same samples (FR-012, FR-013).
+- **Decision** (developer, at the plan review: private, and beside the files it maps):
+  `<staging>/mapping.json`, at the top of the staging folder, beside the contract folders, outside the
+  repository. It is not keyed by file: it maps **real values to their masks, by kind** (a contract
+  number to its 8-digit identity, an operator's name to `Operator 3`, a machine key to its new GUID, a
+  file name to its masked name …), and per forest object its coordinate transform (R14). One mapping
+  for all contracts, so an operator or business met in two contracts gets the same label in both.
+  Masking reads it first and adds to it:
+  - the same staging documents masked again with the same mapping give the very same masked files
+    (FR-013);
+  - a new document of an already masked contract reuses its masks (FR-012).
   - The deny list is the mapping's real side (every value masked), plus the real file and folder names:
     nothing to keep in sync by hand (FR-016).
+  The developer keeps it private and backs it up with the staging folder.
 - **Rationale**: one file holds everything that must not be lost or committed; the deny list cannot
   miss a value that was masked.
 - **Alternatives considered**: a keyed hash (HMAC) instead of a mapping (consistent without a file, but
   numbered labels and Raindrop contract numbers need state anyway); a deny list kept by hand (misses
   values).
+
+## R11a - No recursive search for files
+
+- **Decision** (developer, at the plan review: recursion postponed): every folder is read at a fixed
+  depth, never searched recursively:
+  - the masking tool reads `<staging>/<contract>/<message>/*` only: the contract folders named on its
+    command line, and in each only `harvesting`, `forwarding` and `harvesting-quality`, with the files
+    directly in them; anything deeper is ignored, and a file of the wrong message in a folder is
+    reported, not masked;
+  - `RealDocuments` and the Harvesting sample read `samples/stanford/documents/<contract>/harvesting/*`;
+    with `STANFORD_HPR_FOLDER` set, that one folder's files, as today.
+- **Rationale**: the layout is fixed and known; searching down a tree can pick up files nobody meant.
+- **Alternatives considered**: recursive search from a folder (later, if a layout needs it).
 
 ## R12 - Element rules: kept, masked, removed
 
@@ -92,8 +111,9 @@ values copied) are marked **Checked**.
   flat projection, exact enough over a harvest's few kilometres), rotated by the object's angle, and
   placed around the object's target point; altitude is shifted by the object's offset. Angle, target
   and altitude offset are random per object and recorded in the mapping. Targets lie in the open North
-  Atlantic (about 45-55°N, 20-35°W), each object at its own point, so no masked harvest lies on any
-  land. Coordinates keep their number of decimals. Forwarding's location coordinates use the
+  Atlantic (about 45-55°N, 20-35°W), each object at its own point: the stems keep their pattern, but on
+  a map they lie on open water, on no land and so on nobody's forest (developer's question at the plan
+  review, answered: yes, into the ocean). Coordinates keep their number of decimals. Forwarding's location coordinates use the
   document's object.
 - **Checked**: coordinates are WGS84 decimal degrees (`Latitude`, `Longitude`, `Altitude` under
   `StemCoordinates` and `LocationCoordinates`); 285 of 287 documents sampled define one object, 2 define
@@ -118,8 +138,8 @@ values copied) are marked **Checked**.
 
 ## R16 - The deny-list test
 
-- **Decision**: in the masking tests, `[DenyListFact]` (skipped unless `STANFORD_MASKING_LOCAL` names the
-  local folder): reads the mapping's real values (R11) of at least 6 characters, or 6 digits, and checks
+- **Decision**: in the masking tests, `[DenyListFact]` (skipped unless `STANFORD_STAGING_FOLDER` names the
+  staging folder): reads `<staging>/mapping.json`'s real values (R11) of at least 6 characters, or 6 digits, and checks
   every file under `samples/stanford/documents/`, unzipped, and every file and folder name, case
   insensitively; a failure names the file and the value's kind, never the value (FR-016, SC-001).
 - **Rationale**: S1; the test runs where the real values are, the developer's machine, before a commit.

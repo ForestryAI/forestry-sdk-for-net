@@ -21,7 +21,8 @@ CI ([research](research.md) R10-R21).
 (R20); Harvesting sample: Forestry.StanForD, Forestry.Serialization.Xml and .JsonLines by project
 reference; tests: xUnit
 
-**Storage**: the staging and local folders on the developer's disk (outside the repository); the
+**Storage**: the staging folder on the developer's disk, with `mapping.json` at its top (outside the
+repository, R11); fixed-depth folders, no recursive search (R11a); the
 masked documents in `samples/stanford/documents/` (gzip, plus one plain XML per message and contract)
 
 **Testing**: xUnit; masking unit tests over handwritten fragments; the deny-list test locally only

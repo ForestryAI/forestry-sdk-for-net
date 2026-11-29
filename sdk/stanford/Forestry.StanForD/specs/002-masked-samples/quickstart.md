@@ -5,7 +5,8 @@
 
 ## Prerequisites
 
-.NET 10 SDK. For masking and the deny-list test only: the developer's staging and local folders.
+.NET 10 SDK. For masking and the deny-list test only: the developer's staging folder, with `mapping.json` at its
+top.
 
 ## Build and test
 
@@ -25,7 +26,7 @@ Expected: all pass; the StanForD real-document tests run (not skipped) over the 
 | 3 | A fragment with an element without a rule | masking tests | the document refused, naming the element (FR-014) |
 | 4 | Stem coordinates of one object | masking tests | distances within 0.5 m; far away and turned (US1-6) |
 | 5 | Masking the chosen contracts | the tool, locally | exit code 0; `documents/<masked>/…` with gzip and one plain XML per message (US1-1) |
-| 6 | The deny-list test | masking tests, `STANFORD_MASKING_LOCAL` set | passes over every sample; a planted real value fails, naming file and kind (US1-5) |
+| 6 | The deny-list test | masking tests, `STANFORD_STAGING_FOLDER` set | passes over every sample; a planted real value fails, naming file and kind (US1-5) |
 | 7 | Masked against original | StanForD tests with `STANFORD_HPR_FOLDER` and without | the same counts of stems and logs, equal measurements (US2-3, SC-004) |
 | 8 | Real-document tests in CI | the pull request | run over the samples, pass (US2-1, SC-003) |
 | 9 | The Harvesting sample, cap 100 | its tests; `dotnet run -- --cap 100` | `stems.jsonl`, `logs.jsonl`, at most 100 lines, ending at a stem boundary (US3) |
