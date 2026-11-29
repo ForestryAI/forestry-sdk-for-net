@@ -71,14 +71,14 @@ deny-list test passes; the developer's review finds nothing identifying (quickst
 
 ### Review gate
 
-- [ ] T014 [US1] **Test review gate**: the developer reviews T007-T013 on the board (#155) before T015 (C6)
+- [x] T014 [US1] **Test review gate**: the developer reviews T007-T013 on the board (#155) before T015 (C6)
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] Rules in `samples/stanford/masking/src/rules.json` (R12): every element and attribute of the three messages' V4p1 schemas met in the fragments and in a dry run over the staging folder (T019), each `keep`, `remove` or a kind, with a note; the five trimmed definitions as `remove` (R22)
-- [ ] T016 [US1] Mapping in `samples/stanford/masking/src/Mapping.cs` (R11, data model): load and save `<staging>/mapping.json`; per kind, real value → mask, created on first use (labels numbered, digits and GUIDs random, contract numbers from a Raindrop `IdentityFactory` with digits, length 8, epoch an hour before the run, 12 hours, 1,000 per second); per object, the transform
-- [ ] T017 [US1] Masking in `samples/stanford/masking/src/Masker.cs` (R12-R15): `XDocument` with whitespace kept; walk every element and attribute; apply its rule, refusing the document on one without a rule; coordinates through `Geography.cs` (R14); names by creation time
-- [ ] T018 [US1] Command line in `samples/stanford/masking/src/Program.cs` (contract): `--staging`, `--contracts`, `--output`; fixed-depth reading (R11a); the refusals; the summary and exit code
+- [x] T015 [US1] Rules in `samples/stanford/masking/src/rules.json` (R12): every element and attribute of the three messages' V4p1 schemas met in the fragments and in a dry run over the staging folder (T019), each `keep`, `remove` or a kind, with a note; the five trimmed definitions as `remove` (R22)
+- [x] T016 [US1] Mapping in `samples/stanford/masking/src/Mapping.cs` (R11, data model): load and save `<staging>/mapping.json`; per kind, real value → mask, created on first use (labels numbered, digits and GUIDs random, contract numbers from a Raindrop `IdentityFactory` with digits, length 8, epoch an hour before the run, 12 hours, 1,000 per second); per object, the transform
+- [x] T017 [US1] Masking in `samples/stanford/masking/src/Masker.cs` (R12-R15): `XDocument` with whitespace kept; walk every element and attribute; apply its rule, refusing the document on one without a rule; coordinates through `Geography.cs` (R14); names by creation time
+- [x] T018 [US1] Command line in `samples/stanford/masking/src/Program.cs` (contract): `--staging`, `--contracts`, `--output`; fixed-depth reading (R11a); the refusals; the summary and exit code
 - [ ] T019 [US1] Run the masking tests: T008-T013 pass; then the developer runs the tool on the two chosen contracts (`--contracts` named on the command line only), adding rules for elements it reports (T015) until exit code 0
 - [ ] T020 [US1] Deny-list test locally with `STANFORD_STAGING_FOLDER` set: passes over every sample (SC-001)
 - [ ] T021 [US1] **Sample review gate** (S1): the developer opens the plain XML documents and a few unzipped ones per message, and confirms nothing identifies a device, actor, contract or place before the samples are committed; size checked (SC-006, quickstart 10)

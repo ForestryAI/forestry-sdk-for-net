@@ -221,8 +221,8 @@ namespace Forestry.Samples.StanForD.Masking.Tests
             (_, XDocument first, _) = Mask("Harvesting.xml", map);
             (_, XDocument next, _) = Mask("HarvestingNext.xml", map);
 
-            // Assert
-            Assert.Equal(Fragment.Value(first, element), Fragment.Value(next, element));
+            // Assert: the last of each, the operator's for LastName (Harvesting.xml names the contractor first)
+            Assert.Equal(Fragment.Values(first, element)[^1], Fragment.Values(next, element)[^1]);
         }
 
         // T009 - US1-3: the contract masks the same in a Harvesting and a Forwarding document
