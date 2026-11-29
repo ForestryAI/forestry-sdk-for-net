@@ -44,8 +44,8 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Run_ForAStagedContract_ItShould_WriteTheMaskedLayout()
         {
             // Arrange
-            using TemporaryFolder staging = Fragment.TemporaryFolder();
-            using TemporaryFolder output = Fragment.TemporaryFolder();
+            using TemporaryFolder staging = TemporaryFolder.Create();   // deleted when the test ends
+            using TemporaryFolder output = TemporaryFolder.Create();   // deleted when the test ends
             Stage(staging.Path);
 
             // Act
@@ -65,8 +65,8 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Run_ForADeeperFolderAndAMisplacedFile_ItShould_IgnoreAndReportThem()
         {
             // Arrange
-            using TemporaryFolder staging = Fragment.TemporaryFolder();
-            using TemporaryFolder output = Fragment.TemporaryFolder();
+            using TemporaryFolder staging = TemporaryFolder.Create();   // deleted when the test ends
+            using TemporaryFolder output = TemporaryFolder.Create();   // deleted when the test ends
             Stage(staging.Path);
 
             // Act
@@ -83,8 +83,8 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Run_ForAStagedContract_ItShould_WriteTheMappingIntoTheStagingFolder()
         {
             // Arrange
-            using TemporaryFolder staging = Fragment.TemporaryFolder();
-            using TemporaryFolder output = Fragment.TemporaryFolder();
+            using TemporaryFolder staging = TemporaryFolder.Create();   // deleted when the test ends
+            using TemporaryFolder output = TemporaryFolder.Create();   // deleted when the test ends
             Stage(staging.Path);
 
             // Act
@@ -100,8 +100,8 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Run_ForAStagedContract_ItShould_WriteTheEarliestDocumentAsPlainXml()
         {
             // Arrange
-            using TemporaryFolder staging = Fragment.TemporaryFolder();
-            using TemporaryFolder output = Fragment.TemporaryFolder();
+            using TemporaryFolder staging = TemporaryFolder.Create();   // deleted when the test ends
+            using TemporaryFolder output = TemporaryFolder.Create();   // deleted when the test ends
             Stage(staging.Path);
 
             // Act

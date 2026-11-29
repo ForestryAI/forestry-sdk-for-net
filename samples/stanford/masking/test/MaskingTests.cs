@@ -18,11 +18,13 @@ namespace Forestry.Samples.StanForD.Masking.Tests
     /// </remarks>
     public sealed class MaskingTests
     {
+        /// <summary>
+        /// Mask a fragment in memory (<see cref="Fragment.MaskInMemory"/>): a new map unless one is given
+        /// </summary>
         private static (XDocument Original, XDocument Masked, MaskingMap Map) Mask(string fragment, MaskingMap? map = null)
         {
             map ??= new MaskingMap();
-            XDocument original = Fragment.Load(fragment);
-            XDocument masked = new DocumentMasker(MaskingRules.FromTool(), map).Mask(new XDocument(original));
+            (XDocument original, XDocument masked) = Fragment.MaskInMemory(fragment, map);
             return (original, masked, map);
         }
 
@@ -243,7 +245,7 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Mask_AgainWithTheSavedMapping_ItShould_GiveTheSameBytes()
         {
             // Arrange
-            using TemporaryFolder folder = Fragment.TemporaryFolder();
+            using TemporaryFolder folder = TemporaryFolder.Create();   // deleted when the test ends
             string path = Path.Combine(folder.Path, "mapping.json");
             (_, XDocument first, MaskingMap map) = Mask("Harvesting.xml");
             map.Save(path);
@@ -291,7 +293,7 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Run_ForAnOutputInsideTheStagingFolder_ItShould_BeRefused()
         {
             // Arrange
-            using TemporaryFolder staging = Fragment.TemporaryFolder();
+            using TemporaryFolder staging = TemporaryFolder.Create();   // deleted when the test ends
 
             // Act
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
@@ -306,7 +308,7 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         {
             // Arrange
             string repository = Fragment.RepositoryRoot();
-            using TemporaryFolder output = Fragment.TemporaryFolder();
+            using TemporaryFolder output = TemporaryFolder.Create();   // deleted when the test ends
 
             // Act
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>(

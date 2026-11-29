@@ -34,9 +34,9 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Check_ForAPlantedValue_ItShould_NameTheFileAndKindButNotTheValue()
         {
             // Arrange
-            using TemporaryFolder folder = Fragment.TemporaryFolder();
+            using TemporaryFolder folder = TemporaryFolder.Create();   // deleted when the test ends
             MaskingMap map = new();
-            new DocumentMasker(MaskingRules.FromTool(), map).Mask(Fragment.Load("Harvesting.xml"));
+            Fragment.MaskInMemory("Harvesting.xml", map);   // fills the map with the fragment's real values, the deny list
             Directory.CreateDirectory(Path.Combine(folder.Path, "contract", "harvesting"));
             string file = Path.Combine(folder.Path, "contract", "harvesting", "planted.hpr.xml");
             File.WriteAllText(file, "<x>Tilda Testberg</x>");
@@ -55,9 +55,9 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Check_ForAValueInAGzipOrAName_ItShould_FindIt()
         {
             // Arrange
-            using TemporaryFolder folder = Fragment.TemporaryFolder();
+            using TemporaryFolder folder = TemporaryFolder.Create();   // deleted when the test ends
             MaskingMap map = new();
-            new DocumentMasker(MaskingRules.FromTool(), map).Mask(Fragment.Load("Harvesting.xml"));
+            Fragment.MaskInMemory("Harvesting.xml", map);   // fills the map with the fragment's real values, the deny list
 
             using (GZipStream gzip = new(File.Create(Path.Combine(folder.Path, "a.hpr.gz")), CompressionLevel.Optimal))
             using (StreamWriter writer = new(gzip))
@@ -80,9 +80,9 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         public void Check_ForAShortRealValue_ItShould_NotFindIt()
         {
             // Arrange
-            using TemporaryFolder folder = Fragment.TemporaryFolder();
+            using TemporaryFolder folder = TemporaryFolder.Create();   // deleted when the test ends
             MaskingMap map = new();
-            new DocumentMasker(MaskingRules.FromTool(), map).Mask(Fragment.Load("Harvesting.xml"));
+            Fragment.MaskInMemory("Harvesting.xml", map);   // fills the map with the fragment's real values, the deny list
             File.WriteAllText(Path.Combine(folder.Path, "short.hpr.xml"), "<x>Olle</x>");   // a 4-character first name
 
             // Act

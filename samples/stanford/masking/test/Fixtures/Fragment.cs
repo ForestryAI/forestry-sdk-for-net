@@ -91,17 +91,34 @@ namespace Forestry.Samples.StanForD.Masking.Tests
         }
 
         /// <summary>
-        /// A new empty folder for one test, deleted with the returned scope
+        /// Mask the fragment <paramref name="name"/> in memory, with the tool's own rules (<c>rules.json</c>), and
+        /// return it before and after
         /// </summary>
-        public static TemporaryFolder TemporaryFolder() => new(Path.Combine(Path.GetTempPath(), "forestry-masking-" + Guid.NewGuid().ToString("N")));
+        /// <remarks>
+        /// Nothing is read from or written to disk but the fragment itself. <paramref name="map"/> collects every
+        /// real value met and the mask it got, as <c>mapping.json</c> does in a real run, so passing the same map
+        /// to two calls masks shared values the same way.
+        /// </remarks>
+        public static (XDocument Original, XDocument Masked) MaskInMemory(string name, MaskingMap map)
+        {
+            XDocument original = Load(name);
+            XDocument masked = new DocumentMasker(MaskingRules.FromTool(), map).Mask(Load(name));
+            return (original, masked);
+        }
     }
 
     /// <summary>
-    /// A folder deleted when disposed
+    /// A new, empty folder under the system's temporary folder for one test, deleted with everything in it when
+    /// disposed: tests create it with <c>using</c>, so it is gone when the test ends, passed or failed
     /// </summary>
     internal sealed class TemporaryFolder : IDisposable
     {
-        public TemporaryFolder(string path)
+        /// <summary>
+        /// A new, empty folder, deleted when the returned value is disposed
+        /// </summary>
+        public static TemporaryFolder Create() => new(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "forestry-masking-" + Guid.NewGuid().ToString("N")));
+
+        private TemporaryFolder(string path)
         {
             Path = path;
             Directory.CreateDirectory(path);

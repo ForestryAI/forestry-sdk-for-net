@@ -7,10 +7,13 @@ namespace Forestry.Samples.StanForD.Masking.Tests
     /// StanForD spec 002, User Story 1 (#155): coordinates moved far away and rotated per forest object,
     /// distances kept (tasks.md T011, FR-009, research R14, clarification 1)
     /// </summary>
+    /// <remarks>
+    /// Files: masking runs in memory (<see cref="Fragment.MaskInMemory"/>) unless a test needs folders; those are
+    /// <see cref="TemporaryFolder"/>s created with <c>using</c>, deleted when the test ends.
+    /// </remarks>
     public sealed class GeographyTests
     {
-        private static (XDocument Original, XDocument Masked) Mask(string fragment, MaskingMap map) =>
-            (Fragment.Load(fragment), new DocumentMasker(MaskingRules.FromTool(), map).Mask(Fragment.Load(fragment)));
+        private static (XDocument Original, XDocument Masked) Mask(string fragment, MaskingMap map) => Fragment.MaskInMemory(fragment, map);
 
         // T011 - US1-6: distances between stems stay within 0.5 m of the originals'
         [Fact]
