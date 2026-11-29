@@ -42,7 +42,7 @@ prefix reservation; a nuget.org test instance.
 
 ## Phase 1: Setup
 
-- [ ] T001 Developer confirms R10-R20 (C5); any change goes into research.md and the contract first
+- [x] T001 Developer confirms R10-R20 (C5); any change goes into research.md and the contract first (developer, 2026-11-29: confirmed with no changes)
 - [ ] T002 Developer's one-time settings (R20, data model), any time before #161's real run: Settings → Environments → `nuget` with the developer as required reviewer and deployment branches limited to `main`; in it, the variable `NUGET_USER` = the developer's nuget.org user name. Not needed for the dry runs of this spec
 
 ---
@@ -56,10 +56,10 @@ nuget.org chosen passes the first-release check (quickstart 1, 3).
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] `destination` input in `.github/workflows/release.yml` (R10): `type: choice`, options `preview` and `preview and nuget.org`, default `preview`; the header comment names the contract `eng/specs/002-nuget-org/contracts/release-workflow.md`
-- [ ] T004 [US1] First nuget.org release a prerelease in the `pack` job of `.github/workflows/release.yml` (R13, C7, FR-008): a step, `if` the trigger is `workflow_dispatch` and the destination includes nuget.org, asking `https://api.nuget.org/v3-flatcontainer/<id lower case>/index.json`; on 404 and a version without `-`, `::error::` naming the package and C7, exit 1
-- [ ] T005 [US1] `publish` job in `.github/workflows/release.yml` (R11, R12): `needs: [resolve, pack, release]`; `if: github.event_name == 'workflow_dispatch' && inputs.dry-run == false && inputs.destination == 'preview and nuget.org' && github.ref == 'refs/heads/main'`; `environment: nuget`; `permissions: contents: read, id-token: write`; steps: checkout, `./eng/actions/setup`, `actions/download-artifact` (pinned as in `release`) of `release-<package>`, `NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0` with `user: ${{ vars.NUGET_USER }}`, then `dotnet nuget push release/packages/Release/<package>/<package>.<version>.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate`, the `.snupkg` beside it pushed with it
-- [ ] T006 [US1] `release`'s summary in `.github/workflows/release.yml`: when the destination includes nuget.org, the run summary says the push waits for approval in `nuget`
+- [x] T003 [US1] `destination` input in `.github/workflows/release.yml` (R10): `type: choice`, options `preview` and `preview and nuget.org`, default `preview`; the header comment names the contract `eng/specs/002-nuget-org/contracts/release-workflow.md` (2026-11-29: done; the header names both contracts and that the nuget.org policy names this file and the environment)
+- [x] T004 [US1] First nuget.org release a prerelease in the `pack` job of `.github/workflows/release.yml` (R13, C7, FR-008): a step, `if` the trigger is `workflow_dispatch` and the destination includes nuget.org, asking `https://api.nuget.org/v3-flatcontainer/<id lower case>/index.json`; on 404 and a version without `-`, `::error::` naming the package and C7, exit 1 (2026-11-29: also fails on any other answer than 200 or 404 from nuget.org, rather than guessing)
+- [x] T005 [US1] `publish` job in `.github/workflows/release.yml` (R11, R12): `needs: [resolve, pack, release]`; `if: github.event_name == 'workflow_dispatch' && inputs.dry-run == false && inputs.destination == 'preview and nuget.org' && github.ref == 'refs/heads/main'`; `environment: nuget`; `permissions: contents: read, id-token: write`; steps: checkout, `./eng/actions/setup`, `actions/download-artifact` (pinned as in `release`) of `release-<package>`, `NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0` with `user: ${{ vars.NUGET_USER }}`, then `dotnet nuget push release/packages/Release/<package>/<package>.<version>.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate`, the `.snupkg` beside it pushed with it (2026-11-29: done; it publishes the summary line with the nuget.org link)
+- [x] T006 [US1] `release`'s summary in `.github/workflows/release.yml`: when the destination includes nuget.org, the run summary says the push waits for approval in `nuget` (2026-11-29: a `Summary` step at the end of `release`)
 - [ ] T007 [US1] **Review gate**: the developer reviews the diff of T003-T006 (depends on T003-T006)
 
 **Checkpoint**: a real run can publish to nuget.org once T002 is done.

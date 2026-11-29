@@ -1,6 +1,9 @@
-# Releases one package to the preview feed: a tag and a prerelease GitHub release with its packages
-# (contract eng/specs/001-ci-cd/contracts/release-workflow.md). Started by hand from main, dry run by default.
-# The only workflow that can publish (eng constitution C0), and only its release job can write (S0).
+# Releases one package to the preview feed (a tag and a GitHub release with its packages) and, when chosen,
+# to nuget.org after the developer's approval in the nuget environment (contracts
+# eng/specs/001-ci-cd/contracts/release-workflow.md and eng/specs/002-nuget-org/contracts/release-workflow.md).
+# Started by hand from main, dry run by default. The only workflow that can publish (eng constitution C0): only
+# its release job can write, and only its publish job can sign in to nuget.org (S0). nuget.org's Trusted
+# Publishing policy names this file and the nuget environment: renaming either means editing the policy.
 # Local equivalent of the checks (doc/dev/Pipelines.md): dotnet pack <project> -c Release -p:Release=true
 name: release
 
@@ -21,6 +24,14 @@ on:
         required: true
         type: boolean
         default: true
+      destination:
+        description: Where a real run publishes (nuget.org waits for approval in the nuget environment)
+        required: true
+        type: choice
+        default: preview
+        options:
+          - preview
+          - preview and nuget.org
 
   # A manual run is only offered once this file is on main, so changes to it are tried here as a dry run
   # of Forestry.Xml, without the checks that depend on the version's release state (C6)
@@ -107,6 +118,26 @@ jobs:
             exit 1
           fi
 
+      # A package's first nuget.org release is a prerelease (eng constitution C7, spec 002 R13): nuget.org's
+      # public index answers 404 for a package it has never had
+      - name: Refuse a first nuget.org release without a prerelease label
+        if: github.event_name == 'workflow_dispatch' && inputs.destination == 'preview and nuget.org'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          id=$(echo "$PACKAGE" | tr '[:upper:]' '[:lower:]')
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$id/index.json")
+          case "$status" in
+            200) echo "$PACKAGE is on nuget.org already" ;;
+            404)
+              case "$VERSION" in
+                *-*) echo "$PACKAGE's first nuget.org release, $VERSION, is a prerelease" ;;
+                *) echo "::error::$VERSION would be $PACKAGE's first nuget.org release; a first release is a prerelease, e.g. $VERSION-rc.1 (C7)"; exit 1 ;;
+              esac ;;
+            *) echo "::error::nuget.org's index answered $status for $PACKAGE"; exit 1 ;;
+          esac
+
       - uses: ./eng/actions/baseline
         id: baseline
         with:
@@ -178,3 +209,57 @@ jobs:
             --title "$PACKAGE $VERSION" \
             --notes-file "release/release-notes/$PACKAGE.md" \
             $prerelease
+
+      - name: Summary
+        shell: bash
+        env:
+          DESTINATION: ${{ inputs.destination }}
+        run: |
+          echo "Released $PACKAGE $VERSION to the preview feed (GitHub release $PACKAGE/v$VERSION)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DESTINATION" = "preview and nuget.org" ]; then
+            echo "The push to nuget.org waits for approval in the nuget environment (job publish)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # Publishes the run's own packages to nuget.org after the developer's approval (eng constitution C7, spec 002
+  # R11): Trusted Publishing exchanges GitHub's token for a short-lived nuget.org key, so no key is stored (S0).
+  # Local equivalent (never run from a machine, C0): dotnet nuget push <nupkg> --api-key <key> --source <nuget.org>
+  publish:
+    name: publish
+    needs: [resolve, pack, release]
+    if: github.event_name == 'workflow_dispatch' && inputs.dry-run == false && inputs.destination == 'preview and nuget.org' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PACKAGE: ${{ needs.resolve.outputs.package }}
+      VERSION: ${{ needs.pack.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./eng/actions/setup
+
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ needs.resolve.outputs.package }}
+          path: release
+
+      - name: Sign in to nuget.org (Trusted Publishing)
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      # The .snupkg beside the .nupkg is pushed with it; a version already on nuget.org is reported and skipped
+      - name: Push to nuget.org
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "release/packages/Release/$PACKAGE/$PACKAGE.$VERSION.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+          echo "Published $PACKAGE $VERSION to nuget.org: https://www.nuget.org/packages/$PACKAGE/$VERSION" >> "$GITHUB_STEP_SUMMARY"
