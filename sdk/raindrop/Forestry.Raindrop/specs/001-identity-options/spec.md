@@ -37,6 +37,29 @@ Found while specifying (code read 2026-11-29), and what this spec changes:
 - **Seconds or milliseconds**: chosen from the lifetime, creation rate and nodes, seconds preferred.
 - **Random filler**: bits left over after time, node and counter are filled at random.
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: When options set no epoch, what does Raindrop do? → A: A fixed default (2026-01-01 UTC),
+  settable; options whose lifetime has already ended at that epoch are refused when they lock, with a
+  message saying to set a later epoch.
+- Q: How forgiving is reading Crockford base 32? → A: Crockford only: I and L read as 1, O as 0,
+  lower case accepted; U fails with a format error (it is left out against accidental words, looks
+  like no digit, and is one of Crockford's check symbols, kept free for one later); no check symbol in
+  this spec.
+- Q: Which letters does letters only use? → A: All 26 capital letters, as a user would assume from
+  "letters"; Crockford base 32 is its own, direct choice, both against visual mistakes and for packing
+  into fewer bits to save space (the primary reason when Raindrop was developed).
+- Q: Which characters may a prefix use? → A: Today's rule: 0 to 5 base-36 characters (digits and
+  A-Z), whatever the suffix's alphabet (the prefix came from Biometria when Raindrop was designed).
+  Because the options lock, a reader always knows the prefix and separator, so text without a
+  separator still reads back. The prefix and separator come first out of an identity's size, and the
+  documentation and refusal messages must say so plainly, e.g. "the prefix is 3 characters plus a
+  dash, so the suffix has 4 of the identity's 8 characters".
+- Q: Do options set the whole identity's length or the suffix's? → A: The whole identity's length
+  (prefix, separator and suffix); the suffix gets what is left after the prefix and separator.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Choose options and generate identities (Priority: P1)
@@ -56,9 +79,9 @@ right length, and read back equal; create options that do not fit and check they
 
 **Acceptance Scenarios**:
 
-1. **Given** options with a prefix, a length of 8, a lifetime of 17 years, a creation rate of 32 and
-   64 nodes, **When** a generator for node 5 generates identities, **Then** each is the prefix and 8
-   Crockford characters, unique, ordered by time, and reads back to an equal identity carrying node 5.
+1. **Given** options with the prefix `FOR`, the separator `-`, a length of 12, a lifetime of 17
+   years, a creation rate of 32 and 64 nodes, **When** a generator for node 5 generates identities,
+   **Then** each is `FOR-` and 8 Crockford characters, unique, ordered by time, and reads back to an equal identity carrying node 5.
 2. **Given** options whose lifetime, creation rate and nodes need more bits than their length and
    alphabet hold, **When** the options are used, **Then** they are refused, naming the lifetime, rate
    and nodes asked for and the length that would hold them.
@@ -145,7 +168,8 @@ identities; every example compiles and gives what the README shows.
 
 ### Edge Cases
 
-- A length of 1, or the longest length an alphabet allows within 128 bits.
+- A suffix of 1 character, or the longest an alphabet allows within 128 bits.
+- A length that the prefix and separator fill, leaving no suffix: refused, saying so.
 - A creation rate of 1, and one so high that milliseconds are needed.
 - One node (no node bits) and the most nodes the length allows.
 - Bits left over after time, node and counter (filled at random, so identities from the same step on
@@ -166,15 +190,24 @@ identities; every example compiles and gives what the README shows.
 **Options**
 
 - **FR-001**: Raindrop MUST offer options holding only a developer's choices: prefix (0 to 5 base-36
-  characters), alphabet, suffix length, lifetime (a duration), creation rate (identities per time step
+  characters), alphabet, length (the whole identity: prefix, separator and suffix; the suffix gets what
+  is left), lifetime (a duration), creation rate (identities per time step
   and node), nodes (how many may run at once), separator (a character or none), and epoch (when the
-  lifetime starts).
+  lifetime starts; 2026-01-01 UTC unless set).
 - **FR-002**: Options MUST be settable until first used by a generator, then locked; a change after
   locking MUST be refused.
 - **FR-003**: When options lock, the layout (bits for time, creation sequence and node, seconds or
   milliseconds) MUST be computed from them; options whose lifetime, creation rate and nodes do not fit
   their length and alphabet MUST be refused, naming what was asked for and the shortest length that
-  would hold it.
+  would hold it. Options whose lifetime has already ended at their epoch when they lock MUST be
+  refused, with a message saying to set a later epoch.
+- **FR-003a**: Every refusal of options MUST explain the arithmetic in plain words: the prefix's
+  characters and the separator first, then the suffix's characters and the bits they hold in the
+  alphabet, then the bits the lifetime, creation rate and nodes need, and the shortest suffix (and so
+  identity) that would hold them; e.g. "The prefix 'FOR' is 3 characters plus the separator '-', so 4
+  of the identity's 8 characters are the suffix. 4 Crockford characters hold 20 bits; a lifetime of
+  17 years, a creation rate of 32 and 64 nodes need 40. The shortest suffix holding them is 8
+  characters (an identity of 12)."
 - **FR-004**: The layout MUST NOT be public; the options and the identities are.
 - **FR-005**: Options MUST be plain settable values that configuration binding can fill, without
   Raindrop depending on a configuration library.
@@ -205,9 +238,11 @@ identities; every example compiles and gives what the README shows.
 
 - **FR-014**: An identity MUST be written as its prefix, its separator (if any) and its suffix.
 - **FR-015**: Text MUST be read back with the options it was written with, giving an equal identity;
-  reading MUST work with or without a separator and with or without a prefix, as the options say.
-- **FR-016**: Reading MUST ignore surrounding whitespace and accept lower-case letters; any other
-  character outside the alphabet MUST fail with a format error naming it.
+  reading MUST work with or without a separator and with or without a prefix, as the options say
+  (the locked options give the prefix and separator, so they are not guessed from the text).
+- **FR-016**: Reading MUST ignore surrounding whitespace and accept lower-case letters. For Crockford
+  base 32 only, I and L MUST read as 1 and O as 0; U MUST fail. Any other character outside the
+  alphabet MUST fail with a format error naming it.
 - **FR-017**: An identity's node MUST be readable from it, given its options.
 
 **Values**
@@ -220,8 +255,9 @@ identities; every example compiles and gives what the README shows.
 
 - **FR-020**: The README MUST be rewritten: what an identity is made of; choosing options (lifetime,
   creation rate, nodes, length, alphabet, separator, epoch); a table of alphabets (characters, bits per
-  character, when to choose); why Crockford base 32 is the default; node ids (Service Fabric, a
-  Kubernetes note); two generators with the same node id; the masked contract numbers of #155 as an
+  character, when to choose); why Crockford base 32 is the default (fewer bits per identity to save space, the reason Raindrop
+  was built with it, and no characters to mistake for others); node ids (Service Fabric, a
+  Kubernetes note); how the prefix and separator take their characters first; two generators with the same node id; the masked contract numbers of #155 as an
   example.
 - **FR-021**: Tests MUST cover, per alphabet: uniqueness at and beyond the creation rate on several
   nodes and threads, time order of values and text, round trips through text with and without prefix
@@ -256,8 +292,9 @@ identities; every example compiles and gives what the README shows.
   every alphabet, with and without prefix and separator.
 - **SC-003**: The #155 case works: 8-digit identities without prefix or separator, for at least 1,000
   contracts generated within one second, all distinct.
-- **SC-004**: Every option combination in the tests that cannot fit is refused with a message naming
-  the shortest length that would hold it; none produces an identity.
+- **SC-004**: Every option combination in the tests that cannot fit is refused with a message that
+  accounts for the prefix and separator first, the suffix's bits, the bits needed, and the shortest
+  identity that would hold them; none produces an identity.
 - **SC-005**: Creating an identity allocates only its text, comparing or hashing allocates nothing, and
   creating, comparing and reading are no slower than today's Crockford identities (measured before the
   change).
@@ -266,14 +303,15 @@ identities; every example compiles and gives what the README shows.
 
 ## Assumptions
 
-- **Epoch**: the options' epoch defaults to a fixed date (2026-01-01 UTC), so a default lifetime starts
-  now rather than in 1970; a developer sets their own for a longer history.
+- **Epoch**: defaults to 2026-01-01 UTC (clarified 2026-11-29), so a default lifetime starts near now
+  rather than in 1970; a developer sets their own, e.g. a recent one for short identities.
 - **Seconds or milliseconds**: chosen from the options as today (seconds preferred when both fit).
-- **Crockford's forgiving reading**: reading accepts lower case for every alphabet; Crockford's other
-  forgiveness (I and L read as 1, O as 0, hyphens inside the suffix ignored) and its check symbol are
-  not part of this spec unless clarified.
-- **Letters only** means all 26 capital letters.
-- **Prefix** keeps today's rules (up to 5 base-36 characters, upper-cased) and may now be empty.
+- **Crockford's forgiving reading** (clarified 2026-11-29): I, L and O forgiven, U refused (FR-016);
+  hyphens inside a suffix are not ignored, since a hyphen may be the separator; Crockford's check
+  symbol is left for a later spec.
+- **Letters only** means all 26 capital letters (clarified 2026-11-29).
+- **Prefix** keeps today's rules (up to 5 base-36 characters, upper-cased; clarified 2026-11-29) and
+  may now be empty; its history (Biometria) is told in the README.
 - **Node ids** stay a number per running node; resolving them from a host stays an example, not part of
   the package.
 - **Not here**: storing or registering identities; identities longer than 128 bits; publishing the

@@ -38,5 +38,7 @@
   structures or algorithms; those are for the plan.
 - "What exists today" records findings from reading the code (time counted from 1970 and masked, so
   identities wrap; text unreadable without a separator) that the requirements change (FR-008, FR-015).
-- Candidates for `/speckit-clarify`: the epoch's default and whether it is required; Crockford's
-  forgiving reading (I, L as 1, O as 0) and check symbol; letters only as 26 letters or Crockford's.
+- Clarified 2026-11-29 (5 questions): the epoch's default (2026-01-01 UTC, settable); Crockford's
+  forgiving reading (I, L as 1, O as 0, U refused, no check symbol); letters only as all 26 letters;
+  the prefix kept as today (0-5 base-36 characters), with refusals explaining the arithmetic
+  (FR-003a); options set the whole identity's length. Re-validated after clarifying: all items pass.
