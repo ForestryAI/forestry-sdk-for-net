@@ -93,9 +93,9 @@ namespace Forestry.Raindrop.Tests
             // Act
             // README: options that do not fit
             IdentityOptions options = new() { Prefix = "FOR", Length = 8, Nodes = 64 };
+            // END README
 
             InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => new IdentityFactory(options));
-            // END README
 
             // Assert
             Assert.Equal(
