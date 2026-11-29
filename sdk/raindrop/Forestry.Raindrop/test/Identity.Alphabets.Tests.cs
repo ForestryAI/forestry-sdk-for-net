@@ -5,11 +5,11 @@ namespace Forestry.Raindrop.Tests
 {
     /// <summary>
     /// Raindrop spec 001: the alphabets: their characters, the bits a suffix holds, and time order (US2, US3,
-    /// FR-011 to FR-013, R2; tasks.md T032, T034)
+    /// FR-011 to FR-013, R2; tasks.md T032, T034, T039)
     /// </summary>
     /// <remarks>
-    /// Test shells written before the review gate (C5). The digits shells build, and fail until US2 writes and
-    /// reads digits (T037).
+    /// Test shells written before each story's review gate (C5): digits for US2 (T037), the full alphabet and
+    /// letters only for US3 (T043).
     /// </remarks>
     public sealed partial class IdentityTests
     {
@@ -97,6 +97,83 @@ namespace Forestry.Raindrop.Tests
 
             // Assert
             Assert.Contains("digit suffixes hold at most 38 characters", exception.Message);
+        }
+
+        // T039 - US3-1 / US3-2 / quickstart 7: each alphabet's identities use only its characters
+        [Theory]
+        [InlineData(IdentityAlphabet.Full, 12, "^FOR-[0-9A-Z]{8}$")]
+        [InlineData(IdentityAlphabet.Letters, 13, "^FOR-[A-Z]{9}$")]
+        public void Alphabets_ForTheFullAlphabetAndLetters_ItShould_UseOnlyTheirCharacters(IdentityAlphabet alphabet, int length, string pattern)
+        {
+            // Arrange
+            IdentityOptions options = IdentityFixtures.Sample();
+            options.Alphabet = alphabet;
+            options.Length = length;
+            ManualTimeProvider clock = new(IdentityFixtures.Now) { AutoAdvance = TimeSpan.FromSeconds(1) };
+            IdentityFactory factory = new(options, 63, clock);
+
+            // Act
+            string[] texts = [.. Enumerable.Range(0, 1000).Select(_ => factory.NewIdentity().ToString())];
+
+            // Assert
+            Assert.All(texts, text => Assert.Matches(pattern, text));
+            Assert.Equal(texts, texts.Order(StringComparer.Ordinal));
+            Assert.Contains(texts, text => text[4..].Any(character => character is >= 'A' and <= 'Z'));
+        }
+
+        // T039 - US3-1: the full alphabet holds in 8 characters what needs 9 in Crockford's
+        [Fact]
+        public void Alphabets_ForFortyOneBits_ItShould_FitIn8FullCharactersButNot8Crockford()
+        {
+            // Arrange: 17 years (29 bits), 64 per second (6) and 64 nodes (6)
+            IdentityOptions crockford = IdentityFixtures.Sample();
+            crockford.CreationRate = 64;
+            IdentityOptions full = IdentityFixtures.Sample();
+            full.CreationRate = 64;
+            full.Alphabet = IdentityAlphabet.Full;
+
+            // Act
+            InvalidOperationException refused = Assert.Throws<InvalidOperationException>(
+                () => new IdentityFactory(crockford, 0, IdentityFixtures.Clock()));
+            IdentityFactory fits = new(full, 0, IdentityFixtures.Clock());
+
+            // Assert
+            Assert.Contains("8 Crockford characters hold 40 bits", refused.Message);
+            Assert.Contains("9 characters (an identity of 13)", refused.Message);
+            Assert.True(fits.Options.IsReadOnly);
+        }
+
+        // T039 - FR-012 / R2: the whole bits the full alphabet and letters hold, and their longest suffixes
+        [Theory]
+        [InlineData(IdentityAlphabet.Full, 8, 41, 24, 124)]
+        [InlineData(IdentityAlphabet.Letters, 8, 37, 27, 126)]
+        [InlineData(IdentityAlphabet.Crockford, 8, 40, 25, 125)]
+        public void Alphabets_ForEachAlphabet_ItShould_HoldItsWholeBits(IdentityAlphabet alphabet, int length, int bits, int longest, int longestBits)
+        {
+            // Act
+            IdentityCodec codec = IdentityCodec.For(alphabet);
+
+            // Assert
+            Assert.Equal(bits, codec.SuffixBits(length));
+            Assert.Equal(longest, codec.LongestSuffix);
+            Assert.Equal(longestBits, codec.SuffixBits(longest));
+        }
+
+        // T039 - FR-012: a suffix one longer than the longest is refused
+        [Theory]
+        [InlineData(IdentityAlphabet.Full, 25, "full-alphabet suffixes hold at most 24 characters")]
+        [InlineData(IdentityAlphabet.Letters, 28, "letter suffixes hold at most 27 characters")]
+        public void Alphabets_ForASuffixLongerThanTheLongest_ItShould_BeRefused(IdentityAlphabet alphabet, int length, string expected)
+        {
+            // Arrange
+            IdentityOptions options = new() { Alphabet = alphabet, Length = length };
+
+            // Act
+            InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+                () => new IdentityFactory(options, 0, IdentityFixtures.Clock()));
+
+            // Assert
+            Assert.Contains(expected, exception.Message);
         }
     }
 }

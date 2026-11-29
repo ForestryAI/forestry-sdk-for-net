@@ -174,5 +174,67 @@ namespace Forestry.Raindrop.Tests
             Assert.True(Identity.TryParse("67108863", options, out _), "2^26 - 1 is the largest");
             Assert.False(Identity.TryParse("67108864", options, out _));
         }
+
+        // T040 - US3-1 / US3-2: full-alphabet and letter identities round trip
+        [Theory]
+        [InlineData(IdentityAlphabet.Full, 12)]
+        [InlineData(IdentityAlphabet.Letters, 13)]
+        public void Text_ForFullAndLetterIdentities_ItShould_ReadBackEqual(IdentityAlphabet alphabet, int length)
+        {
+            // Arrange
+            IdentityOptions options = IdentityFixtures.Sample();
+            options.Alphabet = alphabet;
+            options.Length = length;
+            Identity identity = new IdentityFactory(options, 9, IdentityFixtures.Clock()).NewIdentity();
+
+            // Act
+            Identity read = Identity.Parse(identity.ToString().ToLowerInvariant(), options);
+
+            // Assert
+            Assert.Equal(identity, read);
+            Assert.Equal(9, read.GetNode(options));
+        }
+
+        // T040 - US3-3 / FR-016: text in one alphabet read with another's fails, unless every character belongs to
+        // both; then it is another identity (moved from T016)
+        [Fact]
+        public void Text_InOneAlphabetReadWithAnothers_ItShould_FailOrBeAnotherIdentity()
+        {
+            // Arrange
+            IdentityOptions crockford = IdentityFixtures.Sample();
+            IdentityOptions full = IdentityFixtures.Sample();
+            full.Alphabet = IdentityAlphabet.Full;
+            IdentityOptions letters = IdentityFixtures.Sample();
+            letters.Alphabet = IdentityAlphabet.Letters;
+            letters.Length = 13;
+
+            // Act
+            Identity asCrockford = Identity.Parse("FOR-0000000Z", crockford);
+            Identity asFull = Identity.Parse("FOR-0000000Z", full);
+
+            // Assert
+            Assert.NotEqual(asCrockford, asFull);
+            Assert.Equal("FOR-0000000Z", asFull.ToString());
+            Assert.False(Identity.TryParse("FOR-0000000ZA", letters, out _), "a digit is not a letter");
+            Assert.False(Identity.TryParse("FOR-0000000U", crockford, out _), "U is not one of Crockford's");
+            Assert.True(Identity.TryParse("FOR-0000000U", full, out _), "U is one of the full alphabet's");
+        }
+
+        // T040 - clarification 2: only Crockford forgives; in the full alphabet I, L and O are their own letters
+        [Fact]
+        public void Text_ForILAndOInTheFullAlphabet_ItShould_ReadThemAsLetters()
+        {
+            // Arrange
+            IdentityOptions full = IdentityFixtures.Sample();
+            full.Alphabet = IdentityAlphabet.Full;
+
+            // Act
+            Identity letters = Identity.Parse("FOR-0000ILOU", full);
+            Identity digits = Identity.Parse("FOR-00001100", full);
+
+            // Assert
+            Assert.NotEqual(digits, letters);
+            Assert.Equal("FOR-0000ILOU", letters.ToString());
+        }
     }
 }

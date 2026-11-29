@@ -120,6 +120,13 @@ namespace Forestry.Raindrop.Tests
         public void Factory_ForAMillionDigitIdentitiesOn4NodesAnd8Threads_ItShould_BeUniqueAndOrderedPerNode() =>
             AssertUniqueAndOrdered(IdentityAlphabet.Digits, 24);
 
+        // T041 - SC-001 for the full alphabet and letters only
+        [Theory]
+        [InlineData(IdentityAlphabet.Full)]
+        [InlineData(IdentityAlphabet.Letters)]
+        public void Factory_ForAMillionFullOrLetterIdentitiesOn4NodesAnd8Threads_ItShould_BeUniqueAndOrderedPerNode(IdentityAlphabet alphabet) =>
+            AssertUniqueAndOrdered(alphabet, 12);
+
         /// <summary>
         /// SC-001 for one alphabet: 4 factories (nodes 0-3), 2 threads each, 1,000,000 identities in all, one
         /// clock moving 1 ms per read; no duplicate, and each thread's identities sorted by value and by text
