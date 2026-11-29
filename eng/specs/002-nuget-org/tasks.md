@@ -105,8 +105,8 @@ nuget.org chosen passes the first-release check (quickstart 1, 3).
 
 ### Implementation for User Story 4
 
-- [ ] T018 [P] [US4] `doc/dev/Pipelines.md`: "Releasing a package" gains the destination, the approval in `nuget`, the first-release and dependency checks, what happens when the approval is rejected, and the local command per step; "Repository settings" gains the `nuget` environment (reviewer, branch rule, `NUGET_USER`) and the nuget.org policy's fields; the table of steps matches the contract
-- [ ] T019 [P] [US4] Root `README.md`: where packages are published (nuget.org from #161 on, the preview feed for every release) and how to install from each
+- [x] T018 [P] [US4] `doc/dev/Pipelines.md`: "Releasing a package" gains the destination, the approval in `nuget`, the first-release and dependency checks, what happens when the approval is rejected, and the local command per step; "Repository settings" gains the `nuget` environment (reviewer, branch rule, `NUGET_USER`) and the nuget.org policy's fields; the table of steps matches the contract (2026-11-29: also the two feeds and `NUGET_ORG_PACKAGES`, a table of the release's steps and local commands, and why no key is stored; the pull request row names `performance.yml` and `eng/actions/`)
+- [x] T019 [P] [US4] Root `README.md`: where packages are published (nuget.org from #161 on, the preview feed for every release) and how to install from each (2026-11-29: an "Installing" section under Packages; Raindrop's status "first release on nuget.org next (#161)"; Forestry.Xml's status corrected to 1.0.0-beta.2)
 - [ ] T020 [US4] **Review gate**: the developer reviews the diff of T018-T019 (depends on T018-T019)
 
 ---
