@@ -167,7 +167,8 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 
 - **Decision**: Tests bind `IdentityOptions` from in-memory configuration (`Prefix`, `Alphabet` by name,
   `Length`, `Lifetime` as `"17.00:00:00"`-style text, `Separator`) and through named `IOptionsMonitor`
-  options, so two kinds of identity live side by side. Adds `Microsoft.Extensions.Configuration.Binder`
+  options, so two kinds of identity live side by side. Adds `Microsoft.Extensions.Configuration.Binder`, `Microsoft.Extensions.Options.ConfigurationExtensions` (for
+  `Configure<T>(name, section)`, US4)
   (and its in-memory source) to the **tests only**, through the central package versions.
 - **Rationale**: FR-005, A1 (the package itself references nothing).
 - **Alternatives considered**: no configuration test (FR-005 untested).

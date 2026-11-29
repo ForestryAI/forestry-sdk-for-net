@@ -166,7 +166,7 @@ documentation check).
 
 ### Test shells for User Story 4 ⚠️
 
-- [ ] T045 [P] [US4] README examples in `test/Identity.Readme.Tests.cs` (US4-1, SC-006): each code example the README will show (Crockford with `FOR`; #155's masked contract numbers; configuration binding) as a test asserting the shape the README shows (e.g. `^\d{8}$`, `^FOR-[0-9A-HJKMNP-TV-Z]{8}$`); added beside R14's files because its examples are the README's, not an area's
+- [x] T045 [P] [US4] README examples in `test/Identity.Readme.Tests.cs` (US4-1, SC-006): each code example the README will show (Crockford with `FOR`; #155's masked contract numbers; configuration binding) as a test asserting the shape the README shows (e.g. `^\d{8}$`, `^FOR-[0-9A-HJKMNP-TV-Z]{8}$`); added beside R14's files because its examples are the README's, not an area's (2026-11-29: five examples between `// README:` and `// END README`: first identities, reading back, masked contract numbers, options that do not fit (the message word for word), configuration with two named options; they pass already; `Microsoft.Extensions.Options.ConfigurationExtensions` added to the tests for `Configure<T>(name, section)`)
 
 ### Review gate
 
