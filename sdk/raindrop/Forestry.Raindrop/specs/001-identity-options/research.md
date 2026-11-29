@@ -222,7 +222,9 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
   nothing.
 - **How "no slower" is checked**: the performance tests assert allocations exactly (C4) and print the
   times; times (the fastest of three runs) are asserted against this table times 1.1 on the developer's
-  machine at each story's performance gate, and against times 2 in CI, whose machines differ.
+  machine at each story's performance gate; in CI they are printed, not asserted, since eng spec 001
+  (FR-007, R6.7) lets CI's performance gate fail only on what noisy runners cannot distort (corrected
+  2026-11-29, eng spec 002's constitution check: the first version asserted times 2 in CI).
 - **Rationale**: SC-005 needs a "today" that is written down.
 - **Alternatives considered**: BenchmarkDotNet (a new dependency; the other silos use test-based gates).
 
