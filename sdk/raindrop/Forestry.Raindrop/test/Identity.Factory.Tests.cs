@@ -49,7 +49,7 @@ namespace Forestry.Raindrop.Tests
 
         // T013 - US1-4 / FR-009 / S0 / quickstart 4: a full counter waits for the next second
         [Fact]
-        public void Factory_WhenTheCreationRateIsReached_ItShould_WaitForTheNextSecond()
+        public async Task Factory_WhenTheCreationRateIsReached_ItShould_WaitForTheNextSecond()
         {
             // Arrange
             IdentityOptions options = IdentityFixtures.Sample();
@@ -61,15 +61,15 @@ namespace Forestry.Raindrop.Tests
 
             // Act
             Task<Identity> fifth = Task.Run(factory.NewIdentity);
-            bool waited = !fifth.Wait(TimeSpan.FromMilliseconds(200));
+            bool waited = await Task.WhenAny(fifth, Task.Delay(TimeSpan.FromMilliseconds(200))) != fifth;
             clock.Advance(TimeSpan.FromSeconds(1));
+            Identity next = await fifth.WaitAsync(TimeSpan.FromSeconds(5));
 
             // Assert
             Assert.True(waited, "the 5th identity in one second waits for the clock");
-            Assert.True(fifth.Wait(TimeSpan.FromSeconds(5)));
             Assert.True(listener.Count > 0, "the creation-rate overflow event is written");
-            Assert.DoesNotContain(fifth.Result, first);
-            Assert.True(fifth.Result > first[^1]);
+            Assert.DoesNotContain(next, first);
+            Assert.True(next > first[^1]);
         }
 
         // T013 - US1-5 / FR-009 / S0: the clock going backwards never repeats or sorts earlier

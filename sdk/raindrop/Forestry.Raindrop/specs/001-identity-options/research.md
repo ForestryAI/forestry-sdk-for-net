@@ -216,9 +216,12 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 
   Today's `NewIdentity` builds the suffix as a string and parses it back, hence its allocation; the
   reworked factory packs the value directly.
+- **After US1** (2026-11-29, same machine): create 131 ns and 0 bytes, `ToString` 112-145 ns and one
+  string, parse 30 ns, `Equals` 7.5-8.5 ns, `GetHashCode` 13 ns, comparing and hashing allocating
+  nothing.
 - **How "no slower" is checked**: the performance tests assert allocations exactly (C4) and print the
-  times; times are asserted against this table times 1.1 on the developer's machine at each story's
-  performance gate, and against times 2 in CI, whose machines differ.
+  times; times (the fastest of three runs) are asserted against this table times 1.1 on the developer's
+  machine at each story's performance gate, and against times 2 in CI, whose machines differ.
 - **Rationale**: SC-005 needs a "today" that is written down.
 - **Alternatives considered**: BenchmarkDotNet (a new dependency; the other silos use test-based gates).
 

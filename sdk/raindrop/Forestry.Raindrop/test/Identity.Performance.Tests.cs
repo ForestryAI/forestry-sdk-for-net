@@ -62,11 +62,11 @@ namespace Forestry.Raindrop.Tests
             string[] texts = new string[PerformanceCount];
 
             // Act
-            (double create, _) = Measure(i => identities[i] = factory.NewIdentity());
-            (double write, _) = Measure(i => texts[i] = identities[i].ToString());
-            (double read, _) = Measure(i => identities[i] = Identity.Parse(texts[i], options));
-            (double equals, _) = Measure(i => _ = identities[i].Equals(identities[PerformanceCount - 1 - i]));
-            (double hash, _) = Measure(i => _ = identities[i].GetHashCode());
+            double create = Fastest(i => identities[i] = factory.NewIdentity(), rerun: false);
+            double write = Fastest(i => texts[i] = identities[i].ToString());
+            double read = Fastest(i => identities[i] = Identity.Parse(texts[i], options));
+            double equals = Fastest(i => _ = identities[i].Equals(identities[PerformanceCount - 1 - i]));
+            double hash = Fastest(i => _ = identities[i].GetHashCode());
 
             // Assert
             output.WriteLine($"NewIdentity {create:F1} ns, ToString {write:F1} ns, Parse {read:F1} ns, Equals {equals:F1} ns, GetHashCode {hash:F1} ns");
@@ -101,6 +101,13 @@ namespace Forestry.Raindrop.Tests
 
             return (factory, options);
         }
+
+        /// <summary>
+        /// The fastest of three runs, in nanoseconds per call: an operation of a few nanoseconds is otherwise
+        /// within the machine's noise; creating runs once, since a second million would need new identities
+        /// </summary>
+        private static double Fastest(Action<int> action, bool rerun = true) =>
+            Enumerable.Range(0, rerun ? 3 : 1).Min(_ => Measure(action).Nanoseconds);
 
         private static (double Nanoseconds, long Bytes) Measure(Action<int> action)
         {
