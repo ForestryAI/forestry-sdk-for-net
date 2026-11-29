@@ -1,0 +1,142 @@
+---
+
+description: "Tasks for engineering spec 002: publishing packages to nuget.org"
+---
+
+# Tasks: Publishing packages to nuget.org
+
+**Input**: Design documents from `eng/specs/002-nuget-org/` (spec.md, research.md R10-R20, plan.md,
+data-model.md, contracts/release-workflow.md, quickstart.md) and `eng/.specify/memory/constitution.md`
+1.1.0.
+
+**Issue**: #160. Small enough for one issue: the stories are its checklist, not sub-issues. The first
+use is #161 (Forestry.Raindrop `1.0.0-rc.1`).
+
+**Tests**: The pipeline is tested by the acceptance runs in [quickstart.md](quickstart.md), run on this
+spec's own pull request (C6), then by hand on `main` (a dry run before #161's first real run). No
+package code is written, so no test shells.
+
+**Gates in every story** (as spec 001):
+
+- **Review gate**: the developer reviews the story's diff before it is pushed.
+- **Local gate**: the story's local commands (contract) run as the workflow runs them; for Raindrop
+  `dotnet test` and the performance gate pass.
+- **Pull request gate**: this spec's pull request runs green with quickstart 1 and 2 (C6), the docs in
+  the same pull request (D0).
+
+**Branch**: `eng-002-nuget-org`, one pull request for the whole spec (it also carries constitution
+1.1.0 and Raindrop's CI timing fix, #159).
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
+- **[Story]**: The user story the task belongs to (US1-US4)
+- Paths are relative to the repository root
+
+## Not in this spec
+
+Releasing Raindrop (#161) or any other package to nuget.org; unlisting; a nuget.org organization or ID
+prefix reservation; a nuget.org test instance.
+
+---
+
+## Phase 1: Setup
+
+- [ ] T001 Developer confirms R10-R20 (C5); any change goes into research.md and the contract first
+- [ ] T002 Developer's one-time settings (R20, data model), any time before #161's real run: Settings → Environments → `nuget` with the developer as required reviewer and deployment branches limited to `main`; in it, the variable `NUGET_USER` = the developer's nuget.org user name. Not needed for the dry runs of this spec
+
+---
+
+## Phase 2: User Story 1 - A release reaches nuget.org after the developer's approval (Priority: P1) 🎯 MVP
+
+**Goal**: `release.yml` publishes to nuget.org after approval, through Trusted Publishing (R10-R13, R16).
+
+**Independent Test**: the pull request's dry run shows `publish` skipped; a hand-started dry run with
+nuget.org chosen passes the first-release check (quickstart 1, 3).
+
+### Implementation for User Story 1
+
+- [ ] T003 [US1] `destination` input in `.github/workflows/release.yml` (R10): `type: choice`, options `preview` and `preview and nuget.org`, default `preview`; the header comment names the contract `eng/specs/002-nuget-org/contracts/release-workflow.md`
+- [ ] T004 [US1] First nuget.org release a prerelease in the `pack` job of `.github/workflows/release.yml` (R13, C7, FR-008): a step, `if` the trigger is `workflow_dispatch` and the destination includes nuget.org, asking `https://api.nuget.org/v3-flatcontainer/<id lower case>/index.json`; on 404 and a version without `-`, `::error::` naming the package and C7, exit 1
+- [ ] T005 [US1] `publish` job in `.github/workflows/release.yml` (R11, R12): `needs: [resolve, pack, release]`; `if: github.event_name == 'workflow_dispatch' && inputs.dry-run == false && inputs.destination == 'preview and nuget.org' && github.ref == 'refs/heads/main'`; `environment: nuget`; `permissions: contents: read, id-token: write`; steps: checkout, `./eng/actions/setup`, `actions/download-artifact` (pinned as in `release`) of `release-<package>`, `NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0` with `user: ${{ vars.NUGET_USER }}`, then `dotnet nuget push release/packages/Release/<package>/<package>.<version>.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate`, the `.snupkg` beside it pushed with it
+- [ ] T006 [US1] `release`'s summary in `.github/workflows/release.yml`: when the destination includes nuget.org, the run summary says the push waits for approval in `nuget`
+- [ ] T007 [US1] **Review gate**: the developer reviews the diff of T003-T006 (depends on T003-T006)
+
+**Checkpoint**: a real run can publish to nuget.org once T002 is done.
+
+---
+
+## Phase 3: User Story 2 - The release run passes the whole packaging gate (Priority: P1)
+
+**Goal**: the performance gate in the release run; dependencies on nuget.org (R14, R15).
+
+**Independent Test**: the pull request's dry run of Forestry.Xml runs `performance` (quickstart 1).
+
+### Implementation for User Story 2
+
+- [ ] T008 [US2] `resolve` outputs in `.github/workflows/release.yml` (R15): `test-project`, `test-folder` and `performance` (`true` when `<test-folder>/Performance.runsettings` exists), per package in the existing folder case
+- [ ] T009 [US2] `performance` job in `.github/workflows/release.yml` (R15, C2): `needs: resolve`, `if: needs.resolve.outputs.performance == 'true'`, `uses: ./.github/workflows/performance.yml` with the package, test project and test folder; `release` gets `needs: [resolve, pack, performance]` and an `if` adding `!cancelled() && needs.pack.result == 'success' && (needs.performance.result == 'success' || needs.performance.result == 'skipped')`
+- [ ] T010 [US2] Dependencies on nuget.org in the `pack` job's dependency step of `.github/workflows/release.yml` (R14, FR-010): when the destination includes nuget.org, also `curl -sfI https://api.nuget.org/v3-flatcontainer/<dependency>/<version>/<dependency>.<version>.nupkg` per Forestry dependency, `::error::` naming the one missing
+- [ ] T011 [US2] **Review gate**: the developer reviews the diff of T008-T010 (depends on T008-T010)
+
+---
+
+## Phase 4: User Story 3 - Forestry.Raindrop can be released (Priority: P1)
+
+**Goal**: Raindrop packed in CI and offered for release (R18).
+
+**Independent Test**: `pack (Forestry.Raindrop)` passes on the pull request (quickstart 2).
+
+### Implementation for User Story 3
+
+- [ ] T012 [P] [US3] `<IsShippingLibrary>true</IsShippingLibrary>` in `sdk/raindrop/Forestry.Raindrop/Directory.Build.props`, as `sdk/xml/Forestry.Xml/Directory.Build.props`
+- [ ] T013 [P] [US3] `<Version>1.0.0-beta.3</Version>` in `sdk/raindrop/Forestry.Raindrop/src/Forestry.Raindrop.csproj`, matching the top heading of its `CHANGELOG.md`
+- [ ] T014 [P] [US3] `Forestry.Raindrop` in the `pack` matrix of `.github/workflows/ci.yml`; the "checked but not released" comment left on Forestry.Core alone
+- [ ] T015 [US3] `Forestry.Raindrop` in the `package` choices and the folder case of `.github/workflows/release.yml` (with its test project and test folder, T008)
+- [ ] T016 [US3] Local gate: `dotnet pack sdk/raindrop/Forestry.Raindrop/src/Forestry.Raindrop.csproj -c Release -p:ContinuousIntegrationBuild=true` gives a `.nupkg` with `README.md`, and a `.snupkg`; `dotnet test` and the performance gate pass
+- [ ] T017 [US3] **Review gate**: the developer reviews the diff of T012-T016 (depends on T012-T016)
+
+---
+
+## Phase 5: User Story 4 - Where packages are published is documented (Priority: P2)
+
+**Goal**: D0, FR-014 (R20).
+
+### Implementation for User Story 4
+
+- [ ] T018 [P] [US4] `doc/dev/Pipelines.md`: "Releasing a package" gains the destination, the approval in `nuget`, the first-release and dependency checks, what happens when the approval is rejected, and the local command per step; "Repository settings" gains the `nuget` environment (reviewer, branch rule, `NUGET_USER`) and the nuget.org policy's fields; the table of steps matches the contract
+- [ ] T019 [P] [US4] Root `README.md`: where packages are published (nuget.org from #161 on, the preview feed for every release) and how to install from each
+- [ ] T020 [US4] **Review gate**: the developer reviews the diff of T018-T019 (depends on T018-T019)
+
+---
+
+## Phase 6: Polish & Cross-Cutting Concerns
+
+- [ ] T021 Pull request to `main` (the developer merges): quickstart 1 (the release dry run: `performance` run, `release` and `publish` skipped) and 2 (`pack (Forestry.Raindrop)`) green on it; #160's checklist ticked
+- [ ] T022 After merging: quickstart 3, a dry run of Forestry.Raindrop on `main` with destination `preview and nuget.org`: checks, `performance` and `pack` pass, the first-release check accepts `1.0.0-beta.3`; spec status Implemented, then #161 can start
+
+---
+
+## Dependencies & Execution Order
+
+- **Setup**: T001 before any change; T002 by the developer, needed only for #161's real run.
+- **US1**, **US2**, **US3**: all change `release.yml` except T012-T014, so they go one after another in
+  the order written; US3's T012-T014 can be done at any time.
+- **US4**: after US1-US3 (it describes them).
+- **Polish**: after US4.
+
+## Parallel Opportunities
+
+- T012, T013, T014 (three files).
+- T018, T019 (two files).
+
+## Implementation Strategy
+
+US1 alone makes nuget.org reachable; US2 makes the release meet C2 before #161; US3 makes Raindrop the
+package to release; US4 documents it. One pull request, then #161.
+
+## Notes
+
+- `tasks.md` is the truth (G0); #160's checklist mirrors it.
+- `release.yml` and the `nuget` environment are named in the nuget.org policy: renaming either means
+  editing the policy.
