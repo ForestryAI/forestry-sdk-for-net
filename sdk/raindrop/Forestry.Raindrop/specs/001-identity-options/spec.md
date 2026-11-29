@@ -191,7 +191,7 @@ identities; every example compiles and gives what the README shows.
 
 - **FR-001**: Raindrop MUST offer options holding only a developer's choices: prefix (0 to 5 base-36
   characters), alphabet, length (the whole identity: prefix, separator and suffix; the suffix gets what
-  is left), lifetime (a duration), creation rate (identities per time step
+  is left), lifetime (a duration), creation rate (identities per second
   and node), nodes (how many may run at once), separator (a character or none), and epoch (when the
   lifetime starts; 2026-01-01 UTC unless set).
 - **FR-002**: Options MUST be settable until first used by a generator, then locked; a change after
