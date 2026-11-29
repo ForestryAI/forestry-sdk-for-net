@@ -61,7 +61,7 @@ nuget.org chosen passes the first-release check (quickstart 1, 3).
 - [x] T005 [US1] `publish` job in `.github/workflows/release.yml` (R11, R12): `needs: [resolve, pack, release]`; `if: github.event_name == 'workflow_dispatch' && inputs.dry-run == false && inputs.destination == 'preview and nuget.org' && github.ref == 'refs/heads/main'`; `environment: nuget`; `permissions: contents: read, id-token: write`; steps: checkout, `./eng/actions/setup`, `actions/download-artifact` (pinned as in `release`) of `release-<package>`, `NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0` with `user: ${{ vars.NUGET_USER }}`, then `dotnet nuget push release/packages/Release/<package>/<package>.<version>.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate`, the `.snupkg` beside it pushed with it (2026-11-29: done; it publishes the summary line with the nuget.org link)
 - [x] T006 [US1] `release`'s summary in `.github/workflows/release.yml`: when the destination includes nuget.org, the run summary says the push waits for approval in `nuget` (2026-11-29: a `Summary` step at the end of `release`)
 - [x] T006a [US1] Packages allowed on nuget.org in `resolve` of `.github/workflows/release.yml` (R10a, FR-001a): `NUGET_ORG_PACKAGES: Forestry.Raindrop`; with nuget.org chosen, any other package refused, naming the list (developer, 2026-11-29, at US1's review)
-- [ ] T007 [US1] **Review gate**: the developer reviews the diff of T003-T006a (depends on T003-T006a)
+- [x] T007 [US1] **Review gate**: the developer reviews the diff of T003-T006a (depends on T003-T006a) (developer, 2026-11-29: passed, with T006a added at the review)
 
 **Checkpoint**: a real run can publish to nuget.org once T002 is done.
 
