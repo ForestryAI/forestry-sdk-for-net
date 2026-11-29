@@ -2,8 +2,7 @@
 
 Rules no design decision may override, for the Raindrop silo (Forestry.Raindrop) only. Each rule
 names the spec-kit area it covers (Architecture, Code quality, Security, Documentation, Workflow).
-Terms are defined under Definitions. **Draft, proposed by Claude (2026-11-29), to be agreed by the
-developer in #159 before spec 001 is specified.**
+Terms are defined under Definitions. Agreed by the developer in #159 (2026-11-29).
 
 **Scope**: the package `Forestry.Raindrop` in `sdk/raindrop/Forestry.Raindrop/` and its tests:
 structured identities, their options, generators, alphabets and text. Out of scope: where node ids
@@ -132,6 +131,7 @@ SDK engineering (governed by `eng/`).
 
 ## Amendments
 
-- **1.0.0** (draft, 2026-11-29, to be agreed by the developer in #159). First version.
+- **1.0.0** (2026-11-29, agreed by the developer in #159, takes effect on merge to `main`). First
+  version, drafted by Claude for the rework of #159.
 
-**Version**: 1.0.0 (draft) | **Ratified**: not yet | **Last Amended**: 2026-11-29
+**Version**: 1.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
