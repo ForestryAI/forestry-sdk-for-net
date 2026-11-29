@@ -32,9 +32,9 @@
 ## Notes
 
 - Raindrop is a library, so its users are developers and its public surface is the product: the spec
-  names the options' settings, generators, alphabets, a value type and the removal of `Profile` and
+  names the options' settings, factories, alphabets, a value type and the removal of `Profile` and
   `NewIdentity`, as the other silos' specs name their public types. It does not choose names for the
-  new types (`IdentityOptions`, `IdentityGenerator` are the description's working names), data
+  new types (`IdentityOptions`, `IdentityFactory` are the description's working names), data
   structures or algorithms; those are for the plan.
 - "What exists today" records findings from reading the code (time counted from 1970 and masked, so
   identities wrap; text unreadable without a separator) that the requirements change (FR-008, FR-015).

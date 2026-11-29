@@ -5,7 +5,7 @@ names the spec-kit area it covers (Architecture, Code quality, Security, Documen
 Terms are defined under Definitions. Agreed by the developer in #159 (2026-11-29).
 
 **Scope**: the package `Forestry.Raindrop` in `sdk/raindrop/Forestry.Raindrop/` and its tests:
-structured identities, their options, generators, alphabets and text. Out of scope: where node ids
+structured identities, their options, factories, alphabets and text. Out of scope: where node ids
 come from in a given host (examples only, e.g. Service Fabric); storing or registering identities;
 SDK engineering (governed by `eng/`).
 
@@ -14,7 +14,7 @@ SDK engineering (governed by `eng/`).
 ### C0. Unique without external resources
 
 - **Covers**: Architecture
-- **Rule**: Identities from generators with the same options MUST be unique across the lifetime,
+- **Rule**: Identities from factories with the same options MUST be unique across the lifetime,
   creation rate and nodes those options allow, without any network call, store or lock outside the
   process.
 - **Rationale**: Raindrop's reason to exist: unique identities on many nodes with nothing to ask.
@@ -24,7 +24,7 @@ SDK engineering (governed by `eng/`).
 ### C1. Ordered by time
 
 - **Covers**: Architecture
-- **Rule**: Identities from one generator MUST sort by their creation time, both as values and as
+- **Rule**: Identities from one factory MUST sort by their creation time, both as values and as
   text in their alphabet.
 - **Rationale**: Time-ordered identities index and partition well, and say when they were made.
 - **Checked by**: Tests per alphabet comparing creation order with value and text order.
@@ -86,7 +86,7 @@ SDK engineering (governed by `eng/`).
 ### S0. No silent duplicates
 
 - **Covers**: Security
-- **Rule**: A generator MUST NOT hand out an identity it may already have handed out: when the creation
+- **Rule**: A factory MUST NOT hand out an identity it may already have handed out: when the creation
   rate is exceeded it waits for the next time step, and when the clock goes backwards it does not
   reuse a time step.
 - **Rationale**: A duplicate identity is invisible until two things collide in storage.
@@ -111,11 +111,11 @@ SDK engineering (governed by `eng/`).
   sequence and a node.
 - **Options**: What a developer chooses for a kind of identity: prefix, alphabet, suffix length,
   lifetime, creation rate, nodes and separator.
-- **Generator**: Creates identities from one set of options on one node.
+- **Factory**: Creates identities from one set of options on one node.
 - **Layout**: The bits and masks for time, creation sequence and node, computed from the options.
 - **Alphabet**: The characters an identity's suffix is written in, e.g. Crockford base 32, the full
   alphabet, digits only or letters only.
-- **Lifetime**: How long a generator's time component lasts before identities could repeat.
+- **Lifetime**: How long a factory's time component lasts before identities could repeat.
 - **Creation rate**: How many identities one node can create per time step.
 - **Node**: One running instance creating identities, told apart by its node id.
 
@@ -131,7 +131,11 @@ SDK engineering (governed by `eng/`).
 
 ## Amendments
 
+- **1.0.1** (2026-11-29, agreed by the developer in #159, takes effect on merge to `main`). Reason:
+  the type that creates identities is named `IdentityFactory` (developer). Wording only (PATCH):
+  "generator" -> "factory" in the Scope, C0, C1, S0 and Definitions (Generator renamed Factory).
+
 - **1.0.0** (2026-11-29, agreed by the developer in #159, takes effect on merge to `main`). First
   version, drafted by Claude for the rework of #159.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
+**Version**: 1.0.1 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29

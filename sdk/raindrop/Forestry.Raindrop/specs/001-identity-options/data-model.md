@@ -13,8 +13,8 @@ See [research](research.md) for the reasons (R-numbers).
 | `Lifetime` | `TimeSpan` | 17 years (`6209.00:00:00`) | > 0 (R5) |
 | `CreationRate` | `int` | `32` | >= 1, identities per second per node (R6) |
 | `Nodes` | `int` | `1` | >= 1 (R12) |
-| `Epoch` | `DateTimeOffset` | `2026-01-01T00:00:00Z` | `Epoch + Lifetime` not already past when a generator is created (R5) |
-| `IsReadOnly` | `bool` | `false` | true once a generator has been created from the options (R7) |
+| `Epoch` | `DateTimeOffset` | `2026-01-01T00:00:00Z` | `Epoch + Lifetime` not already past when a factory is created (R5) |
+| `IsReadOnly` | `bool` | `false` | true once a factory has been created from the options (R7) |
 
 Every setter throws `InvalidOperationException` when `IsReadOnly`. A refusal lists every problem, the
 size problem in the order of FR-003a (R9).
@@ -34,7 +34,7 @@ size problem in the order of FR-003a (R9).
 
 Packed suffix value, most significant first: `time | node | counter | filler` (R4).
 
-## IdentityGenerator (public)
+## IdentityFactory (public)
 
 | Part | Meaning |
 |---|---|

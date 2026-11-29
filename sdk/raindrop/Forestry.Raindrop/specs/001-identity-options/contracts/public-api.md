@@ -27,9 +27,9 @@ public sealed class IdentityOptions
     public bool IsReadOnly { get; }
 }
 
-public sealed class IdentityGenerator
+public sealed class IdentityFactory
 {
-    public IdentityGenerator(IdentityOptions options, int nodeId = 0, TimeProvider? timeProvider = null);
+    public IdentityFactory(IdentityOptions options, int nodeId = 0, TimeProvider? timeProvider = null);
 
     public IdentityOptions Options { get; }
     public int NodeId { get; }
@@ -61,7 +61,7 @@ public readonly struct Identity : IEquatable<Identity>, IComparable<Identity>
 
 | When | Exception | Message says |
 |---|---|---|
-| Options do not fit, or a setting is out of range, at the first generator | `InvalidOperationException` | every problem; size in FR-003a's order (prefix and separator first) |
+| Options do not fit, or a setting is out of range, at the first factory | `InvalidOperationException` | every problem; size in FR-003a's order (prefix and separator first) |
 | A setter on locked options | `InvalidOperationException` | the options are locked and by what |
 | A node id outside `0..Nodes-1` | `ArgumentOutOfRangeException` | the id and the range |
 | The clock before the epoch, or past the lifetime | `InvalidOperationException` | the epoch, the lifetime's end, and to set a later epoch |

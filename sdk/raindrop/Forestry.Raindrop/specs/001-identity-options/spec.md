@@ -24,7 +24,7 @@ Found while specifying (code read 2026-11-29), and what this spec changes:
 - **A profile mixes choices and layout**: `Profile.Create(prefix, suffixLength, lifetime, creationRate,
   nodes)` takes a lifetime and creation rate as numbers and returns a public record of computed bits
   and masks.
-- **A static generator with a hidden cache**: `Identity.NewIdentity(profile)` keeps one generator per
+- **A static factory with a hidden cache**: `Identity.NewIdentity(profile)` keeps one factory per
   profile in a static dictionary; the clock cannot be replaced from outside the package.
 - **One alphabet**: the suffix is always Crockford base 32 (5 bits per character); the prefix is up to 5
   characters in base 36.
@@ -59,6 +59,8 @@ Found while specifying (code read 2026-11-29), and what this spec changes:
   dash, so the suffix has 4 of the identity's 8 characters".
 - Q: Do options set the whole identity's length or the suffix's? → A: The whole identity's length
   (prefix, separator and suffix); the suffix gets what is left after the prefix and separator.
+- Naming (developer, after the plan): the type that creates identities is `IdentityFactory`, not
+  `IdentityGenerator` as in the input; "factory" throughout.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -66,34 +68,34 @@ Found while specifying (code read 2026-11-29), and what this spec changes:
 
 A developer describes a kind of identity in options (prefix, alphabet, length, how long identities
 must stay unique, how many are made per time step, how many nodes make them, and the separator),
-creates a generator from those options for the node it runs on, and generates identities. Options that
+creates a factory from those options for the node it runs on, and generates identities. Options that
 cannot hold what they ask for are refused with a message saying what does not fit. With no alphabet
 chosen, identities are Crockford base 32, as today.
 
 **Why this priority**: Everything else (alphabets, the samples' contract numbers, the README's
-examples) is expressed through options and a generator.
+examples) is expressed through options and a factory.
 
-**Independent Test**: Create options with Crockford base 32, a generator per node, generate identities
+**Independent Test**: Create options with Crockford base 32, a factory per node, generate identities
 at and beyond the creation rate on several nodes, and check they are unique, ordered by time, the
 right length, and read back equal; create options that do not fit and check they are refused.
 
 **Acceptance Scenarios**:
 
 1. **Given** options with the prefix `FOR`, the separator `-`, a length of 12, a lifetime of 17
-   years, a creation rate of 32 and 64 nodes, **When** a generator for node 5 generates identities,
+   years, a creation rate of 32 and 64 nodes, **When** a factory for node 5 generates identities,
    **Then** each is `FOR-` and 8 Crockford characters, unique, ordered by time, and reads back to an equal identity carrying node 5.
 2. **Given** options whose lifetime, creation rate and nodes need more bits than their length and
    alphabet hold, **When** the options are used, **Then** they are refused, naming the lifetime, rate
    and nodes asked for and the length that would hold them.
-3. **Given** options already used by a generator, **When** a setting is changed, **Then** the change is
+3. **Given** options already used by a factory, **When** a setting is changed, **Then** the change is
    refused: options are locked once used.
-4. **Given** a generator whose creation rate is reached within one time step, **When** another identity
+4. **Given** a factory whose creation rate is reached within one time step, **When** another identity
    is requested, **Then** it waits for the next time step and the identity is not a duplicate.
-5. **Given** a generator with a replaced clock that goes backwards, **When** identities are generated,
+5. **Given** a factory with a replaced clock that goes backwards, **When** identities are generated,
    **Then** none repeats and none sorts before an earlier one.
-6. **Given** a node id outside the options' nodes, **When** a generator is created for it, **Then** it
+6. **Given** a node id outside the options' nodes, **When** a factory is created for it, **Then** it
    is refused.
-7. **Given** a generator whose lifetime has ended (its clock past the options' epoch plus lifetime),
+7. **Given** a factory whose lifetime has ended (its clock past the options' epoch plus lifetime),
    **When** an identity is requested, **Then** it is refused, never wrapped around.
 
 ---
@@ -176,7 +178,7 @@ identities; every example compiles and gives what the README shows.
   one node still differ in more than their counter).
 - An empty prefix with a separator, a prefix without a separator, and neither.
 - Text with surrounding whitespace, lower-case letters, or a separator other than the options'.
-- Two generators created from equal options in one process (each keeps its own state; equal node ids
+- Two factories created from equal options in one process (each keeps its own state; equal node ids
   on both may collide, which the README warns about).
 - A clock exactly at the epoch, and the last time step of the lifetime.
 - Short identities (e.g. 8 digits, about 26 bits) hold a short lifetime at a high creation rate, so
@@ -194,7 +196,7 @@ identities; every example compiles and gives what the README shows.
   is left), lifetime (a duration), creation rate (identities per second
   and node), nodes (how many may run at once), separator (a character or none), and epoch (when the
   lifetime starts; 2026-01-01 UTC unless set).
-- **FR-002**: Options MUST be settable until first used by a generator, then locked; a change after
+- **FR-002**: Options MUST be settable until first used by a factory, then locked; a change after
   locking MUST be refused.
 - **FR-003**: When options lock, the layout (bits for time, creation sequence and node, seconds or
   milliseconds) MUST be computed from them; options whose lifetime, creation rate and nodes do not fit
@@ -212,17 +214,17 @@ identities; every example compiles and gives what the README shows.
 - **FR-005**: Options MUST be plain settable values that configuration binding can fill, without
   Raindrop depending on a configuration library.
 
-**Generators**
+**Factories**
 
-- **FR-006**: A generator MUST be created from options and a node id; a node id outside the options'
-  nodes MUST be refused. There is no static generator and no hidden cache.
-- **FR-007**: A generator's clock MUST be replaceable, so tests control time.
-- **FR-008**: A generator MUST count time from the options' epoch; when the lifetime has ended it MUST
+- **FR-006**: A factory MUST be created from options and a node id; a node id outside the options'
+  nodes MUST be refused. There is no static factory and no hidden cache.
+- **FR-007**: A factory's clock MUST be replaceable, so tests control time.
+- **FR-008**: A factory MUST count time from the options' epoch; when the lifetime has ended it MUST
   refuse to generate, never wrap around.
-- **FR-009**: A generator MUST NOT hand out an identity it may already have handed out: it waits for the
+- **FR-009**: A factory MUST NOT hand out an identity it may already have handed out: it waits for the
   next time step when the creation rate is reached, and never reuses a time step when the clock goes
   backwards.
-- **FR-010**: A generator MUST be safe to use from several threads at once.
+- **FR-010**: A factory MUST be safe to use from several threads at once.
 
 **Alphabets**
 
@@ -257,7 +259,7 @@ identities; every example compiles and gives what the README shows.
   creation rate, nodes, length, alphabet, separator, epoch); a table of alphabets (characters, bits per
   character, when to choose); why Crockford base 32 is the default (fewer bits per identity to save space, the reason Raindrop
   was built with it, and no characters to mistake for others); node ids (Service Fabric, a
-  Kubernetes note); how the prefix and separator take their characters first; two generators with the same node id; the masked contract numbers of #155 as an
+  Kubernetes note); how the prefix and separator take their characters first; two factories with the same node id; the masked contract numbers of #155 as an
   example.
 - **FR-021**: Tests MUST cover, per alphabet: uniqueness at and beyond the creation rate on several
   nodes and threads, time order of values and text, round trips through text with and without prefix
@@ -274,7 +276,7 @@ identities; every example compiles and gives what the README shows.
 ### Key Entities
 
 - **Identity options**: a developer's choices for one kind of identity; locked once used.
-- **Generator**: creates identities for one set of options on one node; holds the last time step and
+- **Factory**: creates identities for one set of options on one node; holds the last time step and
   counter.
 - **Alphabet**: the characters a suffix is written in, and so how many bits each character holds.
 - **Identity**: a prefix and a suffix; the suffix packs time since the epoch, the node, random filler

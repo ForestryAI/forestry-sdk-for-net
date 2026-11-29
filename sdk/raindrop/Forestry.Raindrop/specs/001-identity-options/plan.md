@@ -7,7 +7,7 @@
 ## Summary
 
 Replace Raindrop's `Profile` and static `Identity.NewIdentity` with `IdentityOptions` (a developer's
-choices, locked on first use) and an `IdentityGenerator` per kind of identity and node, with a
+choices, locked on first use) and an `IdentityFactory` per kind of identity and node, with a
 replaceable `TimeProvider`. Suffixes are written in one of four alphabets (`Crockford`, the default;
 `Full`; `Digits`; `Letters`), most significant character first, so text sorts by creation. Time counts
 from an epoch and generating stops at the lifetime's end instead of wrapping. Refusals explain the
@@ -73,7 +73,7 @@ No violations; Complexity Tracking is empty.
 specs/001-identity-options/
 ├── plan.md              # This file
 ├── research.md          # R1-R16
-├── data-model.md        # Options, layout, generator state, identity
+├── data-model.md        # Options, layout, factory state, identity
 ├── quickstart.md        # Validation scenarios
 ├── contracts/
 │   └── public-api.md    # The public surface, added and removed
@@ -97,16 +97,16 @@ sdk/raindrop/Forestry.Raindrop/
 │   ├── IdentityAlphabets.cs         # internal codecs: characters, base, bits, write and read (R2, R3)
 │   ├── IdentityOptions.cs           # public options, locking, validation (R7, R10)
 │   ├── IdentityLayout.cs            # internal layout and its arithmetic (R8)
-│   ├── IdentityGenerator.cs         # state, time, waiting, packing (R4-R6)
+│   ├── IdentityFactory.cs         # state, time, waiting, packing (R4-R6)
 │   ├── Messages.cs                  # refusal and format messages (R9)
 │   ├── Profile.cs                   # removed
-│   ├── Identity.Suffix.cs           # removed (into IdentityGenerator)
+│   ├── Identity.Suffix.cs           # removed (into IdentityFactory)
 │   └── Identity.Clock.cs            # removed (TimeProvider)
 └── test/
     ├── Forestry.Raindrop.Tests.runsettings   # new: leaves performance out
     ├── Performance.runsettings               # new: performance only
     ├── Identity.Options.cs                   # partial class IdentityTests, by area (R14)
-    ├── Identity.Generator.cs
+    ├── Identity.Factory.cs
     ├── Identity.Alphabets.cs
     ├── Identity.Text.cs
     ├── Identity.Values.cs

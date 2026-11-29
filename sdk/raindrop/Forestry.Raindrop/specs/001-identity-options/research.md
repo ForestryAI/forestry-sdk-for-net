@@ -8,9 +8,9 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 - **Decision**:
   - `public sealed class IdentityOptions`: settable properties `Prefix`, `Alphabet`, `Length`,
     `Lifetime`, `CreationRate`, `Nodes`, `Separator`, `Epoch`; `IsReadOnly`; locked by the first
-    generator created from it (R7).
+    factory created from it (R7).
   - `public enum IdentityAlphabet { Crockford, Full, Digits, Letters }` (`Crockford` is 0, the default).
-  - `public sealed class IdentityGenerator`: `IdentityGenerator(IdentityOptions options, int nodeId,
+  - `public sealed class IdentityFactory`: `IdentityFactory(IdentityOptions options, int nodeId,
     TimeProvider? timeProvider = null)`, `Identity NewIdentity()`, `Options`, `NodeId`.
   - `public readonly struct Identity : IEquatable<Identity>, IComparable<Identity>`: `ToString()`,
     `static Identity Parse(string text, IdentityOptions options)`, `static bool TryParse(string? text,
@@ -19,11 +19,11 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
   - Removed: `Profile`, `Profile.Create`, `Identity.NewIdentity(profile[, nodeId])`,
     `Identity(string)`, `Identity.Alphabet`, `MaxPrefixLength`, `MaxSuffixLength`, `ToString("d"|"s")`.
 - **Rationale**: Spec FR-001 to FR-019, FR-023; the names the developer used (`IdentityOptions`,
-  `IdentityGenerator`). Options as a plain class mirror the SDK's other options (`DeserializeXmlOptions`)
+  `IdentityFactory`). Options as a plain class mirror the SDK's other options (`DeserializeXmlOptions`)
   and bind from configuration (FR-005). Reading needs the options (FR-015), so parsing takes them.
 - **Alternatives considered**: keeping `Profile` as the options (rejected by the developer: choices and
-  layout mixed); a static `Raindrop.Create(options)` factory (hides the generator's state again); an
-  `IIdentityGenerator` interface (nothing to swap yet).
+  layout mixed); a static `Raindrop.Create(options)` factory (hides the factory's state again); an
+  `IIdentityFactory` interface (nothing to swap yet).
 
 ## R2 - Alphabets and how many bits a suffix holds
 
@@ -75,8 +75,8 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 
 - **Decision**: `Epoch` is a `DateTimeOffset`, default `2026-01-01T00:00:00Z` (clarification 1);
   `Lifetime` a `TimeSpan`. Time is `(now - Epoch)` in the layout's unit. The clock is
-  `System.TimeProvider` (`TimeProvider.System` by default), passed to the generator; tests use their
-  own `TimeProvider` subclass. A generator refuses (`InvalidOperationException`) when `now` is before
+  `System.TimeProvider` (`TimeProvider.System` by default), passed to the factory; tests use their
+  own `TimeProvider` subclass. A factory refuses (`InvalidOperationException`) when `now` is before
   the epoch, and when `now` is past `Epoch + Lifetime`, both when it is created (FR-003) and when an
   identity is requested (FR-008).
   **Found**: today time is Unix seconds or milliseconds masked to the timestamp's bits, so it wraps at
@@ -91,9 +91,9 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 ## R6 - Creation rate, waiting and the clock going backwards
 
 - **Decision**: `CreationRate` is identities **per second** per node, whatever the unit; in milliseconds
-  the counter holds `ceil(rate / 1000)` per millisecond. The generator keeps the last unit and counter in
+  the counter holds `ceil(rate / 1000)` per millisecond. The factory keeps the last unit and counter in
   one `long` updated by compare-and-swap (as today). The unit used is `max(now, last)`, so a clock
-  going backwards never reuses an earlier unit; when the counter is full in that unit, the generator
+  going backwards never reuses an earlier unit; when the counter is full in that unit, the factory
   waits (`SpinWait`) for the next one and writes the existing creation-rate overflow event.
 - **Rationale**: FR-009, FR-010, S0. A per-second rate is what a developer can reason about; spec FR-001
   is worded "per second" to match (G0).
@@ -104,8 +104,8 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 ## R7 - Locking the options
 
 - **Decision**: Every setter throws `InvalidOperationException` once `IsReadOnly` is true. The first
-  `IdentityGenerator` created from the options validates them, computes the internal layout (R8), and
-  locks them; later generators reuse that layout. Validation collects every problem into one message.
+  `IdentityFactory` created from the options validates them, computes the internal layout (R8), and
+  locks them; later factories reuse that layout. Validation collects every problem into one message.
 - **Rationale**: FR-002, FR-003, FR-004; the SDK's own options lock the same way. Locking also means a
   reader always knows the prefix and separator (clarification 4).
 - **Alternatives considered**: an immutable record (configuration binding needs setters); validating in
@@ -156,7 +156,7 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 
 ## R12 - Node ids
 
-- **Decision**: An `int` node id, `0 <= nodeId < Nodes`, checked by the generator's constructor; one
+- **Decision**: An `int` node id, `0 <= nodeId < Nodes`, checked by the factory's constructor; one
   node (`Nodes = 1`) has no node bits. Resolving a node id from a host stays an example in the tests
   (Service Fabric through `IOptionsMonitor`), with a Kubernetes note in the README (the pod ordinal of a
   StatefulSet).
@@ -177,7 +177,7 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 - **Decision** (developer, 2026-11-29): the tests are one `public partial class IdentityTests`, split by
   area into files named after the area, replacing today's single `IdentityTests.cs`:
   - `Identity.Options.cs`: settings, locking, refusals and their messages (US1, FR-001 to FR-005).
-  - `Identity.Generator.cs`: node ids, uniqueness, waiting, the clock going backwards, the lifetime's
+  - `Identity.Factory.cs`: node ids, uniqueness, waiting, the clock going backwards, the lifetime's
     end, threads (US1, FR-006 to FR-010).
   - `Identity.Alphabets.cs`: each alphabet's characters, bits, longest suffix, time order (US2, US3,
     FR-011 to FR-013).
@@ -207,7 +207,7 @@ Decisions for spec 001 (#159). Each: decision, rationale, alternatives. Findings
 - **Decision**: `README.md` rewritten per FR-020 (what an identity is made of; options; the alphabets
   table of R2; why Crockford: fewer bits to save space, then no characters to mistake, and the reading
   forgiveness; the prefix's history and how prefix and separator take their characters first; node ids;
-  two generators with one node id; #155's masked contract numbers); an `ARCHITECTURE.md` summarizing
+  two factories with one node id; #155's masked contract numbers); an `ARCHITECTURE.md` summarizing
   R2-R8; `CHANGELOG.md` with the breaking changes under 1.0.0-beta.3; XML docs on every public member
   (D0).
 - **Rationale**: FR-020, D0, US4.
