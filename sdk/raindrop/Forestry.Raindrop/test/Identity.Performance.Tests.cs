@@ -10,8 +10,9 @@ namespace Forestry.Raindrop.Tests
     /// <remarks>
     /// Each test carries the trait <c>Category=Performance</c> (a trait on this partial would apply to the whole
     /// class). Allocations are asserted exactly, everywhere. Times are asserted against research R15's baseline,
-    /// times 1.1, only on the developer's machine: in CI (<c>CI</c> set) they are printed, not asserted, since
-    /// shared runners are too noisy for timings (eng spec 001, FR-007).
+    /// times 1.1, only in a Release build on the developer's machine (the baseline was measured in Release:
+    /// <c>dotnet test -c Release -s Performance.runsettings</c>); in Debug, and in CI (<c>CI</c> set, whose shared
+    /// runners are too noisy for timings, eng spec 001 FR-007), they are printed, not asserted.
     /// </remarks>
     /// <param name="output">Where the performance tests print their times</param>
     public sealed partial class IdentityTests(ITestOutputHelper output)
@@ -26,6 +27,17 @@ namespace Forestry.Raindrop.Tests
         private const double Tolerance = 1.1;
 
         private static bool InCI => Environment.GetEnvironmentVariable("CI") is { Length: > 0 };
+
+#if DEBUG
+        private const bool IsRelease = false;
+#else
+        private const bool IsRelease = true;
+#endif
+
+        /// <summary>
+        /// Whether times are asserted: a Release build, not in CI
+        /// </summary>
+        private static bool TimingsAsserted => IsRelease && !InCI;
 
         // T018 - C4 / FR-018 / SC-005: allocations
         [Fact]
@@ -74,9 +86,9 @@ namespace Forestry.Raindrop.Tests
             // Assert
             output.WriteLine($"NewIdentity {create:F1} ns, ToString {write:F1} ns, Parse {read:F1} ns, Equals {equals:F1} ns, GetHashCode {hash:F1} ns");
 
-            if (InCI)
+            if (!TimingsAsserted)
             {
-                return;   // printed for the record; timings are not a gate on shared runners
+                return;   // printed for the record: Debug is slower than the Release baseline, and shared runners are noisy
             }
 
             Assert.InRange(create, 0, Baseline.Create * Tolerance);
