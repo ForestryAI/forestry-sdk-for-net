@@ -10,8 +10,7 @@ data-model.md, contracts/public-api.md, quickstart.md) and `.specify/memory/cons
 
 **Prerequisites**: the plan agreed by the developer (2026-11-30, 91b1f39); these tasks agreed the same day.
 
-**Board**: feature #171; story issues for US1, US2 and US3 posted once these tasks are agreed (T002),
-each with its review gate.
+**Board**: feature #171; story issues #172 (US1), #173 (US2), #174 (US3), each with its review gate.
 
 **Tests**: Required (constitution C4). In every story phase: test shells first, one per acceptance
 scenario, contract row or edge case; then a **test review gate** (the developer reviews the shells
@@ -50,7 +49,7 @@ declares the surface they call (accepted in the other silos).
 ## Phase 0: Confirmation and setup
 
 - [x] T001 Developer confirms research R1-R14 (C5); any change goes into research.md, data-model.md and the contract first (2026-11-30: the plan agreed, including R6's rule that a `Retry-After` above the maximum delay ends the call)
-- [ ] T002 Post story issues on the board under #171 (US1, US2, US3), each standing alone for architects and project managers: the story's goal, its Architecture (decisions and research items it rests on), its tasks as a checklist synced with this file, and its review gate
+- [x] T002 Post story issues on the board under #171 (US1, US2, US3), each standing alone for architects and project managers: the story's goal, its Architecture (decisions and research items it rests on), its tasks as a checklist synced with this file, and its review gate (2026-11-30: #172, #173, #174)
 - [ ] T003 [P] Package versions in `eng/packaging/Directory.Packages.props` (R1, R8): `System.ClientModel` `1.17.0`; `Microsoft.Extensions.TimeProvider.Testing` at its latest stable `10.x` (tests only)
 - [ ] T004 Project file `src/Forestry.Core.csproj` (R1, R9, A1): replace the `System.Memory.Data` reference with `System.ClientModel`; `<Description>` "Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, and a pipeline policy from a delegate"; `<Version>1.0.0-beta.2</Version>`; `<PackageTags>` `Forestry Core Pipeline System.ClientModel`; the old code still builds (System.ClientModel brings `BinaryData`)
 - [ ] T005 [P] Test project `test/Forestry.Core.Tests.csproj`: a `PackageReference` to `Microsoft.Extensions.TimeProvider.Testing`; `test/Forestry.Core.Tests.runsettings` (`Category!=Performance`) copied from `../../serialization/Forestry.Serialization/test/` and set as `<RunSettingsFilePath>` (A3)
@@ -59,7 +58,7 @@ declares the surface they call (accepted in the other silos).
 
 ---
 
-## Phase 1: User Story 1 - A client pipeline with Forestry's defaults (Priority: P1) 🎯 MVP
+## Phase 1: User Story 1 - A client pipeline with Forestry's defaults (Priority: P1) 🎯 MVP (#172)
 
 **Goal**: The old pipeline removed; `ForestryClientPipeline.Create` building System.ClientModel's
 pipeline with `ForestryRetryPolicy` when none is set (#64378) and System.ClientModel's `UserAgentPolicy`
@@ -89,7 +88,7 @@ defaults tries twice, spaced at least the base delay × 0.8, and the request car
 
 ### Review gate
 
-- [ ] T022 [US1] **Test review gate**: the developer reviews T006-T021 on the board (US1's story issue) and closes the review before T023 (C4)
+- [ ] T022 [US1] **Test review gate**: the developer reviews T006-T021 on the board (#172) and closes the review before T023 (C4)
 
 ### Implementation for User Story 1
 
@@ -102,7 +101,7 @@ defaults tries twice, spaced at least the base delay × 0.8, and the request car
 
 ---
 
-## Phase 2: User Story 2 - Use policies at each position (Priority: P1)
+## Phase 2: User Story 2 - Use policies at each position (Priority: P1) (#173)
 
 **Goal**: Pipeline policies per call, per try, before the transport and for one call, shown and
 tested; `ActionPipelinePolicy` for simple cases (R7).
@@ -121,7 +120,7 @@ where and how often expected on a retried call; a per-call policy runs for its c
 
 ### Review gate
 
-- [ ] T033 [US2] **Test review gate**: the developer reviews T027-T032 on the board (US2's story issue) before T034 (C4)
+- [ ] T033 [US2] **Test review gate**: the developer reviews T027-T032 on the board (#173) before T034 (C4)
 
 ### Implementation for User Story 2
 
@@ -132,7 +131,7 @@ where and how often expected on a retried call; a per-call policy runs for its c
 
 ---
 
-## Phase 3: User Story 3 - The README explains why, and the package is on the preview feed (Priority: P2)
+## Phase 3: User Story 3 - The README explains why, and the package is on the preview feed (Priority: P2) (#174)
 
 **Goal**: Forestry.Core's README per R11 with every example a test; the SDK's other READMEs say
 "pipeline policy" (R10); Forestry.Core packed and releasable to the preview feed (R12).
@@ -147,7 +146,7 @@ packs Forestry.Core (quickstart 4-5).
 
 ### Review gate
 
-- [ ] T038 [US3] **Test review gate**: the developer reviews T036-T037 and the README outline (sections of T039) on the board (US3's story issue) before T039 (C4)
+- [ ] T038 [US3] **Test review gate**: the developer reviews T036-T037 and the README outline (sections of T039) on the board (#174) before T039 (C4)
 
 ### Implementation for User Story 3
 
