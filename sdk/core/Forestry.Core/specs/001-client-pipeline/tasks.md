@@ -166,7 +166,7 @@ packs Forestry.Core (quickstart 4-5).
 ## Phase 4: Polish & Cross-Cutting Concerns
 
 - [x] T045 Validate `quickstart.md` end to end (scenarios 1-4 locally; scenario 5, the release dry run, on GitHub after the pull request merges); tick `checklists/requirements.md`; spec status Implemented in `spec.md`; sync the story issues and #171 with this file (2026-11-30: quickstart 1-4 pass: 44 tests in about 2 seconds, `-warnaserror` build clean, `src` down to 292 lines (+296/-2,042 against `main`), the README check passing; scenario 5, the release dry run, runs on GitHub after the merge; requirements checklist all ticked; spec Implemented; #171-#174 synced)
-- [ ] T046 Pull request to `main` (the developer merges); then the release to the preview feed and #141's revisit can start
+- [x] T046 Pull request to `main` (the developer merges); then the release to the preview feed and #141's revisit can start (2026-11-30: #175)
 
 ---
 
