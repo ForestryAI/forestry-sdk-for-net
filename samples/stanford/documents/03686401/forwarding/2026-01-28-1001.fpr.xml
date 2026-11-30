@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<ForwardedProduction messageType="fpr" areaUnit="ha" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" weightUnit="kg" version="3.1" versionDate="2015-02-06" xmlns="urn:skogforsk:stanford2010" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:skogforsk:stanford2010 ForwardedProduction_V3p1.xsd">
+  <ForwardedProductionHeader>
+    <CreationDate>2026-01-28T10:01:30+01:00</CreationDate>
+    <ModificationDate modificationAuthor="Author 2">2026-01-28T10:01:30+01:00</ModificationDate>
+    <ApplicationVersionCreated>FLMap 2.0.12.0</ApplicationVersionCreated>
+    <ApplicationVersionModified>FLMap 2.0.12.0</ApplicationVersionModified>
+    <CountryCode>752</CountryCode>
+  </ForwardedProductionHeader>
+  <Machine machineCategory="Forwarder">
+    <MachineKey>4919617V-166N7VDT-X4693H15-W376S758-336</MachineKey>
+    <MachineUserID agency="Other">77523</MachineUserID>
+    <MachineOwnerID />
+    <MachineApplicationVersion>Unknown</MachineApplicationVersion>
+    <MachineBaseManufacturer>Unknown</MachineBaseManufacturer>
+    <MachineBaseModel baseModelYear="1980">Unknown</MachineBaseModel>
+    <MachineOwner />
+    <LoggingContractor>
+      <BusinessID>3240694700</BusinessID>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>1</OperatorKey>
+      <OperatorUserID agency="Other">7</OperatorUserID>
+    </OperatorDefinition>
+    <ObjectDefinition>
+      <ObjectUserID agency="Other">362862-45-6-7-25</ObjectUserID>
+      <ObjectModificationDate modificationAuthor="Author 2">2026-01-28T10:01:30+01:00</ObjectModificationDate>
+      <ForestCertification>Not known</ForestCertification>
+      <ContractNumber>03686401</ContractNumber>
+      <ObjectKey>605952</ObjectKey>
+      <StartDate>2026-01-15T14:39:09+01:00</StartDate>
+      <EndDate>2026-01-28T10:01:30+01:00</EndDate>
+    </ObjectDefinition>
+    <LocationDefinition>
+      <LocationUserID agency="Other"></LocationUserID>
+      <LocationName></LocationName>
+      <LocationKey>1</LocationKey>
+      <ObjectKey>605952</ObjectKey>
+    </LocationDefinition>
+    <DeliveryDefinition>
+      <DeliveryUserID agency="Other">3</DeliveryUserID>
+      <ModificationDate modificationAuthor="Author 2">2026-01-28T10:01:30+01:00</ModificationDate>
+      <DeliveryInfo modificationRestricted="true">872-JCZ</DeliveryInfo>
+      <DeliveryDestination>Destination 12</DeliveryDestination>
+      <DeliveryKey>1</DeliveryKey>
+      <DeliveryEstimation>
+        <DeliveryEstimationMethod>Estimation through Harvested Production message</DeliveryEstimationMethod>
+        <DeliveryEstimationUnit>Volume, m3sub</DeliveryEstimationUnit>
+      </DeliveryEstimation>
+    </DeliveryDefinition>
+    <Load>
+      <LoadKey>253</LoadKey>
+      <OperatorKey>1</OperatorKey>
+      <LoadNumber>33</LoadNumber>
+      <UnloadingTime>2026-01-28T10:01:30+01:00</UnloadingTime>
+      <PartialLoad>
+        <PartialLoadKey>1</PartialLoadKey>
+        <DeliveryKey>1</DeliveryKey>
+        <LocationKey>1</LocationKey>
+        <LoadVolume loadVolumeCategory="Volume, m3sub">0.1</LoadVolume>
+      </PartialLoad>
+    </Load>
+  </Machine>
+</ForwardedProduction>

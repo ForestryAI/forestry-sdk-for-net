@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<ForwardedProduction xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xsi:schemaLocation="urn:skogforsk:stanford2010 ForwardedProduction_V3p1.xsd" messageType="fpr" areaUnit="ha" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" weightUnit="kg" version="3.1" versionDate="2015-02-06" xmlns="urn:skogforsk:stanford2010">
+  <ForwardedProductionHeader>
+    <SenderApplication>Ponsse Opti4G 4.780</SenderApplication>
+    <CreationDate>2026-04-13T07:56:26+02:00</CreationDate>
+    <ModificationDate modificationAuthor="Author 3">2026-04-13T07:56:26+02:00</ModificationDate>
+    <ApplicationVersionCreated>Ponsse Opti4G 4.780</ApplicationVersionCreated>
+    <ApplicationVersionModified>Ponsse Opti4G 4.780</ApplicationVersionModified>
+    <CountryCode>752</CountryCode>
+  </ForwardedProductionHeader>
+  <Machine machineCategory="Harvester">
+    <MachineKey>74B0DEFF-FDD0-4F22-8320-9617EF75E745</MachineKey>
+    <MachineUserID agency="LoggingOrganisation">5103</MachineUserID>
+    <MachineOwnerID>Z187717</MachineOwnerID>
+    <MachineApplicationVersion>4.780</MachineApplicationVersion>
+    <MachineBaseManufacturer>PONSSE</MachineBaseManufacturer>
+    <MachineBaseModel>Unknown</MachineBaseModel>
+    <BaseMachineManufacturerID>F354046</BaseMachineManufacturerID>
+    <MachineOwner>
+      <FirstName>FirstName 14</FirstName>
+      <LastName>LastName 7</LastName>
+      <BusinessName>Business 25</BusinessName>
+      <BusinessID>Lsyhvs</BusinessID>
+    </MachineOwner>
+    <LoggingContractor>
+      <FirstName>FirstName 14</FirstName>
+      <LastName>LastName 7</LastName>
+      <BusinessName>Business 25</BusinessName>
+      <BusinessID>5887983017</BusinessID>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>3</OperatorKey>
+      <OperatorUserID>3</OperatorUserID>
+      <ContactInformation>
+        <FirstName>FirstName 13</FirstName>
+        <LastName>LastName 8</LastName>
+        <Email>person9@example.com</Email>
+      </ContactInformation>
+    </OperatorDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate modificationAuthor="Author 4">2021-10-27T15:55:04+02:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID>SE1_Gran</SpeciesGroupUserID>
+      <SpeciesGroupName>GRAN</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">2</SpeciesGroupInfo>
+      <SpeciesGroupPresentationOrder>2</SpeciesGroupPresentationOrder>
+      <SpeciesGroupKey>6</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <ProductDefinition>
+      <ProductKey>3382</ProductKey>
+      <ClassifiedProductDefinition>
+        <ProductName>Delivery 10 +14</ProductName>
+        <ModificationDate>2025-03-14T11:46:37+01:00</ModificationDate>
+        <ProductInfo modificationRestricted="false">012-KRO</ProductInfo>
+        <ProductVersion modificationRestricted="false">240904</ProductVersion>
+        <ProductDestination>
+          <BusinessName>Business 28</BusinessName>
+          <BusinessID>44522</BusinessID>
+        </ProductDestination>
+        <ProductGroupName>Timmer</ProductGroupName>
+        <ProductPresentationOrder>1</ProductPresentationOrder>
+        <ProductUserID>HOLMEN300015</ProductUserID>
+        <SpeciesGroupKey>6</SpeciesGroupKey>
+      </ClassifiedProductDefinition>
+    </ProductDefinition>
+    <ProductDefinition>
+      <ProductKey>3383</ProductKey>
+      <ClassifiedProductDefinition>
+        <ProductName>Delivery 10 +16</ProductName>
+        <ModificationDate>2025-03-14T11:46:58+01:00</ModificationDate>
+        <ProductInfo modificationRestricted="false">012-KRO</ProductInfo>
+        <ProductVersion modificationRestricted="false">240903</ProductVersion>
+        <ProductDestination>
+          <BusinessName>Business 28</BusinessName>
+          <BusinessID>44522</BusinessID>
+        </ProductDestination>
+        <ProductGroupName>Timmer</ProductGroupName>
+        <ProductPresentationOrder>2</ProductPresentationOrder>
+        <ProductUserID>HOLMEN300016</ProductUserID>
+        <SpeciesGroupKey>6</SpeciesGroupKey>
+      </ClassifiedProductDefinition>
+    </ProductDefinition>
+    <ProductDefinition>
+      <ProductKey>3384</ProductKey>
+      <ClassifiedProductDefinition>
+        <ProductName>Delivery 10 +17</ProductName>
+        <ModificationDate>2025-03-14T11:47:12+01:00</ModificationDate>
+        <ProductInfo modificationRestricted="false">012-KRO</ProductInfo>
+        <ProductVersion modificationRestricted="false">240902</ProductVersion>
+        <ProductDestination>
+          <BusinessName>Business 28</BusinessName>
+          <BusinessID>44522</BusinessID>
+        </ProductDestination>
+        <ProductGroupName>Timmer</ProductGroupName>
+        <ProductPresentationOrder>3</ProductPresentationOrder>
+        <ProductUserID>HOLMEN300017</ProductUserID>
+        <SpeciesGroupKey>6</SpeciesGroupKey>
+      </ClassifiedProductDefinition>
+    </ProductDefinition>
+    <ObjectDefinition>
+      <ObjectUserID>164276859-80</ObjectUserID>
+      <ObjectName>Object 6</ObjectName>
+      <ObjectModificationDate>2026-03-24T10:54:55+01:00</ObjectModificationDate>
+      <ForestCertification>Not known</ForestCertification>
+      <LoggingForm>
+        <LoggingFormCode>Slutavverkning</LoggingFormCode>
+      </LoggingForm>
+      <ObjectArea>13.540</ObjectArea>
+      <ContractNumber>03690497</ContractNumber>
+      <ObjectKey>17083</ObjectKey>
+      <StartDate>2026-04-13T06:16:37+02:00</StartDate>
+    </ObjectDefinition>
+    <LocationDefinition>
+      <LocationUserID>75167491</LocationUserID>
+      <LocationName>Location 2</LocationName>
+      <LocationInfo modificationRestricted="false">1</LocationInfo>
+      <LocationCoordinates receiverPosition="Base machine position" coordinateReferenceSystem="WGS84">
+        <Latitude latitudeCategory="North">51.88355</Latitude>
+        <Longitude longitudeCategory="West">23.9195</Longitude>
+        <Altitude>-70</Altitude>
+      </LocationCoordinates>
+      <RoadCondition>----</RoadCondition>
+      <LocationKey>17120</LocationKey>
+      <ObjectKey>17083</ObjectKey>
+    </LocationDefinition>
+    <DeliveryDefinition>
+      <DeliveryUserID>VXAQLI_RAC_847720</DeliveryUserID>
+      <DeliveryName>Delivery 10</DeliveryName>
+      <ModificationDate>2025-03-14T11:51:58+01:00</ModificationDate>
+      <DeliveryInfo modificationRestricted="false">020-XQD</DeliveryInfo>
+      <DeliveryVersion modificationRestricted="false">2</DeliveryVersion>
+      <DeliveryDestination>Destination 14</DeliveryDestination>
+      <Density densityCategory="Under bark">800</Density>
+      <DeliveryPresentationOrder>16</DeliveryPresentationOrder>
+      <DeliveryKey>2204</DeliveryKey>
+      <DeliveryEstimation>
+        <DeliveryEstimationMethod>Manual estimation by operator</DeliveryEstimationMethod>
+        <DeliveryEstimationUnit>Volume, m3sob</DeliveryEstimationUnit>
+      </DeliveryEstimation>
+      <ProductKey>3382</ProductKey>
+      <ProductKey>3383</ProductKey>
+      <ProductKey>3384</ProductKey>
+    </DeliveryDefinition>
+    <Load>
+      <LoadKey>53786</LoadKey>
+      <OperatorKey>3</OperatorKey>
+      <LoadNumber>1</LoadNumber>
+      <DistanceFromLastUnloading>2444</DistanceFromLastUnloading>
+      <UnloadingTime>2026-04-13T07:56:23+02:00</UnloadingTime>
+      <PartialLoad>
+        <PartialLoadKey>54301</PartialLoadKey>
+        <DeliveryKey>2204</DeliveryKey>
+        <LocationKey>17120</LocationKey>
+        <LoadVolume loadVolumeCategory="Volume, m3sob">18</LoadVolume>
+        <LoadVolume loadVolumeCategory="Volume, m3sub">18</LoadVolume>
+        <LoadVolume loadVolumeCategory="Solid volume of bundles (length*cross sectional area), m3">18</LoadVolume>
+      </PartialLoad>
+    </Load>
+    <ForwardingStatus>
+      <LocationKey>17120</LocationKey>
+      <DeliveryKey>2204</DeliveryKey>
+      <ForwardStartDate>2026-04-13T07:56:23+02:00</ForwardStartDate>
+    </ForwardingStatus>
+  </Machine>
+</ForwardedProduction>

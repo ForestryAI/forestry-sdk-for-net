@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Masks real StanForD documents from a staging folder outside the repository (StanForD spec 002, contracts/masking-tool.md) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- Forestry.Raindrop as published on nuget.org, as others use it (research R20) -->
+  <ItemGroup>
+    <PackageReference Include="Forestry.Raindrop" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="rules.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

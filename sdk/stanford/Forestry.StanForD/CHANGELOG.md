@@ -3,10 +3,17 @@
 ## 1.0.0-beta.1 (Unreleased)
 
 ### Breaking Changes
+- `Id` is `{operational contract number}-{machine user id}-{stem key}[-{log key}]` (was `{machine key}-{stem key}[-{log key}]`), and `MachineKey` is removed from `Stem`, `Log`, `Machine` and the definitions: StanForD has no global identifier for stems or logs, machines write machine keys that are not GUIDs (most real ones are 18 digits), and StanForD tells users of the data to identify a machine by its `MachineUserID`, now required. A stem of an object without a contract number fails: it cannot be identified. Definitions' `Id` is `{machine user id}-{key}`. `Identification.Format` takes the new parts. See the README's "Identification" (#155).
+- The partitioning region is gone: `OperationalContractNumber` and `MachineUserID` are identification, `HarvestingCreationTime` a dimension; `StemPartitionPolicy` and `LogPartitionPolicy` are `StemDocumentPolicy` and `LogDocumentPolicy` (#155).
+- `Stem.ContractNumber` and `Log.ContractNumber` are renamed `OperationalContractNumber`: StanForD's contract number is the operational contract the machine works under, one of possibly several under the financial contract between the forest's seller and buyer (#155). It keeps StanForD's element name (`[XmlElementName("ContractNumber")]`).
+- `Stem.Latitude`, `Longitude` and `Altitude` are renamed `BaseMachineLatitude`, `BaseMachineLongitude` and `BaseMachineAltitude`, and take only the base machine's position: a stem's other `StemCoordinates`, such as the crane tip's ("Crane tip position when felling the tree") or, in StanForD 2010 version 4, the attachment center's, are ignored instead of failing as a second latitude (#155).
 - Stem, Log and the definition types now extend `Forestry.Serialization.Telemetry` (was `Forestry.Deserialize.Row`): the package it builds on is renamed Forestry.Serialization and *row* is renamed *telemetry* (#142). Entries below keep the names they were written with.
 - The StanForD enum converter overrides `Read` (was `Convert`), following Forestry.Serialization's converters (spec 004, #144).
 
 ### Features Added
+- A stem of a sub-object its document does not define (real documents hold stems of sub-objects only their contract's earlier documents defined) keeps its `SubObjectKey`, with `SubObjectName` and `SubObjectUserID` empty, instead of failing. A known problem whose cause is not known yet; see the README's "Known problems" (#155).
+- `[StanForDCategory(element, attribute, values…)]` on `Stem` and `Log` members names the StanForD element and the attribute values each takes: a stem's coordinates by `receiverPosition`, a log's volumes by `logVolumeCategory`, its diameters by `logDiameterCategory`; the policies read their mappings from it (#155).
+- `Log.MachineVolumeOverBarkEstimated`, `MachineVolumeUnderBarkEstimated` and `MachineVolumePriceEstimated`, from StanForD "m3sobEstimated", "m3subEstimated" and "m3 (price) Estimated": a log has measured or estimated volumes, not both (#155).
 - `AddHarvesting()` for any `SerializeOptions`: `Stem` and `Log` written with their enums as StanForD texts (`[EnumMemberName]`, e.g. `Top break`), whatever the format's enum form; reading also accepts a text without its spaces or in another case (serialization spec 005 US2, #150).
 - A StanForD Harvesting document makes the round trip to JSON Lines, tested on a fragment and real documents (serialization spec 005 US5, #153).
 - `HarvestingOptionsExtensions.AddHarvesting()` sets up `DeserializeXmlOptions` to shred StanForD

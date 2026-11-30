@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<ForwardedProduction xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" messageType="fpr" areaUnit="ha" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" weightUnit="kg" version="3.3" versionDate="2017-02-06" xmlns="urn:skogforsk:stanford2010">
+  <ForwardedProductionHeader>
+    <CreationDate>2026-01-15T07:40:31.1802929+01:00</CreationDate>
+    <ModificationDate>2026-01-15T07:40:31.1802929+01:00</ModificationDate>
+    <ApplicationVersionCreated>MaxiXplorer 3.19.0.38132 </ApplicationVersionCreated>
+    <ApplicationVersionModified>MaxiXplorer 3.19.0.38132 </ApplicationVersionModified>
+    <CountryCode>752</CountryCode>
+  </ForwardedProductionHeader>
+  <Machine machineCategory="Forwarder">
+    <MachineKey>695854613730612716</MachineKey>
+    <MachineUserID>341</MachineUserID>
+    <MachineOwnerID />
+    <MachineApplicationVersion>MaxiXplorer 3.19.0.38132 </MachineApplicationVersion>
+    <MachineBaseManufacturer>Komatsu Forest</MachineBaseManufacturer>
+    <MachineBaseModel>895</MachineBaseModel>
+    <BaseMachineManufacturerID>9634005944</BaseMachineManufacturerID>
+    <MachineOwner>
+      <FirstName />
+      <LastName />
+      <Address>
+        <Street />
+        <City />
+        <Province />
+        <Country />
+      </Address>
+      <Phone />
+      <Fax />
+      <Email />
+      <BusinessName />
+      <BusinessID />
+    </MachineOwner>
+    <LoggingContractor>
+      <FirstName />
+      <LastName />
+      <Address>
+        <Street />
+        <City />
+        <Province />
+        <Country />
+      </Address>
+      <Phone />
+      <Fax />
+      <Email />
+      <BusinessName />
+      <BusinessID>8603754309</BusinessID>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>4</OperatorKey>
+      <OperatorUserID>l89o0616-637f-53i6-h26k-8f527q010z5t</OperatorUserID>
+      <ContactInformation>
+        <FirstName>FirstName 3</FirstName>
+        <LastName />
+      </ContactInformation>
+    </OperatorDefinition>
+    <ObjectDefinition>
+      <ObjectUserID agency="LoggingOrganisation">37i1bf79-2brt-2fk0-85a0-6n48b4ibc0sh</ObjectUserID>
+      <ObjectName>Object 2</ObjectName>
+      <ObjectModificationDate>2026-01-13T12:23:39.783+01:00</ObjectModificationDate>
+      <ForestCertification>None</ForestCertification>
+      <LoggingForm>
+        <LoggingFormCode>0</LoggingFormCode>
+        <LoggingFormDescription />
+      </LoggingForm>
+      <LoggingOrganisation>
+        <ContactInformation>
+          <FirstName />
+          <LastName />
+          <Address>
+            <Street />
+            <City />
+            <Province />
+            <Country />
+          </Address>
+          <Phone />
+          <Fax />
+          <Email />
+          <BusinessName />
+          <BusinessID />
+        </ContactInformation>
+        <District />
+        <Team />
+      </LoggingOrganisation>
+      <ForestOwner>
+        <FirstName />
+        <LastName />
+        <Address>
+          <Street />
+          <City />
+          <Province />
+          <Country />
+        </Address>
+        <Phone />
+        <Fax />
+        <Email />
+        <BusinessName />
+        <BusinessID />
+      </ForestOwner>
+      <ContractNumber ContractCategory="">03686400</ContractNumber>
+      <RealEstateIDObject agency="LoggingOrganisation">RealEstate 1</RealEstateIDObject>
+      <AuditingOrganisation>
+        <FirstName />
+        <LastName />
+        <Address>
+          <Street />
+          <City />
+          <Province />
+          <Country />
+        </Address>
+        <Phone />
+        <Fax />
+        <Email />
+        <BusinessName />
+        <BusinessID />
+      </AuditingOrganisation>
+      <ObjectKey>182</ObjectKey>
+      <StartDate>2026-01-13T12:19:04.207+01:00</StartDate>
+      <SubObject>
+        <SubObjectUserID agency="Other">7qpiw4m0-55w7-408c-75xf-83tnkq9d44q0</SubObjectUserID>
+        <SubObjectName>SubObject 2</SubObjectName>
+        <LoggingForm>
+          <LoggingFormCode>0</LoggingFormCode>
+          <LoggingFormDescription>0</LoggingFormDescription>
+        </LoggingForm>
+        <RealEstateIDSubObject />
+        <SubObjectKey>182</SubObjectKey>
+      </SubObject>
+    </ObjectDefinition>
+  </Machine>
+</ForwardedProduction>

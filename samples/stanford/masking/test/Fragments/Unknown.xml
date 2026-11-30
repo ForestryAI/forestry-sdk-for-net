@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A handwritten Harvesting document holding an element no masking rule covers (tasks.md T007, T010,
+  FR-014): masking must refuse the whole document and name it.
+-->
+<HarvestedProduction xmlns="urn:skogforsk:stanford2010" messageType="hpr" version="3.5">
+  <HarvestedProductionHeader>
+    <CreationDate>2026-01-14T15:25:33+01:00</CreationDate>
+  </HarvestedProductionHeader>
+  <Machine>
+    <MachineKey>6f1d2c3b-4a5e-4f60-8a71-92b3c4d5e6f7</MachineKey>
+    <OperatorsFavouriteCafe>Café Påhittat</OperatorsFavouriteCafe>
+  </Machine>
+</HarvestedProduction>

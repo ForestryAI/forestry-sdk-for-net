@@ -47,7 +47,7 @@ Each query: plain language, who asks, filters (F), groupings (G), summaries (S).
 
 | Query | Who asks | F | G | S | Source |
 |---|---|---|---|---|---|
-| How much has been harvested on this contract this month, per product? | Contract coordinator | `ContractNumber`, `HarvestingCreationTime` | `ProductName` | sum of `MachineVolumePrice`, `MachineVolumeUnderBark` | hpr |
+| How much has been harvested on this contract this month, per product? | Contract coordinator | `OperationalContractNumber`, `HarvestingCreationTime` | `ProductName` | sum of `MachineVolumePrice`, `MachineVolumeUnderBark` | hpr |
 | Same, per object and sub-object | Contract coordinator | as above | `ObjectName`, *`SubObjectName`* | sum of volumes | hpr |
 | Same, per species group | Contract coordinator | as above | *species group on Log* (`SpeciesGroupName` is on Stem) | sum of volumes | hpr |
 | Volumes against the production plan | Contract coordinator | contract | product | planned vs harvested | Biometria |
@@ -63,7 +63,7 @@ Each query: plain language, who asks, filters (F), groupings (G), summaries (S).
 
 | Query | Who asks | F | G | S | Source |
 |---|---|---|---|---|---|
-| What has each machine produced this week? | Harvesting contractor | time | `MachineKey`, *`MachineUserID`* | sum of volumes, count of stems | hpr |
+| What has each machine produced this week? | Harvesting contractor | time | `MachineUserID` | sum of volumes, count of stems | hpr |
 | What has each operator produced? | Harvesting contractor | time | `OperatorKey`, `OperatorBusinessName` (on Stem; *on Log*) | sum of volumes | hpr |
 | Production per contractor across contracts | Harvesting contractor | contractor, time | contract | sum of volumes | hpr (*logging contractor*), rights from Biometria |
 | How effective is each machine, and its fuel use? | Harvesting contractor | machine, time | machine | productive time, fuel | MOM |
@@ -73,7 +73,7 @@ Each query: plain language, who asks, filters (F), groupings (G), summaries (S).
 | Query | Who asks | F | G | S | Source |
 |---|---|---|---|---|---|
 | Show every log of this stem with its measurements | Any actor | `Id` or `StemKey` | — | volumes, diameters, length, `CuttingReason`, `ProductName` | hpr |
-| Where was this stem felled, and by which machine? | Any actor | `Id` | — | `Latitude`, `Longitude`, `Altitude`, `MachineKey`, *`StemNumber`* | hpr |
+| Where was this stem felled, and by which machine? | Any actor | `Id` | — | `BaseMachineLatitude`, `BaseMachineLongitude`, `BaseMachineAltitude`, `MachineUserID`, *`StemNumber`* | hpr |
 
 ### G5. Diameter distribution, stem defects and harvested stems
 
@@ -102,8 +102,8 @@ Each query: plain language, who asks, filters (F), groupings (G), summaries (S).
 
 ## Members the hpr groups need
 
-**On the rows today** (data-model.md): `Id`, `MachineKey`, `StemKey`, `LogKey`,
-`HarvestingCreationTime`, `ContractNumber`, `ObjectName`, the three volumes, the eight diameters,
+**On the rows today** (data-model.md): `Id`, `MachineUserID`, `StemKey`, `LogKey`,
+`HarvestingCreationTime`, `OperationalContractNumber`, `ObjectName`, the three volumes, the eight diameters,
 `MachineLength`, unit members, `ProductKey`, `ProductName`, `ProductInfo`, `ProductVersion`,
 `CuttingReason`, `TopSawing`, `FindButtEndFunction`; on Stem: coordinates, altitude, boom
 positions, `ProcessingCategory`, `SpeciesGroupKey`, `SpeciesGroupName`, `OperatorKey`,

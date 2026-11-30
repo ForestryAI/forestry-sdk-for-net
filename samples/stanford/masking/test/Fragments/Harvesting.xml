@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A handwritten Harvesting document for the masking tests (StanForD spec 002, tasks.md T007). Every
+  value is made up: no real machine, contract, person, business or place. It holds one of every kind of
+  value masking masks, keeps or removes: contract and object ids, people and businesses, the machine,
+  an operator, the five trimmed definitions, Sender's Extension, and two stems with coordinates.
+-->
+<HarvestedProduction xmlns="urn:skogforsk:stanford2010" messageType="hpr" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" version="3.5">
+  <HarvestedProductionHeader>
+    <CreationDate>2026-01-14T15:25:33+01:00</CreationDate>
+    <ApplicationVersionCreated>9.9.9</ApplicationVersionCreated>
+  </HarvestedProductionHeader>
+  <Machine>
+    <MachineKey>6f1d2c3b-4a5e-4f60-8a71-92b3c4d5e6f7</MachineKey>
+    <MachineUserID agency="Other">EX-H01</MachineUserID>
+    <MachineOwner>
+      <BusinessID>55001234</BusinessID>
+      <BusinessName>Testgren Maskin AB</BusinessName>
+    </MachineOwner>
+    <MachineOwnerID>77001</MachineOwnerID>
+    <MachineBaseManufacturer>ExampleMake</MachineBaseManufacturer>
+    <MachineBaseModel>H9</MachineBaseModel>
+    <LoggingContractor>
+      <BusinessID>99001</BusinessID>
+      <BusinessName>Exempelskog Entreprenad AB</BusinessName>
+      <ContactInformation>
+        <FirstName>Tilda</FirstName>
+        <LastName>Testberg</LastName>
+        <Address>Provvägen 12</Address>
+        <Phone>+46 70 174 06 10</Phone>
+        <Email>tilda.testberg@exempelskog.test</Email>
+      </ContactInformation>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>2</OperatorKey>
+      <OperatorUserID>op-0002</OperatorUserID>
+      <ContactInformation>
+        <FirstName>Olle</FirstName>
+        <LastName>Provsson</LastName>
+        <BusinessName>Example Logging AB</BusinessName>
+      </ContactInformation>
+    </OperatorDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupUserID agency="Seller">EX_Gran</SpeciesGroupUserID>
+      <SpeciesGroupName>GRAN</SpeciesGroupName>
+      <SpeciesGroupKey>221</SpeciesGroupKey>
+      <Grades>
+        <Grade>
+          <GradeNumber>1</GradeNumber>
+          <GradeName>Timber</GradeName>
+        </Grade>
+      </Grades>
+      <ButtEndProfileExtrapolation buttEndProfileExtrapolationMethod="Table">
+        <ExtrapolationCoefficient diameterClass="100" distanceClass="10">1.02</ExtrapolationCoefficient>
+      </ButtEndProfileExtrapolation>
+    </SpeciesGroupDefinition>
+    <ProductDefinition>
+      <ProductKey>3350</ProductKey>
+      <ClassifiedProductDefinition>
+        <ProductName>Spruce sawlog</ProductName>
+        <ProductInfo>012-EX</ProductInfo>
+        <ProductVersion>EX121</ProductVersion>
+        <DiameterDefinition>
+          <DiameterUnderBark>false</DiameterUnderBark>
+        </DiameterDefinition>
+        <LengthDefinition>
+          <LengthClassMargin>10</LengthClassMargin>
+        </LengthDefinition>
+        <ProductMatrixes>
+          <ProductMatrixItem diameterClassLowerLimit="200" lengthClassLowerLimit="400">
+            <Price>300</Price>
+          </ProductMatrixItem>
+        </ProductMatrixes>
+        <ProductDestination>
+          <BusinessName>Example Sawmill</BusinessName>
+          <BusinessID>89001</BusinessID>
+        </ProductDestination>
+        <ProductUserID agency="LoggingOrganisation">Gran_timmer_EX</ProductUserID>
+      </ClassifiedProductDefinition>
+    </ProductDefinition>
+    <ObjectDefinition>
+      <ObjectUserID>4200001</ObjectUserID>
+      <ObjectName>Exempelskogen 1:2</ObjectName>
+      <ContractNumber>10000001</ContractNumber>
+      <RealEstateIDObject>EXEMPEL 1:2</RealEstateIDObject>
+      <ObjectKey>283</ObjectKey>
+      <StartDate>2026-01-12T12:06:41+01:00</StartDate>
+      <SubObject>
+        <SubObjectUserID>sub-0001</SubObjectUserID>
+        <SubObjectName>Avdelning Norr</SubObjectName>
+        <SubObjectKey>1</SubObjectKey>
+      </SubObject>
+    </ObjectDefinition>
+    <Extension>
+      <var2990_t1>Sender's own value</var2990_t1>
+    </Extension>
+    <Stem>
+      <StemKey>619254</StemKey>
+      <ObjectKey>283</ObjectKey>
+      <SubObjectKey>1</SubObjectKey>
+      <SpeciesGroupKey>221</SpeciesGroupKey>
+      <OperatorKey>2</OperatorKey>
+      <StemNumber>527</StemNumber>
+      <ProcessingCategory>SingleTreeProcessing</ProcessingCategory>
+      <StemCoordinates receiverPosition="Base machine position" coordinateReferenceSystem="WGS84">
+        <Latitude latitudeCategory="North">56.6349311</Latitude>
+        <Longitude longitudeCategory="East">15.1924476</Longitude>
+        <Altitude>139.0</Altitude>
+      </StemCoordinates>
+      <SingleTreeProcessedStem>
+        <DBH>399</DBH>
+        <Log>
+          <LogKey>1</LogKey>
+          <ProductKey>3350</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.5925430</LogVolume>
+          <LogVolume logVolumeCategory="m3sub" logMeasurementCategory="Machine">0.5332270</LogVolume>
+          <CuttingCategory>
+            <CuttingReason>Automatic</CuttingReason>
+          </CuttingCategory>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Top ob">362</LogDiameter>
+            <LogLength>491</LogLength>
+          </LogMeasurement>
+          <Extension>
+            <var2990_t2>Sender's own value</var2990_t2>
+          </Extension>
+        </Log>
+      </SingleTreeProcessedStem>
+    </Stem>
+    <Stem>
+      <StemKey>619255</StemKey>
+      <ObjectKey>283</ObjectKey>
+      <SubObjectKey>1</SubObjectKey>
+      <SpeciesGroupKey>221</SpeciesGroupKey>
+      <OperatorKey>2</OperatorKey>
+      <StemNumber>528</StemNumber>
+      <ProcessingCategory>SingleTreeProcessing</ProcessingCategory>
+      <StemCoordinates receiverPosition="Base machine position" coordinateReferenceSystem="WGS84">
+        <Latitude latitudeCategory="North">56.6352453</Latitude>
+        <Longitude longitudeCategory="East">15.1931711</Longitude>
+        <Altitude>141.5</Altitude>
+      </StemCoordinates>
+      <SingleTreeProcessedStem>
+        <DBH>352</DBH>
+        <Log>
+          <LogKey>1</LogKey>
+          <ProductKey>3350</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.5101000</LogVolume>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Top ob">340</LogDiameter>
+            <LogLength>490</LogLength>
+          </LogMeasurement>
+        </Log>
+      </SingleTreeProcessedStem>
+    </Stem>
+  </Machine>
+</HarvestedProduction>

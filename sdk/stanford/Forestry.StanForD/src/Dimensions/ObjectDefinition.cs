@@ -9,8 +9,8 @@ namespace Forestry.StanForD {
     {
         #region identification
         /// <summary>
-        /// Global unique identifier: "{machine key}-{object key}", where the machine key is
-        /// the GUID without dashes (format "N"), e.g. "20767727ce544fba8f05cfbc218b4300-283"
+        /// "{machine user id}-{object key}", e.g. "H9-283"; not a global identifier
+        /// (<see cref="Identification"/>)
         /// </summary>
         public string Id { get; set; } = string.Empty;
 
@@ -19,12 +19,6 @@ namespace Forestry.StanForD {
         /// created by the machine
         /// </summary>
         public int ObjectKey { get; set; }
-
-        /// <summary>
-        /// Machine identifier, from StanForD <c>Machine/MachineKey</c> (a GUID); not the
-        /// <c>MachineUserID</c>, which is an external reference
-        /// </summary>
-        public Guid MachineKey { get; set; }
 
         /// <summary>
         /// Descriptive name of the harvesting object, from StanForD
@@ -36,12 +30,11 @@ namespace Forestry.StanForD {
         /// The object's external reference, from StanForD <c>ObjectDefinition/ObjectUserID</c>
         /// </summary>
         public string ObjectUserID { get; set; } = string.Empty;
-        #endregion
 
-        #region partitioning
         /// <summary>
-        /// Contract number the object belongs to, from StanForD
-        /// <c>ObjectDefinition/ContractNumber</c>; copied onto stems and logs for partitioning
+        /// The operational contract the object belongs to, from StanForD
+        /// <c>ObjectDefinition/ContractNumber</c>; copied onto stems and logs as <c>OperationalContractNumber</c>,
+        /// a part of their identification
         /// </summary>
         public string ContractNumber { get; set; } = string.Empty;
         #endregion

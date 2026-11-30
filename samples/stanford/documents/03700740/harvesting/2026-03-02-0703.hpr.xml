@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<HarvestedProduction xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" messageType="hpr" areaUnit="ha" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" weightUnit="kg" version="3.3" versionDate="2017-02-06" xmlns="urn:skogforsk:stanford2010">
+  <HarvestedProductionHeader>
+    <CreationDate>2026-03-02T07:03:52.5578652+01:00</CreationDate>
+    <ModificationDate>2026-03-02T07:03:52.5578652+01:00</ModificationDate>
+    <ApplicationVersionCreated>MaxiXT 1.23.0.55625</ApplicationVersionCreated>
+    <ApplicationVersionModified>MaxiXT 1.23.0.55625</ApplicationVersionModified>
+    <CountryCode>752</CountryCode>
+  </HarvestedProductionHeader>
+  <Machine machineCategory="Harvester">
+    <MachineKey>190418652723848387</MachineKey>
+    <MachineUserID>9936</MachineUserID>
+    <MachineOwnerID>0807</MachineOwnerID>
+    <MachineApplicationVersion>MaxiXT 1.23.0.55625</MachineApplicationVersion>
+    <MachineBaseManufacturer>Komatsu 901</MachineBaseManufacturer>
+    <MachineBaseModel>901-6</MachineBaseModel>
+    <BaseMachineManufacturerID>3987018040</BaseMachineManufacturerID>
+    <MachineOwner>
+      <FirstName></FirstName>
+      <LastName></LastName>
+      <Address></Address>
+      <Phone></Phone>
+      <Fax />
+      <Email></Email>
+      <BusinessName></BusinessName>
+      <BusinessID>82978</BusinessID>
+    </MachineOwner>
+    <LoggingContractor>
+      <FirstName></FirstName>
+      <LastName></LastName>
+      <Address></Address>
+      <Phone></Phone>
+      <Fax />
+      <Email></Email>
+      <BusinessName>Business 41</BusinessName>
+      <BusinessID>2027320953</BusinessID>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>10</OperatorKey>
+      <OperatorUserID>qeff6434-h6d0-724l-e20u-9k74124x117a</OperatorUserID>
+      <ContactInformation>
+        <FirstName>FirstName 15</FirstName>
+        <LastName></LastName>
+      </ContactInformation>
+    </OperatorDefinition>
+    <MachineHeadManufacturer>Komatsu Forest</MachineHeadManufacturer>
+    <MachineHeadModel>KOMATSU C93</MachineHeadModel>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-01-12T14:00:00+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">SE1_Tall</SpeciesGroupUserID>
+      <SpeciesGroupName>TALL</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">1</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">SCA_20260112</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>11</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>12</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>1</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Skogforsk 2004, Scots pine" modificationRestricted="false">
+        <Skogforsk2004ScotsPine>
+        </Skogforsk2004ScotsPine>
+      </BarkFunction>
+      <StemCode modificationRestricted="false">Vindfälle</StemCode>
+      <StemCode modificationRestricted="false">Kulturstubbe</StemCode>
+      <StemCode modificationRestricted="false">Insektsskada</StemCode>
+      <StemCode modificationRestricted="false">Högstubbe</StemCode>
+      <StemCode modificationRestricted="false">Toppbrott</StemCode>
+      <StemCode modificationRestricted="false">Brandskada</StemCode>
+      <StemCode modificationRestricted="false">Evighetsträd</StemCode>
+      <StemCode modificationRestricted="false">Trädgrupp</StemCode>
+      <StemCode modificationRestricted="false">Plockhuggning</StemCode>
+      <StemCode modificationRestricted="false">Överfart</StemCode>
+      <SpeciesGroupKey>517</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-01-12T14:00:00+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">SE1_Gran</SpeciesGroupUserID>
+      <SpeciesGroupName>Gran</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">2</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">SCA_20260112</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>11</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>12</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>2</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Skogforsk 2004, Norway spruce" modificationRestricted="false" />
+      <StemCode modificationRestricted="false">Vindfälle</StemCode>
+      <StemCode modificationRestricted="false">Kulturstubbe</StemCode>
+      <StemCode modificationRestricted="false">Insektsskada</StemCode>
+      <StemCode modificationRestricted="false">Högstubbe</StemCode>
+      <StemCode modificationRestricted="false">Toppbrott</StemCode>
+      <StemCode modificationRestricted="false">Brandskada</StemCode>
+      <StemCode modificationRestricted="false">Evighetsträd</StemCode>
+      <StemCode modificationRestricted="false">Trädgrupp</StemCode>
+      <StemCode modificationRestricted="false">Plockhuggning</StemCode>
+      <StemCode modificationRestricted="false">Överfart</StemCode>
+      <SpeciesGroupKey>518</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-01-12T14:00:00+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">SE1_OvrLov</SpeciesGroupUserID>
+      <SpeciesGroupName>ÖVR_LÖV</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">3</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">SCA_20260112</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>11</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>12</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>3</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Skogforsk 2004, Scots pine" modificationRestricted="false">
+        <Skogforsk2004ScotsPine>
+        </Skogforsk2004ScotsPine>
+      </BarkFunction>
+      <StemCode modificationRestricted="false">Vindfälle</StemCode>
+      <StemCode modificationRestricted="false">Kulturstubbe</StemCode>
+      <StemCode modificationRestricted="false">Insektsskada</StemCode>
+      <StemCode modificationRestricted="false">Högstubbe</StemCode>
+      <StemCode modificationRestricted="false">Toppbrott</StemCode>
+      <StemCode modificationRestricted="false">Brandskada</StemCode>
+      <StemCode modificationRestricted="false">Evighetsträd</StemCode>
+      <StemCode modificationRestricted="false">Trädgrupp</StemCode>
+      <StemCode modificationRestricted="false">Plockhuggning</StemCode>
+      <StemCode modificationRestricted="false">Överfart</StemCode>
+      <SpeciesGroupKey>519</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-01-12T14:00:00+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">SE1_Contorta</SpeciesGroupUserID>
+      <SpeciesGroupName>CONTORTA</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">M</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">SCA_20260112</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>11</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>12</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>4</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Swedish Zacco" modificationRestricted="false">
+        <SwedishZacco>
+          <ConstantA>2.330000000</ConstantA>
+          <FactorB>0.032600000</FactorB>
+        </SwedishZacco>
+      </BarkFunction>
+      <StemCode modificationRestricted="false">Vindfälle</StemCode>
+      <StemCode modificationRestricted="false">Kulturstubbe</StemCode>
+      <StemCode modificationRestricted="false">Insektsskada</StemCode>
+      <StemCode modificationRestricted="false">Högstubbe</StemCode>
+      <StemCode modificationRestricted="false">Toppbrott</StemCode>
+      <StemCode modificationRestricted="false">Brandskada</StemCode>
+      <StemCode modificationRestricted="false">Evighetsträd</StemCode>
+      <StemCode modificationRestricted="false">Trädgrupp</StemCode>
+      <StemCode modificationRestricted="false">Plockhuggning</StemCode>
+      <StemCode modificationRestricted="false">Överfart</StemCode>
+      <SpeciesGroupKey>520</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-02-28T13:41:55.89+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">SE1_Gran</SpeciesGroupUserID>
+      <SpeciesGroupName>Gran</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">2</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">SCA_20260112</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>11</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>12</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>2</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Skogforsk 2004, Norway spruce" modificationRestricted="false" />
+      <StemCode modificationRestricted="false">Vindfälle</StemCode>
+      <StemCode modificationRestricted="false">Kulturstubbe</StemCode>
+      <StemCode modificationRestricted="false">Insektsskada</StemCode>
+      <StemCode modificationRestricted="false">Högstubbe</StemCode>
+      <StemCode modificationRestricted="false">Toppbrott</StemCode>
+      <StemCode modificationRestricted="false">Brandskada</StemCode>
+      <StemCode modificationRestricted="false">Evighetsträd</StemCode>
+      <StemCode modificationRestricted="false">Trädgrupp</StemCode>
+      <StemCode modificationRestricted="false">Plockhuggning</StemCode>
+      <StemCode modificationRestricted="false">Överfart</StemCode>
+      <SpeciesGroupKey>521</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-02-28T15:03:36.077+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">SE1_Gran</SpeciesGroupUserID>
+      <SpeciesGroupName>Gran</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">2</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">SCA_20260112</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>11</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>12</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>2</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Skogforsk 2004, Norway spruce" modificationRestricted="false" />
+      <StemCode modificationRestricted="false">Vindfälle</StemCode>
+      <StemCode modificationRestricted="false">Kulturstubbe</StemCode>
+      <StemCode modificationRestricted="false">Insektsskada</StemCode>
+      <StemCode modificationRestricted="false">Högstubbe</StemCode>
+      <StemCode modificationRestricted="false">Toppbrott</StemCode>
+      <StemCode modificationRestricted="false">Brandskada</StemCode>
+      <StemCode modificationRestricted="false">Evighetsträd</StemCode>
+      <StemCode modificationRestricted="false">Trädgrupp</StemCode>
+      <StemCode modificationRestricted="false">Plockhuggning</StemCode>
+      <StemCode modificationRestricted="false">Överfart</StemCode>
+      <SpeciesGroupKey>522</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <ObjectDefinition>
+      <ObjectUserID agency="Other">74392</ObjectUserID>
+      <ObjectName>Object 13</ObjectName>
+      <ObjectModificationDate>2026-02-26T12:16:19+01:00</ObjectModificationDate>
+      <ForestCertification>FSC</ForestCertification>
+      <LoggingForm>
+        <LoggingFormCode>1</LoggingFormCode>
+      </LoggingForm>
+      <LoggingOrganisation>
+        <ContactInformation>
+          <LastName>LastName 13</LastName>
+          <Address />
+          <BusinessName>Business 42</BusinessName>
+          <BusinessID>96</BusinessID>
+        </ContactInformation>
+        <District>District 3</District>
+        <Team>Team 4</Team>
+      </LoggingOrganisation>
+      <ForestOwner>
+        <Address />
+        <BusinessID />
+      </ForestOwner>
+      <ContractNumber>03700740</ContractNumber>
+      <RealEstateIDObject>RealEstate 7</RealEstateIDObject>
+      <ObjectKey>98</ObjectKey>
+      <StartDate>2026-02-26T12:18:34.763+01:00</StartDate>
+    </ObjectDefinition>
+  </Machine>
+</HarvestedProduction>

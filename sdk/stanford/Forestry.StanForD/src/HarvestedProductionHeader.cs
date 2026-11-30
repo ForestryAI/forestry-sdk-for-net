@@ -3,7 +3,7 @@ using Forestry.Serialization;
 namespace Forestry.StanForD {
     /// <summary>
     /// The header of a Harvesting document, from StanForD <c>HarvestedProductionHeader</c>; never comes
-    /// out, but gives every stem and log its partition time
+    /// out, but gives every stem and log its creation time
     /// </summary>
     public sealed class HarvestedProductionHeader : Telemetry
     {

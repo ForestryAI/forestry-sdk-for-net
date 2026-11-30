@@ -6,7 +6,7 @@ using Xunit;
 namespace Forestry.StanForD.Tests
 {
     /// <summary>
-    /// Spec 001, User Story 3: partitioning (tasks.md T045-T047, T070-T072; spec FR-006, FR-007, FR-009)
+    /// Spec 001, User Story 3: the document's creation time and the contract (once "partitioning"; tasks.md T045-T047, T070-T072; spec FR-006, FR-007, FR-009)
     /// </summary>
     /// <remarks>
     /// Test shells written before any code (C6). They compile against the members the telemetries already have,
@@ -16,14 +16,14 @@ namespace Forestry.StanForD.Tests
     /// <item><c>HarvestedProductionHeader</c> is a telemetry type that never comes out, kept in the
     /// deserialization context until the document ends; its <c>CreationDate</c> is read.</item>
     /// <item>When a stem or log completes, <c>HarvestingCreationTime</c> is set to the header's
-    /// <c>CreationDate</c> converted to UTC (offset zero), and <c>ContractNumber</c> and <c>ObjectName</c>
+    /// <c>CreationDate</c> converted to UTC (offset zero), and <c>OperationalContractNumber</c> and <c>ObjectName</c>
     /// from the <see cref="ObjectDefinition"/> the stem refers to by <c>ObjectKey</c> (a log through its
     /// stem).</item>
     /// <item>No header <c>CreationDate</c>, or a stem with no <c>ObjectKey</c>, throws
     /// <see cref="InvalidDataException"/> naming the stem and what is missing.</item>
     /// </list>
     /// </remarks>
-    public sealed class PartitioningTests
+    public sealed class DocumentTests
     {
         /// <summary>
         /// The fragment's header creation date, 2026-01-14T15:25:33+01:00, in UTC
@@ -64,7 +64,7 @@ namespace Forestry.StanForD.Tests
         /// its stem refers to
         /// </summary>
         [Fact]
-        public void HarvestingDocument_ItShould_GiveEveryTelemetryTheContractNumberAndObjectName()
+        public void HarvestingDocument_ItShould_GiveEveryTelemetryTheOperationalContractNumberAndObjectName()
         {
             // Arrange
             string xml = Fragment.Read(Fragment.MinimalHarvesting);
@@ -76,19 +76,19 @@ namespace Forestry.StanForD.Tests
             Assert.Equal(5, telemetries.Count);
             Assert.All(telemetries.OfType<Stem>(), stem =>
             {
-                Assert.Equal("10000001", stem.ContractNumber);
+                Assert.Equal("10000001", stem.OperationalContractNumber);
                 Assert.Equal("Example object", stem.ObjectName);
             });
             Assert.All(telemetries.OfType<Log>(), log =>
             {
-                Assert.Equal("10000001", log.ContractNumber);
+                Assert.Equal("10000001", log.OperationalContractNumber);
                 Assert.Equal("Example object", log.ObjectName);
             });
         }
 
         /// <summary>
         /// T070, findings-us5.md section 2: the stem a document repeats from the previous one keeps its Id but
-        /// carries the later document's creation time, so it lands in another time partition
+        /// carries the later document's creation time, so a store can tell the copies apart
         /// </summary>
         [Fact]
         public void StemRepeatedInNextDocument_ItShould_CarryTheLaterCreationTime()

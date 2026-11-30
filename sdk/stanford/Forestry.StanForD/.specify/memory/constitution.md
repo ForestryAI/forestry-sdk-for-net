@@ -5,10 +5,12 @@ names the spec-kit area it covers (Architecture, Code quality, Security, Documen
 Terms are defined under Definitions. Agreed by the developer in #90 (2026-11-11).
 
 **Scope**: the package `Forestry.StanForD` in `sdk/stanford/Forestry.StanForD/` and its tests:
-Harvesting telemetry types and the policies interpreting StanForD Harvesting (`hpr`) XML. Out of scope:
-reading XML and building telemetries (governed by the reader and deserialization constitutions); other
-StanForD document families; StanForD's non-XML format; writing telemetries to storage; SDK engineering
-(governed by `eng/`).
+Harvesting telemetry types and the policies interpreting StanForD Harvesting (`hpr`) XML; and the
+StanForD samples in `samples/stanford/`: masked documents, the masking tool and the Harvesting sample.
+Masked documents of other messages (Forwarding, Harvesting quality control) are committed as samples;
+reading them is out of scope. Also out of scope: reading XML and building telemetries (governed by the
+reader and deserialization constitutions); StanForD's non-XML format; writing telemetries to storage;
+SDK engineering (governed by `eng/`).
 
 ## Core Principles
 
@@ -102,19 +104,35 @@ StanForD document families; StanForD's non-XML format; writing telemetries to st
   in aggregates.
 - **Checked by**: Tests for unmatched and ambiguous occurrences, both options.
 
+### S1. No identifying data committed
+
+- **Covers**: Security
+- **Rule**: Real StanForD documents of any message MUST NOT be committed. Only masked samples are, from
+  which no device, actor, contract or geography can be identified. Documents are masked outside the
+  repository, so a real one never enters the working tree; a deny-list test refuses a sample holding a
+  real value; the developer reviews every sample before it is committed.
+- **Rationale**: The repository is public, and git keeps every commit: a real name, contract or
+  coordinate committed once stays in the history. A forest owner could recognise a harvest from its
+  geography alone.
+- **Checked by**: The deny-list test (the real values kept outside the repository); the developer's
+  review of each sample.
+
 ## Additional Constraints
 
 - **A0** (Code quality): Targets the SDK's supported target frameworks, as defined in the engineering
   constitution (`eng/.specify/memory/constitution.md`, Definitions).
-- **A1** (Architecture): References only `Forestry.Serialization` and `Forestry.Serialization.Xml` among
-  SDK packages; no third-party NuGet dependencies.
+- **A1** (Architecture): The package references only `Forestry.Serialization` and
+  `Forestry.Serialization.Xml` among SDK packages; no third-party NuGet dependencies. Samples may
+  reference any SDK package (e.g. Forestry.Raindrop for masking, Forestry.Serialization.JsonLines for the
+  Harvesting sample).
 - **A2** (Architecture): Telemetries and policies follow Skogforsk's published schemas in `schemas/`; a type
   built against an older schema version is checked, not assumed valid.
 - **A3** (Workflow): Builds follow the SDK's shared engineering (`Directory.Build.props`, `eng/`,
   `doc/dev/`), referenced, not copied.
 - **A4** (Code quality): Every test labels its steps `// Arrange`, `// Act`, `// Assert`. A test
-  reads its own short Harvesting fragment; real Harvesting documents back the end-to-end and
-  performance tests. Slow tests carry the trait `Category=Performance`, are left out of the default
+  reads its own short Harvesting fragment; real-shaped Harvesting documents back the end-to-end and
+  performance tests: the committed masked samples in `samples/stanford/documents/`, or the folder
+  `STANFORD_HPR_FOLDER` names when it is set. Slow tests carry the trait `Category=Performance`, are left out of the default
   run by the test project's `.runsettings`, and gate the end of every user story.
 
 ## Definitions
@@ -150,6 +168,11 @@ StanForD document families; StanForD's non-XML format; writing telemetries to st
 
 ## Amendments
 
+- **1.1.0** (2026-11-29, agreed by the developer in #155, takes effect on merge to `main`). Reason:
+  masked StanForD samples (#155). MINOR: S1 added (no identifying data committed); the Scope extended
+  to `samples/stanford/`; A1 lets samples reference any SDK package; A4's real-document tests read the
+  committed masked samples.
+
 - **1.0.2** (2026-11-26, found in #137, takes effect on merge to `main`). Reason: C6 wording fix
   (PATCH): "assertion telemetry" back to "assertion row", renamed by mistake in 1.0.1. An assertion
   row is a row of an assertion table, not a telemetry.
@@ -162,4 +185,4 @@ StanForD document families; StanForD's non-XML format; writing telemetries to st
 - **1.0.0** (2026-11-11, agreed by the developer in #90, takes effect on merge to `main`). First
   version, from the assertion table in #90.
 
-**Version**: 1.0.2 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-11-26
+**Version**: 1.1.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-11-29

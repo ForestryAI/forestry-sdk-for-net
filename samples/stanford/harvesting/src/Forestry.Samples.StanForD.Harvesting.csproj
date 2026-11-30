@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Masked Harvesting documents to stem and log telemetries as JSON Lines (StanForD spec 002, contracts/harvesting-sample.md) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\sdk\stanford\Forestry.StanForD\src\Forestry.StanForD.csproj" />
+    <ProjectReference Include="..\..\..\..\sdk\serialization\Forestry.Serialization.Xml\src\Forestry.Serialization.Xml.csproj" />
+    <ProjectReference Include="..\..\..\..\sdk\serialization\Forestry.Serialization.JsonLines\src\Forestry.Serialization.JsonLines.csproj" />
+  </ItemGroup>
+</Project>

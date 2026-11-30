@@ -59,6 +59,50 @@ namespace Forestry.StanForD.Tests
         }
 
         /// <summary>
+        /// StanForD spec 002 (#155, found by the masked samples): estimated volumes fill their own members, and
+        /// the measured ones stay 0
+        /// </summary>
+        [Fact]
+        public void EstimatedVolumes_ItShould_FillTheirOwnMembers()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalHarvesting)
+                .Replace("logVolumeCategory=\"m3sob\" logMeasurementCategory=\"Machine\">0.5925430", "logVolumeCategory=\"m3sobEstimated\" logMeasurementCategory=\"Machine\">0.5925430", StringComparison.Ordinal)
+                .Replace("logVolumeCategory=\"m3sub\" logMeasurementCategory=\"Machine\">0.5332270", "logVolumeCategory=\"m3subEstimated\" logMeasurementCategory=\"Machine\">0.5332270", StringComparison.Ordinal)
+                .Replace("logVolumeCategory=\"m3 (price)\" logMeasurementCategory=\"Machine\">0.5332271", "logVolumeCategory=\"m3 (price) Estimated\" logMeasurementCategory=\"Machine\">0.5332271", StringComparison.Ordinal);
+
+            // Act
+            Log log = FirstLog(Read(xml));
+
+            // Assert
+            Assert.Equal(0.5925430m, log.MachineVolumeOverBarkEstimated);
+            Assert.Equal(0.5332270m, log.MachineVolumeUnderBarkEstimated);
+            Assert.Equal(0.5332271m, log.MachineVolumePriceEstimated);
+            Assert.Equal(0m, log.MachineVolumeOverBark);
+            Assert.Equal(0m, log.MachineVolumeUnderBark);
+            Assert.Equal(0m, log.MachineVolumePrice);
+        }
+
+        /// <summary>
+        /// StanForD spec 002 (#155): every log volume and diameter member says where it comes from
+        /// </summary>
+        [Fact]
+        public void VolumeAndDiameterMembers_ItShould_NameTheirStanForDCategory()
+        {
+            // Act
+            List<string> missing =
+            [
+                .. typeof(Log).GetProperties()
+                    .Where(property => property.Name.StartsWith("MachineVolume", StringComparison.Ordinal) || property.Name.StartsWith("MachineDiameter", StringComparison.Ordinal))
+                    .Where(property => property.GetCustomAttributes(typeof(StanForDCategoryAttribute), false).Length == 0)
+                    .Select(property => property.Name),
+            ];
+
+            // Assert
+            Assert.Empty(missing);
+        }
+
+        /// <summary>
         /// T034, quickstart 7, FR-010, FR-011: eight diameters told apart by their category, under a machine
         /// measurement, fill their own members, and the length is set
         /// </summary>

@@ -38,10 +38,63 @@ namespace Forestry.StanForD.Tests
             Stem stem = FirstStem(Read(xml));
 
             // Assert
-            Assert.Equal(56.6349311m, stem.Latitude);
-            Assert.Equal(15.1924476m, stem.Longitude);
-            Assert.Equal(139m, stem.Altitude);
+            Assert.Equal(56.6349311m, stem.BaseMachineLatitude);
+            Assert.Equal(15.1924476m, stem.BaseMachineLongitude);
+            Assert.Equal(139m, stem.BaseMachineAltitude);
             Assert.Equal(CoordinateReferenceSystem.WGS84, stem.CoordinateReferenceSystem);
+        }
+
+        /// <summary>
+        /// StanForD spec 002 (#155, found by the masked samples): a stem may hold a second position, the crane
+        /// tip's (version 3) or the attachment center's (version 4), before or after the base machine's; the
+        /// stem takes the base machine's only
+        /// </summary>
+        [Theory]
+        [InlineData("Crane tip position when felling the tree", true)]
+        [InlineData("Crane tip position when felling the tree", false)]
+        [InlineData("Attachment center", true)]
+        [InlineData("Attachment center", false)]
+        public void AnotherReceiverPosition_ItShould_BeIgnored(string receiverPosition, bool after)
+        {
+            // Arrange
+            const string BaseMachine = "      <StemCoordinates receiverPosition=\"Base machine position\" coordinateReferenceSystem=\"WGS84\">";
+            string other =
+                $"      <StemCoordinates receiverPosition=\"{receiverPosition}\" coordinateReferenceSystem=\"WGS84\">\n" +
+                "        <Latitude latitudeCategory=\"South\">12.3456789</Latitude>\n" +
+                "        <Longitude longitudeCategory=\"West\">98.7654321</Longitude>\n" +
+                "        <Altitude>7</Altitude>\n" +
+                "      </StemCoordinates>\n";
+            string xml = Fragment.Read(Fragment.MinimalHarvesting);
+            xml = after
+                ? xml.Replace("      </StemCoordinates>\n", "      </StemCoordinates>\n" + other, StringComparison.Ordinal)
+                : xml.Replace(BaseMachine, other + BaseMachine, StringComparison.Ordinal);
+
+            // Act
+            Stem stem = FirstStem(Read(xml));
+
+            // Assert
+            Assert.Contains(receiverPosition, xml, StringComparison.Ordinal);
+            Assert.Equal(56.6349311m, stem.BaseMachineLatitude);
+            Assert.Equal(15.1924476m, stem.BaseMachineLongitude);
+            Assert.Equal(139m, stem.BaseMachineAltitude);
+        }
+
+        /// <summary>
+        /// StanForD spec 002 (#155): version 4 names the base machine's position "Base machine"
+        /// </summary>
+        [Fact]
+        public void BaseMachineOfVersion4_ItShould_BeTheStemsPosition()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalHarvesting)
+                .Replace("receiverPosition=\"Base machine position\"", "receiverPosition=\"Base machine\"", StringComparison.Ordinal);
+
+            // Act
+            Stem stem = FirstStem(Read(xml));
+
+            // Assert
+            Assert.Equal(56.6349311m, stem.BaseMachineLatitude);
+            Assert.Equal(15.1924476m, stem.BaseMachineLongitude);
         }
 
         /// <summary>
@@ -59,8 +112,8 @@ namespace Forestry.StanForD.Tests
             Stem stem = FirstStem(Read(xml));
 
             // Assert
-            Assert.Equal(-56.6349311m, stem.Latitude);
-            Assert.Equal(-15.1924476m, stem.Longitude);
+            Assert.Equal(-56.6349311m, stem.BaseMachineLatitude);
+            Assert.Equal(-15.1924476m, stem.BaseMachineLongitude);
         }
 
         /// <summary>
@@ -179,7 +232,7 @@ namespace Forestry.StanForD.Tests
 
             // Assert
             Assert.Contains("<BarkFunction", xml, StringComparison.Ordinal);
-            Assert.Equal(56.6349311m, stem.Latitude);
+            Assert.Equal(56.6349311m, stem.BaseMachineLatitude);
         }
 
         /// <summary>

@@ -180,3 +180,10 @@ TempTypeSpecFiles/
 
 # Common toolchain intermediate files
 temp
+
+# The Harvesting sample's output (StanForD spec 002)
+samples/stanford/harvesting/out/
+
+# Masked StanForD documents (StanForD spec 002, R15): only each message folder's smallest, as plain XML,
+# is committed; the compressed whole contracts stay on the developer's machine
+samples/stanford/documents/**/*.gz

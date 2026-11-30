@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<HarvestedProduction xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" messageType="hpr" areaUnit="ha" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" weightUnit="kg" version="3.1" versionDate="2015-02-06" xmlns="urn:skogforsk:stanford2010">
+  <HarvestedProductionHeader>
+    <CreationDate>2026-02-19T15:02:25.9306366+01:00</CreationDate>
+    <ModificationDate>2026-02-19T15:02:25.9306366+01:00</ModificationDate>
+    <ApplicationVersionCreated>MaxiXplorer 3.31.0.54321 </ApplicationVersionCreated>
+    <ApplicationVersionModified>MaxiXplorer 3.31.0.54321 </ApplicationVersionModified>
+    <CountryCode>752</CountryCode>
+  </HarvestedProductionHeader>
+  <Machine machineCategory="Harvester">
+    <MachineKey>873330797302326532</MachineKey>
+    <MachineUserID>4652</MachineUserID>
+    <MachineOwnerID />
+    <MachineApplicationVersion>MaxiXplorer 3.31.0.54321 </MachineApplicationVersion>
+    <MachineBaseManufacturer>Komatsu Forest</MachineBaseManufacturer>
+    <MachineBaseModel>911CX</MachineBaseModel>
+    <BaseMachineManufacturerID>2275055802</BaseMachineManufacturerID>
+    <MachineOwner>
+      <FirstName />
+      <LastName />
+      <Address>
+        <Street />
+        <City />
+        <Province />
+        <Country />
+      </Address>
+      <Phone />
+      <Fax />
+      <Email />
+      <BusinessName />
+      <BusinessID />
+    </MachineOwner>
+    <LoggingContractor>
+      <FirstName />
+      <LastName />
+      <Address>
+        <Street />
+        <City />
+        <Province />
+        <Country />
+      </Address>
+      <Phone />
+      <Fax />
+      <Email />
+      <BusinessName />
+      <BusinessID>6357205709</BusinessID>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>6</OperatorKey>
+      <OperatorUserID>76z1zb8z-4r58-9b48-jz45-l421044ck14g</OperatorUserID>
+      <ContactInformation>
+        <FirstName>FirstName 18</FirstName>
+        <LastName />
+      </ContactInformation>
+    </OperatorDefinition>
+    <MachineHeadManufacturer>Komatsu Forest</MachineHeadManufacturer>
+    <MachineHeadModel>C93</MachineHeadModel>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-02-16T06:21:53.403+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">Tall#1#APT_1</SpeciesGroupUserID>
+      <SpeciesGroupName>Tall</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">1</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">1</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>0</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>1</StemTypeCode>
+        <StemTypeName>Massa</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>1</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="false">120</DBHHeight>
+      <BarkFunction barkFunctionCategory="Swedish Zacco" modificationRestricted="false">
+        <SwedishZacco>
+          <ConstantA>2.500000000</ConstantA>
+          <FactorB>0.027000000</FactorB>
+        </SwedishZacco>
+      </BarkFunction>
+      <SpeciesGroupKey>73</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-02-16T06:21:54.027+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">Gran#2#APT_2</SpeciesGroupUserID>
+      <SpeciesGroupName>Gran</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">2</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">2</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>0</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>1</StemTypeCode>
+        <StemTypeName>Massa</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>2</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="false">120</DBHHeight>
+      <BarkFunction barkFunctionCategory="Swedish Zacco" modificationRestricted="false">
+        <SwedishZacco>
+          <ConstantA>2.470000000</ConstantA>
+          <FactorB>0.036800000</FactorB>
+        </SwedishZacco>
+      </BarkFunction>
+      <SpeciesGroupKey>74</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-02-16T06:21:54.517+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">Björk#3#APT_3</SpeciesGroupUserID>
+      <SpeciesGroupName>Björk</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">3</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">3</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>0</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>1</StemTypeCode>
+        <StemTypeName>Massa</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>3</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="false">120</DBHHeight>
+      <BarkFunction barkFunctionCategory="Swedish Zacco" modificationRestricted="false">
+        <SwedishZacco>
+          <ConstantA>2.470000000</ConstantA>
+          <FactorB>0.036800000</FactorB>
+        </SwedishZacco>
+      </BarkFunction>
+      <SpeciesGroupKey>75</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-02-16T06:21:54.593+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">Bränsleved löv#4#APT_4</SpeciesGroupUserID>
+      <SpeciesGroupName>Bränsleved löv</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">4</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">4</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>0</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>1</StemTypeCode>
+        <StemTypeName>Massa</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>4</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="false">120</DBHHeight>
+      <BarkFunction barkFunctionCategory="Swedish Zacco" modificationRestricted="false">
+        <SwedishZacco>
+          <ConstantA>2.470000000</ConstantA>
+          <FactorB>0.036800000</FactorB>
+        </SwedishZacco>
+      </BarkFunction>
+      <SpeciesGroupKey>76</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <ObjectDefinition>
+      <ObjectUserID agency="Other">694q15g4-cn43-8k15-e6el-6y973clj4027</ObjectUserID>
+      <ObjectName>Object 11</ObjectName>
+      <ObjectModificationDate>2026-02-19T10:23:38.487+01:00</ObjectModificationDate>
+      <ForestCertification>None</ForestCertification>
+      <LoggingForm>
+        <LoggingFormCode>0</LoggingFormCode>
+        <LoggingFormDescription>0</LoggingFormDescription>
+      </LoggingForm>
+      <LoggingOrganisation>
+        <ContactInformation>
+          <FirstName />
+          <LastName />
+          <Address>
+            <Street />
+            <City />
+            <Province />
+            <Country />
+          </Address>
+          <Phone />
+          <Fax />
+          <Email />
+          <BusinessName />
+          <BusinessID />
+        </ContactInformation>
+        <District />
+        <Team />
+      </LoggingOrganisation>
+      <ForestOwner>
+        <FirstName />
+        <LastName />
+        <Address>
+          <Street />
+          <City />
+          <Province />
+          <Country />
+        </Address>
+        <Phone />
+        <Fax />
+        <Email />
+        <BusinessName />
+        <BusinessID />
+      </ForestOwner>
+      <ContractNumber ContractCategory="">03700738</ContractNumber>
+      <RealEstateIDObject>RealEstate 6</RealEstateIDObject>
+      <AuditingOrganisation>
+        <FirstName />
+        <LastName />
+        <Address>
+          <Street />
+          <City />
+          <Province />
+          <Country />
+        </Address>
+        <Phone />
+        <Fax />
+        <Email />
+        <BusinessName />
+        <BusinessID />
+      </AuditingOrganisation>
+      <ObjectKey>18</ObjectKey>
+      <StartDate>2026-02-16T06:21:53.397+01:00</StartDate>
+      <SubObject>
+        <SubObjectUserID agency="Other">7c6g8bkm-6h25-0858-9y82-58b5r4933559</SubObjectUserID>
+        <SubObjectName>SubObject 7</SubObjectName>
+        <LoggingForm>
+          <LoggingFormCode>0</LoggingFormCode>
+          <LoggingFormDescription>0</LoggingFormDescription>
+        </LoggingForm>
+        <RealEstateIDSubObject />
+        <SubObjectKey>29</SubObjectKey>
+      </SubObject>
+    </ObjectDefinition>
+  </Machine>
+</HarvestedProduction>

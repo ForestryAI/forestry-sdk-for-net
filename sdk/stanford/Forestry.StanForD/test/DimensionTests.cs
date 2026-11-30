@@ -54,6 +54,38 @@ namespace Forestry.StanForD.Tests
         }
 
         /// <summary>
+        /// StanForD spec 002 (#155, found by the masked samples): a stem of a sub-object the document does not
+        /// define, only an earlier document of its contract, keeps its key; its sub-object's name and user id
+        /// stay empty, on its logs too, and nothing fails
+        /// </summary>
+        /// <remarks>
+        /// A known problem whose cause is not known yet (README "Known problems"): this test pins today's
+        /// tolerant reading, and changes when the cause is understood
+        /// </remarks>
+        [Fact]
+        public void StemOfAnUndefinedSubObject_ItShould_KeepTheKeyAndLeaveTheNamesEmpty()
+        {
+            // Arrange: the stems refer to sub-object 2, which the document does not define
+            string xml = Fragment.Read(Fragment.MinimalHarvesting)
+                .Replace("      <SubObjectKey>1</SubObjectKey>\n      <SpeciesGroupKey>", "      <SubObjectKey>2</SubObjectKey>\n      <SpeciesGroupKey>", StringComparison.Ordinal);
+
+            // Act
+            List<Telemetry> telemetries = [.. TelemetrySerialization.Deserialize(xml, new DeserializeXmlOptions().AddHarvesting())];
+
+            // Assert
+            Assert.Contains("<SubObjectKey>2</SubObjectKey>", xml, StringComparison.Ordinal);
+            Assert.All(telemetries.OfType<Stem>(), stem =>
+            {
+                Assert.Equal(2, stem.SubObjectKey);
+                Assert.Equal(string.Empty, stem.SubObjectName);
+                Assert.Equal(string.Empty, stem.SubObjectUserID);
+                Assert.Equal("Example object", stem.ObjectName);
+            });
+            Assert.NotEmpty(telemetries.OfType<Log>());
+            Assert.All(telemetries.OfType<Log>(), log => Assert.Equal((2, string.Empty), (log.SubObjectKey, log.SubObjectName)));
+        }
+
+        /// <summary>
         /// T079, US7-1, FR-021: every log carries the same stem dimensions as its stem, so no query joins
         /// Log to Stem
         /// </summary>

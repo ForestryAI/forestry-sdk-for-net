@@ -41,7 +41,7 @@ namespace Forestry.StanForD {
         /// Adds what shredding a Harvesting document needs: <see cref="Stem"/> and <see cref="Log"/>, the only
         /// telemetries that come out; the header, the machine, the common definitions and the log measurements,
         /// which never come out but are read for the stems and logs; converters for the StanForD texts the
-        /// telemetries use; and the policies setting each telemetry's identification, partition values and measurements
+        /// telemetries use; and the policies setting each telemetry's identification, creation time and measurements
         /// </summary>
         /// <param name="options">Options not used yet</param>
         /// <param name="configure">Changes the <see cref="HarvestingOptions"/> defaults, e.g. ignoring unmatched
@@ -101,8 +101,8 @@ namespace Forestry.StanForD {
                 .Add<LogDiameter>(new LogDiameterPolicy(harvesting.Unmatched))
                 .Add<Stem>(new StemIdentificationPolicy())
                 .Add<Log>(new LogIdentificationPolicy())
-                .Add<Stem>(new StemPartitionPolicy())
-                .Add<Log>(new LogPartitionPolicy())
+                .Add<Stem>(new StemDocumentPolicy())
+                .Add<Log>(new LogDocumentPolicy())
                 .Add<Stem>(new StemDimensionPolicy())
                 .Add<Log>(new LogDimensionPolicy());
 

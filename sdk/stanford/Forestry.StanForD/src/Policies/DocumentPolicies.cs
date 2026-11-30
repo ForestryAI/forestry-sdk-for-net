@@ -5,7 +5,7 @@ using Forestry.Serialization.Reading;
 namespace Forestry.StanForD.Policies {
     /// <summary>
     /// The header never comes out; it is kept until the document ends so every stem and log can take
-    /// its creation date as their partition time
+    /// its creation date
     /// </summary>
     internal sealed class HeaderPolicy : EnumerationPolicy
     {
@@ -19,10 +19,10 @@ namespace Forestry.StanForD.Policies {
     }
 
     /// <summary>
-    /// A stem's partition values (FR-007, FR-009): <c>HarvestingCreationTime</c> (the header's creation
-    /// date in UTC), then <c>ContractNumber</c>, with the object's <c>ObjectName</c>
+    /// A stem's document and object values (FR-007, FR-009): <c>HarvestingCreationTime</c> (the header's
+    /// creation date in UTC) and the object's <c>ObjectName</c>; the contract is part of its identification
     /// </summary>
-    internal sealed class StemPartitionPolicy : EnumerationPolicy
+    internal sealed class StemDocumentPolicy : EnumerationPolicy
     {
         /// <inheritdoc/>
         /// <exception cref="InvalidDataException">No header creation date, no object key, or no such
@@ -34,7 +34,6 @@ namespace Forestry.StanForD.Policies {
             ObjectDefinition definition = Harvesting.Object(telemetry, context, what);
 
             telemetry.Set(nameof(Stem.HarvestingCreationTime), creationTime);
-            telemetry.Set(nameof(Stem.ContractNumber), definition.ContractNumber);
             telemetry.Set(nameof(Stem.ObjectName), definition.ObjectName);
 
             next(telemetry);
@@ -42,9 +41,9 @@ namespace Forestry.StanForD.Policies {
     }
 
     /// <summary>
-    /// A log's partition values, through its stem (FR-007, FR-009)
+    /// A log's document and object values, through its stem (FR-007, FR-009)
     /// </summary>
-    internal sealed class LogPartitionPolicy : EnumerationPolicy
+    internal sealed class LogDocumentPolicy : EnumerationPolicy
     {
         /// <inheritdoc/>
         /// <exception cref="InvalidDataException">No enclosing stem, no header creation date, no object key
@@ -57,7 +56,6 @@ namespace Forestry.StanForD.Policies {
             ObjectDefinition definition = Harvesting.Object(stem, context, what);
 
             telemetry.Set(nameof(Log.HarvestingCreationTime), creationTime);
-            telemetry.Set(nameof(Log.ContractNumber), definition.ContractNumber);
             telemetry.Set(nameof(Log.ObjectName), definition.ObjectName);
 
             next(telemetry);

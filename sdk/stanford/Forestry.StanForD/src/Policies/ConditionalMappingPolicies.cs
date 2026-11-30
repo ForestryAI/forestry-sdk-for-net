@@ -86,12 +86,10 @@ namespace Forestry.StanForD.Policies {
     /// <param name="unmatched">What happens to a volume matching no member</param>
     internal sealed class LogVolumePolicy(UnmatchedOccurrence unmatched) : EnumerationPolicy
     {
-        private static readonly Dictionary<string, string> s_members = new(StringComparer.Ordinal)
-        {
-            ["m3sob"] = nameof(Log.MachineVolumeOverBark),
-            ["m3sub"] = nameof(Log.MachineVolumeUnderBark),
-            ["m3 (price)"] = nameof(Log.MachineVolumePrice),
-        };
+        /// <summary>
+        /// The log's members by <c>logVolumeCategory</c>, from their <see cref="StanForDCategoryAttribute"/>
+        /// </summary>
+        private static readonly IReadOnlyDictionary<string, string> s_members = StanForDCategoryAttribute.Members<Log>(nameof(LogVolume));
 
         /// <inheritdoc/>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
@@ -150,17 +148,10 @@ namespace Forestry.StanForD.Policies {
     /// <param name="unmatched">What happens to a diameter matching no member</param>
     internal sealed class LogDiameterPolicy(UnmatchedOccurrence unmatched) : EnumerationPolicy
     {
-        private static readonly Dictionary<string, string> s_members = new(StringComparer.Ordinal)
-        {
-            ["Butt ob"] = nameof(Log.MachineDiameterButtOverBark),
-            ["Butt ub"] = nameof(Log.MachineDiameterButtUnderBark),
-            ["Mid ob"] = nameof(Log.MachineDiameterMidOverBark),
-            ["Mid ub"] = nameof(Log.MachineDiameterMidUnderBark),
-            ["Mid HKS ob"] = nameof(Log.MachineDiameterMidHKSOverBark),
-            ["Mid HKS ub"] = nameof(Log.MachineDiameterMidHKSUnderBark),
-            ["Top ob"] = nameof(Log.MachineDiameterTopOverBark),
-            ["Top ub"] = nameof(Log.MachineDiameterTopUnderBark),
-        };
+        /// <summary>
+        /// The log's members by <c>logDiameterCategory</c>, from their <see cref="StanForDCategoryAttribute"/>
+        /// </summary>
+        private static readonly IReadOnlyDictionary<string, string> s_members = StanForDCategoryAttribute.Members<Log>(nameof(LogDiameter));
 
         /// <inheritdoc/>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)

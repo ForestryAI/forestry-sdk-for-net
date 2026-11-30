@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<HarvestingQualityControl xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" messageType="hqc" areaUnit="ha" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" weightUnit="kg" version="3.3" versionDate="2017-02-06" xmlns="urn:skogforsk:stanford2010">
+  <HarvestingQualityControlHeader>
+    <CreationDate>2026-02-28T21:32:46.7850653+01:00</CreationDate>
+    <ModificationDate>2026-02-28T21:32:46.7850653+01:00</ModificationDate>
+    <ApplicationVersionCreated>MaxiXT 1.23.0.55625</ApplicationVersionCreated>
+    <ApplicationVersionModified>MaxiXT 1.23.0.55625</ApplicationVersionModified>
+    <CountryCode>752</CountryCode>
+  </HarvestingQualityControlHeader>
+  <Machine machineCategory="Harvester">
+    <MachineKey>190418652723848387</MachineKey>
+    <MachineUserID>9936</MachineUserID>
+    <MachineOwnerID>0807</MachineOwnerID>
+    <MachineApplicationVersion>MaxiXT 1.23.0.55625</MachineApplicationVersion>
+    <MachineBaseManufacturer>Komatsu 901</MachineBaseManufacturer>
+    <MachineBaseModel>901-6</MachineBaseModel>
+    <BaseMachineManufacturerID>3987018040</BaseMachineManufacturerID>
+    <MachineOwner>
+      <FirstName></FirstName>
+      <LastName></LastName>
+      <Address></Address>
+      <Phone></Phone>
+      <Fax />
+      <Email></Email>
+      <BusinessName></BusinessName>
+      <BusinessID>82978</BusinessID>
+    </MachineOwner>
+    <LoggingContractor>
+      <FirstName></FirstName>
+      <LastName></LastName>
+      <Address></Address>
+      <Phone></Phone>
+      <Fax />
+      <Email></Email>
+      <BusinessName>Business 41</BusinessName>
+      <BusinessID>2027320953</BusinessID>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>10</OperatorKey>
+      <OperatorUserID>qeff6434-h6d0-724l-e20u-9k74124x117a</OperatorUserID>
+      <ContactInformation>
+        <FirstName>FirstName 15</FirstName>
+        <LastName></LastName>
+      </ContactInformation>
+    </OperatorDefinition>
+    <MachineHeadManufacturer>Komatsu Forest</MachineHeadManufacturer>
+    <MachineHeadModel>KOMATSU C93</MachineHeadModel>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2026-02-28T15:03:36.077+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Other">SE1_Gran</SpeciesGroupUserID>
+      <SpeciesGroupName>Gran</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="false">2</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false">SCA_20260112</SpeciesGroupVersion>
+      <StemTypeDefinition>
+        <StemTypeCode>11</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>12</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <SpeciesGroupPresentationOrder>2</SpeciesGroupPresentationOrder>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Skogforsk 2004, Norway spruce" modificationRestricted="false" />
+      <SpeciesGroupKey>522</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <ControlValues>
+      <ProductDefinition>
+        <ProductKey>4656</ProductKey>
+        <ClassifiedProductDefinition>
+          <ProductName>V3_Barrmassa_gran_G_Komatsu</ProductName>
+          <ModificationDate>2025-03-31T11:38:40.1+02:00</ModificationDate>
+          <ProductInfo modificationRestricted="false">100-6</ProductInfo>
+          <ProductVersion modificationRestricted="false">250410_01_GA</ProductVersion>
+          <ProductBuyer>
+            <LastName>LastName 10</LastName>
+            <Address />
+          </ProductBuyer>
+          <LoggingOrganisation>
+            <ContactInformation>
+              <Address />
+            </ContactInformation>
+          </LoggingOrganisation>
+          <ProductDestination>
+            <LastName>LastName 11</LastName>
+            <Address />
+            <BusinessName />
+            <BusinessID />
+          </ProductDestination>
+          <ProductGroupName>Massa</ProductGroupName>
+          <StemTypeCode>12</StemTypeCode>
+          <ProductPresentationOrder>1</ProductPresentationOrder>
+          <PriceDefinition modificationRestricted="false">
+            <VolumeDiameterAdjustment>Measured diameter in mm</VolumeDiameterAdjustment>
+            <VolumeDiameterCategory volumeDiameterTopPosition="10">All diameters (solid volume)</VolumeDiameterCategory>
+            <VolumeLengthCategory>Physical length cm</VolumeLengthCategory>
+            <VolumeUnderBark>true</VolumeUnderBark>
+          </PriceDefinition>
+          <ProductUserID agency="LoggingOrganisation">V3_Barrmassa_gran_G_Komatsu</ProductUserID>
+          <SpeciesGroupKey>522</SpeciesGroupKey>
+        </ClassifiedProductDefinition>
+      </ProductDefinition>
+      <ObjectDefinition>
+        <ObjectUserID agency="Other">74392</ObjectUserID>
+        <ObjectName>Object 13</ObjectName>
+        <ObjectModificationDate>2026-02-26T12:16:19+01:00</ObjectModificationDate>
+        <ForestCertification>FSC</ForestCertification>
+        <LoggingForm>
+          <LoggingFormCode>1</LoggingFormCode>
+        </LoggingForm>
+        <LoggingOrganisation>
+          <ContactInformation>
+            <LastName>LastName 13</LastName>
+            <Address />
+            <BusinessName>Business 42</BusinessName>
+            <BusinessID>96</BusinessID>
+          </ContactInformation>
+          <District>District 3</District>
+          <Team>Team 4</Team>
+        </LoggingOrganisation>
+        <ForestOwner>
+          <Address />
+          <BusinessID />
+        </ForestOwner>
+        <ContractNumber>03700740</ContractNumber>
+        <RealEstateIDObject>RealEstate 7</RealEstateIDObject>
+        <ObjectKey>98</ObjectKey>
+        <StartDate>2026-02-26T12:18:34.763+01:00</StartDate>
+        <SubObject>
+          <SubObjectUserID agency="Other">5g6c24x2-0d7z-1fv4-h372-yp41xec080h5</SubObjectUserID>
+          <SubObjectName>SubObject 2</SubObjectName>
+          <RealEstateIDSubObject />
+          <SubObjectKey>98</SubObjectKey>
+        </SubObject>
+      </ObjectDefinition>
+      <ControlStemSettings>
+        <RandomFrequency>400</RandomFrequency>
+        <RandomFrequencyCategory>Number of stems</RandomFrequencyCategory>
+        <RandomMINDBH>120</RandomMINDBH>
+        <RandomMINLength>0</RandomMINLength>
+        <RandomLogNotification>1</RandomLogNotification>
+        <RandomStartTime>00:00:00.0000000+01:00</RandomStartTime>
+        <RandomEndTime>23:59:59.0000000+01:00</RandomEndTime>
+        <RandomSettingDateTime>2026-02-11T09:05:00+01:00</RandomSettingDateTime>
+        <SpeciesGroupUserID agency="Other">SE1_Gran</SpeciesGroupUserID>
+        <ProcessingCategory>SingleTreeProcessing</ProcessingCategory>
+      </ControlStemSettings>
+      <Stem>
+        <StemKey>285733</StemKey>
+        <ObjectKey>98</ObjectKey>
+        <SubObjectKey>98</SubObjectKey>
+        <SpeciesGroupKey>522</SpeciesGroupKey>
+        <OperatorKey>10</OperatorKey>
+        <HarvestDate>2026-02-28T21:28:59.997277+01:00</HarvestDate>
+        <StemNumber>1454</StemNumber>
+        <ProcessingCategory>SingleTreeProcessing</ProcessingCategory>
+        <StemCoordinates receiverPosition="Base machine position" coordinateReferenceSystem="WGS84">
+          <Latitude latitudeCategory="North">48.9664845943483</Latitude>
+          <Longitude longitudeCategory="West">27.9978708373662</Longitude>
+          <Altitude>253</Altitude>
+        </StemCoordinates>
+        <StemCoordinates receiverPosition="Crane tip position when felling the tree" coordinateReferenceSystem="WGS84">
+          <Latitude latitudeCategory="North">48.966430381309</Latitude>
+          <Longitude longitudeCategory="West">27.9977946195504</Longitude>
+          <Altitude>253.496</Altitude>
+        </StemCoordinates>
+        <StumpTreatment>false</StumpTreatment>
+        <ControlMeasurementDefinition logMeasurementCategory="Operator">
+          <Measurer>
+            <FirstName>FirstName 22</FirstName>
+          </Measurer>
+          <CaliperApplication>SKALMAN7.19</CaliperApplication>
+          <CaliperID>90987</CaliperID>
+        </ControlMeasurementDefinition>
+        <ControlStemInfo>
+          <RandomControlStemRejectedReason>Not rejected</RandomControlStemRejectedReason>
+          <RandomControlStemSelection>Manually by operator selected stem</RandomControlStemSelection>
+        </ControlStemInfo>
+        <SingleTreeProcessedStem>
+          <DBH>147</DBH>
+          <ReferenceDiameter referenceDiameterHeight="91">171</ReferenceDiameter>
+          <StemGrade>
+            <GradeValue gradeStartPosition="0">2</GradeValue>
+          </StemGrade>
+          <StemDiameters diameterCategory="Over bark">
+            <DiameterMeasuredStartHeight>0</DiameterMeasuredStartHeight>
+            <DiameterMeasuredEndHeight>550</DiameterMeasuredEndHeight>
+            <DiameterValue diameterPosition="0" diameterMeasurementCategory="Average">190</DiameterValue>
+            <DiameterValue diameterPosition="10" diameterMeasurementCategory="Average">177</DiameterValue>
+            <DiameterValue diameterPosition="20" diameterMeasurementCategory="Average">168</DiameterValue>
+            <DiameterValue diameterPosition="30" diameterMeasurementCategory="Average">162</DiameterValue>
+            <DiameterValue diameterPosition="40" diameterMeasurementCategory="Average">158</DiameterValue>
+            <DiameterValue diameterPosition="50" diameterMeasurementCategory="Average">155</DiameterValue>
+            <DiameterValue diameterPosition="60" diameterMeasurementCategory="Average">154</DiameterValue>
+            <DiameterValue diameterPosition="70" diameterMeasurementCategory="Average">152</DiameterValue>
+            <DiameterValue diameterPosition="80" diameterMeasurementCategory="Average">151</DiameterValue>
+            <DiameterValue diameterPosition="90" diameterMeasurementCategory="Average">149</DiameterValue>
+            <DiameterValue diameterPosition="100" diameterMeasurementCategory="Average">148</DiameterValue>
+            <DiameterValue diameterPosition="110" diameterMeasurementCategory="Average">147</DiameterValue>
+            <DiameterValue diameterPosition="120" diameterMeasurementCategory="Average">146</DiameterValue>
+            <DiameterValue diameterPosition="130" diameterMeasurementCategory="Average">145</DiameterValue>
+            <DiameterValue diameterPosition="140" diameterMeasurementCategory="Average">142</DiameterValue>
+            <DiameterValue diameterPosition="150" diameterMeasurementCategory="Average">141</DiameterValue>
+            <DiameterValue diameterPosition="160" diameterMeasurementCategory="Average">138</DiameterValue>
+            <DiameterValue diameterPosition="170" diameterMeasurementCategory="Average">138</DiameterValue>
+            <DiameterValue diameterPosition="180" diameterMeasurementCategory="Average">136</DiameterValue>
+            <DiameterValue diameterPosition="190" diameterMeasurementCategory="Average">131</DiameterValue>
+            <DiameterValue diameterPosition="200" diameterMeasurementCategory="Average">130</DiameterValue>
+            <DiameterValue diameterPosition="210" diameterMeasurementCategory="Average">124</DiameterValue>
+            <DiameterValue diameterPosition="220" diameterMeasurementCategory="Average">124</DiameterValue>
+            <DiameterValue diameterPosition="230" diameterMeasurementCategory="Average">124</DiameterValue>
+            <DiameterValue diameterPosition="240" diameterMeasurementCategory="Average">122</DiameterValue>
+            <DiameterValue diameterPosition="250" diameterMeasurementCategory="Average">122</DiameterValue>
+            <DiameterValue diameterPosition="260" diameterMeasurementCategory="Average">122</DiameterValue>
+            <DiameterValue diameterPosition="270" diameterMeasurementCategory="Average">122</DiameterValue>
+            <DiameterValue diameterPosition="280" diameterMeasurementCategory="Average">120</DiameterValue>
+            <DiameterValue diameterPosition="290" diameterMeasurementCategory="Average">118</DiameterValue>
+            <DiameterValue diameterPosition="300" diameterMeasurementCategory="Average">112</DiameterValue>
+            <DiameterValue diameterPosition="310" diameterMeasurementCategory="Average">110</DiameterValue>
+            <DiameterValue diameterPosition="320" diameterMeasurementCategory="Average">109</DiameterValue>
+            <DiameterValue diameterPosition="330" diameterMeasurementCategory="Average">109</DiameterValue>
+            <DiameterValue diameterPosition="340" diameterMeasurementCategory="Average">109</DiameterValue>
+            <DiameterValue diameterPosition="350" diameterMeasurementCategory="Average">109</DiameterValue>
+            <DiameterValue diameterPosition="360" diameterMeasurementCategory="Average">109</DiameterValue>
+            <DiameterValue diameterPosition="370" diameterMeasurementCategory="Average">106</DiameterValue>
+            <DiameterValue diameterPosition="380" diameterMeasurementCategory="Average">104</DiameterValue>
+            <DiameterValue diameterPosition="390" diameterMeasurementCategory="Average">104</DiameterValue>
+            <DiameterValue diameterPosition="400" diameterMeasurementCategory="Average">100</DiameterValue>
+            <DiameterValue diameterPosition="410" diameterMeasurementCategory="Average">98</DiameterValue>
+            <DiameterValue diameterPosition="420" diameterMeasurementCategory="Average">98</DiameterValue>
+            <DiameterValue diameterPosition="430" diameterMeasurementCategory="Average">98</DiameterValue>
+            <DiameterValue diameterPosition="440" diameterMeasurementCategory="Average">96</DiameterValue>
+            <DiameterValue diameterPosition="450" diameterMeasurementCategory="Average">92</DiameterValue>
+            <DiameterValue diameterPosition="460" diameterMeasurementCategory="Average">92</DiameterValue>
+            <DiameterValue diameterPosition="470" diameterMeasurementCategory="Average">92</DiameterValue>
+            <DiameterValue diameterPosition="480" diameterMeasurementCategory="Average">92</DiameterValue>
+            <DiameterValue diameterPosition="490" diameterMeasurementCategory="Average">91</DiameterValue>
+            <DiameterValue diameterPosition="500" diameterMeasurementCategory="Average">87</DiameterValue>
+            <DiameterValue diameterPosition="510" diameterMeasurementCategory="Average">82</DiameterValue>
+            <DiameterValue diameterPosition="520" diameterMeasurementCategory="Average">82</DiameterValue>
+            <DiameterValue diameterPosition="530" diameterMeasurementCategory="Average">82</DiameterValue>
+            <DiameterValue diameterPosition="540" diameterMeasurementCategory="Average">82</DiameterValue>
+            <DiameterValue diameterPosition="550" diameterMeasurementCategory="Average">78</DiameterValue>
+          </StemDiameters>
+          <Log>
+            <LogKey>1</LogKey>
+            <ProductKey>4656</ProductKey>
+            <LogVolume logVolumeCategory="m3 (price)" logMeasurementCategory="Machine">0.0537</LogVolume>
+            <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.0601</LogVolume>
+            <LogVolume logVolumeCategory="m3sub" logMeasurementCategory="Machine">0.0537</LogVolume>
+            <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Operator">0.055</LogVolume>
+            <CuttingCategory>
+              <CuttingReason>Automatic</CuttingReason>
+            </CuttingCategory>
+            <LogMeasurement logMeasurementCategory="Machine">
+              <LogDiameter logDiameterCategory="Butt ob" diameterMeasurementCategory="Average">190</LogDiameter>
+              <LogDiameter logDiameterCategory="Butt ub" diameterMeasurementCategory="Average">181</LogDiameter>
+              <LogDiameter logDiameterCategory="Mid ob" diameterMeasurementCategory="Average">123</LogDiameter>
+              <LogDiameter logDiameterCategory="Mid HKS ob" diameterMeasurementCategory="Average">120</LogDiameter>
+              <LogDiameter logDiameterCategory="Mid ub" diameterMeasurementCategory="Average">116</LogDiameter>
+              <LogDiameter logDiameterCategory="Mid HKS ub" diameterMeasurementCategory="Average">110</LogDiameter>
+              <LogDiameter logDiameterCategory="Top ob" diameterMeasurementCategory="Average">92</LogDiameter>
+              <LogDiameter logDiameterCategory="Top ub" diameterMeasurementCategory="Average">86</LogDiameter>
+              <LogLength>459</LogLength>
+              <MeasurementDate>2026-02-28T21:29:16.2772115+01:00</MeasurementDate>
+              <ControlLogDiameter diameterPosition="173" controlLogDiameterCategory="ob" diameterMeasurementCategory="Average">137</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="242" controlLogDiameterCategory="ob" diameterMeasurementCategory="Average">122</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="301" controlLogDiameterCategory="ob" diameterMeasurementCategory="Average">112</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="376" controlLogDiameterCategory="ob" diameterMeasurementCategory="Average">105</ControlLogDiameter>
+            </LogMeasurement>
+            <LogMeasurement logMeasurementCategory="Operator">
+              <LogDiameter logDiameterCategory="Top ob" diameterMeasurementCategory="Average">98</LogDiameter>
+              <LogDiameter logDiameterCategory="Top ob" diameterMeasurementCategory="First">98</LogDiameter>
+              <LogDiameter logDiameterCategory="Top ob" diameterMeasurementCategory="Second">97</LogDiameter>
+              <LogLength>450</LogLength>
+              <MeasurementDate>2026-02-28T21:32:10.337+01:00</MeasurementDate>
+              <ControlLogDiameter diameterPosition="173" controlLogDiameterCategory="ob" diameterMeasurementCategory="Average">134</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="173" controlLogDiameterCategory="ob" diameterMeasurementCategory="First">131</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="173" controlLogDiameterCategory="ob" diameterMeasurementCategory="Second">137</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="242" controlLogDiameterCategory="ob" diameterMeasurementCategory="Average">126</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="242" controlLogDiameterCategory="ob" diameterMeasurementCategory="First">125</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="242" controlLogDiameterCategory="ob" diameterMeasurementCategory="Second">127</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="301" controlLogDiameterCategory="ob" diameterMeasurementCategory="Average">118</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="301" controlLogDiameterCategory="ob" diameterMeasurementCategory="First">117</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="301" controlLogDiameterCategory="ob" diameterMeasurementCategory="Second">118</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="376" controlLogDiameterCategory="ob" diameterMeasurementCategory="Average">110</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="376" controlLogDiameterCategory="ob" diameterMeasurementCategory="First">109</ControlLogDiameter>
+              <ControlLogDiameter diameterPosition="376" controlLogDiameterCategory="ob" diameterMeasurementCategory="Second">111</ControlLogDiameter>
+            </LogMeasurement>
+            <CalibrationUseLog>true</CalibrationUseLog>
+          </Log>
+        </SingleTreeProcessedStem>
+      </Stem>
+    </ControlValues>
+  </Machine>
+</HarvestingQualityControl>
