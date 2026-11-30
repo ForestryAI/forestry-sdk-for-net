@@ -1,107 +1,215 @@
 # Forestry Core
 
-The core for the Forestry SDK's clients, in the spirit of Azure.Core in the Azure SDK for .NET. It
-holds client options and the pipeline that every client rides on, and it is where other shared
-pieces, such as diagnostics, are expected to land. The SDK's
-[README](../../../README.md#big-data-clients) explains the whole path, from a device document to telemetries
-that feed a client's pipeline and on to a big data resource.
+Forestry's clients send their data to big data resources (first Azure Data Explorer, through Azure Blob
+Storage) over HTTP, through a **client pipeline**: an ordered chain of pipeline policies ending in a
+transport, with retries in between. That pipeline is
+[System.ClientModel](https://www.nuget.org/packages/System.ClientModel)'s, used as it is. Forestry.Core
+adds three pieces on top of it that Forestry's clients share and System.ClientModel lacks: a pipeline
+with Forestry's defaults, a retry policy with jitter and a maximum delay, and a pipeline policy made
+from a delegate.
 
-Formerly Forestry.Turn: "Turn" named one mechanism, the pipeline; "Core" names what the package is
-becoming. Type names did not change.
+Free under the MIT license. Depends only on System.ClientModel.
 
-## The pipeline
+## Why System.ClientModel
 
-The pipeline uses a turn-taking model borrowed from conversation analysis: an **intention** is raised,
-goes through a chain of **directives**, and comes back paired with its **answer**. It is the .NET
-counterpart to the pipeline in the private Forestry AI SDK for Python.
+System.ClientModel is Microsoft's vendor-neutral infrastructure for .NET clients of web services:
+MIT-licensed and maintained by Microsoft. The [OpenAI .NET SDK](https://github.com/openai/openai-dotnet)
+builds on it, and so does Azure.Core, under every Azure SDK for .NET. Anyone who has used either knows
+this pipeline already: `ClientPipeline`, `PipelinePolicy`, `PipelineTransport`, `RequestOptions`.
 
-Unlike Azure.Core, a client here is not mainly an HTTP client. In a big data client, the telemetries from
-deserialization are gathered into chunks and carried through the pipeline to the resource: the
-**turning** is the call to the resource (writing a file, an upload), and the answer is the
-resource's response, which directives such as retry inspect. What an ingestion as a whole reports is
-**diagnostics**, not an answer (see [Telemetry, monitoring and observability](../../../README.md#telemetry-monitoring-and-observability)). Answers belong to observability: an intention in natural language, answered for a human.
+Forestry's code is to be ported to Java, Python and other languages. Microsoft has the same
+vendor-neutral cores there, both in beta: [`io.clientcore:core`](https://mvnrepository.com/artifact/io.clientcore)
+for Java and [`corehttp`](https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/core/corehttp) for
+Python. A port of Forestry sits on those, with the same pieces on top.
 
-## Concepts
+Forestry.Core used to hold a pipeline of its own (as Forestry.Turn), in the words of conversation
+analysis: intentions, answers and directives. It was replaced by System.ClientModel's in 1.0.0-beta.2;
+the [CHANGELOG](CHANGELOG.md) lists each type removed and what replaces it.
 
-- **`Intention`**: what is carried through the pipeline: a type, a content payload, and dimensions
-  used to route and annotate it.
-- **`Answer`**: the result a turning produces for an intention.
-- **`AdjacencyPair`**: one intention paired with its eventual answer, plus the bookkeeping the
-  pipeline needs on the way (retry count, timing, cancellation).
-- **`Turning`**: turns an intention into an answer. This is the extension point where a client
-  makes the actual call to its resource.
-- **`AnswerAnalyzer`**: decides whether an answer, or an exception raised while producing one,
-  should be retried.
-- **`Directive`** and **`Pipe`**: the pipeline itself. A `Pipe` runs an ordered chain of directives
-  that wrap the turning and end in it.
-
-## Pipeline shape
-
-Directives run in four positions, in this order:
-
-1. **`EachIntention`**: once per intention, before anything else (e.g. enrichment).
-2. **`EachRetry`**: around every attempt, retries included. The built-in `RetryDirective` lives
-   here: it runs the rest of the pipeline, asks the `AnswerAnalyzer` whether a failure or an answer
-   flagged as an error can be retried, and if so waits out a `Delaying` policy (exponential backoff
-   by default) and tries again, up to `RetryOptions.DefaultMaximumRetries`.
-3. **`BeforeTurning`**: immediately before the turning runs.
-4. **Turning**: the last step, not supplied as a directive but added from `ClientOptions.Turning`.
+## Quick start
 
 ```csharp
-using Forestry.Core;
+ClientPipelineOptions options = new();
+ClientPipeline pipeline = ForestryClientPipeline.Create(options, typeof(MyClient).Assembly);
 
-public class MyClientOptions : ClientOptions
-{
-    public MyClientOptions(Turning turning) : base(turning) { }
-}
+using PipelineMessage message = pipeline.CreateMessage(new Uri("https://example.test/container/blob"), "PUT");
+message.Request.Content = BinaryContent.Create(BinaryData.FromString("telemetries"));
 
-var options = new MyClientOptions(new MyTurning());
-options.AddDirective(new RetryDirective(maximumRetries: 3), PipelineDirectivePosition.EachRetry);
-
-Pipe pipe = Pipe.Create(options, answerAnalyzer: null); // falls back to AnswerAnalyzer.Shared
-
-AdjacencyPair pair = pipe.CreateAdjacencyPair();
-await pipe.TurnAsync(pair, cancellationToken);
-
-Answer answer = pair.Answer;
+await pipeline.SendAsync(message);
+int status = message.Response!.Status;   // 201
 ```
 
-Directives for a single call can also be attached to one `AdjacencyPair` (`PositionedDirectives`)
-without changing the shared pipe.
+`MyClient` stands for the Forestry client creating the pipeline, for example the ADX client: its
+assembly's name and version go into the `User-Agent`. The options are the client user's, and Forestry
+never changes them.
 
-## Where it is heading
+## What Forestry adds
 
-Not a complete list: an idea of what the core will hold for clients.
+| Piece | What System.ClientModel lacks | Java (`io.clientcore:core`) | Python (`corehttp`) |
+|---|---|---|---|
+| `ForestryClientPipeline` | Its default retry policy does not wait ([#64378](https://github.com/Azure/azure-sdk-for-net/issues/64378)); Forestry sets `ForestryRetryPolicy` when the options set none, and adds System.ClientModel's `UserAgentPolicy` with the client's assembly. | A helper over `HttpPipelineBuilder` adding the retry and user-agent policies | A helper building a `PipelineClient` with `UserAgentPolicy` and `RetryPolicy` |
+| `ForestryRetryPolicy` | Its retry has no jitter, no maximum delay, and waits on the real clock. | `HttpRetryPolicy` with retry options | `RetryPolicy` (backoff factor, maximum backoff) |
+| `ActionPipelinePolicy` | A policy is always a class; the OpenAI .NET SDK writes its own `GenericActionPipelinePolicy`. | A lambda implementing `HttpPipelinePolicy` | A `SansIOHTTPPolicy` with `on_request` |
 
-- **Client options shared by every client**: how a client takes in documents, and how it chunks,
-  flushes and sends telemetries. Each library (e.g. Forestry.StanForD.Harvesting) plugs in its own policies
-  and directives with defaults the client can adjust.
-- **Writing as a directive** that owns a format writer: JSON Lines first, Parquet later
-  ([Forestry.Parquet](../../parquet/Forestry.Parquet/README.md)).
-- **Diagnostics**: exceptions, metrics and events, with the client deciding where they go, likely
-  through a directive. It may land here or in a Forestry.Diagnostics package of its own.
-- **Turnings per resource**, in the clients that use the core, such as the first local client and
-  later `Forestry.StanForD.Azure.BlobStorage`.
+## Pipeline policies
 
-## Status
+A pipeline policy is one step of the pipeline: it acts on the message, then passes it to the next
+step. Forestry.Serialization has *deserialization policies* too, rules applied to every value read
+from a document; they are a different thing, so this README always says which.
 
-The pipeline mechanics (directive ordering, retry and backoff, the adjacency pair's lifecycle) are the
-most developed part of this package, and [`PipeTests`](test/PipeTests.cs) exercises them end to end:
-a successful turning, retrying past transient failures, retry exhaustion, and directive ordering
-across attempts. Use it as the reference for how a client rides on the pipeline. Still open:
+### At each position
 
-- No concrete `Turning` ships yet; a client wires one up to reach its resource.
-- `ConversationContext` is an empty placeholder, and `AdjacencyPairContext` and dialog state are not
-  wired up yet: `Pipe.CreateAdjacencyPair(ConversationContext)` does not use the context it is given,
-  which a pending test in `PipeTests` flags.
-- `Pipe` only exposes `TurnAsync`; `Directive` and `Turning` both support a synchronous `Process`
-  path that `Pipe` never drives, also flagged by a pending test.
+A policy runs at one of three positions: once per call, on every try, or right before the request
+leaves on every try. The retry policy sits between per call and per try.
 
-Not packed or released yet. Earlier renames (`Question` to `Intention`, `Transition` to `Turning`)
-are in the [CHANGELOG](CHANGELOG.md).
+```csharp
+options.AddPolicy(
+    new ActionPipelinePolicy(message => message.Request.Headers.Set("x-ms-version", "2025-01-05")),
+    PipelinePosition.PerCall);          // once per call
+options.AddPolicy(
+    new ActionPipelinePolicy(message => message.Request.Headers.Set("x-ms-date", DateTimeOffset.UtcNow.ToString("r"))),
+    PipelinePosition.PerTry);           // on every try, so each retry has a fresh date
+options.AddPolicy(
+    new ActionPipelinePolicy(message => message.Request.Headers.Set("x-ms-client-request-id", Guid.NewGuid().ToString())),
+    PipelinePosition.BeforeTransport);  // right before the request leaves, on every try
+
+ClientPipeline pipeline = ForestryClientPipeline.Create(options, typeof(MyClient).Assembly);
+```
+
+On a call that fails once and succeeds on its retry:
+
+| Position | Runs |
+|---|---|
+| `PerCall` | 1 |
+| `PerTry` | 2 |
+| `BeforeTransport` | 2 |
+
+Policies at the same position run in the order added. A client's own policies, passed to
+`ForestryClientPipeline.Create`, run before the user's at the same position; per call, after the
+`User-Agent` is set.
+
+### For one call
+
+`RequestOptions` adds policies to one call without changing the pipeline:
+
+```csharp
+RequestOptions oneCall = new();
+oneCall.AddPolicy(
+    new ActionPipelinePolicy(blob => blob.Request.Headers.Set("x-ms-blob-type", "BlockBlob")),
+    PipelinePosition.PerCall);
+
+message.Apply(oneCall);
+await pipeline.SendAsync(message);
+```
+
+### From a delegate
+
+For a header or a query parameter, `ActionPipelinePolicy` saves writing a class:
+
+```csharp
+ActionPipelinePolicy contractHeader = new(message =>
+    message.Request.Headers.Set("x-ms-meta-contract", contract));
+
+options.AddPolicy(contractHeader, PipelinePosition.PerCall);
+```
+
+The action runs the same way on synchronous and asynchronous sends; if it throws, the call ends with
+that exception. A policy that must stop the pipeline, or do asynchronous work, is a class deriving
+from `PipelinePolicy`.
+
+## Retries
+
+### Forestry's retry policy
+
+```csharp
+ClientPipelineOptions options = new()
+{
+    RetryPolicy = new ForestryRetryPolicy(maxRetries: 5, maxDelay: TimeSpan.FromSeconds(10))
+};
+```
+
+`ForestryRetryPolicy` is System.ClientModel's `ClientRetryPolicy` with three additions:
+
+- **Delays**: System.ClientModel's 0.8 seconds doubled per retry (0.8, 1.6, 3.2 seconds for the
+  default 3 retries), varied by a random factor between 0.8 and 1.2 so that many clients failing
+  together do not retry together, and never above the maximum delay (1 minute by default).
+- **`Retry-After`**: waited when the resource asks for longer than the computed delay. When it asks
+  for longer than the maximum delay, the call is not retried and ends with that response: retrying
+  earlier than the resource asked would fail again. A date in the past, or a value that cannot be
+  read, is ignored.
+- **A clock**: waits go through a `TimeProvider`, so tests replace it and never wait.
+
+What is retried is System.ClientModel's choice: 408, 429, 500, 502, 503, 504 and network failures, up
+to the maximum retries. Cancelling the call ends the wait and the call.
+
+### Retries stack
+
+System.ClientModel's transport sends through an `HttpClient`, and a client may pass its own. An
+`HttpClient` can carry handlers, and a common one retries: in ASP.NET apps, `IHttpClientFactory` with
+`AddStandardResilienceHandler()` or a Polly policy gives every `HttpClient` its own retries. The
+pipeline cannot see inside the `HttpClient`: to its retry policy, one call to the transport is one
+try, however many attempts the handler made underneath.
+
+```text
+ClientPipeline
+  PerCall policies
+  ClientRetryPolicy        <- layer 1: the pipeline retries (3 retries = up to 4 tries)
+    PerTry policies
+    BeforeTransport policies
+    HttpClientPipelineTransport
+      HttpClient
+        retry handler      <- layer 2: the HttpClient retries too (e.g. 3 retries = up to 4 tries)
+          the network
+```
+
+Say Blob Storage answers 503 for a while. The pipeline's first try calls the `HttpClient`, whose
+handler sends, gets 503, waits and retries up to 3 times, then returns the last 503. The pipeline sees
+one failed try, waits, and tries again, and the handler again makes up to 4 attempts. One call makes up
+to **4 × 4 = 16 requests** instead of 4. That matters:
+
+- **Load**: retries are meant to give a struggling resource room; 16 requests per call from every node
+  can keep a throttled storage account throttled.
+- **Time**: the handler's waits run inside each of the pipeline's tries, so a call takes far longer to
+  fail than either layer's settings suggest.
+- **Timeouts**: the pipeline's network timeout applies per try, while the handler spends that time on
+  its own retries.
+- **Big bodies**: an upload of a whole collection may be sent up to 16 times.
+- **Hidden attempts**: the pipeline's logs say 4 tries while the resource saw 16.
+
+So one layer owns retries. Either the pipeline does (Forestry's default: pass an `HttpClient` without
+a retry handler), or the `HttpClient` does, and the pipeline does not retry:
+
+```csharp
+ClientPipelineOptions options = new()
+{
+    Transport = new HttpClientPipelineTransport(retryingClient),
+    RetryPolicy = new ClientRetryPolicy(maxRetries: 0)   // the HttpClient owns retries
+};
+ClientPipeline pipeline = ForestryClientPipeline.Create(options, typeof(MyClient).Assembly);
+```
+
+Forestry keeps a retry policy the options set, so the zero stays. Nothing detects stacked retries in
+code: an `HttpClient`'s handlers are not visible from outside.
+
+## System.ClientModel's gaps
+
+Known gaps in System.ClientModel 1.17.0 that affect Forestry's clients, and what Forestry does about
+them. A workaround is removed once a fixed System.ClientModel is referenced.
+
+| Gap | Upstream | Forestry |
+|---|---|---|
+| `ClientRetryPolicy.Default` retries without waiting: it is built before its default delay is set | [Azure/azure-sdk-for-net#64378](https://github.com/Azure/azure-sdk-for-net/issues/64378) | Worked around: `ForestryClientPipeline` sets `ForestryRetryPolicy` when the options set no retry policy. `SystemClientModelGapTests` shows the gap and fails once it is fixed, saying to remove the workaround. |
+| No jitter and no maximum delay; `Retry-After` waited however long | | `ForestryRetryPolicy` |
+| `retry-after-ms` and `x-ms-retry-after-ms` not honoured, only `Retry-After` | [Azure/azure-sdk-for-net#64378](https://github.com/Azure/azure-sdk-for-net/issues/64378) | Listed only |
+| Every 429 is retried, even an answer waiting cannot fix (e.g. a quota used up) | | Listed only: a client decides through its own classifier or retry policy |
+| Retries stack with an `HttpClient`'s own retry handler | | Listed only (above) |
 
 ## Tests
 
-```bash
+```powershell
 dotnet test sdk/core/Forestry.Core/Forestry.Core.slnx
 ```
+
+No test uses the network: requests go to a scripted handler behind System.ClientModel's own
+`HttpClientPipelineTransport`, and retries wait on a fake clock. Every example in this README is a test
+in `ReadmeTests`, which also checks that the README shows each one as tested.

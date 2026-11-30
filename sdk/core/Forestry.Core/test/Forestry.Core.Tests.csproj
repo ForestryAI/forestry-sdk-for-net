@@ -4,6 +4,7 @@
     <IsTestProject>true</IsTestProject>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)Forestry.Core.Tests.runsettings</RunSettingsFilePath>
   </PropertyGroup>
 
   <!-- Test package references -->
@@ -16,10 +17,21 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
 
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+
     <PackageReference Include="coverlet.collector">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <!--
+    The README and the test file holding its examples, copied to the output for ReadmeTests: CI builds
+    deterministically, which maps source paths to /_/, so the test cannot find them through [CallerFilePath]
+  -->
+  <ItemGroup>
+    <None Include="..\README.md" Link="Readme\README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ReadmeTests.cs" Link="Readme\ReadmeTests.cs" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Source package references -->

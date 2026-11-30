@@ -22,7 +22,7 @@ Not a complete list: an idea of what is particular to Harvesting.
 
 ### Moved from Forestry.StanForD
 
-- **Metrics**: the `Stem` and `Log` telemetries, the Harvesting header, and the policies that make each telemetry
+- **Metrics**: the `Stem` and `Log` telemetries, the Harvesting header, and the deserialization policies that make each telemetry
   self-contained (identification, partitioning, conditional mapping of measurements, stem metrics,
   dimensions copied onto stems and logs).
 - **Options**: `AddHarvesting` and `HarvestingOptions`.
@@ -43,7 +43,11 @@ Not a complete list: an idea of what is particular to Harvesting.
 - **Operator measurements** (M2, beside the machine's M1), deliberately ignored today (#109).
 - **Units**: the document's own today; converting them to one unit per column is an option to come.
 
-### Pipeline directives, per chunk or input
+### In the client, per chunk or input
+
+These happen in the client around collecting (#141, #147), not in the client pipeline, whose pipeline
+policies only concern one HTTP call ([Forestry.Core](../../core/Forestry.Core/README.md)).
+
 
 - **Partition folders**, e.g. `/{year}/{month}/harvesting/{contract}/`. The keys come from each telemetry,
   so one document can land in several partitions.
@@ -56,7 +60,8 @@ Not a complete list: an idea of what is particular to Harvesting.
 Rather than an answer, a Harvesting ingestion is followed through diagnostics: exceptions, metrics
 (documents, stems and logs read, chunks written) and events (an unmatched category, a document that
 failed). In time, a diagnostics library (Forestry.Diagnostics, or a part of Forestry.Core) will let
-the client decide where diagnostics go, likely through a pipeline directive. Until then, this
+the client decide where diagnostics go, partly through pipeline policies (System.ClientModel's
+`MessageLoggingPolicy` is one already). Until then, this
 package writes basic console output.
 
 ## Biometria builds on it
@@ -64,7 +69,7 @@ package writes basic console output.
 Anything particular to Biometria goes in Forestry.Biometria, not here. That includes the `Extension`
 elements written by Sender, the program the Swedish forest industry uses to move documents from the
 machine to Biometria. Forestry.Biometria will have its own `AddHarvesting`: Stem and Log telemetries that
-extend these with Biometria's members, plus its own policies and directives, such as checking
+extend these with Biometria's members, plus its own deserialization policies, such as checking
 production planners.
 
 ## What it will not do

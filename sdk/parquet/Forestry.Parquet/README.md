@@ -13,10 +13,11 @@ that feed a client's pipeline and on to big data.
   the reading side: UTF-8, forward only, writing straight to a `PipeWriter` or a stream that cannot
   seek (for example an upload). It covers what flat telemetries need, so no nested columns, and has no
   dependency on Forestry.Serialization. No third-party Parquet library is planned.
-- **Writing is a pipeline directive.** A client's writing directive owns a format writer: JSON Lines
-  now, Parquet later. Appending a telemetry is a cheap call, held to the same standard as deserialization
-  policies (no allocation per value); closing a row group or file, and handing it on to be sent, is
-  the directive's work per chunk.
+- **Writing happens before the pipeline.** A client's collecting (#141) owns a format writer: JSON
+  Lines now, Parquet later. Appending a telemetry is a cheap call, held to the same standard as
+  deserialization policies (no allocation per value); closing a row group or file is the work per chunk,
+  and the sealed file is then sent in one call through the client pipeline (System.ClientModel's, with
+  [Forestry.Core](../../core/Forestry.Core/README.md)'s defaults).
 
 ## Telemetries in, row groups out
 
