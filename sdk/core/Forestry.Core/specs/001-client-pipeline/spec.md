@@ -43,20 +43,23 @@ Found while specifying (code read 2026-11-30), and what this spec changes:
 Found on the web and in the OpenAI .NET SDK's source (2026-11-30), for the README's list of gaps (C2):
 
 - **The default retry policy does not wait** ([Azure/azure-sdk-for-net#64378](https://github.com/Azure/azure-sdk-for-net/issues/64378),
-  open, System.ClientModel 1.16.0 and earlier): `ClientRetryPolicy.Default` is built before its
+  open, System.ClientModel 1.17.0 and earlier): `ClientRetryPolicy.Default` is built before its
   default delay is set, so a client that does not set a retry policy retries 408, 429 and 5xx within
   milliseconds. The OpenAI .NET SDK is affected; Azure OpenAI sets its own retry policy and is not.
 - **Only `Retry-After`**: the retry delay honours `Retry-After` but not `retry-after-ms` or
   `x-ms-retry-after-ms` (same issue).
 - **Every 429 is retried**: including answers that cannot succeed by waiting (e.g. a quota used up);
   a client decides through its classifier or retry policy.
+- **No jitter, no cap**: the retry delay (0.8 s doubled per try) is not varied, and a `Retry-After`
+  longer than it is waited out however long it is (found in the plan's research, R6).
 - **No policy from a delegate**: a policy is always a class with `Process` and `ProcessAsync`; the
-  OpenAI .NET SDK writes its own `GenericActionPipelinePolicy` to add headers from a delegate, and
-  its own policy for the `User-Agent` header.
+  OpenAI .NET SDK writes its own `GenericActionPipelinePolicy` to add headers from a delegate.
 - **Retries stack**: an `HttpClient` with its own retry handler, passed to the transport, multiplies
-  the pipeline's retries.
-- **No per-send cancellation overload** ([Azure/azure-sdk-for-net#63755](https://github.com/Azure/azure-sdk-for-net/issues/63755)):
-  cancellation goes through `RequestOptions`.
+  the pipeline's retries (explained with the `HttpClient` underneath in the plan's research, R13).
+
+Per-send cancellation ([Azure/azure-sdk-for-net#63755](https://github.com/Azure/azure-sdk-for-net/issues/63755))
+was listed here first; System.ClientModel 1.17.0 (2026-11-04) added `Send`/`SendAsync` overloads taking a
+`CancellationToken`, so it is no longer a gap (plan research, R1).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -65,8 +68,8 @@ Found on the web and in the OpenAI .NET SDK's source (2026-11-30), for the READM
 A client developer creates System.ClientModel's pipeline options, asks Forestry.Core for a pipeline
 with Forestry's defaults, and sends requests. The pipeline is System.ClientModel's own; Forestry's
 defaults add a retry policy that waits between tries (working around #64378) and a `User-Agent`
-naming the Forestry SDK package and version, like the Azure and OpenAI SDKs do. The old conversation
-types are gone.
+naming the Forestry client package and version through System.ClientModel's own `UserAgentPolicy`,
+like the Azure and OpenAI SDKs do. The old conversation types are gone.
 
 **Why this priority**: It is what the ADX client starts from; without it the old pipeline stays and
 the bug in System.ClientModel's default retry reaches every Forestry client.
@@ -83,8 +86,8 @@ between them, and that the request carried Forestry's `User-Agent`.
 2. **Given** options with a retry policy the client set, **When** a pipeline is created with
    Forestry's defaults, **Then** the client's retry policy is kept.
 3. **Given** a pipeline with Forestry's defaults, **When** a request is sent, **Then** it carries a
-   `User-Agent` naming the Forestry package and version, and the client's own `User-Agent`
-   application id first when the options set one.
+   `User-Agent` naming the Forestry client package and version, with the client's application id
+   first when it gives one.
 4. **Given** a test showing #64378 (System.ClientModel's default retry without delay), **When** the
    SDK references a fixed System.ClientModel, **Then** the test fails, telling the developer to remove
    the workaround.
@@ -152,12 +155,13 @@ Forestry.Core.
 
 - A client passes an `HttpClient` with its own retry handler: the README warns that retries stack,
   and Forestry's defaults do not detect it.
-- A client sets its own `User-Agent` header on a request: Forestry's policy does not overwrite it.
+- A client sets its own `User-Agent` header on a request: System.ClientModel's `UserAgentPolicy` adds
+  its value to it rather than replacing it.
 - A delegate policy that does not change the request still passes the message on; a delegate cannot
   stop the pipeline (a class policy can).
-- Options already used to create a pipeline cannot take Forestry's defaults afterwards: they are
-  System.ClientModel's frozen options, and the attempt fails as System.ClientModel fails it.
-- Forestry's defaults applied twice to the same options add their policies once.
+- Options already used to create a pipeline (frozen) can create another pipeline with Forestry's
+  defaults: Forestry works on a copy and never changes the client's options.
+- A `Retry-After` longer than the maximum delay is not waited out: the call ends with that response.
 
 ## Requirements *(mandatory)*
 
@@ -178,12 +182,12 @@ Forestry.Core.
 
 - **FR-003**: Forestry.Core MUST create a System.ClientModel pipeline from the client's
   `ClientPipelineOptions` and the client's own policies per position, adding Forestry's defaults.
-- **FR-004**: Forestry's defaults MUST set a retry policy that waits between tries (System.ClientModel's
-  exponential delay with jitter, capped, honouring `Retry-After`) whenever the options set none,
-  working around #64378; a retry policy the client set MUST be kept.
-- **FR-005**: Forestry's defaults MUST add a per-call policy setting a `User-Agent` that names the
-  Forestry package and version, after the options' application id when one is set, and MUST NOT
-  overwrite a `User-Agent` already on the request.
+- **FR-004**: Forestry's defaults MUST set a retry policy that waits between tries
+  (System.ClientModel's exponential delay, with jitter and a maximum delay added by Forestry,
+  honouring `Retry-After`) whenever the options set none, working around #64378; a retry policy the
+  client set MUST be kept. The client's options MUST NOT be changed.
+- **FR-005**: Forestry's defaults MUST add System.ClientModel's `UserAgentPolicy` per call, naming the
+  Forestry client's package and version, after the client's application id when it gives one.
 - **FR-006**: Each workaround of a System.ClientModel gap MUST have a test showing the gap in
   System.ClientModel itself, which fails once the gap is fixed upstream (C2).
 
@@ -218,7 +222,7 @@ Forestry.Core.
 
 - **Pipeline options** (System.ClientModel's): transport, retry policy, network timeout, application
   id; frozen once used.
-- **Forestry's defaults**: the retry policy set when none is, and the `User-Agent` policy.
+- **Forestry's defaults**: Forestry's retry policy, set when the options set none, and System.ClientModel's `UserAgentPolicy` with the client's assembly.
 - **Delegate policy**: a policy running a delegate on the message, then passing it on.
 - **Gap**: a System.ClientModel defect or missing piece Forestry works around, with its upstream
   issue and a test.
@@ -242,18 +246,17 @@ Forestry.Core.
 
 ## Assumptions
 
-- System.ClientModel's latest stable version (1.16.0 at the time of writing) is referenced; a newer
-  stable one may be chosen in the plan.
+- System.ClientModel's latest stable version is referenced: 1.17.0 (2026-11-04), chosen in the plan.
 - Microsoft's Java (`io.clientcore:core`) and Python (`corehttp`) cores are in beta; they are named as
   counterparts, not depended on.
 - The package keeps the name Forestry.Core and its version line; the next release is a beta
   (`1.0.0-beta.2`) on the preview feed, not nuget.org.
-- The `User-Agent` follows the Azure SDK's form (`azsdk-net-{package}/{version} ({framework};
-  {OS})` becomes `forestry-net-{package}/{version} ({framework}; {OS})`), settled in the plan.
+- The `User-Agent` is System.ClientModel's form, `{application id} {assembly}/{version} ({framework};
+  {OS})`, with the Forestry client's assembly (e.g. `Forestry.Adx/1.0.0-beta.1`), settled in the plan.
 - Adding Forestry.Core to the release workflow's package list is a one-line engineering change made in
   this feature, under the engineering constitution's rules for workflows.
 - Whether the Python Chat repository uses `corehttp` and the same names is decided there.
-- System.ClientModel's other gaps (`retry-after-ms`, every 429 retried, per-send cancellation) are
+- System.ClientModel's other gaps (`retry-after-ms`, every 429 retried, stacked retries) are
   listed in the README but not worked around until a Forestry client needs it.
 
 ## Out of scope
