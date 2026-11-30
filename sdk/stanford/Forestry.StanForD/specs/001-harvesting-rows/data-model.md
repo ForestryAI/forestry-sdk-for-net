@@ -50,7 +50,7 @@ member that exists today (some still empty until US7 sets them).
 |---|---|---|---|
 | Stem | `StemNumber` (a sequence per object; its highest value against the stems counted shows a missing document) | Stem, Log | `Stem/StemNumber` |
 | Object | `ObjectKey` ✓ (Stem), `ObjectName` ✓, `ObjectUserID` | Stem, Log | `ObjectDefinition` |
-| Sub-object | `SubObjectKey`, `SubObjectName`, `SubObjectUserID` | Stem, Log | `Stem/SubObjectKey`, `ObjectDefinition/SubObject` |
+| Sub-object | `SubObjectKey`, `SubObjectName`, `SubObjectUserID` | Stem, Log | `Stem/SubObjectKey`, `ObjectDefinition/SubObject`; a sub-object the document does not define leaves the name and user id empty, the key kept (StanForD spec 002, #155) |
 | Species group | `SpeciesGroupKey` ✓ (Stem), `SpeciesGroupName` ✓, `SpeciesGroupInfo`, `SpeciesGroupUserID`, `SpeciesGroupVersion` | Stem, Log | `SpeciesGroupDefinition` |
 | Operator | `OperatorKey` ✓ (Stem), `OperatorBusinessName` ✓, `OperatorUserID` | Stem, Log | `OperatorDefinition` (business name from `ContactInformation`) |
 | Machine | `MachineUserID`, `LoggingContractorBusinessID` | Stem, Log | `Machine/MachineUserID`, `Machine/LoggingContractor/BusinessID` |

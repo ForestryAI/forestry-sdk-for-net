@@ -128,8 +128,8 @@ DeserializeXmlOptions options = new DeserializeXmlOptions()
 Deserialization throws an `InvalidDataException`, naming the stem or log and what is missing, when:
 
 - a stem or log has no machine key before it, or a log is not inside a stem;
-- a stem or log refers to an object, sub-object, species group, operator or product the document has
-  not defined before it;
+- a stem or log refers to an object, species group, operator or product the document has not defined
+  before it (a sub-object is the exception, see "Known problems");
 - the header has no creation date, or a stem has no object key (no contract);
 - a measurement matches no member (by default), or two occurrences set the same member;
 - a product has more than one destination.
@@ -139,6 +139,15 @@ Deserialization throws an `InvalidDataException`, naming the stem or log and wha
 A Harvesting document repeats the previous document's last stem. Both copies carry the same `Id`, with
 different creation times, so they land in two time partitions; remove duplicates downstream by `Id`
 (e.g. the latest by `HarvestingCreationTime`).
+
+## Known problems
+
+- **A stem refers to a sub-object its document does not define.** Seen in real Harvesting documents: in
+  one contract, six documents hold thousands of stems whose `SubObjectKey` only an earlier document of
+  the contract defines. Why the machine leaves the definition out is **not known yet**. Until it is, such
+  a stem keeps its `SubObjectKey`, its `SubObjectName` and `SubObjectUserID` stay empty (on its logs
+  too), and deserialization does not fail; the industry's own reporting reads these documents the same
+  way. A stem whose object is not defined still fails. See `DimensionTests` and #155.
 
 ## Scope
 

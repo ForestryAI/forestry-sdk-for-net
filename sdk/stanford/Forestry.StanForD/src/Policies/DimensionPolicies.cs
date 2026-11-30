@@ -48,9 +48,16 @@ namespace Forestry.StanForD.Policies {
                 ObjectDefinition definition = Definition<ObjectDefinition>(context, d => d.ObjectKey == stem.ObjectKey, what, nameof(Stem.ObjectKey), stem.ObjectKey);
                 target.Set(nameof(Stem.ObjectUserID), definition.ObjectUserID);
 
-                if (stemTelemetry.IsSet(nameof(Stem.SubObjectKey)))
+                // KNOWN PROBLEM, cause not known yet (README "Known problems", #155): real documents hold stems
+                // of sub-objects only their contract's earlier documents define. Until it is understood, such a
+                // stem keeps its key and its sub-object's name and user id stay empty, as the industry reads
+                // them; an undefined object still fails
+                if (stemTelemetry.IsSet(nameof(Stem.SubObjectKey))
+                    && context.Telemetries<SubObject>()
+                        .Where(telemetry => !telemetry.IsOpen)
+                        .Select(telemetry => telemetry.Telemetry.AsType<SubObject>())
+                        .FirstOrDefault(s => s.ObjectKey == stem.ObjectKey && s.SubObjectKey == stem.SubObjectKey) is { } subObject)
                 {
-                    SubObject subObject = Definition<SubObject>(context, s => s.ObjectKey == stem.ObjectKey && s.SubObjectKey == stem.SubObjectKey, what, nameof(Stem.SubObjectKey), stem.SubObjectKey);
                     target.Set(nameof(Stem.SubObjectName), subObject.SubObjectName);
                     target.Set(nameof(Stem.SubObjectUserID), subObject.SubObjectUserID);
                 }

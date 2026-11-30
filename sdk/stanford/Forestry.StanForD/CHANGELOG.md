@@ -9,6 +9,7 @@
 - The StanForD enum converter overrides `Read` (was `Convert`), following Forestry.Serialization's converters (spec 004, #144).
 
 ### Features Added
+- A stem of a sub-object its document does not define (real documents hold stems of sub-objects only their contract's earlier documents defined) keeps its `SubObjectKey`, with `SubObjectName` and `SubObjectUserID` empty, instead of failing. A known problem whose cause is not known yet; see the README's "Known problems" (#155).
 - `[StanForDCategory(element, attribute, values…)]` on `Stem` and `Log` members names the StanForD element and the attribute values each takes: a stem's coordinates by `receiverPosition`, a log's volumes by `logVolumeCategory`, its diameters by `logDiameterCategory`; the policies read their mappings from it (#155).
 - `Log.MachineVolumeOverBarkEstimated`, `MachineVolumeUnderBarkEstimated` and `MachineVolumePriceEstimated`, from StanForD "m3sobEstimated", "m3subEstimated" and "m3 (price) Estimated": a log has measured or estimated volumes, not both (#155).
 - `AddHarvesting()` for any `SerializeOptions`: `Stem` and `Log` written with their enums as StanForD texts (`[EnumMemberName]`, e.g. `Top break`), whatever the format's enum form; reading also accepts a text without its spaces or in another case (serialization spec 005 US2, #150).
