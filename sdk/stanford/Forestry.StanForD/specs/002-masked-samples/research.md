@@ -132,7 +132,8 @@ values copied) are marked **Checked**.
   folders the masked contract number; the plain XML for each message and contract is its smallest
   document, written once more unzipped (`--plain none` leaves it out). Smallest, not earliest: the first
   real run's earliest Harvesting document was 3.2 MB, too big to read in a browser; the smallest shows
-  the same structure in kilobytes (developer, 2026-11-30). A document that fails to load or meets an element without a rule
+  the same structure in kilobytes (developer, 2026-11-30). Only the plain XML is committed;
+  `samples/stanford/documents/**/*.gz` is ignored by git, so whole contracts stay local (2026-11-30). A document that fails to load or meets an element without a rule
   is reported and skipped, its contract's samples left unchanged.
 - **Rationale**: the tool is a sample, not shipped: `System.Xml.Linq` is simplest and keeps formatting;
   Forestry.Xml only reads.

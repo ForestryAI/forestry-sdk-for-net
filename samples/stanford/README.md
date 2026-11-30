@@ -1,0 +1,150 @@
+# StanForD samples
+
+Real-shaped StanForD 2010 documents, masked so that no device, actor, contract or place can be
+identified, and the tool that masks them. They show what the SDK was first built for: the documents
+harvesters and forwarders write, and the stem and log telemetries the SDK reads from them.
+
+| Folder | What it holds |
+|---|---|
+| [`documents/`](documents) | Masked documents: one folder per contract, one folder per message |
+| [`masking/`](masking) | The masking tool, run on the developer's machine against real documents that never enter the repository |
+| [`harvesting/`](harvesting) | A sample turning the masked Harvesting documents into stem and log telemetries as JSON Lines (StanForD spec 002, User Story 3, in progress) |
+
+## StanForD and its messages
+
+StanForD 2010, maintained by Skogforsk, is the standard Nordic forest
+machines use to report their work. Each message is an XML document; the samples hold three:
+
+| Message | File | Written by | What it reports |
+|---|---|---|---|
+| Harvested production | `.hpr` | a harvester | every stem cut and every log cut from it: species, diameters, lengths, volumes, position |
+| Forwarded production | `.fpr` | a forwarder | the loads carried from the forest to the roadside: volumes, landings, deliveries |
+| Harvesting quality control | `.hqc` | a harvester | control measurements of stems and logs against the machine's own, and its calibrations |
+
+## Layout
+
+```text
+documents/<masked contract>/
+├── harvesting/<yyyy-MM-dd-HHmm>.hpr.xml
+├── forwarding/<yyyy-MM-dd-HHmm>.fpr.xml
+└── harvesting-quality/<yyyy-MM-dd-HHmm>.hqc.xml
+```
+
+A contract's folder is its masked contract number, 8 digits made by
+[Forestry.Raindrop](../../sdk/raindrop/Forestry.Raindrop); a document's name is its creation time as
+written in it.
+
+**Only one document per message is committed**: the smallest of each message folder, as plain XML, so it
+can be read in a browser. Masking also writes every document of the contract compressed (`.gz`); those
+are ignored by git and stay on the developer's machine, where local runs of the tests and of the
+Harvesting sample read whole contracts. The smallest document shows the structure; fewer documents
+derived from real ones are published.
+
+## What masking does
+
+Masking works from an allow-list, [`masking/src/rules.json`](masking/src/rules.json): every element and
+attribute a document holds needs a rule, or the whole document is refused, naming the element and its
+path. An element StanForD adds later is never copied by accident.
+
+| Rule | What happens | For example |
+|---|---|---|
+| `keep` | kept as written | keys, measurements, dates, species, products, how a stem was processed, machine make and model, software |
+| `contract` | a new 8-digit number from Forestry.Raindrop | `ContractNumber` |
+| `label:<Kind>` | a numbered label of its kind: `Business 2`, `LastName 4`, `Object 1`, `Delivery 3` | names of people, businesses, forest objects, places and deliveries; addresses; modification authors |
+| `code` | another value of the same shape: each digit another digit, each letter another letter | user ids, business ids, machine serials and registration plates |
+| `guid` | a new GUID | `MachineKey`, `SessionId` |
+| `email` | `person<n>@example.com` | `Email` |
+| `phone` | a number in the range Sweden reserves for fiction, `+46 70 174 06 05` to `99` | `Phone`, `Fax` |
+| `coordinates` | moved and turned, see below | `StemCoordinates`, `LocationCoordinates`, `TrackCoordinates` |
+| `names` | kept, but a business's or delivery's name in it is replaced by its label | `ProductName`, `ProductUserID` |
+| `remove` | removed | see below |
+
+The same real value always gets the same mask, across documents and across runs, so keys between
+documents still line up: the contract in a Harvesting document is the same masked number as in its
+Forwarding documents.
+
+**Geography.** Each forest object's coordinates are moved together, onto open water in the North
+Atlantic (45-55°N, 20-35°W), and turned by an angle of their own; altitudes are shifted. Distances
+between stems stay true to within centimetres, but the shape no longer lines up with a map of the real
+land. The number of decimals is kept.
+
+**Trimmed.** Removed because they hold nothing a stem or log telemetry needs, and to keep the documents
+small:
+
+- Sender's own `Extension` elements;
+- `SpeciesGroupDefinition/Grades` and `SpeciesGroupDefinition/ButtEndProfileExtrapolation`;
+- `ClassifiedProductDefinition/DiameterDefinition`, `LengthDefinition` and `ProductMatrixes`;
+- the bark function's site `Latitude`, which would give away where the harvest was.
+
+Some of these are required by the StanForD schema, so **the samples are not schema-valid StanForD
+documents**; the SDK reads them all the same.
+
+## Running the masking tool
+
+Real documents stay in a **staging folder** outside every repository, one folder per contract, split by
+message:
+
+```text
+<staging>/<contract>/harvesting/*.hpr, *.hpr.xml or *.hpr.gz
+<staging>/<contract>/forwarding/*.fpr …
+<staging>/<contract>/harvesting-quality/*.hqc …
+```
+
+Only the files directly in each message folder are read; deeper folders are ignored, and a file of the
+wrong message is reported and skipped.
+
+```powershell
+dotnet run --project samples/stanford/masking/src -- --staging D:\staging --contracts <contract> <contract>
+dotnet run --project samples/stanford/masking/src -- --staging D:\staging --check samples/stanford/documents
+```
+
+| Option | What it does |
+|---|---|
+| `--staging <folder>` | The staging folder. The tool refuses one inside a git repository, so real documents cannot be committed by mistake. |
+| `--contracts <name> …` | The contract folders to mask, by their names in the staging folder. Each run rewrites those contracts' masked folders. |
+| `--output <folder>` | Where masked documents go; `samples/stanford/documents` by default. It may not be inside the staging folder. |
+| `--plain smallest\|none` | `smallest` (the default) also writes each message folder's smallest document as plain XML, the one committed; `none` writes only `.gz`. |
+| `--check <folder>` | Instead of masking: checks a folder of masked documents against `mapping.json`'s real values (the deny list) and prints each file holding one, with the kind of value, never the value. Exit code 0 when none is found. |
+
+The exit code is 0 when every document was masked, 1 when any was refused. Run `--check` before
+committing: the samples' deny-list test does the same in the tests when `STANFORD_STAGING_FOLDER` names
+the staging folder.
+
+## `mapping.json`
+
+Masking keeps every real value it met and the mask it gave it in `mapping.json`, at the top of the
+staging folder. **It holds real values, so it never leaves the staging folder and is never committed.**
+Each run reads it first and adds to it, which is why a document masked again, or a new document of a
+masked contract, gets the same masks.
+
+It is also the place to look to see what masking replaced. An example, with made-up values:
+
+```json
+{
+  "Values": {
+    "ContractNumber": { "10000001": "48213077" },
+    "LastName": { "Testberg": "LastName 1", "Provsson": "LastName 2" },
+    "Business": { "Exempelskog Entreprenad AB": "Business 1" },
+    "MachineKey": { "6f1d2c3b-4a5e-4f60-8a71-92b3c4d5e6f7": "0c8d…" },
+    "FileName": { "first.hpr": "2026-01-14-1525.hpr.gz" }
+  },
+  "Labels": { "LastName": 2, "Business": 1 },
+  "Phones": 1,
+  "Objects": {
+    "ObjectUserID:4200001": { "PivotLatitude": 56.63, "PivotLongitude": 15.19, "Angle": 212.4, "TargetLatitude": 49.8, "TargetLongitude": -27.3, "AltitudeOffset": -118.5 }
+  }
+}
+```
+
+| Section | What it holds |
+|---|---|
+| `Values` | Per kind, each real value and its mask. The kind is the element's name (`ContractNumber`, `MachineKey`, `BusinessID`), or a label's kind (`Business`, `LastName`, `Delivery`); `FileName` maps each real file name to its masked one. |
+| `Labels` | Per label kind, the last number given, so the next new value gets the next label |
+| `Phones` | How many fictional phone numbers are taken |
+| `Objects` | Per real forest object, how its coordinates were moved: the first coordinate met (the pivot), the angle turned, where the pivot went, and the altitude shift |
+
+The deny list is the `Values` side of this file: every real value of 6 characters or more (numbers only
+as whole numbers) must not appear in a masked document or its name. Elements that only name software,
+makes, models or codes (`notIdentifying` in `rules.json`) are not read by the check: a masked value that
+happens to equal a machine's model there is not a leak. Deleting `mapping.json` starts
+afresh: every contract masked after that gets new masks, so delete the old masked folders too.

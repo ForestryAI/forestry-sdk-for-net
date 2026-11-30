@@ -61,6 +61,13 @@ real-shaped documents in CI; give `Forestry.StanForD.Harvesting`, collections (#
   (developer, 2026-11-29). Four are required by the V4p1 schema, so the samples are not schema-valid; the
   samples' README says so. Trimming is done in the first masking run (US1), so US4 is merged into US1.
 
+### Session 2026-11-30
+
+- Q: Which masked documents are committed? → A: Only each message folder's smallest document, as
+  plain XML (the tool's `--plain smallest`); the compressed whole contracts are ignored by git and stay
+  on the developer's machine, where local runs still read them. The smallest gives the idea; fewer
+  documents derived from real ones on GitHub (S1).
+
 ## What exists today
 
 - **Staging, outside the repository**: a local folder on the developer's external disk, prepared 2026-11-28: 8 contracts,
@@ -194,8 +201,10 @@ FR-022 and US1's acceptance scenario 7.
 - **FR-002**: `samples/stanford/` MUST hold `documents/<masked contract>/{harvesting, forwarding,
   harvesting-quality}/`, the masking tool (`masking/`), the Harvesting sample (`harvesting/`) and a
   README on StanForD, its messages, and how the samples were masked and trimmed.
-- **FR-003**: Each contract's documents MUST be compressed, except one plain XML document per message
-  to open and read, the smallest (the tool's `--plain none` leaves it out); a few whole contracts to start, covering all three messages between them.
+- **FR-003**: Masking MUST write each contract's documents compressed, plus one plain XML document per
+  message to open and read, the smallest (the tool's `--plain none` leaves it out). Only the plain XML
+  documents are committed; the compressed ones are ignored by git and stay local (clarified
+  2026-11-30). A few whole contracts to start, covering all three messages between them.
 
 **Masking**
 

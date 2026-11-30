@@ -37,7 +37,7 @@ edge cases).
 
 Distances between an object's stems stay within 0.5 m of the originals' (R17).
 
-## Samples layout (committed)
+## Samples layout
 
 ```text
 samples/stanford/documents/<masked contract>/
@@ -45,6 +45,9 @@ samples/stanford/documents/<masked contract>/
 ├── forwarding/<yyyy-MM-dd-HHmm>.fpr.gz        … and one <…>.fpr.xml
 └── harvesting-quality/<yyyy-MM-dd-HHmm>.hqc.gz … and one <…>.hqc.xml
 ```
+
+Committed: the `.xml` documents only. The `.gz` documents are ignored by git and stay on the
+developer's machine (clarified 2026-11-30); a plain XML is also there as its `.gz` twin.
 
 ## States of a masking run
 

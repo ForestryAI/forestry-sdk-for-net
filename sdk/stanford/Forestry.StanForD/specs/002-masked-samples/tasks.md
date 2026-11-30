@@ -79,10 +79,10 @@ deny-list test passes; the developer's review finds nothing identifying (quickst
 - [x] T016 [US1] Mapping in `samples/stanford/masking/src/Mapping.cs` (R11, data model): load and save `<staging>/mapping.json`; per kind, real value → mask, created on first use (labels numbered, digits and GUIDs random, contract numbers from a Raindrop `IdentityFactory` with digits, length 8, epoch an hour before the run, 12 hours, 1,000 per second); per object, the transform
 - [x] T017 [US1] Masking in `samples/stanford/masking/src/Masker.cs` (R12-R15): `XDocument` with whitespace kept; walk every element and attribute; apply its rule, refusing the document on one without a rule; coordinates through `Geography.cs` (R14); names by creation time
 - [x] T018 [US1] Command line in `samples/stanford/masking/src/Program.cs` (contract): `--staging`, `--contracts`, `--output`; fixed-depth reading (R11a); the refusals; the summary and exit code
-- [ ] T019 [US1] Run the masking tests: T008-T013 pass; then the developer runs the tool on the two chosen contracts (`--contracts` named on the command line only), adding rules for elements it reports (T015) until exit code 0
-- [ ] T020 [US1] Deny-list test locally with `STANFORD_STAGING_FOLDER` set: passes over every sample (SC-001)
+- [x] T019 [US1] Run the masking tests: T008-T013 pass; then the developer runs the tool on the two chosen contracts (`--contracts` named on the command line only), adding rules for elements it reports (T015) until exit code 0
+- [x] T020 [US1] Deny-list test locally with `STANFORD_STAGING_FOLDER` set: passes over every sample (SC-001)
 - [ ] T021 [US1] **Sample review gate** (S1): the developer opens the plain XML documents and a few unzipped ones per message, and confirms nothing identifies a device, actor, contract or place before the samples are committed; size checked (SC-006, quickstart 10)
-- [ ] T022 [US1] `samples/stanford/README.md` (FR-002): StanForD and its three messages, the layout, what was masked and how (kinds, geography on open water, labels), what was kept, what was trimmed (`Extension` and the five definitions, R22) and that the samples are therefore not schema-valid StanForD documents, and that real documents never enter the repository
+- [x] T022 [US1] `samples/stanford/README.md` (FR-002): StanForD and its three messages, the layout, what was masked and how (kinds, geography on open water, labels), what was kept, what was trimmed (`Extension` and the five definitions, R22) and that the samples are therefore not schema-valid StanForD documents, and that real documents never enter the repository; that only the smallest document per message is committed as plain XML, the `.gz` whole contracts staying local (clarified 2026-11-30); the masking tool's options (`--staging`, `--contracts`, `--output`, `--plain`, `--check`); and `mapping.json`, what it holds and that it stays in the staging folder
 
 **Checkpoint**: masked documents of two contracts committed.
 
@@ -97,7 +97,7 @@ pass (quickstart 7, 8).
 
 ### Test shells for User Story 2 ⚠️
 
-- [ ] T023 [P] [US2] In `sdk/stanford/Forestry.StanForD/test/RealDocumentsTests.cs` (US2-1, US2-2, FR-018, R11a): without `STANFORD_HPR_FOLDER`, `RealDocuments.Read()` returns every `samples/stanford/documents/*/harvesting/*.hpr.gz` and `*.hpr.xml` (and nothing from `forwarding` or deeper folders); with it set to a temporary folder, only that folder's files
+- [ ] T023 [P] [US2] In `sdk/stanford/Forestry.StanForD/test/RealDocumentsTests.cs` (US2-1, US2-2, FR-018, R11a): without `STANFORD_HPR_FOLDER`, `RealDocuments.Read()` returns every `samples/stanford/documents/*/harvesting/*.hpr.gz` and `*.hpr.xml`, an `.xml` only when no `.gz` twin of the same name is there (locally both exist; committed only the `.xml`, clarified 2026-11-30), and nothing from `forwarding` or deeper folders; with it set to a temporary folder, only that folder's files
 - [ ] T024 [P] [US2] Masked against original in `sdk/stanford/Forestry.StanForD/test/MaskedSamplesTests.cs` (US2-3, SC-004), a `[RealDocumentFact]` needing both `STANFORD_HPR_FOLDER` (the originals) and the samples: per document, the same number of stems and logs, and equal measurements (volumes, diameters, lengths)
 
 ### Review gate
