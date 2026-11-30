@@ -2,19 +2,15 @@ using Forestry.Serialization;
 
 namespace Forestry.StanForD {
     /// <summary>
-    /// The harvesting machine producing the document, from StanForD <c>Machine</c>.  Its key makes
-    /// stem, log and definition keys globally unique.
+    /// The harvesting machine producing the document, from StanForD <c>Machine</c>.  Its user id is part of
+    /// every stem, log and definition identifier (<see cref="Identification"/>); its own <c>MachineKey</c> is not
+    /// read.
     /// </summary>
     public sealed class Machine : Telemetry
     {
         /// <summary>
-        /// Machine identifier, from StanForD <c>Machine/MachineKey</c> (a GUID); not the
-        /// <c>MachineUserID</c>, which is an external reference
-        /// </summary>
-        public Guid MachineKey { get; set; }
-
-        /// <summary>
-        /// The machine's external reference, from StanForD <c>Machine/MachineUserID</c>
+        /// The machine as its user names it, from StanForD <c>Machine/MachineUserID</c>: set by a person or
+        /// business, unique within that organisation at best; required
         /// </summary>
         public string MachineUserID { get; set; } = string.Empty;
 

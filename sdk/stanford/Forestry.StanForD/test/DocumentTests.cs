@@ -6,7 +6,7 @@ using Xunit;
 namespace Forestry.StanForD.Tests
 {
     /// <summary>
-    /// Spec 001, User Story 3: partitioning (tasks.md T045-T047, T070-T072; spec FR-006, FR-007, FR-009)
+    /// Spec 001, User Story 3: the document's creation time and the contract (once "partitioning"; tasks.md T045-T047, T070-T072; spec FR-006, FR-007, FR-009)
     /// </summary>
     /// <remarks>
     /// Test shells written before any code (C6). They compile against the members the telemetries already have,
@@ -23,7 +23,7 @@ namespace Forestry.StanForD.Tests
     /// <see cref="InvalidDataException"/> naming the stem and what is missing.</item>
     /// </list>
     /// </remarks>
-    public sealed class PartitioningTests
+    public sealed class DocumentTests
     {
         /// <summary>
         /// The fragment's header creation date, 2026-01-14T15:25:33+01:00, in UTC
@@ -88,7 +88,7 @@ namespace Forestry.StanForD.Tests
 
         /// <summary>
         /// T070, findings-us5.md section 2: the stem a document repeats from the previous one keeps its Id but
-        /// carries the later document's creation time, so it lands in another time partition
+        /// carries the later document's creation time, so a store can tell the copies apart
         /// </summary>
         [Fact]
         public void StemRepeatedInNextDocument_ItShould_CarryTheLaterCreationTime()

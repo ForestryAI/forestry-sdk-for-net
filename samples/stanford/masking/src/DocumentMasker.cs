@@ -274,11 +274,37 @@ namespace Forestry.Samples.StanForD.Masking
             {
                 "contract" => _map.MaskOf(name, real, () => _contracts.NewIdentity().ToString()),
                 "code" => CodeMask(name, real),
-                "guid" => _map.MaskOf(name, real, () => real.Any(char.IsUpper) ? Guid.NewGuid().ToString().ToUpperInvariant() : Guid.NewGuid().ToString()),
+                "guid" => GuidMask(name, real),
                 "email" => _map.MaskOf(name, real, () => $"person{_map.NextLabel("Email")}@example.com"),
                 "phone" => _map.MaskOf(name, real, Phone),
                 _ => throw new InvalidOperationException($"rules.json names an unknown rule '{rule}' for '{name}'."),
             };
+        }
+
+        /// <summary>
+        /// A GUID's mask: another GUID written the same way (dashes or not, case), or, for a value that is not a
+        /// GUID (real machines write 18 digits), a code of the same shape. A mapping made before shapes were kept
+        /// (a GUID for a value that is none) is made again
+        /// </summary>
+        private string GuidMask(string name, string real)
+        {
+            if (!Guid.TryParse(real, out _))
+            {
+                if (_map.Values.TryGetValue(name, out Dictionary<string, string>? masks)
+                    && masks.TryGetValue(real, out string? stored)
+                    && Guid.TryParse(stored, out _))
+                {
+                    masks.Remove(real);
+                }
+
+                return CodeMask(name, real);
+            }
+
+            return _map.MaskOf(name, real, () =>
+            {
+                string guid = Guid.NewGuid().ToString(real.Contains('-') ? "D" : "N");
+                return real.Any(char.IsUpper) ? guid.ToUpperInvariant() : guid;
+            });
         }
 
         /// <summary>

@@ -8,22 +8,23 @@ namespace Forestry.StanForD.Policies {
     internal static class Harvesting
     {
         /// <summary>
-        /// The machine key of the <see cref="Machine"/> open around <paramref name="telemetry"/>
+        /// The machine user id of the <see cref="Machine"/> open around <paramref name="telemetry"/>, a part of
+        /// every identifier (<see cref="Identification"/>)
         /// </summary>
         /// <param name="telemetry">The telemetry completing</param>
         /// <param name="context"></param>
         /// <param name="what">The telemetry, as named in an error, e.g. "Stem 619254"</param>
-        /// <exception cref="InvalidDataException">No machine key is read before the telemetry (FR-005)</exception>
-        public static Guid MachineKey(ContextTelemetry telemetry, DeserializeContext context, string what)
+        /// <exception cref="InvalidDataException">No machine user id is read before the telemetry</exception>
+        public static string MachineUserID(ContextTelemetry telemetry, DeserializeContext context, string what)
         {
             ContextTelemetry? machine = context.Ancestors(telemetry).FirstOrDefault(ancestor => ancestor.Telemetry is Machine);
 
-            if (machine is null || !machine.IsSet(nameof(Machine.MachineKey)))
+            if (machine is null || string.IsNullOrEmpty(machine.Telemetry.AsType<Machine>().MachineUserID))
             {
-                throw new InvalidDataException($"{what} has no {nameof(Machine.MachineKey)}: no Machine/{nameof(Machine.MachineKey)} is read before it.");
+                throw new InvalidDataException($"{what} has no {nameof(Machine.MachineUserID)}: no Machine/{nameof(Machine.MachineUserID)} is read before it.");
             }
 
-            return machine.Telemetry.AsType<Machine>().MachineKey;
+            return machine.Telemetry.AsType<Machine>().MachineUserID;
         }
 
         /// <summary>
@@ -61,7 +62,7 @@ namespace Forestry.StanForD.Policies {
 
             if (header is null || !header.IsSet(nameof(HarvestedProductionHeader.CreationDate)))
             {
-                throw new InvalidDataException($"{what} has no partition time: no {nameof(HarvestedProductionHeader)}/{nameof(HarvestedProductionHeader.CreationDate)} is read before it.");
+                throw new InvalidDataException($"{what} has no creation time: no {nameof(HarvestedProductionHeader)}/{nameof(HarvestedProductionHeader.CreationDate)} is read before it.");
             }
 
             return header.Telemetry.AsType<HarvestedProductionHeader>().CreationDate.ToUniversalTime();

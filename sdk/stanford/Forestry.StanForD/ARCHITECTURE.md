@@ -40,20 +40,24 @@ from those queries, collected and grouped in `specs/001-harvesting-telemetries/q
 what the schema happens to offer. Only what the Harvesting document holds is in scope; the commercial
 chain is Biometria's, work time and fuel are StanForD's operational monitoring (MOM).
 
-**Every telemetry is identified.** Identification is global:
-- A machine has a globally unique key (GUID).
-- Stem keys are running numbers created by the machine and never reset; log keys restart for every
-  stem.
+**Every telemetry is identified, but never globally.** StanForD has no global identifier for a stem or a
+log (README, "Identification"):
+- A machine's own key is meant as a GUID, but machines write other values and nothing registers it;
+  StanForD tells users of the data to use its **User Id**, set by a person or business. The machine key
+  is not read.
+- Stem keys are created by the machine, unique only for its own key; log keys restart for every stem.
 - Common definitions (object, species group, product, operator) are external entities loaded into the
   machine. Their **User Id** is the external reference; their **key** is a running number created by
   the machine.
-- So `Id` is `{machine key "N"}-{stem key}` on a stem and `{machine key}-{stem key}-{log key}` on a log.
+- So `Id` is `{operational contract number}-{machine user id}-{stem key}` on a stem, with `-{log key}`
+  on a log: unique within the Swedish forest industry at best (StanForD spec 002, #155).
 
-**Every telemetry is partitioned by time, then contract.** Stems and logs have no timestamp of their own, and
-an object's start date is set once (findings-us5.md). Documents are incremental, so the header's
-creation date, in UTC, is as close to the cut time as the document allows: `HarvestingCreationTime`,
-then `OperationalContractNumber`. A document repeats the previous document's last stem; both copies share an `Id`
-and are removed downstream.
+**Every telemetry carries its document's creation time.** Stems and logs have no timestamp of their own,
+and an object's start date is set once (findings-us5.md). Documents are incremental, so the header's
+creation date, in UTC, is as close to the cut time as the document allows: `HarvestingCreationTime`.
+How a store partitions telemetries (by time, by contract) is the store's choice, not this package's. A
+document repeats the previous document's last stem; both copies share an `Id` and are removed
+downstream.
 
 **Conditional mapping.** StanForD repeats elements by name and tells them apart by attributes:
 `LogVolume` three times by `logVolumeCategory` and `logMeasurementCategory`, `LogDiameter` eight times by
@@ -109,8 +113,8 @@ All act when a telemetry completes (`Complete`), in `src/Policies/`:
 
 | Policies | Story | What they do |
 |---|---|---|
-| `MachinePolicy`, `CommonDefinitionPolicy<T>`, `StemIdentificationPolicy`, `LogIdentificationPolicy` | #93 | Keep definitions out and in the context; set `MachineKey`, keys and `Id`; fail on a missing machine key or an undefined reference |
-| `HeaderPolicy`, `StemPartitionPolicy`, `LogPartitionPolicy` | #94 | Set `HarvestingCreationTime` (UTC), `OperationalContractNumber`, `ObjectName` |
+| `MachinePolicy`, `CommonDefinitionPolicy<T>`, `StemIdentificationPolicy`, `LogIdentificationPolicy` | #93 | Keep definitions out and in the context; set the contract, machine user id, keys and `Id`; fail on a missing machine key or an undefined reference |
+| `HeaderPolicy`, `StemDocumentPolicy`, `LogDocumentPolicy` | #94 | Set `HarvestingCreationTime` (UTC), `ObjectName` |
 | `LogVolumePolicy`, `LogMeasurementPolicy`, `LogDiameterPolicy` | #95 | Set the log's volumes, diameters and length by category |
 | Definition part policies, `StemDimensionPolicy`, `LogDimensionPolicy` | #98 | Copy dimensions onto stems and logs |
 | Stem metric policies | #108 | Set signed coordinates, altitude, coordinate reference system, boom positions, DBH |

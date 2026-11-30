@@ -52,7 +52,7 @@ path. An element StanForD adds later is never copied by accident.
 | `contract` | a new 8-digit number from Forestry.Raindrop | `ContractNumber` |
 | `label:<Kind>` | a numbered label of its kind: `Business 2`, `LastName 4`, `Object 1`, `Delivery 3` | names of people, businesses, forest objects, places and deliveries; addresses; modification authors |
 | `code` | another value of the same shape: each digit another digit, each letter another letter | user ids, business ids, machine serials and registration plates |
-| `guid` | a new GUID | `MachineKey`, `SessionId` |
+| `guid` | a new GUID written the same way; a value that is not a GUID (most real machine keys are 18 digits) is masked like a `code` | `MachineKey`, `SessionId` |
 | `email` | `person<n>@example.com` | `Email` |
 | `phone` | a number in the range Sweden reserves for fiction, `+46 70 174 06 05` to `99` | `Phone`, `Fax` |
 | `coordinates` | moved and turned, see below | `StemCoordinates`, `LocationCoordinates`, `TrackCoordinates` |

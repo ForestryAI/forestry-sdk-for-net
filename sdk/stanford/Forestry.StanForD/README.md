@@ -36,10 +36,9 @@ await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(fi
     if (telemetry.Is<Stem>())
     {
         Stem stem = telemetry.AsType<Stem>();
-        // identification: stem.Id
-        // partitioning:   stem.HarvestingCreationTime, stem.OperationalContractNumber
+        // identification: stem.Id, stem.OperationalContractNumber, stem.MachineUserID
         // metrics:        stem.DBH, stem.BaseMachineLatitude
-        // dimensions:     stem.SpeciesGroupName
+        // dimensions:     stem.HarvestingCreationTime, stem.SpeciesGroupName
     }
 }
 ```
@@ -75,19 +74,17 @@ Lines → parsed and compared member by member, on a fragment and on real docume
 ## What a telemetry gives you
 
 Stem and Log show what a machine's metrics expose. So that each telemetry is self-contained, every Stem and
-Log telemetry has four kinds of members:
+Log telemetry has three kinds of members:
 
-- **Identification**: `Id` is globally unique, `{machine key}-{stem key}` on a stem and
-  `{machine key}-{stem key}-{log key}` on a log, with the machine key as a GUID without dashes. The keys
-  are there on their own too (`MachineKey`, `StemKey`, `LogKey`).
-- **Partitioning**: `HarvestingCreationTime`, when the machine created the document, in UTC (documents
-  are incremental, so this is as close to the cut time as the document allows), then `OperationalContractNumber`: the contract the
-  machine works under, one of possibly several under the financial contract between seller and buyer.
+- **Identification**: `Id` is `{operational contract number}-{machine user id}-{stem key}` on a stem, with
+  `-{log key}` added on a log; the parts are there on their own too (`OperationalContractNumber`,
+  `MachineUserID`, `StemKey`, `LogKey`). **It is not a global identifier**; see "Identification" below.
 - **Metrics**: on a log, the machine's three volumes, eight diameters and length, told apart by their
   StanForD categories; on a stem, signed coordinates, altitude, boom positions and DBH. A measurement a
   log does not have stays 0, "not measured". Units are the document's (`DiameterUnit`, `LengthUnit`,
   `VolumeUnit`), not converted.
-- **Dimensions**: the object, sub-object, species group, operator, machine and (on a log) product and
+- **Dimensions**: `HarvestingCreationTime`, when the machine created the document, in UTC (documents
+  are incremental, so this is as close to the cut time as the document allows); the object, sub-object, species group, operator, machine and (on a log) product and
   destination, with their names and StanForD identifiers. They are copied onto every telemetry, a stem's onto
   its logs too, so no query needs a join.
 
@@ -103,7 +100,7 @@ throughout:
   so their names and identifiers can be copied onto every metric telemetry. They never come out themselves.
 - **`Parts`**: telemetries that only carry values one level down, such as a log's volumes and diameters or a
   stem's coordinates, whose policies copy them onto their parent.
-- **`Policies`**: identification, partitioning, conditional mapping and dimensions, per telemetry type.
+- **`Policies`**: identification, the document's creation time and object, conditional mapping and dimensions, per telemetry type.
 
 The split also shows what stays shared once Harvesting moves to
 [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md). Metrics depend on the
@@ -127,7 +124,7 @@ DeserializeXmlOptions options = new DeserializeXmlOptions()
 
 Deserialization throws an `InvalidDataException`, naming the stem or log and what is missing, when:
 
-- a stem or log has no machine key before it, or a log is not inside a stem;
+- a stem or log has no machine user id before it, or a log is not inside a stem;
 - a stem or log refers to an object, species group, operator or product the document has not defined
   before it (a sub-object is the exception, see "Known problems");
 - the header has no creation date, or a stem has no object key (no contract);
@@ -137,10 +134,31 @@ Deserialization throws an `InvalidDataException`, naming the stem or log and wha
 ## Duplicates across documents
 
 A Harvesting document repeats the previous document's last stem. Both copies carry the same `Id`, with
-different creation times, so they land in two time partitions; remove duplicates downstream by `Id`
-(e.g. the latest by `HarvestingCreationTime`).
+different creation times; remove duplicates downstream by `Id` (e.g. the latest by
+`HarvestingCreationTime`).
+
+## Identification
+
+**StanForD has no global identifier for a stem or a log.** Every key it gives is unique only within a
+scope of its own:
+
+| Part | Set by | Unique within |
+|---|---|---|
+| `StemKey`, `LogKey` | the machine | the machine's own `MachineKey` (a stem key resets when that changes); a log key within its stem |
+| `MachineKey` | the machine | meant as a GUID, but machines write other values (most real ones are 18 digits) and nothing registers it; StanForD itself tells users of the data to identify a machine by its `MachineUserID` instead. **Not read.** |
+| `MachineUserID` | a person or business, likely the logging organisation | that organisation, at best |
+| `OperationalContractNumber` | the forest industry | likely the Swedish forest industry, not globally |
+
+So `Id` = `{operational contract number}-{machine user id}-{stem key}[-{log key}]` is as unique as these
+parts together, which is never global: two organisations can give their machines the same user id. A
+part holding a dash can also make two identifiers the same text, since the parts are not escaped.
+Ingesting into one big-data store needs a scope of its own around `Id` (for example the sender or the
+organisation). Registers that do identify machines, such as the one behind Sender's `var2990_t2`
+extension at Biometria, are outside StanForD and outside this package.
 
 ## Known problems
+
+- **No global identifier.** `Id` is unique only within the scopes of its parts; see "Identification".
 
 - **A stem refers to a sub-object its document does not define.** Seen in real Harvesting documents: in
   one contract, six documents hold thousands of stems whose `SubObjectKey` only an earlier document of
@@ -164,7 +182,7 @@ different creation times, so they land in two time partitions; remove duplicates
 ## Status
 
 Spec 001 ([#90](https://github.com/ForestryAI/forestry-sdk-for-net/issues/90)) is implemented: Stem
-and Log telemetries with identification, partitioning, conditional mapping of measurements, dimensions and
+and Log telemetries with identification, the document's creation time, conditional mapping of measurements, dimensions and
 stem metrics, tested against handwritten fragments and real Harvesting documents. Serialization
 spec 005 added writing them (StanForD enum texts) and the round trip to JSON Lines. It is a working
 example, fragile in places: see #110 (element names shared by a telemetry type and a member, and telemetries matched

@@ -96,6 +96,44 @@ namespace Forestry.Samples.StanForD.Masking.Tests
             Assert.NotEqual(Fragment.Value(original, "SubObjectUserID"), Fragment.Value(masked, "SubObjectUserID"));
         }
 
+        // T008 - FR-007 (#155): a machine key that is not a GUID (real machines write 18 digits) keeps its shape
+        [Fact]
+        public void Mask_ForAMachineKeyThatIsNoGuid_ItShould_GiveOtherDigitsOfTheSameLength()
+        {
+            // Arrange
+            MaskingMap map = new();
+            XDocument document = Fragment.Load("Harvesting.xml");
+            document.Descendants(Fragment.StanForD + "MachineKey").First().Value = "123456789012345678";
+
+            // Act
+            XDocument masked = new DocumentMasker(MaskingRules.FromTool(), map).Mask(document);
+
+            // Assert
+            string mask = Fragment.Value(masked, "MachineKey");
+            Assert.Matches("^[0-9]{18}$", mask);
+            Assert.NotEqual("123456789012345678", mask);
+        }
+
+        // T008 - FR-007 (#155): a mapping made before shapes were kept, a GUID for 18 digits, is made again
+        [Fact]
+        public void Mask_ForAnOldGuidMaskOfDigits_ItShould_MaskTheDigitsAgain()
+        {
+            // Arrange
+            using TemporaryFolder folder = TemporaryFolder.Create();   // deleted when the test ends
+            string path = Path.Combine(folder.Path, "mapping.json");
+            File.WriteAllText(path, """{ "Values": { "MachineKey": { "123456789012345678": "0a9b8c7d-6e5f-4a3b-9c2d-1e0f2a3b4c5d" } } }""");
+            MaskingMap map = MaskingMap.Load(path);
+            XDocument document = Fragment.Load("Harvesting.xml");
+            document.Descendants(Fragment.StanForD + "MachineKey").First().Value = "123456789012345678";
+
+            // Act
+            XDocument masked = new DocumentMasker(MaskingRules.FromTool(), map).Mask(document);
+
+            // Assert
+            Assert.Matches("^[0-9]{18}$", Fragment.Value(masked, "MachineKey"));
+            Assert.Equal(Fragment.Value(masked, "MachineKey"), map.Values["MachineKey"]["123456789012345678"]);
+        }
+
         // T008 - FR-006, clarification 2: e-mail at example.com, phone in the range Sweden reserves for fiction
         [Fact]
         public void Mask_ForEmailAndPhone_ItShould_GiveFictionalOnes()

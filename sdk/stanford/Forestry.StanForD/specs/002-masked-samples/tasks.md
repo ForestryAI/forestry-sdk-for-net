@@ -107,7 +107,7 @@ pass (quickstart 7, 8).
 ### Implementation for User Story 2
 
 - [x] T026 [US2] `sdk/stanford/Forestry.StanForD/test/RealDocuments.cs` (R18): the samples' folders when `STANFORD_HPR_FOLDER` is unset, found by walking up from the test assembly to the folder holding `samples/`; `[RealDocumentFact]` skips only when neither has documents
-- [ ] T027 [US2] Run `dotnet test sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx` without and with `STANFORD_HPR_FOLDER`: the real-document tests run and pass (SC-003)
+- [x] T027 [US2] Run `dotnet test sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx` without and with `STANFORD_HPR_FOLDER`: the real-document tests run and pass (SC-003)
 
 ---
 

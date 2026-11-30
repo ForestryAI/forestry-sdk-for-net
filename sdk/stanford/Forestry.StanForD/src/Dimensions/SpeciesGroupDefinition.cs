@@ -13,8 +13,8 @@ namespace Forestry.StanForD {
     {
         #region identification
         /// <summary>
-        /// Global unique identifier: "{machine key}-{species group key}", where the machine key is
-        /// the GUID without dashes (format "N"), e.g. "20767727ce544fba8f05cfbc218b4300-221"
+        /// "{machine user id}-{species group key}", e.g. "H9-221"; not a global identifier
+        /// (<see cref="Identification"/>)
         /// </summary>
         public string Id { get; set; } = string.Empty;
 
@@ -24,11 +24,6 @@ namespace Forestry.StanForD {
         /// </summary>
         public int SpeciesGroupKey { get; set; }
 
-        /// <summary>
-        /// Machine identifier, from StanForD <c>Machine/MachineKey</c> (a GUID); not the
-        /// <c>MachineUserID</c>, which is an external reference
-        /// </summary>
-        public Guid MachineKey { get; set; }
         #endregion
 
         #region dimensions

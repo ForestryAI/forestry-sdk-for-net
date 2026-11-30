@@ -82,7 +82,6 @@ namespace Forestry.StanForD.Policies {
             if (Enclosing.Telemetry<Machine>(stemTelemetry, context) is { } machine)
             {
                 Machine value = machine.Telemetry.AsType<Machine>();
-                target.Set(nameof(Stem.MachineUserID), value.MachineUserID);
                 target.Set(nameof(Stem.LoggingContractorBusinessID), value.LoggingContractorBusinessID);
             }
         }
