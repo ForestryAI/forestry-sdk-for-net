@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft (agreed by the developer 2026-11-30)
+**Status**: Implemented (2026-11-30; US1 #172, US2 #173, US3 #174)
 
 **Input**: User description: "Forestry.Core spec 001 from issue #171. First drafted as a port of the System.ClientModel pipeline; changed the same day (developer, 2026-11-30): System.ClientModel is a vendor-neutral client SDK infrastructure (which is why OpenAI uses it), so Forestry.Core becomes just a thin package of Forestry-specific pieces on top of System.ClientModel, and the majority of the code disappears. A spec is still needed to make this change and explain why in the README plus how policies can be used. Look on the web and at what OpenAI does for shortcomings in System.ClientModel."
 
