@@ -171,8 +171,12 @@ System.ClientModel's source (Azure/azure-sdk-for-net, `sdk/core/System.ClientMod
 
 ## R12 - Release workflow
 
-- **Decision**: add `Forestry.Core` to `.github/workflows/release.yml`'s package choices and its folder
-  case (`sdk/core/Forestry.Core`); `NUGET_ORG_PACKAGES` unchanged, so nuget.org stays refused. CHANGELOG
+- **Found** (while writing the tasks, 2026-11-30): a package is packed only when its `Directory.Build.props`
+  sets `IsShippingLibrary` (`eng/Directory.Build.Common.props`) and CI's `pack` matrix lists it; Forestry.Core
+  has neither (CI only builds and tests it).
+- **Decision**: set `IsShippingLibrary` in Forestry.Core's `Directory.Build.props`; add it to CI's `pack`
+  matrix in `.github/workflows/ci.yml`; add `Forestry.Core` to `.github/workflows/release.yml`'s package
+  choices and its folder case (`sdk/core/Forestry.Core`); `NUGET_ORG_PACKAGES` unchanged, so nuget.org stays refused. CHANGELOG
   `1.0.0-beta.2 (Unreleased)`: every removed type with its System.ClientModel replacement; the date is
   set when released.
 - **Rationale**: FR-013, FR-014; the eng constitution governs workflow edits (a two-line change).

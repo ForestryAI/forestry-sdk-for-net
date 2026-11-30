@@ -88,6 +88,7 @@ sdk/core/Forestry.Core/specs/001-client-pipeline/
 sdk/core/Forestry.Core/
 ├── README.md                          # rewritten (R11)
 ├── CHANGELOG.md                       # 1.0.0-beta.2 (Unreleased): removals and replacements (R12)
+├── Directory.Build.props              # IsShippingLibrary (R12)
 ├── src/
 │   ├── Forestry.Core.csproj           # System.ClientModel; description; 1.0.0-beta.2 (R9)
 │   ├── ForestryClientPipeline.cs      # new (R4)
@@ -105,6 +106,7 @@ sdk/core/Forestry.Core/
     └── (every other file deleted)
 
 eng/packaging/Directory.Packages.props # + System.ClientModel 1.17.0, Microsoft.Extensions.TimeProvider.Testing
+.github/workflows/ci.yml               # + Forestry.Core in the pack matrix (R12)
 .github/workflows/release.yml          # + Forestry.Core (preview feed only) (R12)
 README.md                              # Big data clients and the package table reworded (R10)
 sdk/stanford/Forestry.StanForD.Harvesting/README.md, sdk/parquet/Forestry.Parquet/README.md,
