@@ -39,7 +39,7 @@ namespace Forestry.Samples.StanForD.Masking.Tests
             writer.Write(text);
         }
 
-        // T012 - US1-1, FR-002, FR-003, R15: <masked contract>/<message>/<yyyy-MM-dd-HHmm>.<ext>.gz and one plain XML per message
+        // T012 - US1-1, FR-002, FR-003, R15: <masked contract>/<message>/<yyyy-MM-dd-HHmm>.<ext>.gz and the smallest also as plain XML
         [Fact]
         public void Run_ForAStagedContract_ItShould_WriteTheMaskedLayout()
         {
@@ -54,7 +54,7 @@ namespace Forestry.Samples.StanForD.Masking.Tests
             // Assert
             string contract = Assert.Single(Directory.GetDirectories(output.Path));
             Assert.Matches("^[0-9]{8}$", Path.GetFileName(contract));
-            Assert.Equal(["2026-01-14-1525.hpr.gz", "2026-01-14-1525.hpr.xml", "2026-01-15-0910.hpr.gz"], Directory.GetFiles(Path.Combine(contract, "harvesting")).Select(Path.GetFileName).Order());
+            Assert.Equal(["2026-01-14-1525.hpr.gz", "2026-01-15-0910.hpr.gz", "2026-01-15-0910.hpr.xml"], Directory.GetFiles(Path.Combine(contract, "harvesting")).Select(Path.GetFileName).Order());
             Assert.Equal(["2026-01-16-1146.fpr.gz", "2026-01-16-1146.fpr.xml"], Directory.GetFiles(Path.Combine(contract, "forwarding")).Select(Path.GetFileName).Order());
             Assert.Equal(["2026-01-13-1430.hqc.gz", "2026-01-13-1430.hqc.xml"], Directory.GetFiles(Path.Combine(contract, "harvesting-quality")).Select(Path.GetFileName).Order());
             Assert.Equal(4, summary.Masked);
@@ -95,9 +95,9 @@ namespace Forestry.Samples.StanForD.Masking.Tests
             Assert.Empty(Directory.GetFiles(output.Path, "mapping.json", SearchOption.AllDirectories));
         }
 
-        // T012 - the plain XML is the earliest document, the same as its .gz
+        // T012 - R15: the plain XML is the smallest document (HarvestingNext.xml), the same as its .gz
         [Fact]
-        public void Run_ForAStagedContract_ItShould_WriteTheEarliestDocumentAsPlainXml()
+        public void Run_ForAStagedContract_ItShould_WriteTheSmallestDocumentAsPlainXml()
         {
             // Arrange
             using TemporaryFolder staging = TemporaryFolder.Create();   // deleted when the test ends
@@ -109,10 +109,27 @@ namespace Forestry.Samples.StanForD.Masking.Tests
 
             // Assert
             string harvesting = Path.Combine(Assert.Single(Directory.GetDirectories(output.Path)), "harvesting");
-            using GZipStream gzip = new(File.OpenRead(Path.Combine(harvesting, "2026-01-14-1525.hpr.gz")), CompressionMode.Decompress);
+            using GZipStream gzip = new(File.OpenRead(Path.Combine(harvesting, "2026-01-15-0910.hpr.gz")), CompressionMode.Decompress);
             using StreamReader reader = new(gzip);
-            Assert.Equal(File.ReadAllText(Path.Combine(harvesting, "2026-01-14-1525.hpr.xml")), reader.ReadToEnd());
-            Assert.Equal("HarvestedProduction", XDocument.Load(Path.Combine(harvesting, "2026-01-14-1525.hpr.xml")).Root!.Name.LocalName);
+            Assert.Equal(File.ReadAllText(Path.Combine(harvesting, "2026-01-15-0910.hpr.xml")), reader.ReadToEnd());
+            Assert.Equal("HarvestedProduction", XDocument.Load(Path.Combine(harvesting, "2026-01-15-0910.hpr.xml")).Root!.Name.LocalName);
+        }
+
+        // T012 - R15: --plain none writes no plain XML
+        [Fact]
+        public void Run_WithoutPlainCopies_ItShould_WriteOnlyGzipDocuments()
+        {
+            // Arrange
+            using TemporaryFolder staging = TemporaryFolder.Create();   // deleted when the test ends
+            using TemporaryFolder output = TemporaryFolder.Create();   // deleted when the test ends
+            Stage(staging.Path);
+
+            // Act
+            MaskingSummary summary = MaskingRun.Run(staging.Path, ["A"], output.Path, PlainCopy.None);
+
+            // Assert
+            Assert.Equal(4, summary.Masked);
+            Assert.Empty(Directory.GetFiles(output.Path, "*.xml", SearchOption.AllDirectories));
         }
     }
 }

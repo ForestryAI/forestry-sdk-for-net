@@ -1,12 +1,13 @@
 // The masking tool (StanForD spec 002, contracts/masking-tool.md): run on the developer's machine only
 //
-//   dotnet run --project samples/stanford/masking/src -- --staging <folder> --contracts <name> [<name> …] [--output <folder>]
+//   dotnet run --project samples/stanford/masking/src -- --staging <folder> --contracts <name> [<name> …] [--output <folder>] [--plain smallest|none]
 //   dotnet run --project samples/stanford/masking/src -- --staging <folder> --check <masked folder>
 using Forestry.Samples.StanForD.Masking;
 
 string? staging = null;
 string? output = null;
 string? check = null;
+PlainCopy plain = PlainCopy.Smallest;
 List<string> contracts = [];
 
 for (int i = 0; i < args.Length; i++)
@@ -19,6 +20,11 @@ for (int i = 0; i < args.Length; i++)
 
         case "--output" when i + 1 < args.Length:
             output = args[++i];
+            break;
+
+        case "--plain" when i + 1 < args.Length && Enum.TryParse(args[i + 1], ignoreCase: true, out PlainCopy chosen):
+            plain = chosen;
+            i++;
             break;
 
         case "--check" when i + 1 < args.Length:
@@ -71,7 +77,7 @@ if (output is null)
 
 try
 {
-    MaskingSummary summary = MaskingRun.Run(staging, contracts, output);
+    MaskingSummary summary = MaskingRun.Run(staging, contracts, output, plain);
 
     foreach (string report in summary.Reported)
     {
@@ -90,7 +96,7 @@ catch (InvalidOperationException exception)
 static int Usage(string problem)
 {
     Console.Error.WriteLine(problem);
-    Console.Error.WriteLine("Usage: --staging <folder> --contracts <name> [<name> …] [--output <folder>]");
+    Console.Error.WriteLine("Usage: --staging <folder> --contracts <name> [<name> …] [--output <folder>] [--plain smallest|none]");
     Console.Error.WriteLine("       --staging <folder> --check <masked folder>");
     return 2;
 }

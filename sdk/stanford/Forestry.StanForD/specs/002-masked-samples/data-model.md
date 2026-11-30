@@ -41,7 +41,7 @@ Distances between an object's stems stay within 0.5 m of the originals' (R17).
 
 ```text
 samples/stanford/documents/<masked contract>/
-├── harvesting/<yyyy-MM-dd-HHmm>.hpr.gz        … and one <…>.hpr.xml (the earliest document)
+├── harvesting/<yyyy-MM-dd-HHmm>.hpr.gz        … and one <…>.hpr.xml (the smallest document)
 ├── forwarding/<yyyy-MM-dd-HHmm>.fpr.gz        … and one <…>.fpr.xml
 └── harvesting-quality/<yyyy-MM-dd-HHmm>.hqc.gz … and one <…>.hqc.xml
 ```

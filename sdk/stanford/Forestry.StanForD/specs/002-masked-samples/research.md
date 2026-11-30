@@ -129,8 +129,10 @@ values copied) are marked **Checked**.
 - **Decision**: `System.Xml.Linq` (`XDocument.Load` with `LoadOptions.PreserveWhitespace`, saved
   without reformatting), so the masked document reads like the original (FR-011). File names become
   `<yyyy-MM-dd-HHmm>.<hpr|fpr|hqc>.gz` from the document's creation time (`-2`, `-3` on a clash);
-  folders the masked contract number; the plain XML for each message and contract is its earliest
-  document, written once more unzipped. A document that fails to load or meets an element without a rule
+  folders the masked contract number; the plain XML for each message and contract is its smallest
+  document, written once more unzipped (`--plain none` leaves it out). Smallest, not earliest: the first
+  real run's earliest Harvesting document was 3.2 MB, too big to read in a browser; the smallest shows
+  the same structure in kilobytes (developer, 2026-11-30). A document that fails to load or meets an element without a rule
   is reported and skipped, its contract's samples left unchanged.
 - **Rationale**: the tool is a sample, not shipped: `System.Xml.Linq` is simplest and keeps formatting;
   Forestry.Xml only reads.

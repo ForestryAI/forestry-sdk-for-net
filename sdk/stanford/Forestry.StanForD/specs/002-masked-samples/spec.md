@@ -195,7 +195,7 @@ FR-022 and US1's acceptance scenario 7.
   harvesting-quality}/`, the masking tool (`masking/`), the Harvesting sample (`harvesting/`) and a
   README on StanForD, its messages, and how the samples were masked and trimmed.
 - **FR-003**: Each contract's documents MUST be compressed, except one plain XML document per message
-  to open and read; a few whole contracts to start, covering all three messages between them.
+  to open and read, the smallest (the tool's `--plain none` leaves it out); a few whole contracts to start, covering all three messages between them.
 
 **Masking**
 

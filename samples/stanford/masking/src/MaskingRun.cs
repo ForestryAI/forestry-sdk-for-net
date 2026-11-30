@@ -19,6 +19,23 @@ namespace Forestry.Samples.StanForD.Masking
     }
 
     /// <summary>
+    /// Which masked document of a message folder is also written as plain XML, readable without unzipping
+    /// (research R15)
+    /// </summary>
+    public enum PlainCopy
+    {
+        /// <summary>
+        /// The smallest document, so the readable copy stays small
+        /// </summary>
+        Smallest,
+
+        /// <summary>
+        /// None: only the <c>.gz</c> documents
+        /// </summary>
+        None,
+    }
+
+    /// <summary>
     /// A masking run over the staging folder (StanForD spec 002, contracts/masking-tool.md, research R11,
     /// R11a, R15): the named contracts' documents masked into the output folder, the mapping kept at the top
     /// of the staging folder
@@ -37,11 +54,11 @@ namespace Forestry.Samples.StanForD.Masking
 
         /// <summary>
         /// Mask <paramref name="contracts"/>, folders directly under <paramref name="staging"/>, into
-        /// <paramref name="output"/>
+        /// <paramref name="output"/>; <paramref name="plain"/> chooses the plain XML copy of each message folder
         /// </summary>
         /// <exception cref="InvalidOperationException">The output is inside the staging folder, or the staging
         /// folder is inside a git repository (S1)</exception>
-        public static MaskingSummary Run(string staging, IEnumerable<string> contracts, string output)
+        public static MaskingSummary Run(string staging, IEnumerable<string> contracts, string output, PlainCopy plain = PlainCopy.Smallest)
         {
             staging = Path.GetFullPath(staging);
             output = Path.GetFullPath(output);
@@ -150,7 +167,7 @@ namespace Forestry.Samples.StanForD.Masking
                         }
                     }
 
-                    masked += Write(documents, Path.Combine(maskedContract, message), extension, map);
+                    masked += Write(documents, Path.Combine(maskedContract, message), extension, map, plain);
                 }
             }
 
@@ -159,10 +176,10 @@ namespace Forestry.Samples.StanForD.Masking
         }
 
         /// <summary>
-        /// Write the masked documents of one message folder, named by creation time (R15), the earliest also
-        /// as plain XML
+        /// Write the masked documents of one message folder, named by creation time (R15), the smallest also
+        /// as plain XML unless <paramref name="plain"/> is <see cref="PlainCopy.None"/>
         /// </summary>
-        private static int Write(List<(string File, DateTimeOffset Created, XDocument Document)> documents, string folder, string extension, MaskingMap map)
+        private static int Write(List<(string File, DateTimeOffset Created, XDocument Document)> documents, string folder, string extension, MaskingMap map, PlainCopy plain)
         {
             if (documents.Count == 0)
             {
@@ -171,7 +188,7 @@ namespace Forestry.Samples.StanForD.Masking
 
             Directory.CreateDirectory(folder);
             HashSet<string> names = new(StringComparer.Ordinal);
-            bool first = true;
+            (string Name, byte[] Bytes)? smallest = null;
 
             foreach ((string file, DateTimeOffset created, XDocument document) in documents.OrderBy(document => document.Created).ThenBy(document => document.File, StringComparer.Ordinal))
             {
@@ -191,11 +208,15 @@ namespace Forestry.Samples.StanForD.Masking
                     gzip.Write(bytes);
                 }
 
-                if (first)
+                if (smallest is null || bytes.Length < smallest.Value.Bytes.Length)
                 {
-                    File.WriteAllBytes(Path.Combine(folder, $"{name}.{extension}.xml"), bytes);
-                    first = false;
+                    smallest = (name, bytes);   // the first of equal sizes, by creation time
                 }
+            }
+
+            if (plain is PlainCopy.Smallest && smallest is (string plainName, byte[] plainBytes))
+            {
+                File.WriteAllBytes(Path.Combine(folder, $"{plainName}.{extension}.xml"), plainBytes);
             }
 
             return documents.Count;
