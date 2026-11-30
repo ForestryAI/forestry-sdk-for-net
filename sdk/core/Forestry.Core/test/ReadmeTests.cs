@@ -1,6 +1,5 @@
 using System.ClientModel;
 using System.ClientModel.Primitives;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Forestry.Core.Tests.Fixtures;
 using Xunit;
@@ -176,8 +175,8 @@ namespace Forestry.Core.Tests
         public void Readme_ItShould_ShowEveryExampleAsItIsTested()
         {
             // Arrange
-            string testSource = File.ReadAllText(ThisFile());
-            string readme = Normalize(File.ReadAllText(Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", "README.md")));
+            string testSource = File.ReadAllText(Copied("ReadmeTests.cs"));
+            string readme = Normalize(File.ReadAllText(Copied("README.md")));
 
             // Act
             Dictionary<string, string> examples = ExtractExamples(testSource);
@@ -189,7 +188,11 @@ namespace Forestry.Core.Tests
                 $"The README does not show the example \"{example.Key}\" as tested:\n{example.Value}"));
         }
 
-        private static string ThisFile([CallerFilePath] string path = "") => path;
+        /// <summary>
+        /// A file the test project copies to <c>Readme/</c> in the output: source paths are not usable in CI,
+        /// where deterministic builds map them to <c>/_/</c>
+        /// </summary>
+        private static string Copied(string name) => Path.Combine(AppContext.BaseDirectory, "Readme", name);
 
         /// <summary>
         /// The text between each <c>// README: name</c> and <c>// END README</c>, without its common indentation
