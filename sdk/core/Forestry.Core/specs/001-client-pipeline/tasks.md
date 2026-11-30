@@ -122,12 +122,12 @@ where and how often expected on a retried call; a per-call policy runs for its c
 
 ### Review gate
 
-- [ ] T033 [US2] **Test review gate**: the developer reviews T027-T032 on the board (#173) before T034 (C4)
+- [x] T033 [US2] **Test review gate**: the developer reviews T027-T032 on the board (#173) before T034 (C4) (developer, 2026-11-30: passed with no changes)
 
 ### Implementation for User Story 2
 
-- [ ] T034 [US2] `ActionPipelinePolicy` in `src/ActionPipelinePolicy.cs` (R7, contract): `sealed`, constructor taking `Action<PipelineMessage>` (null → `ArgumentNullException`); `Process` runs the action then `ProcessNext`; `ProcessAsync` runs the action then `ProcessNextAsync`; XML docs naming the gap (the OpenAI .NET SDK's `GenericActionPipelinePolicy`) and that a class policy is needed to stop the pipeline
-- [ ] T035 [US2] Run `dotnet test Forestry.Core.slnx`: T008-T032 pass, 0 build warnings
+- [x] T034 [US2] `ActionPipelinePolicy` in `src/ActionPipelinePolicy.cs` (R7, contract): `sealed`, constructor taking `Action<PipelineMessage>` (null → `ArgumentNullException`); `Process` runs the action then `ProcessNext`; `ProcessAsync` runs the action then `ProcessNextAsync`; XML docs naming the gap (the OpenAI .NET SDK's `GenericActionPipelinePolicy`) and that a class policy is needed to stop the pipeline (2026-11-30: done)
+- [x] T035 [US2] Run `dotnet test Forestry.Core.slnx`: T008-T032 pass, 0 build warnings (2026-11-30: all 37 tests pass in about 2 seconds, five runs in a row, US1's T014 included now that `ActionPipelinePolicy` exists; 0 warnings in Debug and Release)
 
 **Checkpoint**: Clients can add behaviour at any position, for all calls or one.
 
