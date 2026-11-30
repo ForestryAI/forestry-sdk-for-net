@@ -97,8 +97,8 @@ pass (quickstart 7, 8).
 
 ### Test shells for User Story 2 ⚠️
 
-- [ ] T023 [P] [US2] In `sdk/stanford/Forestry.StanForD/test/RealDocumentsTests.cs` (US2-1, US2-2, FR-018, R11a): without `STANFORD_HPR_FOLDER`, `RealDocuments.Read()` returns every `samples/stanford/documents/*/harvesting/*.hpr.gz` and `*.hpr.xml`, an `.xml` only when no `.gz` twin of the same name is there (locally both exist; committed only the `.xml`, clarified 2026-11-30), and nothing from `forwarding` or deeper folders; with it set to a temporary folder, only that folder's files
-- [ ] T024 [P] [US2] Masked against original in `sdk/stanford/Forestry.StanForD/test/MaskedSamplesTests.cs` (US2-3, SC-004), a `[RealDocumentFact]` needing both `STANFORD_HPR_FOLDER` (the originals) and the samples: per document, the same number of stems and logs, and equal measurements (volumes, diameters, lengths)
+- [x] T023 [P] [US2] In `sdk/stanford/Forestry.StanForD/test/RealDocumentsTests.cs` (US2-1, US2-2, FR-018, R11a): without `STANFORD_HPR_FOLDER`, `RealDocuments.Read()` returns every `samples/stanford/documents/*/harvesting/*.hpr.gz` and `*.hpr.xml`, an `.xml` only when no `.gz` twin of the same name is there (locally both exist; committed only the `.xml`, clarified 2026-11-30), and nothing from `forwarding` or deeper folders; with it set to a temporary folder, only that folder's files
+- [x] T024 [P] [US2] Masked against original in `sdk/stanford/Forestry.StanForD/test/MaskedSamplesTests.cs` (US2-3, SC-004), a `[RealDocumentFact]` needing both `STANFORD_HPR_FOLDER` (the originals) and the samples: per document, the same number of stems and logs, and equal measurements (volumes, diameters, lengths)
 
 ### Review gate
 
