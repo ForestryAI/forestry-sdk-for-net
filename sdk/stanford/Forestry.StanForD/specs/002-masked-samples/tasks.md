@@ -102,11 +102,11 @@ pass (quickstart 7, 8).
 
 ### Review gate
 
-- [ ] T025 [US2] **Test review gate**: the developer reviews T023-T024 before T026 (C6)
+- [x] T025 [US2] **Test review gate**: the developer reviews T023-T024 before T026 (C6)
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] `sdk/stanford/Forestry.StanForD/test/RealDocuments.cs` (R18): the samples' folders when `STANFORD_HPR_FOLDER` is unset, found by walking up from the test assembly to the folder holding `samples/`; `[RealDocumentFact]` skips only when neither has documents
+- [x] T026 [US2] `sdk/stanford/Forestry.StanForD/test/RealDocuments.cs` (R18): the samples' folders when `STANFORD_HPR_FOLDER` is unset, found by walking up from the test assembly to the folder holding `samples/`; `[RealDocumentFact]` skips only when neither has documents
 - [ ] T027 [US2] Run `dotnet test sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx` without and with `STANFORD_HPR_FOLDER`: the real-document tests run and pass (SC-003)
 
 ---

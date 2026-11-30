@@ -18,8 +18,8 @@ definition sit next to the key that refers to it. Set by: *name* = read directly
 | Region | Members | Set by |
 |---|---|---|
 | identification | `Id` (`string`, `{machine key "N"}-{stem key}`), `StemKey` (`int`), `MachineKey` (`Guid`) | `StemKey` name; others policy |
-| partitioning | `HarvestingCreationTime` (`DateTimeOffset`, UTC, header `CreationDate`), `ContractNumber` (`string`) | policy |
-| metrics | `ProcessingCategory`, `Latitude`, `Longitude` (signed `decimal` degrees), `Altitude`, `CoordinateReferenceSystem`, `BoomAngleFelling`, `BoomAngleLastLogCut`, `BoomExtensionFelling`, `BoomExtensionLastLogCut` (`int`; 65535 is the schema's default value), `DBH` (`int`) | policy (US8): from the `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning` and `SingleTreeProcessedStem` rows; `ProcessingCategory` by name |
+| partitioning | `HarvestingCreationTime` (`DateTimeOffset`, UTC, header `CreationDate`), `OperationalContractNumber` (`string`) | policy |
+| metrics | `ProcessingCategory`, `BaseMachineLatitude`, `BaseMachineLongitude` (signed `decimal` degrees, the base machine's position only), `BaseMachineAltitude`, `CoordinateReferenceSystem`, `BoomAngleFelling`, `BoomAngleLastLogCut`, `BoomExtensionFelling`, `BoomExtensionLastLogCut` (`int`; 65535 is the schema's default value), `DBH` (`int`) | policy (US8): from the `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning` and `SingleTreeProcessedStem` rows; `ProcessingCategory` by name |
 | dimensions | `ObjectKey`, `ObjectName`, `SpeciesGroupKey`, `SpeciesGroupName`, `OperatorKey`, `OperatorBusinessName` | keys by name; names by policy from the definitions |
 
 ### Log (`src/Metrics/Log.cs`)
@@ -27,8 +27,8 @@ definition sit next to the key that refers to it. Set by: *name* = read directly
 | Region | Members | Set by |
 |---|---|---|
 | identification | `Id` (`string`, `{machine key "N"}-{stem key}-{log key}`), `LogKey`, `StemKey` (`int`), `MachineKey` (`Guid`) | `LogKey` name; others policy |
-| partitioning | `HarvestingCreationTime`, `ContractNumber` | policy |
-| metrics | `MachineVolumeOverBark`, `MachineVolumeUnderBark`, `MachineVolumePrice` (`decimal`); `MachineLength` and the eight diameters `MachineDiameterButtOverBark`, `MachineDiameterButtUnderBark`, `MachineDiameterMidOverBark`, `MachineDiameterMidUnderBark`, `MachineDiameterMidHKSOverBark`, `MachineDiameterMidHKSUnderBark`, `MachineDiameterTopOverBark`, `MachineDiameterTopUnderBark` (`int`, 0 when not measured) | conditional mapping |
+| partitioning | `HarvestingCreationTime`, `OperationalContractNumber` | policy |
+| metrics | `MachineVolumeOverBark`, `MachineVolumeUnderBark`, `MachineVolumePrice` (`decimal`); their estimates `MachineVolumeOverBarkEstimated`, `MachineVolumeUnderBarkEstimated`, `MachineVolumePriceEstimated` (`decimal`, StanForD "m3sobEstimated", "m3subEstimated", "m3 (price) Estimated"; a log has measured or estimated volumes, #155); `MachineLength` and the eight diameters `MachineDiameterButtOverBark`, `MachineDiameterButtUnderBark`, `MachineDiameterMidOverBark`, `MachineDiameterMidUnderBark`, `MachineDiameterMidHKSOverBark`, `MachineDiameterMidHKSUnderBark`, `MachineDiameterTopOverBark`, `MachineDiameterTopUnderBark` (`int`, 0 when not measured) | conditional mapping |
 | dimensions | `DiameterUnit`, `LengthUnit`, `VolumeUnit` (root attributes, not converted); the stem's dimensions (see "Dimensions (US7)"); `ProductKey`, `ProductName`, `ProductInfo`, `ProductUserID`, `ProductVersion`, `ProductDestinationBusinessName`, `ProductDestinationBusinessID`; `CuttingReason`; `TopSawing`; `FindButtEndFunction` | `ProductKey`, `TopSawing`, `FindButtEndFunction` by name; others policy |
 
 ### Partitioning sources (US3, FR-006, FR-007, FR-009)
@@ -36,7 +36,7 @@ definition sit next to the key that refers to it. Set by: *name* = read directly
 | Member (Stem and Log) | Source | Set when |
 |---|---|---|
 | `HarvestingCreationTime` | `HarvestedProductionHeader/CreationDate`, converted to UTC (the document keeps the machine's offset) | the row completes; no creation date fails |
-| `ContractNumber` | `ObjectDefinition/ContractNumber` of the object the stem's `ObjectKey` refers to (a log through its stem) | the row completes; a stem with no `ObjectKey` fails |
+| `OperationalContractNumber` | `ObjectDefinition/ContractNumber` of the object the stem's `ObjectKey` refers to (a log through its stem) | the row completes; a stem with no `ObjectKey` fails |
 | `ObjectName` (a dimension) | `ObjectDefinition/ObjectName`, same object | the row completes |
 
 `HarvestedProductionHeader` is a row type that never comes out, kept until the document ends.

@@ -52,7 +52,7 @@ chain is Biometria's, work time and fuel are StanForD's operational monitoring (
 **Every telemetry is partitioned by time, then contract.** Stems and logs have no timestamp of their own, and
 an object's start date is set once (findings-us5.md). Documents are incremental, so the header's
 creation date, in UTC, is as close to the cut time as the document allows: `HarvestingCreationTime`,
-then `ContractNumber`. A document repeats the previous document's last stem; both copies share an `Id`
+then `OperationalContractNumber`. A document repeats the previous document's last stem; both copies share an `Id`
 and are removed downstream.
 
 **Conditional mapping.** StanForD repeats elements by name and tells them apart by attributes:
@@ -110,7 +110,7 @@ All act when a telemetry completes (`Complete`), in `src/Policies/`:
 | Policies | Story | What they do |
 |---|---|---|
 | `MachinePolicy`, `CommonDefinitionPolicy<T>`, `StemIdentificationPolicy`, `LogIdentificationPolicy` | #93 | Keep definitions out and in the context; set `MachineKey`, keys and `Id`; fail on a missing machine key or an undefined reference |
-| `HeaderPolicy`, `StemPartitionPolicy`, `LogPartitionPolicy` | #94 | Set `HarvestingCreationTime` (UTC), `ContractNumber`, `ObjectName` |
+| `HeaderPolicy`, `StemPartitionPolicy`, `LogPartitionPolicy` | #94 | Set `HarvestingCreationTime` (UTC), `OperationalContractNumber`, `ObjectName` |
 | `LogVolumePolicy`, `LogMeasurementPolicy`, `LogDiameterPolicy` | #95 | Set the log's volumes, diameters and length by category |
 | Definition part policies, `StemDimensionPolicy`, `LogDimensionPolicy` | #98 | Copy dimensions onto stems and logs |
 | Stem metric policies | #108 | Set signed coordinates, altitude, coordinate reference system, boom positions, DBH |

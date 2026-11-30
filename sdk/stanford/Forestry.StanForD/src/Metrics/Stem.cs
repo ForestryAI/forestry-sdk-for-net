@@ -1,4 +1,5 @@
 using Forestry.Serialization;
+using Forestry.Serialization.Xml;
 
 namespace Forestry.StanForD {
     /// <summary>
@@ -37,10 +38,13 @@ namespace Forestry.StanForD {
         public DateTimeOffset HarvestingCreationTime { get; set; }
 
         /// <summary>
-        /// Contract number, from StanForD <c>ObjectDefinition/ContractNumber</c>.  Grouping logs by
-        /// contract is common in the forest industry.
+        /// The operational contract number, from StanForD <c>ObjectDefinition/ContractNumber</c>: the contract
+        /// under which the machine works the object (harvesting, measuring and other processes), one of
+        /// possibly several under the financial contract between the forest's seller and its buyer. Grouping
+        /// by it is common in the forest industry.
         /// </summary>
-        public string ContractNumber { get; set; } = string.Empty;
+        [XmlElementName("ContractNumber")]
+        public string OperationalContractNumber { get; set; } = string.Empty;
         #endregion
 
         #region metrics
@@ -55,11 +59,13 @@ namespace Forestry.StanForD {
         /// <c>latitudeCategory</c> ("North" or "South") gives the sign.
         /// </summary>
         /// <remarks>
-        /// The position of the GPS receiver, given by <c>StemCoordinates@receiverPosition</c>, usually
-        /// the base machine ("Base machine position"), not the tree itself; the tree can stand as far
-        /// away as the boom reaches.
+        /// The base machine's position (<c>StemCoordinates@receiverPosition</c> "Base machine position", or
+        /// "Base machine" since StanForD 2010 version 4), not the tree itself; the tree can stand as far away as
+        /// the boom reaches. A stem's other positions, such as "Crane tip position when felling the tree", are
+        /// ignored.
         /// </remarks>
-        public decimal Latitude { get; set; }
+        [StanForDCategory("StemCoordinates/Latitude", "receiverPosition", "Base machine position", "Base machine")]
+        public decimal BaseMachineLatitude { get; set; }
 
         /// <summary>
         /// Longitude in decimal degrees, signed: positive east of the prime meridian, negative west.
@@ -67,15 +73,17 @@ namespace Forestry.StanForD {
         /// <c>longitudeCategory</c> ("East" or "West") gives the sign.
         /// </summary>
         /// <remarks>
-        /// The position of the GPS receiver, as for <see cref="Latitude"/>.
+        /// The position of the GPS receiver, as for <see cref="BaseMachineLatitude"/>.
         /// </remarks>
-        public decimal Longitude { get; set; }
+        [StanForDCategory("StemCoordinates/Longitude", "receiverPosition", "Base machine position", "Base machine")]
+        public decimal BaseMachineLongitude { get; set; }
 
         /// <summary>
         /// Height above sea level, from StanForD <c>StemCoordinates/Altitude</c>, registered
         /// according to the coordinate reference system
         /// </summary>
-        public decimal Altitude { get; set; }
+        [StanForDCategory("StemCoordinates/Altitude", "receiverPosition", "Base machine position", "Base machine")]
+        public decimal BaseMachineAltitude { get; set; }
 
         /// <summary>
         /// Coordinate reference system used for the location data, from StanForD

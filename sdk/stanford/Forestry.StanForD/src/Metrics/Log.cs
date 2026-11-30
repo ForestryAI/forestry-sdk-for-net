@@ -1,4 +1,5 @@
 using Forestry.Serialization;
+using Forestry.Serialization.Xml;
 
 namespace Forestry.StanForD {
     /// <summary>
@@ -51,9 +52,13 @@ namespace Forestry.StanForD {
         public DateTimeOffset HarvestingCreationTime { get; set; }
 
         /// <summary>
-        /// Havesting contract number associated with the havesting object i.e. business to operative
+        /// The operational contract number, from StanForD <c>ObjectDefinition/ContractNumber</c>: the contract
+        /// under which the machine works the object (harvesting, measuring and other processes), one of
+        /// possibly several under the financial contract between the forest's seller and its buyer. Grouping
+        /// by it is common in the forest industry.
         /// </summary>
-        public string ContractNumber { get; set; } = string.Empty;
+        [XmlElementName("ContractNumber")]
+        public string OperationalContractNumber { get; set; } = string.Empty;
         #endregion
 
         #region metrics
@@ -65,6 +70,7 @@ namespace Forestry.StanForD {
         /// - transportation and logistics calculations
         /// - biomass and energy calculations
         /// </summary>
+        [StanForDCategory("LogVolume", "logVolumeCategory", "m3sob")]
         public decimal MachineVolumeOverBark { get; set; }
 
         /// <summary>
@@ -75,6 +81,7 @@ namespace Forestry.StanForD {
         /// Harvesters generally measure the outside diameter of a log and use mathematical
         /// bark-thickness functions to estimate the diameter under bark
         /// </remarks>
+        [StanForDCategory("LogVolume", "logVolumeCategory", "m3sub")]
         public decimal MachineVolumeUnderBark { get; set; }
 
         /// <summary>
@@ -87,7 +94,33 @@ namespace Forestry.StanForD {
         /// - diameter and length rounding rules
         /// - applicable assortment and quality classifications
         /// </summary>
+        [StanForDCategory("LogVolume", "logVolumeCategory", "m3 (price)")]
         public decimal MachineVolumePrice { get; set; }
+
+        /// <summary>
+        /// The machine's estimate of <see cref="MachineVolumeOverBark"/>, from StanForD <c>LogVolume</c> with
+        /// categories "m3sobEstimated" and "Machine"; 0 when the volume was measured
+        /// </summary>
+        /// <remarks>
+        /// A log has measured or estimated volumes, not both (about 7% of the logs in the masked samples are
+        /// estimated); add the two for a total
+        /// </remarks>
+        [StanForDCategory("LogVolume", "logVolumeCategory", "m3sobEstimated")]
+        public decimal MachineVolumeOverBarkEstimated { get; set; }
+
+        /// <summary>
+        /// The machine's estimate of <see cref="MachineVolumeUnderBark"/>, from StanForD <c>LogVolume</c> with
+        /// categories "m3subEstimated" and "Machine"; 0 when the volume was measured
+        /// </summary>
+        [StanForDCategory("LogVolume", "logVolumeCategory", "m3subEstimated")]
+        public decimal MachineVolumeUnderBarkEstimated { get; set; }
+
+        /// <summary>
+        /// The machine's estimate of <see cref="MachineVolumePrice"/>, from StanForD <c>LogVolume</c> with
+        /// categories "m3 (price) Estimated" and "Machine"; 0 when the volume was measured
+        /// </summary>
+        [StanForDCategory("LogVolume", "logVolumeCategory", "m3 (price) Estimated")]
+        public decimal MachineVolumePriceEstimated { get; set; }
 
         /// <summary>
         /// Machine calculated log length, from StanForD <c>LogMeasurement/LogLength</c>
@@ -97,45 +130,53 @@ namespace Forestry.StanForD {
         /// <summary>
         /// Butt of the log over bark, from StanForD <c>LogDiameter</c> "Butt ob"; 0 when not measured
         /// </summary>
+        [StanForDCategory("LogDiameter", "logDiameterCategory", "Butt ob")]
         public int MachineDiameterButtOverBark { get; set; }
 
         /// <summary>
         /// Butt of the log under bark, from StanForD <c>LogDiameter</c> "Butt ub"; 0 when not measured
         /// </summary>
+        [StanForDCategory("LogDiameter", "logDiameterCategory", "Butt ub")]
         public int MachineDiameterButtUnderBark { get; set; }
 
         /// <summary>
         /// Midpoint of the log over bark, from StanForD <c>LogDiameter</c> "Mid ob"; 0 when not measured
         /// </summary>
+        [StanForDCategory("LogDiameter", "logDiameterCategory", "Mid ob")]
         public int MachineDiameterMidOverBark { get; set; }
 
         /// <summary>
         /// Midpoint of the log under bark, from StanForD <c>LogDiameter</c> "Mid ub"; 0 when not measured
         /// </summary>
+        [StanForDCategory("LogDiameter", "logDiameterCategory", "Mid ub")]
         public int MachineDiameterMidUnderBark { get; set; }
 
         /// <summary>
         /// Commercial measurement compatibility with markets using the German HKS convention
         /// over bark, from StanForD <c>LogDiameter</c> "Mid HKS ob"; 0 when not measured
         /// </summary>
+        [StanForDCategory("LogDiameter", "logDiameterCategory", "Mid HKS ob")]
         public int MachineDiameterMidHKSOverBark { get; set; }
 
         /// <summary>
         /// Commercial measurement compatibility with markets using the German HKS convention
         /// under bark, from StanForD <c>LogDiameter</c> "Mid HKS ub"; 0 when not measured
         /// </summary>
+        [StanForDCategory("LogDiameter", "logDiameterCategory", "Mid HKS ub")]
         public int MachineDiameterMidHKSUnderBark { get; set; }
 
         /// <summary>
         /// StanForD rule 10 cm from the top end over bark, from StanForD <c>LogDiameter</c>
         /// "Top ob"; 0 when not measured
         /// </summary>
+        [StanForDCategory("LogDiameter", "logDiameterCategory", "Top ob")]
         public int MachineDiameterTopOverBark { get; set; }
 
         /// <summary>
         /// StanForD rule 10 cm from the top end under bark, from StanForD <c>LogDiameter</c>
         /// "Top ub"; 0 when not measured
         /// </summary>
+        [StanForDCategory("LogDiameter", "logDiameterCategory", "Top ub")]
         public int MachineDiameterTopUnderBark { get; set; }
         #endregion
 

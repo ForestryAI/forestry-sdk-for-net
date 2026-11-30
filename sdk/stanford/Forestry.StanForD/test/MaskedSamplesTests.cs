@@ -74,7 +74,7 @@ namespace Forestry.StanForD.Tests
                     before.OfType<Log>().Select(Measurements).SequenceEqual(after.OfType<Log>().Select(Measurements)),
                     $"{name}: a log's measurements differ from its original's");
                 Assert.True(
-                    before.OfType<Stem>().Select(stem => stem.ContractNumber).Distinct().Intersect(after.OfType<Stem>().Select(stem => stem.ContractNumber)).Any() is false,
+                    before.OfType<Stem>().Select(stem => stem.OperationalContractNumber).Distinct().Intersect(after.OfType<Stem>().Select(stem => stem.OperationalContractNumber)).Any() is false,
                     $"{name}: holds its original's contract number");
             }
         }

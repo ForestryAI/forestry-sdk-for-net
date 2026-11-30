@@ -9,6 +9,14 @@ namespace Forestry.StanForD {
     public sealed class StemCoordinates : Telemetry
     {
         /// <summary>
+        /// Where the receiver was, from the <c>receiverPosition</c> attribute: the stem members whose
+        /// <see cref="StanForDCategoryAttribute"/> names it take these coordinates, the base machine's; another
+        /// position, such as "Crane tip position when felling the tree", is ignored
+        /// </summary>
+        [XmlAttributeName("receiverPosition")]
+        public string ReceiverPosition { get; set; } = string.Empty;
+
+        /// <summary>
         /// The coordinate reference system, e.g. "WGS84", from the <c>coordinateReferenceSystem</c> attribute
         /// </summary>
         [XmlAttributeName("coordinateReferenceSystem")]

@@ -16,7 +16,7 @@ namespace Forestry.StanForD.Tests
     /// <item><c>HarvestedProductionHeader</c> is a telemetry type that never comes out, kept in the
     /// deserialization context until the document ends; its <c>CreationDate</c> is read.</item>
     /// <item>When a stem or log completes, <c>HarvestingCreationTime</c> is set to the header's
-    /// <c>CreationDate</c> converted to UTC (offset zero), and <c>ContractNumber</c> and <c>ObjectName</c>
+    /// <c>CreationDate</c> converted to UTC (offset zero), and <c>OperationalContractNumber</c> and <c>ObjectName</c>
     /// from the <see cref="ObjectDefinition"/> the stem refers to by <c>ObjectKey</c> (a log through its
     /// stem).</item>
     /// <item>No header <c>CreationDate</c>, or a stem with no <c>ObjectKey</c>, throws
@@ -64,7 +64,7 @@ namespace Forestry.StanForD.Tests
         /// its stem refers to
         /// </summary>
         [Fact]
-        public void HarvestingDocument_ItShould_GiveEveryTelemetryTheContractNumberAndObjectName()
+        public void HarvestingDocument_ItShould_GiveEveryTelemetryTheOperationalContractNumberAndObjectName()
         {
             // Arrange
             string xml = Fragment.Read(Fragment.MinimalHarvesting);
@@ -76,12 +76,12 @@ namespace Forestry.StanForD.Tests
             Assert.Equal(5, telemetries.Count);
             Assert.All(telemetries.OfType<Stem>(), stem =>
             {
-                Assert.Equal("10000001", stem.ContractNumber);
+                Assert.Equal("10000001", stem.OperationalContractNumber);
                 Assert.Equal("Example object", stem.ObjectName);
             });
             Assert.All(telemetries.OfType<Log>(), log =>
             {
-                Assert.Equal("10000001", log.ContractNumber);
+                Assert.Equal("10000001", log.OperationalContractNumber);
                 Assert.Equal("Example object", log.ObjectName);
             });
         }

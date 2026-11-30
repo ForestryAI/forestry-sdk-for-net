@@ -20,7 +20,7 @@ namespace Forestry.StanForD.Policies {
 
     /// <summary>
     /// A stem's partition values (FR-007, FR-009): <c>HarvestingCreationTime</c> (the header's creation
-    /// date in UTC), then <c>ContractNumber</c>, with the object's <c>ObjectName</c>
+    /// date in UTC), then <c>OperationalContractNumber</c>, with the object's <c>ObjectName</c>
     /// </summary>
     internal sealed class StemPartitionPolicy : EnumerationPolicy
     {
@@ -34,7 +34,7 @@ namespace Forestry.StanForD.Policies {
             ObjectDefinition definition = Harvesting.Object(telemetry, context, what);
 
             telemetry.Set(nameof(Stem.HarvestingCreationTime), creationTime);
-            telemetry.Set(nameof(Stem.ContractNumber), definition.ContractNumber);
+            telemetry.Set(nameof(Stem.OperationalContractNumber), definition.ContractNumber);
             telemetry.Set(nameof(Stem.ObjectName), definition.ObjectName);
 
             next(telemetry);
@@ -57,7 +57,7 @@ namespace Forestry.StanForD.Policies {
             ObjectDefinition definition = Harvesting.Object(stem, context, what);
 
             telemetry.Set(nameof(Log.HarvestingCreationTime), creationTime);
-            telemetry.Set(nameof(Log.ContractNumber), definition.ContractNumber);
+            telemetry.Set(nameof(Log.OperationalContractNumber), definition.ContractNumber);
             telemetry.Set(nameof(Log.ObjectName), definition.ObjectName);
 
             next(telemetry);

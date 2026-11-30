@@ -37,8 +37,8 @@ await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(fi
     {
         Stem stem = telemetry.AsType<Stem>();
         // identification: stem.Id
-        // partitioning:   stem.HarvestingCreationTime, stem.ContractNumber
-        // metrics:        stem.DBH, stem.Latitude
+        // partitioning:   stem.HarvestingCreationTime, stem.OperationalContractNumber
+        // metrics:        stem.DBH, stem.BaseMachineLatitude
         // dimensions:     stem.SpeciesGroupName
     }
 }
@@ -81,7 +81,8 @@ Log telemetry has four kinds of members:
   `{machine key}-{stem key}-{log key}` on a log, with the machine key as a GUID without dashes. The keys
   are there on their own too (`MachineKey`, `StemKey`, `LogKey`).
 - **Partitioning**: `HarvestingCreationTime`, when the machine created the document, in UTC (documents
-  are incremental, so this is as close to the cut time as the document allows), then `ContractNumber`.
+  are incremental, so this is as close to the cut time as the document allows), then `OperationalContractNumber`: the contract the
+  machine works under, one of possibly several under the financial contract between seller and buyer.
 - **Metrics**: on a log, the machine's three volumes, eight diameters and length, told apart by their
   StanForD categories; on a stem, signed coordinates, altitude, boom positions and DBH. A measurement a
   log does not have stays 0, "not measured". Units are the document's (`DiameterUnit`, `LengthUnit`,

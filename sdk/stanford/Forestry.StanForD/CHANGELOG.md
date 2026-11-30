@@ -3,10 +3,14 @@
 ## 1.0.0-beta.1 (Unreleased)
 
 ### Breaking Changes
+- `Stem.ContractNumber` and `Log.ContractNumber` are renamed `OperationalContractNumber`: StanForD's contract number is the operational contract the machine works under, one of possibly several under the financial contract between the forest's seller and buyer (#155). It keeps StanForD's element name (`[XmlElementName("ContractNumber")]`).
+- `Stem.Latitude`, `Longitude` and `Altitude` are renamed `BaseMachineLatitude`, `BaseMachineLongitude` and `BaseMachineAltitude`, and take only the base machine's position: a stem's other `StemCoordinates`, such as the crane tip's ("Crane tip position when felling the tree") or, in StanForD 2010 version 4, the attachment center's, are ignored instead of failing as a second latitude (#155).
 - Stem, Log and the definition types now extend `Forestry.Serialization.Telemetry` (was `Forestry.Deserialize.Row`): the package it builds on is renamed Forestry.Serialization and *row* is renamed *telemetry* (#142). Entries below keep the names they were written with.
 - The StanForD enum converter overrides `Read` (was `Convert`), following Forestry.Serialization's converters (spec 004, #144).
 
 ### Features Added
+- `[StanForDCategory(element, attribute, values…)]` on `Stem` and `Log` members names the StanForD element and the attribute values each takes: a stem's coordinates by `receiverPosition`, a log's volumes by `logVolumeCategory`, its diameters by `logDiameterCategory`; the policies read their mappings from it (#155).
+- `Log.MachineVolumeOverBarkEstimated`, `MachineVolumeUnderBarkEstimated` and `MachineVolumePriceEstimated`, from StanForD "m3sobEstimated", "m3subEstimated" and "m3 (price) Estimated": a log has measured or estimated volumes, not both (#155).
 - `AddHarvesting()` for any `SerializeOptions`: `Stem` and `Log` written with their enums as StanForD texts (`[EnumMemberName]`, e.g. `Top break`), whatever the format's enum form; reading also accepts a text without its spaces or in another case (serialization spec 005 US2, #150).
 - A StanForD Harvesting document makes the round trip to JSON Lines, tested on a fragment and real documents (serialization spec 005 US5, #153).
 - `HarvestingOptionsExtensions.AddHarvesting()` sets up `DeserializeXmlOptions` to shred StanForD

@@ -9,6 +9,22 @@ namespace Forestry.StanForD.Policies {
     internal static class StemMetrics
     {
         /// <summary>
+        /// The stem member taking a coordinate, <c>StemCoordinates/</c><paramref name="element"/>, of
+        /// <paramref name="coordinates"/>' receiver position, from its <see cref="StanForDCategoryAttribute"/>; null
+        /// for another position, which is ignored. Without <c>receiverPosition</c> (required by the schema) the
+        /// coordinates are taken as the base machine's
+        /// </summary>
+        public static string? Member(string element, StemCoordinates coordinates) =>
+            s_coordinates[element].TryGetValue(coordinates.ReceiverPosition is "" ? "Base machine" : coordinates.ReceiverPosition, out string? member) ? member : null;
+
+        private static readonly Dictionary<string, IReadOnlyDictionary<string, string>> s_coordinates = new(StringComparer.Ordinal)
+        {
+            [nameof(Latitude)] = StanForDCategoryAttribute.Members<Stem>($"{nameof(StemCoordinates)}/{nameof(Latitude)}"),
+            [nameof(Longitude)] = StanForDCategoryAttribute.Members<Stem>($"{nameof(StemCoordinates)}/{nameof(Longitude)}"),
+            [nameof(StemCoordinates.Altitude)] = StanForDCategoryAttribute.Members<Stem>($"{nameof(StemCoordinates)}/{nameof(StemCoordinates.Altitude)}"),
+        };
+
+        /// <summary>
         /// The <see cref="Stem"/> open around a wrapper telemetry
         /// </summary>
         /// <exception cref="InvalidDataException">The telemetry is not inside a stem</exception>
@@ -61,9 +77,15 @@ namespace Forestry.StanForD.Policies {
             ContextTelemetry stem = StemMetrics.Stem(telemetry, context, nameof(StemCoordinates));
             StemCoordinates coordinates = telemetry.Telemetry.AsType<StemCoordinates>();
 
+            if (StemMetrics.Member(nameof(StemCoordinates.Altitude), coordinates) is not { } altitude)
+            {
+                next(telemetry);  // another receiver position, e.g. the crane tip: a stem takes the base machine's
+                return;
+            }
+
             if (telemetry.IsSet(nameof(StemCoordinates.Altitude)))
             {
-                stem.Set(nameof(StanForD.Stem.Altitude), coordinates.Altitude);
+                stem.Set(altitude, coordinates.Altitude);
             }
 
             if (telemetry.IsSet(nameof(StemCoordinates.CoordinateReferenceSystem)))
@@ -87,9 +109,15 @@ namespace Forestry.StanForD.Policies {
         {
             telemetry.Enumerate(false);
 
-            if (Enclosing.Telemetry<StemCoordinates>(telemetry, context) is null)
+            if (Enclosing.Telemetry<StemCoordinates>(telemetry, context) is not { } coordinates)
             {
                 next(telemetry);  // not a stem's coordinate, e.g. a species group's bark function (T088)
+                return;
+            }
+
+            if (StemMetrics.Member(nameof(Latitude), coordinates.Telemetry.AsType<StemCoordinates>()) is not { } member)
+            {
+                next(telemetry);  // another receiver position, e.g. the crane tip: a stem takes the base machine's
                 return;
             }
 
@@ -103,7 +131,7 @@ namespace Forestry.StanForD.Policies {
 
             StemMetrics.Set(
                 StemMetrics.Stem(telemetry, context, nameof(Latitude)),
-                signed is null ? null : nameof(StanForD.Stem.Latitude),
+                signed is null ? null : member,
                 signed ?? 0m,
                 $"{nameof(Latitude)} (latitudeCategory \"{latitude.LatitudeCategory}\")",
                 unmatched);
@@ -124,9 +152,15 @@ namespace Forestry.StanForD.Policies {
         {
             telemetry.Enumerate(false);
 
-            if (Enclosing.Telemetry<StemCoordinates>(telemetry, context) is null)
+            if (Enclosing.Telemetry<StemCoordinates>(telemetry, context) is not { } coordinates)
             {
                 next(telemetry);  // not a stem's coordinate, e.g. a species group's bark function (T088)
+                return;
+            }
+
+            if (StemMetrics.Member(nameof(Longitude), coordinates.Telemetry.AsType<StemCoordinates>()) is not { } member)
+            {
+                next(telemetry);  // another receiver position, e.g. the crane tip: a stem takes the base machine's
                 return;
             }
 
@@ -140,7 +174,7 @@ namespace Forestry.StanForD.Policies {
 
             StemMetrics.Set(
                 StemMetrics.Stem(telemetry, context, nameof(Longitude)),
-                signed is null ? null : nameof(StanForD.Stem.Longitude),
+                signed is null ? null : member,
                 signed ?? 0m,
                 $"{nameof(Longitude)} (longitudeCategory \"{longitude.LongitudeCategory}\")",
                 unmatched);

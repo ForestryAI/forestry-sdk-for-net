@@ -41,7 +41,7 @@ namespace Forestry.StanForD {
         #region partitioning
         /// <summary>
         /// Contract number the object belongs to, from StanForD
-        /// <c>ObjectDefinition/ContractNumber</c>; copied onto stems and logs for partitioning
+        /// <c>ObjectDefinition/ContractNumber</c>; copied onto stems and logs as <c>OperationalContractNumber</c> for partitioning
         /// </summary>
         public string ContractNumber { get; set; } = string.Empty;
         #endregion
