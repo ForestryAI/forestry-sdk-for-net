@@ -120,7 +120,7 @@ pass (quickstart 7, 8).
 
 ### Test shells for User Story 3 ⚠️
 
-- [ ] T028 [P] [US3] In `samples/stanford/harvesting/test/HarvestingSampleTests.cs` (US3-1 to US3-4, FR-019, FR-020): run the sample's entry with `--cap 100 --output <temporary>`: `stems.jsonl` and `logs.jsonl`, together at most 100 lines; every log's stem key among the written stems and every written stem's logs all written; `--contract` limits to one masked contract; the counts printed; exit code 1 without documents
+- [x] T028 [P] [US3] In `samples/stanford/harvesting/test/HarvestingSampleTests.cs` (US3-1 to US3-4, FR-019, FR-020): run the sample's entry with `--cap 100 --output <temporary>`: `stems.jsonl` and `logs.jsonl`, together at most 100 lines; every log's stem key among the written stems and every written stem's logs all written; `--contract` limits to one masked contract; the counts printed; exit code 1 without documents
 
 ### Review gate
 
