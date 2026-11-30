@@ -26,8 +26,8 @@ namespace Forestry.StanForD.Policies {
     internal sealed class StemIdentificationPolicy : EnumerationPolicy
     {
         /// <inheritdoc/>
-        /// <exception cref="InvalidDataException">No machine user id, no object key (no contract), or a
-        /// reference to an undefined definition</exception>
+        /// <exception cref="InvalidDataException">No machine user id, no object key, an object without a contract
+        /// number, or a reference to an undefined definition</exception>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
             Stem stem = telemetry.Telemetry.AsType<Stem>();
@@ -38,7 +38,7 @@ namespace Forestry.StanForD.Policies {
             Harvesting.RequireDefinition<SpeciesGroupDefinition>(telemetry, context, what, nameof(Stem.SpeciesGroupKey), stem.SpeciesGroupKey, definition => definition.SpeciesGroupKey);
             Harvesting.RequireDefinition<OperatorDefinition>(telemetry, context, what, nameof(Stem.OperatorKey), stem.OperatorKey, definition => definition.OperatorKey);
 
-            string contract = Harvesting.Object(telemetry, context, what).ContractNumber;
+            string contract = Harvesting.Contract(telemetry, context, what);
             telemetry.Set(nameof(Stem.OperationalContractNumber), contract);
             telemetry.Set(nameof(Stem.MachineUserID), machineUserId);
             telemetry.Set(nameof(Stem.Id), Identification.Format(contract, machineUserId, stem.StemKey));
@@ -57,7 +57,7 @@ namespace Forestry.StanForD.Policies {
     {
         /// <inheritdoc/>
         /// <exception cref="InvalidDataException">No machine user id, no enclosing stem, no object key on the
-        /// stem (no contract), or a reference to an undefined definition</exception>
+        /// stem, an object without a contract number, or a reference to an undefined definition</exception>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
             Log log = telemetry.Telemetry.AsType<Log>();
@@ -68,7 +68,7 @@ namespace Forestry.StanForD.Policies {
 
             Harvesting.RequireDefinition<ProductDefinition>(telemetry, context, what, nameof(Log.ProductKey), log.ProductKey, definition => definition.ProductKey);
 
-            string contract = Harvesting.Object(stemTelemetry, context, what).ContractNumber;
+            string contract = Harvesting.Contract(stemTelemetry, context, what);
             telemetry.Set(nameof(Log.OperationalContractNumber), contract);
             telemetry.Set(nameof(Log.MachineUserID), machineUserId);
             telemetry.Set(nameof(Log.StemKey), stem.StemKey);

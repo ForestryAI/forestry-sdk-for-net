@@ -206,6 +206,28 @@ namespace Forestry.StanForD.Tests
         }
 
         /// <summary>
+        /// StanForD spec 002 (#155): the contract is part of the Id, so a stem of an object without a contract
+        /// number cannot be identified and fails, naming the stem and the object (real documents have such
+        /// objects)
+        /// </summary>
+        [Fact]
+        public void StemOfAnObjectWithoutContractNumber_ItShould_Throw()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalHarvesting)
+                .Replace("      <ContractNumber>10000001</ContractNumber>\n", string.Empty, StringComparison.Ordinal);
+
+            // Act
+            InvalidDataException exception = Assert.Throws<InvalidDataException>(() => Read(xml));
+
+            // Assert
+            Assert.DoesNotContain("<ContractNumber>", xml, StringComparison.Ordinal);
+            Assert.Contains("619254", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("ContractNumber", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("283", exception.Message, StringComparison.Ordinal);
+        }
+
+        /// <summary>
         /// T022, quickstart 4, US2-3, FR-003: a stem or log referring to a common definition not defined
         /// before it fails, naming the stem and the key
         /// </summary>

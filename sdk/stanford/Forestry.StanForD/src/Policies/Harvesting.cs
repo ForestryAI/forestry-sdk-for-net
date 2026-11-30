@@ -28,6 +28,27 @@ namespace Forestry.StanForD.Policies {
         }
 
         /// <summary>
+        /// The operational contract number of the object a stem refers to, a part of its identification
+        /// (<see cref="Identification"/>)
+        /// </summary>
+        /// <param name="stem">The stem, as a context telemetry</param>
+        /// <param name="context"></param>
+        /// <param name="what">The stem or log, as named in an error</param>
+        /// <exception cref="InvalidDataException">No object key, no such object, or an object without a contract
+        /// number: the stem cannot be identified (#155)</exception>
+        public static string Contract(ContextTelemetry stem, DeserializeContext context, string what)
+        {
+            ObjectDefinition definition = Object(stem, context, what);
+
+            if (string.IsNullOrEmpty(definition.ContractNumber))
+            {
+                throw new InvalidDataException($"{what} cannot be identified: {nameof(ObjectDefinition)} {definition.ObjectKey} has no {nameof(ObjectDefinition.ContractNumber)}.");
+            }
+
+            return definition.ContractNumber;
+        }
+
+        /// <summary>
         /// The <see cref="Stem"/> open around a log
         /// </summary>
         /// <exception cref="InvalidDataException">The log is not inside a stem with a stem key</exception>

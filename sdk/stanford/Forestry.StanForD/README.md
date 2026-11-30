@@ -127,7 +127,8 @@ Deserialization throws an `InvalidDataException`, naming the stem or log and wha
 - a stem or log has no machine user id before it, or a log is not inside a stem;
 - a stem or log refers to an object, species group, operator or product the document has not defined
   before it (a sub-object is the exception, see "Known problems");
-- the header has no creation date, or a stem has no object key (no contract);
+- the header has no creation date, a stem has no object key, or its object has no contract number (the
+  stem cannot be identified; real documents have such objects);
 - a measurement matches no member (by default), or two occurrences set the same member;
 - a product has more than one destination.
 
