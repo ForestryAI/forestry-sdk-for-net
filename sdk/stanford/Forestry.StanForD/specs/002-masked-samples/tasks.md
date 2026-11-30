@@ -124,12 +124,12 @@ pass (quickstart 7, 8).
 
 ### Review gate
 
-- [ ] T029 [US3] **Test review gate**: the developer reviews T028 before T030 (C6)
+- [x] T029 [US3] **Test review gate**: the developer reviews T028 before T030 (C6)
 
 ### Implementation for User Story 3
 
-- [ ] T030 [US3] `samples/stanford/harvesting/src/Program.cs` (R19, contract): options; fixed-depth reading of the masked Harvesting documents, oldest first; logs held until their stem completes; a stem and its logs written together only under the cap; the summary
-- [ ] T031 [US3] Run the samples' tests: T028 passes; `dotnet run --project samples/stanford/harvesting/src` with the default cap prints its counts
+- [x] T030 [US3] `samples/stanford/harvesting/src/Program.cs` (R19, contract): options; fixed-depth reading of the masked Harvesting documents, oldest first; logs held until their stem completes; a stem and its logs written together only under the cap; the summary
+- [x] T031 [US3] Run the samples' tests: T028 passes; `dotnet run --project samples/stanford/harvesting/src` with the default cap prints its counts
 
 ---
 
