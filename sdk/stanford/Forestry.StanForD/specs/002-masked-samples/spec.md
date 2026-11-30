@@ -296,7 +296,9 @@ FR-022 and US1's acceptance scenario 7.
 
 ## Assumptions
 
-- **Contracts to start**: two of the staging folder's contracts, chosen by the developer, together
+- **Contracts to start**: all eight of the staging folder's contracts were masked and committed
+  (developer, 2026-11-30): 19 plain XML documents, about 4 MB, one Harvesting document of 3.2 MB
+  because that contract has no smaller one. Planned first: two contracts together
   covering all three messages (for example one with about 11 Harvesting, 7 Forwarding and 2
   quality-control documents, and one with about 36 Harvesting and 28 Forwarding), about 4 MB
   compressed before trimming; more added later by the same masking. Real contract numbers name the

@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<HarvestedProduction xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:skogforsk:stanford2010 HarvestedProduction_V3p5.xsd" messageType="hpr" areaUnit="ha" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" weightUnit="kg" version="3.5" versionDate="2019-02-07" xmlns="urn:skogforsk:stanford2010">
+  <HarvestedProductionHeader>
+    <SenderApplication>Forester H70 1.9.1</SenderApplication>
+    <CreationDate>2026-01-14T07:25:29.2357632+01:00</CreationDate>
+    <ModificationDate>2026-01-14T07:25:29.2357632+01:00</ModificationDate>
+    <ApplicationVersionCreated>Forester H70 1.9.1</ApplicationVersionCreated>
+    <ApplicationVersionModified>Forester H70 1.9.1</ApplicationVersionModified>
+    <CountryCode countryCodeCategory="ISO 3166">840</CountryCode>
+  </HarvestedProductionHeader>
+  <Machine machineCategory="Harvester">
+    <MachineKey>57455430-a8a3-4c15-91c0-3f355fb56783</MachineKey>
+    <MachineUserID agency="Other">3261</MachineUserID>
+    <MachineOwnerID />
+    <MachineApplicationVersion>Forester H70 1.9.1</MachineApplicationVersion>
+    <MachineBaseManufacturer>Rottne Industri AB</MachineBaseManufacturer>
+    <MachineBaseModel baseModelYear="2019">R91412</MachineBaseModel>
+    <BaseMachineManufacturerID>X32787</BaseMachineManufacturerID>
+    <MachineOwner>
+      <Address />
+    </MachineOwner>
+    <LoggingContractor>
+      <BusinessID>8603754309</BusinessID>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>2</OperatorKey>
+      <OperatorUserID>27c44265-v474-8458-5m9j-mlug9h6e49q4</OperatorUserID>
+      <ContactInformation>
+        <FirstName>FirstName 1</FirstName>
+        <LastName>LastName 1</LastName>
+        <Address />
+        <Email>person1@example.com</Email>
+        <BusinessName>Business 1</BusinessName>
+      </ContactInformation>
+    </OperatorDefinition>
+    <MachineHeadManufacturer>Rottne</MachineHeadManufacturer>
+    <MachineHeadModel headModelYear="2013">EGS706</MachineHeadModel>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2021-02-10T08:53:14.5534968+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Seller">SE1_Gran</SpeciesGroupUserID>
+      <SpeciesGroupName>GRAN</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="true">2</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false" />
+      <StemTypeDefinition>
+        <StemTypeCode>21</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>22</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Skogforsk 2004, Norway spruce" modificationRestricted="false" />
+      <StemCode modificationRestricted="true">Högstubbe</StemCode>
+      <StemCode modificationRestricted="true">Kulturstubbe</StemCode>
+      <StemCode modificationRestricted="true">Evighetsträd</StemCode>
+      <SpeciesGroupKey>221</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <SpeciesGroupDefinition>
+      <SpeciesGroupModificationDate>2021-02-10T08:53:14.5913953+01:00</SpeciesGroupModificationDate>
+      <SpeciesGroupUserID agency="Seller">SE1_Bjork</SpeciesGroupUserID>
+      <SpeciesGroupName>BJÖRK</SpeciesGroupName>
+      <SpeciesGroupInfo modificationRestricted="true">4</SpeciesGroupInfo>
+      <SpeciesGroupVersion modificationRestricted="false" />
+      <StemTypeDefinition>
+        <StemTypeCode>31</StemTypeCode>
+        <StemTypeName>Timmer</StemTypeName>
+      </StemTypeDefinition>
+      <StemTypeDefinition>
+        <StemTypeCode>32</StemTypeCode>
+        <StemTypeName>Massaved</StemTypeName>
+      </StemTypeDefinition>
+      <DBHHeight modificationRestricted="true">110</DBHHeight>
+      <BarkFunction barkFunctionCategory="Skogforsk 2004, Scots pine" modificationRestricted="false">
+        <Skogforsk2004ScotsPine>
+        </Skogforsk2004ScotsPine>
+      </BarkFunction>
+      <StemCode modificationRestricted="true">Högstubbe</StemCode>
+      <StemCode modificationRestricted="true">Kulturstubbe</StemCode>
+      <StemCode modificationRestricted="true">Evighetsträd</StemCode>
+      <SpeciesGroupKey>222</SpeciesGroupKey>
+    </SpeciesGroupDefinition>
+    <ProductDefinition>
+      <ProductKey>3350</ProductKey>
+      <ClassifiedProductDefinition>
+        <ProductName>V3_Delivery 1</ProductName>
+        <ModificationDate>2026-01-05T15:24:31.7842059+01:00</ModificationDate>
+        <ProductInfo modificationRestricted="false">012-JGA</ProductInfo>
+        <ProductVersion modificationRestricted="false">JGA121</ProductVersion>
+        <ProductBuyer>
+          <Address />
+        </ProductBuyer>
+        <LoggingOrganisation>
+          <ContactInformation>
+            <Address />
+            <BusinessName>Business 5</BusinessName>
+            <BusinessID>79736</BusinessID>
+          </ContactInformation>
+        </LoggingOrganisation>
+        <ProductDestination>
+          <Address />
+          <BusinessName>Business 3</BusinessName>
+          <BusinessID>79617</BusinessID>
+        </ProductDestination>
+        <ProductGroupName>Timmer Gran</ProductGroupName>
+        <StemTypeCode>21</StemTypeCode>
+        <ProductPresentationOrder>1</ProductPresentationOrder>
+        <PriceDefinition modificationRestricted="false">
+          <VolumeDiameterAdjustment>Measured diameter in mm</VolumeDiameterAdjustment>
+          <VolumeDiameterCategory volumeDiameterTopPosition="10">All diameters (solid volume)</VolumeDiameterCategory>
+          <VolumeLengthCategory>Physical length cm</VolumeLengthCategory>
+          <VolumeUnderBark>true</VolumeUnderBark>
+        </PriceDefinition>
+        <ManualFreeBuck>true</ManualFreeBuck>
+        <TopLogFreeBuck>false</TopLogFreeBuck>
+        <ProductCondition>Buck always</ProductCondition>
+        <CuttingWindowDefinition modificationRestricted="false">
+          <LowerLengthLimit>3</LowerLengthLimit>
+          <UpperLengthLimit>5</UpperLengthLimit>
+        </CuttingWindowDefinition>
+        <PermittedGradesDefinition modificationRestricted="false">
+          <PermittedGradeNumber>1</PermittedGradeNumber>
+          <PermittedGradeNumber>2</PermittedGradeNumber>
+          <GradeToleranceTop>15</GradeToleranceTop>
+          <GradeToleranceButt>15</GradeToleranceButt>
+        </PermittedGradesDefinition>
+        <LengthDistributionDefinition modificationRestricted="false">
+          <DistributionAllowed>true</DistributionAllowed>
+          <DistributionCategory>Volume of logs</DistributionCategory>
+          <MAXDeviation>10.00000</MAXDeviation>
+          <DistributionWithinProduct>false</DistributionWithinProduct>
+        </LengthDistributionDefinition>
+        <LimitationDefinition modificationRestricted="false">
+          <LimitationCategory>No limitation</LimitationCategory>
+          <LimitationResult>No action</LimitationResult>
+        </LimitationDefinition>
+        <ProductUserID agency="LoggingOrganisation">Gran_timmer_JGA</ProductUserID>
+        <SpeciesGroupKey>221</SpeciesGroupKey>
+      </ClassifiedProductDefinition>
+    </ProductDefinition>
+    <ProductDefinition>
+      <ProductKey>3355</ProductKey>
+      <ClassifiedProductDefinition>
+        <ProductName>V3_BarrmavFall</ProductName>
+        <ModificationDate>2026-01-05T15:29:15.4257121+01:00</ModificationDate>
+        <ProductInfo modificationRestricted="false">100-1</ProductInfo>
+        <ProductVersion modificationRestricted="false">JGA122</ProductVersion>
+        <ProductBuyer>
+          <Address />
+        </ProductBuyer>
+        <ProductClass />
+        <LoggingOrganisation>
+          <ContactInformation>
+            <FirstName>FirstName 2</FirstName>
+            <LastName>LastName 2</LastName>
+            <Address />
+            <Phone>+46 70 174 06 05</Phone>
+            <Email>person2@example.com</Email>
+            <BusinessName>Business 2</BusinessName>
+            <BusinessID>992232-4190</BusinessID>
+          </ContactInformation>
+          <District />
+          <Team />
+        </LoggingOrganisation>
+        <ProductDestination>
+          <Address />
+          <BusinessName>Business 4</BusinessName>
+          <BusinessID>74950</BusinessID>
+        </ProductDestination>
+        <ProductGroupName>Massa</ProductGroupName>
+        <StemTypeCode>22</StemTypeCode>
+        <ProductPresentationOrder>12</ProductPresentationOrder>
+        <PriceDefinition modificationRestricted="false">
+          <VolumeDiameterAdjustment>Measured diameter in mm</VolumeDiameterAdjustment>
+          <VolumeDiameterCategory volumeDiameterTopPosition="10">All diameters (solid volume)</VolumeDiameterCategory>
+          <VolumeLengthCategory>Physical length cm</VolumeLengthCategory>
+          <VolumeUnderBark>true</VolumeUnderBark>
+        </PriceDefinition>
+        <ManualFreeBuck>true</ManualFreeBuck>
+        <TopLogFreeBuck>false</TopLogFreeBuck>
+        <ProductCondition>Buck always</ProductCondition>
+        <CuttingWindowDefinition modificationRestricted="false">
+          <LowerLengthLimit>-8</LowerLengthLimit>
+          <UpperLengthLimit>8</UpperLengthLimit>
+        </CuttingWindowDefinition>
+        <PermittedGradesDefinition modificationRestricted="false">
+          <PermittedGradeNumber>1</PermittedGradeNumber>
+          <PermittedGradeNumber>2</PermittedGradeNumber>
+          <PermittedGradeNumber>3</PermittedGradeNumber>
+          <PermittedGradeNumber>4</PermittedGradeNumber>
+          <PermittedGradeNumber>5</PermittedGradeNumber>
+          <PermittedGradeNumber>6</PermittedGradeNumber>
+          <PermittedGradeNumber>7</PermittedGradeNumber>
+          <GradeToleranceTop>15</GradeToleranceTop>
+          <GradeToleranceButt>15</GradeToleranceButt>
+        </PermittedGradesDefinition>
+        <LengthDistributionDefinition modificationRestricted="false">
+          <DistributionAllowed>false</DistributionAllowed>
+          <DistributionCategory>Number of logs</DistributionCategory>
+          <MAXDeviation>0</MAXDeviation>
+          <DistributionWithinProduct>true</DistributionWithinProduct>
+        </LengthDistributionDefinition>
+        <LimitationDefinition modificationRestricted="false">
+          <LimitationCategory>No limitation</LimitationCategory>
+          <LimitationResult>No action</LimitationResult>
+        </LimitationDefinition>
+        <ProductUserID agency="Other">BarrmavFall_Gran_Business 4</ProductUserID>
+        <SpeciesGroupKey>221</SpeciesGroupKey>
+      </ClassifiedProductDefinition>
+    </ProductDefinition>
+    <ProductDefinition>
+      <ProductKey>3325</ProductKey>
+      <ClassifiedProductDefinition>
+        <ProductName>V3_BjörkmavFall</ProductName>
+        <ModificationDate>2025-11-25T15:12:08.6551592+01:00</ModificationDate>
+        <ProductInfo modificationRestricted="false">104-1</ProductInfo>
+        <ProductVersion modificationRestricted="false">JGA122</ProductVersion>
+        <ProductBuyer>
+          <Address />
+          <BusinessName>Business 2</BusinessName>
+          <BusinessID>79736</BusinessID>
+        </ProductBuyer>
+        <ProductClass />
+        <LoggingOrganisation>
+          <ContactInformation>
+            <FirstName>FirstName 2</FirstName>
+            <LastName>LastName 2</LastName>
+            <Address />
+            <Email>person3@example.com</Email>
+            <BusinessName>Business 2</BusinessName>
+            <BusinessID>992232-4190</BusinessID>
+          </ContactInformation>
+          <District />
+          <Team />
+        </LoggingOrganisation>
+        <ProductDestination>
+          <Address />
+          <BusinessName>Business 4</BusinessName>
+          <BusinessID>74950</BusinessID>
+        </ProductDestination>
+        <ProductGroupName>Massa</ProductGroupName>
+        <StemTypeCode>32</StemTypeCode>
+        <ProductPresentationOrder>1</ProductPresentationOrder>
+        <PriceDefinition modificationRestricted="false">
+          <VolumeDiameterAdjustment>Measured diameter in mm</VolumeDiameterAdjustment>
+          <VolumeDiameterCategory volumeDiameterTopPosition="10">All diameters (solid volume)</VolumeDiameterCategory>
+          <VolumeLengthCategory>Physical length cm</VolumeLengthCategory>
+          <VolumeUnderBark>true</VolumeUnderBark>
+        </PriceDefinition>
+        <ManualFreeBuck>true</ManualFreeBuck>
+        <TopLogFreeBuck>true</TopLogFreeBuck>
+        <ProductCondition>Buck always</ProductCondition>
+        <CuttingWindowDefinition modificationRestricted="false">
+          <LowerLengthLimit>-5</LowerLengthLimit>
+          <UpperLengthLimit>7</UpperLengthLimit>
+        </CuttingWindowDefinition>
+        <PermittedGradesDefinition modificationRestricted="false">
+          <PermittedGradeNumber>1</PermittedGradeNumber>
+          <PermittedGradeNumber>2</PermittedGradeNumber>
+          <PermittedGradeNumber>3</PermittedGradeNumber>
+          <PermittedGradeNumber>4</PermittedGradeNumber>
+          <PermittedGradeNumber>5</PermittedGradeNumber>
+          <PermittedGradeNumber>6</PermittedGradeNumber>
+          <PermittedGradeNumber>7</PermittedGradeNumber>
+          <GradeToleranceTop>15</GradeToleranceTop>
+          <GradeToleranceButt>15</GradeToleranceButt>
+        </PermittedGradesDefinition>
+        <LengthDistributionDefinition modificationRestricted="false">
+          <DistributionAllowed>false</DistributionAllowed>
+          <DistributionCategory>Number of logs</DistributionCategory>
+          <MAXDeviation>0</MAXDeviation>
+          <DistributionWithinProduct>true</DistributionWithinProduct>
+        </LengthDistributionDefinition>
+        <LimitationDefinition modificationRestricted="false">
+          <LimitationCategory>No limitation</LimitationCategory>
+          <LimitationResult>No action</LimitationResult>
+        </LimitationDefinition>
+        <ProductUserID agency="Other">Björk_mavFall_Business 4</ProductUserID>
+        <SpeciesGroupKey>222</SpeciesGroupKey>
+      </ClassifiedProductDefinition>
+    </ProductDefinition>
+    <ObjectDefinition>
+      <ObjectUserID>9584124</ObjectUserID>
+      <ObjectName>Object 1</ObjectName>
+      <ObjectModificationDate>2026-01-12T12:05:10.5892355+01:00</ObjectModificationDate>
+      <ForestCertification>None</ForestCertification>
+      <ContractNumber>03686400</ContractNumber>
+      <RealEstateIDObject agency="Buyer" />
+      <ObjectKey>283</ObjectKey>
+      <StartDate>2026-01-12T12:06:41.652222+01:00</StartDate>
+      <SubObject>
+        <SubObjectUserID>5tzi5112-5xwr-9070-b6r4-lh8bu592z683</SubObjectUserID>
+        <SubObjectName>SubObject 1</SubObjectName>
+        <RealEstateIDSubObject agency="Buyer" />
+        <SubObjectKey>1</SubObjectKey>
+      </SubObject>
+    </ObjectDefinition>
+    <Stem>
+      <StemKey>619073</StemKey>
+      <ObjectKey>283</ObjectKey>
+      <SubObjectKey>1</SubObjectKey>
+      <SpeciesGroupKey>221</SpeciesGroupKey>
+      <OperatorKey>2</OperatorKey>
+      <StemNumber>345</StemNumber>
+      <ProcessingCategory>SingleTreeProcessing</ProcessingCategory>
+      <StemCoordinates receiverPosition="Base machine position" coordinateReferenceSystem="WGS84">
+        <Latitude latitudeCategory="North">51.228999310784</Latitude>
+        <Longitude longitudeCategory="West">24.1439922816754</Longitude>
+        <Altitude>410.1</Altitude>
+      </StemCoordinates>
+      <BoomPositioning boomPositioningCategory="Felling">
+        <BoomAngle>313</BoomAngle>
+        <BoomExtension>65535</BoomExtension>
+      </BoomPositioning>
+      <BoomPositioning boomPositioningCategory="Last log cut">
+        <BoomAngle>262</BoomAngle>
+        <BoomExtension>65535</BoomExtension>
+      </BoomPositioning>
+      <SingleTreeProcessedStem>
+        <DBH>234</DBH>
+        <ReferenceDiameter referenceDiameterHeight="115">234</ReferenceDiameter>
+        <StemGrade>
+          <GradeValue gradeStartPosition="0">1</GradeValue>
+        </StemGrade>
+        <Log>
+          <LogKey>1</LogKey>
+          <ProductKey>3350</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.1325760</LogVolume>
+          <LogVolume logVolumeCategory="m3sub" logMeasurementCategory="Machine">0.1193940</LogVolume>
+          <LogVolume logVolumeCategory="m3 (price)" logMeasurementCategory="Machine">0.1193940</LogVolume>
+          <CuttingCategory>
+            <CuttingReason>Other manual</CuttingReason>
+          </CuttingCategory>
+          <TopSawing>false</TopSawing>
+          <FindButtEndFunction>false</FindButtEndFunction>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Butt ob">297</LogDiameter>
+            <LogDiameter logDiameterCategory="Butt ub">283</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ob">226</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ub">214</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ob">220</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ub">210</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ob">203</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ub">192</LogDiameter>
+            <LogLength>313</LogLength>
+          </LogMeasurement>
+        </Log>
+        <Log>
+          <LogKey>2</LogKey>
+          <ProductKey>3355</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.1057490</LogVolume>
+          <LogVolume logVolumeCategory="m3sub" logMeasurementCategory="Machine">0.0939210</LogVolume>
+          <LogVolume logVolumeCategory="m3 (price)" logMeasurementCategory="Machine">0.0939210</LogVolume>
+          <CuttingCategory>
+            <CuttingReason>Other manual</CuttingReason>
+          </CuttingCategory>
+          <TopSawing>false</TopSawing>
+          <FindButtEndFunction>false</FindButtEndFunction>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Butt ob">203</LogDiameter>
+            <LogDiameter logDiameterCategory="Butt ub">192</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ob">168</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ub">158</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ob">160</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ub">150</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ob">123</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ub">115</LogDiameter>
+            <LogLength>483</LogLength>
+          </LogMeasurement>
+        </Log>
+        <Log>
+          <LogKey>3</LogKey>
+          <ProductKey>3355</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.0286130</LogVolume>
+          <LogVolume logVolumeCategory="m3sub" logMeasurementCategory="Machine">0.0244710</LogVolume>
+          <LogVolume logVolumeCategory="m3 (price)" logMeasurementCategory="Machine">0.0244710</LogVolume>
+          <CuttingCategory>
+            <CuttingReason>Other manual</CuttingReason>
+          </CuttingCategory>
+          <TopSawing>false</TopSawing>
+          <FindButtEndFunction>false</FindButtEndFunction>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Butt ob">123</LogDiameter>
+            <LogDiameter logDiameterCategory="Butt ub">115</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ob">87</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ub">80</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ob">80</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ub">80</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ob">87</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ub">80</LogDiameter>
+            <LogLength>402</LogLength>
+          </LogMeasurement>
+        </Log>
+      </SingleTreeProcessedStem>
+    </Stem>
+    <Stem>
+      <StemKey>619074</StemKey>
+      <ObjectKey>283</ObjectKey>
+      <SubObjectKey>1</SubObjectKey>
+      <SpeciesGroupKey>222</SpeciesGroupKey>
+      <OperatorKey>2</OperatorKey>
+      <StemNumber>346</StemNumber>
+      <ProcessingCategory>SingleTreeProcessing</ProcessingCategory>
+      <StemCoordinates receiverPosition="Base machine position" coordinateReferenceSystem="WGS84">
+        <Latitude latitudeCategory="North">51.2289980989686</Latitude>
+        <Longitude longitudeCategory="West">24.1443005358456</Longitude>
+        <Altitude>415.1</Altitude>
+      </StemCoordinates>
+      <BoomPositioning boomPositioningCategory="Felling">
+        <BoomAngle>21</BoomAngle>
+        <BoomExtension>65535</BoomExtension>
+      </BoomPositioning>
+      <BoomPositioning boomPositioningCategory="Last log cut">
+        <BoomAngle>294</BoomAngle>
+        <BoomExtension>65535</BoomExtension>
+      </BoomPositioning>
+      <SingleTreeProcessedStem>
+        <DBH>261</DBH>
+        <ReferenceDiameter referenceDiameterHeight="115">261</ReferenceDiameter>
+        <StemGrade>
+          <GradeValue gradeStartPosition="0">1</GradeValue>
+        </StemGrade>
+        <Log>
+          <LogKey>1</LogKey>
+          <ProductKey>3325</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.2122170</LogVolume>
+          <LogVolume logVolumeCategory="m3sub" logMeasurementCategory="Machine">0.1730930</LogVolume>
+          <LogVolume logVolumeCategory="m3 (price)" logMeasurementCategory="Machine">0.1730930</LogVolume>
+          <CuttingCategory>
+            <CuttingReason>Automatic</CuttingReason>
+          </CuttingCategory>
+          <TopSawing>false</TopSawing>
+          <FindButtEndFunction>false</FindButtEndFunction>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Butt ob">333</LogDiameter>
+            <LogDiameter logDiameterCategory="Butt ub">290</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ob">229</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ub">210</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ob">220</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ub">210</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ob">182</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ub">172</LogDiameter>
+            <LogLength>496</LogLength>
+          </LogMeasurement>
+        </Log>
+        <Log>
+          <LogKey>2</LogKey>
+          <ProductKey>3325</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.1125660</LogVolume>
+          <LogVolume logVolumeCategory="m3sub" logMeasurementCategory="Machine">0.1017540</LogVolume>
+          <LogVolume logVolumeCategory="m3 (price)" logMeasurementCategory="Machine">0.1017540</LogVolume>
+          <CuttingCategory>
+            <CuttingReason>Automatic</CuttingReason>
+          </CuttingCategory>
+          <TopSawing>false</TopSawing>
+          <FindButtEndFunction>false</FindButtEndFunction>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Butt ob">182</LogDiameter>
+            <LogDiameter logDiameterCategory="Butt ub">172</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ob">162</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ub">154</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ob">160</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ub">150</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ob">159</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ub">152</LogDiameter>
+            <LogLength>496</LogLength>
+          </LogMeasurement>
+        </Log>
+        <Log>
+          <LogKey>3</LogKey>
+          <ProductKey>3325</ProductKey>
+          <LogVolume logVolumeCategory="m3sob" logMeasurementCategory="Machine">0.0725830</LogVolume>
+          <LogVolume logVolumeCategory="m3sub" logMeasurementCategory="Machine">0.0663210</LogVolume>
+          <LogVolume logVolumeCategory="m3 (price)" logMeasurementCategory="Machine">0.0663210</LogVolume>
+          <CuttingCategory>
+            <CuttingReason>Other manual</CuttingReason>
+          </CuttingCategory>
+          <TopSawing>false</TopSawing>
+          <FindButtEndFunction>false</FindButtEndFunction>
+          <LogMeasurement logMeasurementCategory="Machine">
+            <LogDiameter logDiameterCategory="Butt ob">159</LogDiameter>
+            <LogDiameter logDiameterCategory="Butt ub">152</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ob">159</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid ub">152</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ob">150</LogDiameter>
+            <LogDiameter logDiameterCategory="Mid HKS ub">150</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ob">131</LogDiameter>
+            <LogDiameter logDiameterCategory="Top ub">125</LogDiameter>
+            <LogLength>373</LogLength>
+          </LogMeasurement>
+        </Log>
+      </SingleTreeProcessedStem>
+    </Stem>
+  </Machine>
+</HarvestedProduction>
