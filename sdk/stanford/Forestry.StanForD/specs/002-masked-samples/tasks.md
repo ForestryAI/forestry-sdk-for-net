@@ -141,8 +141,8 @@ Merged into US1 (clarified 2026-11-29): the trimming list is known, so T007, T00
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T032 [P] `sdk/stanford/Forestry.StanForD/README.md` and the root `README.md` (FR-023): point to `samples/stanford/`, with a few lines of the JSON Lines the sample writes (from a masked sample)
-- [ ] T033 Validate `quickstart.md` end to end; tick `checklists/requirements.md`; spec status Implemented; #155's checklist synced; reminder: add `build-test (Forestry.Samples.StanForD)` to the main ruleset's required checks
+- [x] T032 [P] `sdk/stanford/Forestry.StanForD/README.md` and the root `README.md` (FR-023): point to `samples/stanford/`, with a few lines of the JSON Lines the sample writes (from a masked sample)
+- [x] T033 Validate `quickstart.md` end to end; tick `checklists/requirements.md`; spec status Implemented; #155's checklist synced; reminder: add `build-test (Forestry.Samples.StanForD)` to the main ruleset's required checks
 - [ ] T034 Pull request to `main` (the developer merges); then #161's `1.0.0` once nothing in Raindrop had to change
 
 ---

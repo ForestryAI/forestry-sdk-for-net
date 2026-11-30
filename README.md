@@ -180,7 +180,9 @@ Querying the files happens outside this SDK.
 
 - **Done**: the forward-only UTF-8 XML reader (`Forestry.Xml`, 1.0.0-beta.1); reading with a
   deserialization context (`Forestry.Serialization` spec 002); StanForD Harvesting documents as flat Stem
-  and Log telemetries (`Forestry.StanForD` spec 001).
+  and Log telemetries (`Forestry.StanForD` spec 001); masked, real-shaped StanForD documents and a Harvesting
+  sample writing JSON Lines in [`samples/`](samples/README.md) (`Forestry.StanForD` spec 002, #155);
+  `Forestry.Raindrop` 1.0.0-rc.1 on nuget.org.
 - **Next**: writing telemetries in `Forestry.Serialization`, JSON Lines first; the single local client that turns
   StanForD documents into JSON Lines files in partition folders.
 - **Later**: `Forestry.StanForD.Harvesting` split out;
@@ -196,7 +198,7 @@ In the order of the path from a StanForD document to big data files:
 | [Forestry.Xml](sdk/xml/Forestry.Xml/README.md) | `sdk/xml` | Forward-only UTF-8 XML reader over byte sequences, with no allocation per value. | 1.0.0-beta.2 on the preview feed |
 | [Forestry.Serialization](sdk/serialization/Forestry.Serialization/README.md) | `sdk/serialization` | Flattens large documents into telemetries through type definitions and policies, without loading them fully into memory. | In development |
 | [Forestry.Serialization.Xml](sdk/serialization/Forestry.Serialization.Xml/README.md) | `sdk/serialization` | XML format for Forestry.Serialization, built on Forestry.Xml. | In development |
-| [Forestry.StanForD](sdk/stanford/Forestry.StanForD/README.md) | `sdk/stanford` | [StanForD](https://www.skogforsk.se/) Harvesting documents as Stem and Log telemetries. | In development, spec 001 done |
+| [Forestry.StanForD](sdk/stanford/Forestry.StanForD/README.md) | `sdk/stanford` | [StanForD](https://www.skogforsk.se/) Harvesting documents as Stem and Log telemetries. | In development, specs 001 and 002 done |
 | [Forestry.StanForD.Harvesting](sdk/stanford/Forestry.StanForD.Harvesting/README.md) | `sdk/stanford` | Harvesting-specific logic: deserialization policies and pipeline directives. | Planned |
 | [Forestry.Biometria](sdk/biometria/README.md) | `sdk/biometria` | [Biometria](https://www.biometria.se/)'s Harvesting on top: Stem and Log telemetries extended with Sender's Extension, the production planner above all. | Planned |
 | [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | The core for clients: client options and the pipeline that carries an intention through directives to an answer. Formerly Forestry.Turn. | In development |
@@ -206,7 +208,7 @@ Outside that path:
 
 | Package | Path | Purpose | Status |
 |---|---|---|---|
-| [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | Reworked (Raindrop spec 001); first release on nuget.org next (#161) |
+| [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | 1.0.0-rc.1 on nuget.org; 1.0.0 next (#161) |
 | [Forestry.PapiNet](sdk/papinet/README.md) | `sdk/papinet` | Helper types for [PapiNet](https://www.papinet.org) business agreement documents. | Early scaffolding |
 ### Installing
 

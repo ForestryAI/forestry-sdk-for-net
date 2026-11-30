@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Implemented (2026-11-30)
 
 **Issue**: #155 is this spec's feature (it also records the StanForD constitution 1.1.0).
 

@@ -132,6 +132,25 @@ Deserialization throws an `InvalidDataException`, naming the stem or log and wha
 - a measurement matches no member (by default), or two occurrences set the same member;
 - a product has more than one destination.
 
+## Samples
+
+[`samples/stanford/`](../../../samples/stanford/README.md) holds real-shaped Harvesting, Forwarding and
+quality-control documents, masked so that no device, actor, contract or place can be identified, and a
+runnable sample that turns the Harvesting ones into stems and logs as JSON Lines, up to a cap:
+
+```powershell
+dotnet run --project samples/stanford/harvesting/src -- --cap 100
+```
+
+A stem and one of its logs, as it writes them (shortened; the values are masked):
+
+```json
+{"Id":"03686400-3261-618729","StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","ProcessingCategory":"SingleTreeProcessing","BaseMachineLatitude":51.228613492196,"BaseMachineLongitude":-24.1432407935713,"DBH":577,"HarvestingCreationTime":"2026-01-12T12:59:20.6622558+00:00","ObjectName":"Object 1", …}
+{"Id":"03686400-3261-618729-1","LogKey":1,"StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","MachineVolumeOverBark":1.3707590,"MachineVolumeUnderBark":1.2354840,"MachineVolumePrice":1.2354840,"MachineLength":551,"MachineDiameterButtOverBark":707, …}
+```
+
+The coordinates are on open water in the North Atlantic: masking moves every forest object there.
+
 ## Duplicates across documents
 
 A Harvesting document repeats the previous document's last stem. Both copies carry the same `Id`, with
@@ -184,7 +203,9 @@ extension at Biometria, are outside StanForD and outside this package.
 
 Spec 001 ([#90](https://github.com/ForestryAI/forestry-sdk-for-net/issues/90)) is implemented: Stem
 and Log telemetries with identification, the document's creation time, conditional mapping of measurements, dimensions and
-stem metrics, tested against handwritten fragments and real Harvesting documents. Serialization
+stem metrics, tested against handwritten fragments and real Harvesting documents. Spec 002
+([#155](https://github.com/ForestryAI/forestry-sdk-for-net/issues/155)) added the masked samples, which
+changed identification (no machine key, no global identifier) and found the gaps in "Known problems". Serialization
 spec 005 added writing them (StanForD enum texts) and the round trip to JSON Lines. It is a working
 example, fragile in places: see #110 (element names shared by a telemetry type and a member, and telemetries matched
 anywhere in the document) and #109 (operator measurements). Performance is a later specification.
@@ -199,6 +220,8 @@ documentation.
 dotnet test sdk/stanford/Forestry.StanForD/test/Forestry.StanForD.Tests.csproj
 ```
 
-The tests read small handwritten Harvesting fragments (`test/Fragments/`). The end-to-end test reads
-real documents from a local folder named by `STANFORD_HPR_FOLDER` (`*.hpr`, `*.hpr.xml`, `*.hpr.gz`)
-and is skipped when it is not set; real documents hold personal data and are never committed.
+The tests read small handwritten Harvesting fragments (`test/Fragments/`). The real-document tests (end
+to end, the round trip to JSON Lines) read the masked samples, `samples/stanford/documents/*/harvesting/`,
+so they run in CI too (StanForD spec 002, #155). With `STANFORD_HPR_FOLDER` naming a local folder of real
+documents (`*.hpr`, `*.hpr.xml`, `*.hpr.gz`) they read that folder instead, and a further test compares
+each masked sample with its original; real documents hold personal data and are never committed.
