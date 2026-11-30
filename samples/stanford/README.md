@@ -8,7 +8,7 @@ harvesters and forwarders write, and the stem and log telemetries the SDK reads 
 |---|---|
 | [`documents/`](documents) | Masked documents: one folder per contract, one folder per message |
 | [`masking/`](masking) | The masking tool, run on the developer's machine against real documents that never enter the repository |
-| [`harvesting/`](harvesting) | A sample turning the masked Harvesting documents into stem and log telemetries as JSON Lines (StanForD spec 002, User Story 3, in progress) |
+| [`harvesting/`](harvesting) | A sample turning the masked Harvesting documents into stem and log telemetries as JSON Lines (StanForD spec 002, User Story 3) |
 
 ## StanForD and its messages
 
@@ -78,6 +78,32 @@ small:
 
 Some of these are required by the StanForD schema, so **the samples are not schema-valid StanForD
 documents**; the SDK reads them all the same.
+
+## Running the Harvesting sample
+
+The Harvesting sample reads the masked Harvesting documents with Forestry.StanForD, oldest first, and
+writes their stems and logs as JSON Lines, one file per telemetry type, up to a cap on telemetries:
+
+```powershell
+dotnet run --project samples/stanford/harvesting/src
+dotnet run --project samples/stanford/harvesting/src -- --cap 100 --contract <masked contract>
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `--cap <n>` | 10,000 | The most telemetries, stems and logs together, written in all. A stem and its logs are written together or not at all, so the run stops at the first stem that does not fit. |
+| `--contract <masked contract>` | every contract | Only that masked contract's documents, by its folder name under `documents/`. |
+| `--output <folder>` | `samples/stanford/harvesting/out/` (ignored by git) | Where `stems.jsonl` and `logs.jsonl` go. |
+| `--documents <folder>` | `samples/stanford/documents/` | The folder of masked contracts to read. |
+
+It prints how many documents it read, how many stems and logs it wrote, the two files, and whether the
+cap stopped it. The exit code is 0, or 1 when no masked Harvesting document is found. A clone holds only
+the committed plain XML documents; on the developer's machine the compressed whole contracts are read
+too, and a plain XML with a `.gz` twin is read once.
+
+A document repeats the previous document's last stem, so that stem is written twice with the same `Id`;
+removing duplicates is left to the reader. `Id` is not a global identifier: see Forestry.StanForD's
+README, "Identification".
 
 ## Running the masking tool
 
