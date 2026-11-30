@@ -25,8 +25,8 @@ Forestry.Biometria will have its own `AddHarvesting`, on top of Forestry.StanFor
 
 - **Telemetries**: Stem and Log telemetries extended with the Extension's variables, copied onto every telemetry so each
   stays self-contained, as the dimensions are.
-- **Policies** that validate the variables, the production planner above all.
-- **Directives** for what is particular to Biometria, such as checking production planners.
+- **Deserialization policies** that validate the variables, the production planner above all.
+- **Pipeline policies** only where a call to a resource needs something particular to Biometria.
 
 ## A closed system
 
@@ -34,8 +34,8 @@ Biometria is closed: harvesting contracts, actors and the other entities have no
 Instead, Biometria offers subscriptions to entity changes, PapiNet entities alongside its own, and
 each forestry company keeps what it wants of them.
 
-So a policy cannot ask Biometria whether a harvesting contract is real while a document is being
-ingested. What it can do is model how Biometria performs such checks. Those policies are optional,
+So a deserialization policy cannot ask Biometria whether a harvesting contract is real while a document is being
+ingested. What it can do is model how Biometria performs such checks. Those deserialization policies are optional,
 for clients that want them, and never stand in for Biometria's own.
 
 Whether this package also helps with subscribing to entity changes is open. If it does, it will

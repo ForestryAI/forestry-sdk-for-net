@@ -144,13 +144,16 @@ Whatever the resource, every StanForD client does the same work:
 - **Input.** The client takes in what to ingest: usually a single document, but possibly several, as
   its configuration decides.
 - **Deserialization, per telemetry.** The client hands each document to `Forestry.Serialization`, which reads
-  it through a format package (`Forestry.Serialization.Xml`, built on `Forestry.Xml`) while policies
-  flatten it into self-contained telemetries: identification, partitioning, conditional mapping, dimensions.
-  Deserialization is mandatory: its telemetries are what feed the pipeline.
-- **Pipeline, per chunk.** A chain of directives that the telemetries pass through on their way to the
-  resource. Telemetries are gathered into chunks, one telemetry type and one partition per chunk, and written in
-  the client's format (JSON Lines, later Parquet). Directives handle what concerns a chunk or the whole
-  input: validation, Biometria extras, partition folders and file names, sending, retries, diagnostics.
+  it through a format package (`Forestry.Serialization.Xml`, built on `Forestry.Xml`) while deserialization
+  policies flatten it into self-contained telemetries: identification, partitioning, conditional mapping,
+  dimensions. Deserialization is mandatory: its telemetries are what get collected and sent.
+- **Collecting, per chunk.** Telemetries are gathered into chunks, one telemetry type and one partition per
+  chunk, and written in the client's format (JSON Lines, later Parquet). This happens in the client, before
+  the pipeline (#141), as do partition folders and file names (#147).
+- **Pipeline, per call.** Each chunk ready to send goes to the resource in an HTTP call through a client
+  pipeline: [System.ClientModel](https://www.nuget.org/packages/System.ClientModel)'s, with
+  [Forestry.Core](sdk/core/Forestry.Core/README.md)'s defaults. Pipeline policies handle what concerns one
+  call: headers, retries, and later diagnostics.
 
 There is no one-to-one mapping from a document to a file. Stem and Log telemetries go to separate chunks,
 and a document is not limited to one contract, so one document can produce chunks in several
@@ -160,17 +163,19 @@ chosen for its resource: for Azure Data Explorer, for example, appending and com
 sending is easier than appending to Parquet already in blob storage. Replaying documents that were
 already ingested needs a feature of its own, after the POC.
 
-Deserialization and the pipeline are kept apart on purpose. Policies run for every value and must
-stay fast, with no allocation. Directives run once per chunk or input and may wait, retry or call out.
+Deserialization and the pipeline are kept apart on purpose. Deserialization policies run for every
+value and must stay fast, with no allocation. Pipeline policies run once per call, or on every try, and
+may wait, retry or call out.
 
-Directives and policies are registered through the client's options. Each library plugs itself in with
-defaults that can be adjusted:
+Deserialization policies and pipeline policies are registered through the client's options. Each
+library plugs itself in with defaults that can be adjusted:
 
-- `Forestry.StanForD.Harvesting` adds Harvesting policies and directives.
+- `Forestry.StanForD.Harvesting` adds Harvesting deserialization policies, and pipeline policies where a
+  call needs them.
 - `Forestry.Biometria` builds on it with its own Harvesting: Stem and Log telemetries extended with
-  Biometria's members, and its own policies and directives, such as Extensions from Sender.
+  Biometria's members, and its own deserialization policies, such as Extensions from Sender.
 
-So every StanForD client shares common options (deserialization policies, format, common directives)
+So every StanForD client shares common options (deserialization policies, format, common pipeline policies)
 and adds its resource's options, including how it takes in documents and how it chunks, flushes and
 sends telemetries.
 
@@ -199,9 +204,9 @@ In the order of the path from a StanForD document to big data files:
 | [Forestry.Serialization](sdk/serialization/Forestry.Serialization/README.md) | `sdk/serialization` | Flattens large documents into telemetries through type definitions and policies, without loading them fully into memory. | In development |
 | [Forestry.Serialization.Xml](sdk/serialization/Forestry.Serialization.Xml/README.md) | `sdk/serialization` | XML format for Forestry.Serialization, built on Forestry.Xml. | In development |
 | [Forestry.StanForD](sdk/stanford/Forestry.StanForD/README.md) | `sdk/stanford` | [StanForD](https://www.skogforsk.se/) Harvesting documents as Stem and Log telemetries. | In development, specs 001 and 002 done |
-| [Forestry.StanForD.Harvesting](sdk/stanford/Forestry.StanForD.Harvesting/README.md) | `sdk/stanford` | Harvesting-specific logic: deserialization policies and pipeline directives. | Planned |
+| [Forestry.StanForD.Harvesting](sdk/stanford/Forestry.StanForD.Harvesting/README.md) | `sdk/stanford` | Harvesting-specific logic: deserialization policies and pipeline policies. | Planned |
 | [Forestry.Biometria](sdk/biometria/README.md) | `sdk/biometria` | [Biometria](https://www.biometria.se/)'s Harvesting on top: Stem and Log telemetries extended with Sender's Extension, the production planner above all. | Planned |
-| [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | The core for clients: client options and the pipeline that carries an intention through directives to an answer. Formerly Forestry.Turn. | In development |
+| [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. Formerly Forestry.Turn. | In development |
 | [Forestry.Parquet](sdk/parquet/Forestry.Parquet/README.md) | `sdk/parquet` | Forward-only UTF-8 Parquet writer for flat telemetries. | Planned, later |
 
 Outside that path:
