@@ -1,5 +1,9 @@
 # Release History
 
+## 1.0.0-rc.1 (2026-12-01)
+
+The first release of Forestry.Cre, and its first on nuget.org: the unreleased 1.0.0-beta.2 renamed as a release candidate, with nothing else changed (#175).
+
 ## 1.0.0-beta.2 (Unreleased)
 
 Forestry's clients now use [System.ClientModel](https://www.nuget.org/packages/System.ClientModel)'s
