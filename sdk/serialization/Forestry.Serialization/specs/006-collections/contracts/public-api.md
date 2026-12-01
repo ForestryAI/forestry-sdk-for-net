@@ -57,10 +57,10 @@ namespace Forestry.Serialization
         public CollectingOptions? Collecting { get; set; }   // R71; null: collections off
 
         // R76: the format's collecting
-        protected virtual CollectionGrouping DefaultGrouping { get; }       // Any; FromType when HasOneSchemaPerOutput
+        protected virtual TelemetryCollectionGrouping DefaultGrouping { get; }       // Any; FromType when HasOneSchemaPerOutput
         protected virtual bool HasOneSchemaPerOutput { get; }               // false
-        protected virtual MonitoringCollectionStream CreateCollectionStream(Stream buffer, CollectionGroup group, MonitoringCollectionOptions limits);
-        protected virtual CollectionFormat CollectionFormat { get; }
+        protected virtual TelemetryCollectionStream CreateCollectionStream(Stream buffer, TelemetryCollectionGroup group, TelemetryCollectionLimits limits);
+        protected virtual TelemetryCollectionFormat CollectionFormat { get; }
     }
 }
 
@@ -69,45 +69,45 @@ namespace Forestry.Serialization.Collecting
     // R71
     public sealed class CollectingOptions
     {
-        public required CollectionFactory Factory { get; init; }
-        public CollectionGrouping? Grouping { get; init; }               // null: the format's default
-        public CollectionHandler Handler { get; init; }                  // default CollectionHandler.Keep
-        public MonitoringCollectionOptions? Limits { get; init; }        // null: SerializeOptions.DefaultCollectionOptions
+        public required TelemetryCollectionFactory Factory { get; init; }
+        public TelemetryCollectionGrouping? Grouping { get; init; }               // null: the format's default
+        public TelemetryCollectionHandler Handler { get; init; }                  // default TelemetryCollectionHandler.Keep
+        public TelemetryCollectionLimits? Limits { get; init; }        // null: SerializeOptions.DefaultCollectionLimits
         public bool EndOfSourceSeals { get; init; }                      // default true; false refused
     }
 
     // R72
-    public abstract class CollectionGrouping
+    public abstract class TelemetryCollectionGrouping
     {
-        public abstract CollectionGroup GroupOf(Telemetry telemetry);
+        public abstract TelemetryCollectionGroup GroupOf(Telemetry telemetry);
 
-        public static CollectionGrouping Any { get; }        // one group "collection", any type
-        public static CollectionGrouping FromType { get; }   // one group per exact type, named after it
+        public static TelemetryCollectionGrouping Any { get; }        // one group "collection", any type
+        public static TelemetryCollectionGrouping FromType { get; }   // one group per exact type, named after it
     }
 
-    public sealed class CollectionGroup : IEquatable<CollectionGroup>
+    public sealed class TelemetryCollectionGroup : IEquatable<TelemetryCollectionGroup>
     {
-        public CollectionGroup(string name, IEnumerable<Type>? telemetryTypes = null, IEnumerable<CollectionGroupKey>? keys = null);
+        public TelemetryCollectionGroup(string name, IEnumerable<Type>? telemetryTypes = null, IEnumerable<TelemetryCollectionGroupKey>? keys = null);
 
         public string Name { get; }
         public IReadOnlyList<Type> TelemetryTypes { get; }   // empty: any
-        public IReadOnlyList<CollectionGroupKey> Keys { get; }
+        public IReadOnlyList<TelemetryCollectionGroupKey> Keys { get; }
 
         public bool Accepts<T>() where T : Telemetry;        // exact type
         public bool Accepts(Type telemetryType);
     }
 
-    public sealed record CollectionGroupKey(string Member, string? Form, string Value);
+    public sealed record TelemetryCollectionGroupKey(string Member, string? Form, string Value);
 
     // R76
-    public sealed record CollectionFormat(string MediaType, string Extension, string? ContentEncoding);
+    public sealed record TelemetryCollectionFormat(string MediaType, string Extension, string? ContentEncoding);
 
-    public enum CollectionState { Open, Sealed, Ready, Kept, Deleted }
+    public enum TelemetryCollectionState { Open, Sealed, Ready, Kept, Deleted }
 
     // R74
-    public abstract class Collection
+    public abstract class TelemetryCollection
     {
-        public CollectionGroup Group { get; }
+        public TelemetryCollectionGroup Group { get; }
         public int Sequence { get; }
         public IReadOnlyList<Type> TelemetryTypes { get; }  // exact types written, first appearance order
         public bool Contains<T>() where T : Telemetry;      // exact type
@@ -115,8 +115,8 @@ namespace Forestry.Serialization.Collecting
         public long CountOf<T>() where T : Telemetry;
         public long BytesWritten { get; }
         public long Size { get; }
-        public CollectionFormat Format { get; }
-        public CollectionState State { get; }
+        public TelemetryCollectionFormat Format { get; }
+        public TelemetryCollectionState State { get; }
         public DateTimeOffset? SealedAt { get; }
 
         public Stream OpenRead();
@@ -127,7 +127,7 @@ namespace Forestry.Serialization.Collecting
         public ValueTask DeleteAsync(CancellationToken cancellationToken = default);
 
         // for factories
-        protected Collection(CollectionGroup group, int sequence, CollectionFormat format);
+        protected TelemetryCollection(TelemetryCollectionGroup group, int sequence, TelemetryCollectionFormat format);
         protected abstract Stream OpenWriteCore();
         protected abstract ValueTask<Stream> OpenWriteCoreAsync(CancellationToken cancellationToken);
         protected abstract Stream OpenReadCore();
@@ -140,11 +140,11 @@ namespace Forestry.Serialization.Collecting
     }
 
     // R73
-    public sealed class Collections : IReadOnlyCollection<Collection>
+    public sealed class TelemetryCollectionSet : IReadOnlyCollection<TelemetryCollection>
     {
         public Guid EnumerationId { get; }
-        public IReadOnlyList<CollectionGroup> Groups { get; }
-        public IReadOnlyList<Collection> InGroup(CollectionGroup group);
+        public IReadOnlyList<TelemetryCollectionGroup> Groups { get; }
+        public IReadOnlyList<TelemetryCollection> InGroup(TelemetryCollectionGroup group);
         public int Count { get; }                            // collections
         public long TelemetryCount { get; }
         public long Size { get; }
@@ -155,34 +155,46 @@ namespace Forestry.Serialization.Collecting
     }
 
     // R74
-    public abstract class CollectionFactory
+    public abstract class TelemetryCollectionFactory
     {
-        public abstract Collection Create(TelemetryEnumeration enumeration, CollectionGroup group, int sequence, CollectionFormat format);
-        public abstract ValueTask<Collection> CreateAsync(TelemetryEnumeration enumeration, CollectionGroup group, int sequence, CollectionFormat format, CancellationToken cancellationToken);
-        public abstract void MarkReady(Collections collections);
-        public abstract ValueTask MarkReadyAsync(Collections collections, CancellationToken cancellationToken);
-        public abstract void Recover(CollectionHandler handler);
-        public abstract ValueTask RecoverAsync(CollectionHandler handler, CancellationToken cancellationToken = default);
+        public abstract TelemetryCollection Create(TelemetryEnumeration enumeration, TelemetryCollectionGroup group, int sequence, TelemetryCollectionFormat format);
+        public abstract ValueTask<TelemetryCollection> CreateAsync(TelemetryEnumeration enumeration, TelemetryCollectionGroup group, int sequence, TelemetryCollectionFormat format, CancellationToken cancellationToken);
+        public abstract void MarkReady(TelemetryCollectionSet collections);
+        public abstract ValueTask MarkReadyAsync(TelemetryCollectionSet collections, CancellationToken cancellationToken);
+        public abstract void Recover(TelemetryCollectionHandler handler);
+        public abstract ValueTask RecoverAsync(TelemetryCollectionHandler handler, CancellationToken cancellationToken = default);
     }
 
-    public sealed class MemoryCollectionFactory : CollectionFactory { }
-    public sealed class FileCollectionFactory : CollectionFactory { public FileCollectionFactory(string root); }
+    public sealed class MemoryTelemetryCollectionFactory : TelemetryCollectionFactory { }
+    public sealed class FileTelemetryCollectionFactory : TelemetryCollectionFactory { public FileTelemetryCollectionFactory(string root); }
 
     // R75
-    public abstract class CollectionHandler
+    public abstract class TelemetryCollectionHandler
     {
-        public static CollectionHandler Keep { get; }
+        public static TelemetryCollectionHandler Keep { get; }
 
-        public abstract void Handle(Collections collections);
-        public abstract ValueTask HandleAsync(Collections collections, CancellationToken cancellationToken);
+        public abstract void Handle(TelemetryCollectionSet collections);
+        public abstract ValueTask HandleAsync(TelemetryCollectionSet collections, CancellationToken cancellationToken);
     }
 }
 
 namespace Forestry.Serialization.Writing
 {
-    public partial class MonitoringCollectionStream
+    // R83: spec 004's writers renamed (MonitoringCollectionStream, MonitoringCollectionPipeWriter,
+    // MonitoringCollectionOptions); members unchanged
+    public partial class TelemetryCollectionStream
     {
         protected virtual long PendingBytes { get; }   // R76: 0; counted by IsFull
+    }
+    public partial class TelemetryCollectionPipeWriter { }
+    public sealed partial class TelemetryCollectionLimits { }
+}
+
+namespace Forestry.Serialization
+{
+    public abstract partial class SerializeOptions
+    {
+        public TelemetryCollectionLimits DefaultCollectionLimits { get; set; }   // R83: was DefaultCollectionOptions
     }
 }
 ```
@@ -197,11 +209,11 @@ namespace Forestry.Serialization.JsonLines
     public sealed partial class SerializeJsonLinesOptions
     {
         public JsonLinesCompression Compression { get; set; }   // R76; None by default
-        // overrides CreateCollectionStream (gzip under the collection stream) and CollectionFormat
+        // overrides CreateCollectionStream (gzip under the collection stream) and TelemetryCollectionFormat
     }
 }
 ```
 
-Namespace `Forestry.Serialization.Collecting` and member names are proposals (C5). `Collections` as a
+Namespace `Forestry.Serialization.Collecting` and member names are proposals (C5). `TelemetryCollectionSet` as a
 type name next to `System.Collections` may read oddly in `using` lists; an alternative is
 `CollectionSet` (T001).

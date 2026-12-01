@@ -5,10 +5,10 @@ description: "Task list for Collections (spec 006)"
 
 # Tasks: Collections
 
-**Input**: Design documents from `specs/006-collections/` (plan.md, spec.md, research.md R68-R82,
+**Input**: Design documents from `specs/006-collections/` (plan.md, spec.md, research.md R68-R83,
 data-model.md, contracts/public-api.md, quickstart.md) and `.specify/memory/constitution.md` 5.0.0.
 
-**Prerequisites**: research items R68-R82 confirmed by the developer (C5, T001).
+**Prerequisites**: research items R68-R83 confirmed by the developer (C5, T001).
 
 **Board**: feature #141; story issues to be created from this list after T001, each with its review
 gate.
@@ -51,7 +51,7 @@ US1, US2 (P1), US3, US4 (P2), US5, US6 (P3), then polish. US2-US5 need US1; US6 
 
 ## Phase 0: Confirmation
 
-- [ ] T001 Developer confirms R68-R82 (C5) in `Forestry.Serialization/specs/006-collections/research.md`, including the names in `contracts/public-api.md` (namespace `Forestry.Serialization.Collecting`, `TelemetryEnumeration`, `EnumerationPropertyKey<T>`, `CollectingOptions`, `CollectionGrouping` with `Any` and `FromType`, `CollectionGroup`, `CollectionGroupKey`, `Collection`, `Collections` or `CollectionSet`, `CollectionFactory`, `CollectionHandler`); changes go back into research.md, data-model.md and the contract before T002
+- [ ] T001 Developer confirms R68-R83 (C5) in `Forestry.Serialization/specs/006-collections/research.md`, including the names in `contracts/public-api.md` (namespace `Forestry.Serialization.Collecting`, `TelemetryEnumeration`, `EnumerationPropertyKey<T>`, `CollectingOptions`, `TelemetryCollectionGrouping` with `Any` and `FromType`, `TelemetryCollectionGroup`, `TelemetryCollectionGroupKey`, `TelemetryCollection`, `TelemetryCollectionSet` or `CollectionSet`, `TelemetryCollectionFactory`, `TelemetryCollectionHandler`); changes go back into research.md, data-model.md and the contract before T003
 
 ---
 
@@ -60,13 +60,14 @@ US1, US2 (P1), US3, US4 (P2), US5, US6 (P3), then polish. US2-US5 need US1; US6 
 **Purpose**: the public surface every story's shells compile against, with bodies that throw
 `NotImplementedException`; no behaviour yet.
 
-- [ ] T002 [P] Declare `TelemetryEnumerationState`, `EnumerationPropertyKey<T>` and `TelemetryEnumeration` (`Begin`, `Id`, `State`, `Set`, `TryGetValue`, `Attach`, `Complete`, `CompleteAsync`, `Dispose`, `DisposeAsync`) in `Forestry.Serialization/src/Collecting/`, and `Telemetry.Enumeration` (public getter, internal setter) in `Forestry.Serialization/src/Telemetry.cs`
-- [ ] T003 [P] Declare `CollectionGrouping` (`GroupOf`, `Any`, `FromType`), `CollectionGroup` (`Name` "path-safe: letters, digits, `-`, `_`, `.`, `=`, and `/` between non-empty segments; no `..`; not empty", `TelemetryTypes` "empty: any", `Keys`, `Accepts<T>()`/`Accepts(Type)` "exact type", value equality) and `CollectionGroupKey` (`Member`, `Form`, `Value`) in `Forestry.Serialization/src/Collecting/`
-- [ ] T004 [P] Declare abstract `Collection` (public members and protected abstract `...Core` members per the contract), `CollectionState`, `CollectionFormat` and `Collections` (`EnumerationId`, `Groups`, `InGroup`, `Count`, `TelemetryCount`, `Size`, `KeepAll`/`DeleteAll` and async) in `Forestry.Serialization/src/Collecting/`
-- [ ] T005 [P] Declare abstract `CollectionFactory` (`Create`/`CreateAsync`, `MarkReady`/async, `Recover`/`RecoverAsync`), `MemoryCollectionFactory`, `FileCollectionFactory(string root)` and abstract `CollectionHandler` (`Handle`, `HandleAsync`, static `Keep`) in `Forestry.Serialization/src/Collecting/`
-- [ ] T006 [P] Declare `CollectingOptions` (`Factory` required; `Grouping` "null: the format's default"; `Handler` default `CollectionHandler.Keep`; `Limits`; `EndOfSourceSeals` default true) in `Forestry.Serialization/src/Collecting/CollectingOptions.cs`; `SerializeOptions.Collecting` and the protected virtual `DefaultGrouping`, `HasOneSchemaPerOutput`, `CreateCollectionStream(Stream, CollectionGroup, MonitoringCollectionOptions)`, `CollectionFormat` in `Forestry.Serialization/src/Serialization/SerializeOptions.cs`; `protected virtual long PendingBytes` in `Forestry.Serialization/src/Writing/MonitoringCollectionStream.cs`
-- [ ] T007 Declare the four overloads without an output in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Collect.cs`; XML docs on every new member (D0); `dotnet build` green
-- [ ] T008 [P] Test fixtures: `RecordingCollectionHandler` (records each set with every collection's bytes read at hand-over, the order, and which method was called; options to throw, wait on a `TaskCompletionSource`, keep or delete) in `Forestry.Serialization/test/Fixtures/RecordingCollectionHandler.cs`; `CollectingFixtures` (a `TestingSerializeOptions` with collecting on a `MemoryCollectionFactory`; a one-schema subclass; a derived `Stem` class for exact-type tests; a test grouping by a member's value) in `Forestry.Serialization/test/Fixtures/CollectingFixtures.cs`
+- [ ] T002 Rename spec 004's writers (R83): `MonitoringCollectionStream` → `TelemetryCollectionStream`, `MonitoringCollectionPipeWriter` → `TelemetryCollectionPipeWriter`, `MonitoringCollectionOptions` → `TelemetryCollectionLimits`, `SerializeOptions.DefaultCollectionOptions` → `DefaultCollectionLimits`, with their files in `Forestry.Serialization/src/Writing/` and `Forestry.Serialization/src/Serialization/SerializeOptions.cs`, every use in the four packages' sources and tests, `Forestry.Serialization/README.md` and a CHANGELOG entry; all tests green, no behaviour change
+- [ ] T003 [P] Declare `TelemetryEnumerationState`, `EnumerationPropertyKey<T>` and `TelemetryEnumeration` (`Begin`, `Id`, `State`, `Set`, `TryGetValue`, `Attach`, `Complete`, `CompleteAsync`, `Dispose`, `DisposeAsync`) in `Forestry.Serialization/src/Collecting/`, and `Telemetry.Enumeration` (public getter, internal setter) in `Forestry.Serialization/src/Telemetry.cs`
+- [ ] T004 [P] Declare `TelemetryCollectionGrouping` (`GroupOf`, `Any`, `FromType`), `TelemetryCollectionGroup` (`Name` "path-safe: letters, digits, `-`, `_`, `.`, `=`, and `/` between non-empty segments; no `..`; not empty", `TelemetryTypes` "empty: any", `Keys`, `Accepts<T>()`/`Accepts(Type)` "exact type", value equality) and `TelemetryCollectionGroupKey` (`Member`, `Form`, `Value`) in `Forestry.Serialization/src/Collecting/`
+- [ ] T005 [P] Declare abstract `TelemetryCollection` (public members and protected abstract `...Core` members per the contract), `TelemetryCollectionState`, `TelemetryCollectionFormat` and `TelemetryCollectionSet` (`EnumerationId`, `Groups`, `InGroup`, `Count`, `TelemetryCount`, `Size`, `KeepAll`/`DeleteAll` and async) in `Forestry.Serialization/src/Collecting/`
+- [ ] T006 [P] Declare abstract `TelemetryCollectionFactory` (`Create`/`CreateAsync`, `MarkReady`/async, `Recover`/`RecoverAsync`), `MemoryTelemetryCollectionFactory`, `FileTelemetryCollectionFactory(string root)` and abstract `TelemetryCollectionHandler` (`Handle`, `HandleAsync`, static `Keep`) in `Forestry.Serialization/src/Collecting/`
+- [ ] T007 [P] Declare `CollectingOptions` (`Factory` required; `Grouping` "null: the format's default"; `Handler` default `TelemetryCollectionHandler.Keep`; `Limits`; `EndOfSourceSeals` default true) in `Forestry.Serialization/src/Collecting/CollectingOptions.cs`; `SerializeOptions.Collecting` and the protected virtual `DefaultGrouping`, `HasOneSchemaPerOutput`, `CreateCollectionStream(Stream, TelemetryCollectionGroup, TelemetryCollectionLimits)`, `TelemetryCollectionFormat` in `Forestry.Serialization/src/Serialization/SerializeOptions.cs`; `protected virtual long PendingBytes` in `Forestry.Serialization/src/Writing/TelemetryCollectionStream.cs`
+- [ ] T008 Declare the four overloads without an output in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Collect.cs`; XML docs on every new member (D0); `dotnet build` green
+- [ ] T009 [P] Test fixtures: `RecordingCollectionHandler` (records each set with every collection's bytes read at hand-over, the order, and which method was called; options to throw, wait on a `TaskCompletionSource`, keep or delete) in `Forestry.Serialization/test/Fixtures/RecordingCollectionHandler.cs`; `CollectingFixtures` (a `TestingSerializeOptions` with collecting on a `MemoryTelemetryCollectionFactory`; a one-schema subclass; a derived `Stem` class for exact-type tests; a test grouping by a member's value) in `Forestry.Serialization/test/Fixtures/CollectingFixtures.cs`
 
 **Checkpoint**: the surface compiles; every story's shells can be written.
 
@@ -84,31 +85,31 @@ ended and not before, one set with one collection in call order (`Any`), or one 
 
 ### Test shells for User Story 1 ⚠️
 
-- [ ] T009 [P] [US1] Test shell, US1-1: an explicit enumeration serializing stem 1, log 1, log 2, stem 2, log 3 with the default grouping, `Complete()`: one set with one collection (group `collection`, sequence 1) whose lines are in that order; `Contains<Stem>()` and `Contains<Log>()`, `Count` 5, `CountOf<Stem>()` 2, `CountOf<Log>()` 3, `Size` equal to the bytes, in `Forestry.Serialization/test/CollectingLifetimeTests.cs`
-- [ ] T010 [P] [US1] Test shell, US1-2: the same with `Grouping = CollectionGrouping.FromType`: two collections, group `Stem` (stem 1, stem 2) and group `Log` (log 1, log 2, log 3), in call order, in `CollectingLifetimeTests.cs`
-- [ ] T011 [P] [US1] Test shell, US1-3: the test grouping putting logs in groups named by a member's value: one collection per value, each group's `Keys` naming the member and value, stems in their own group, in `Forestry.Serialization/test/CollectionGroupingTests.cs`
-- [ ] T012 [P] [US1] Test shells, US1-4: the one-schema options subclass without a grouping groups by type; with `Any` it is refused with `InvalidOperationException` when the first collection would be created, nothing written, in `CollectionGroupingTests.cs`
-- [ ] T013 [P] [US1] Test shell, US1-5: after the last serialize and before `Complete()`, the handler has received nothing, in `CollectingLifetimeTests.cs`
-- [ ] T014 [P] [US1] Test shell, US1-6: `FromType` and only `Stem` telemetries: the set holds no `Log` collection and the factory no `Log` buffer, in `CollectingLifetimeTests.cs`
-- [ ] T015 [P] [US1] Test shell, US1-7 and research's worked example: `MaxTelemetries = 5`, 3 stems and 9 logs: `FromType` gives Stem.1 (3), Log.1 (5), Log.2 (4); `Any` gives collection.1 (5), .2 (5), .3 (2) in read order; no telemetry split; all in the set only at `Complete()`, in `CollectingLifetimeTests.cs`
-- [ ] T016 [P] [US1] Test shell, US1-8: one options instance, two enumerations one after the other: each set holds only its own collections, handed on at its own completion, in `CollectingLifetimeTests.cs`
-- [ ] T017 [P] [US1] Test shells, US1-9 and groups: with the derived `Stem` class only, `Contains<Stem>()` is false and `Contains<DerivedStem>()` true; `FromType`'s group for the derived class does not accept `Stem`; groups with equal name, types and keys are equal; `Any` and `FromType` return the same group instance per type, in `CollectionGroupingTests.cs`
-- [ ] T018 [P] [US1] Test shells, refusals (R78): collecting overloads with options without `Collecting`; a telemetry with no enumeration; a telemetry of an ended enumeration; a telemetry its group does not accept; `EndOfSourceSeals = false` when the options lock; a group name empty, with `..` or an invalid character (`ArgumentException`); each with nothing written, in `Forestry.Serialization/test/CollectingRefusalTests.cs`
-- [ ] T019 [P] [US1] Test shells, edge cases: a telemetry larger than `TargetSize` gets a collection of its own; an enumeration with no serialized telemetry hands no set, in `CollectingLifetimeTests.cs`
-- [ ] T020 [P] [US1] Test shells, R81 and FR-002: `Serialize(IEnumerable<Telemetry>, Stream, …)` with `Stem` and `Log` mixed writes each by its own type definition and reads back in order; with collecting off, the overloads with an output write exactly as before, in `Forestry.Serialization/test/SerializeTests.cs`
-- [ ] T021 [P] [US1] Test shells, real enumerators complete (sync `Deserialize` and async `DeserializeAsync` over a local document with stems and logs, each telemetry serialized with collecting): the set is handed on after the loop ends normally, `Telemetry.Enumeration.State` is `Completed`, in `Forestry.Serialization.Xml/test/EnumerationEndTests.cs`
-- [ ] T022 [US1] **Test review gate**: developer reviews T009-T021 (C4); changes go back to the spec first (G0)
+- [ ] T010 [P] [US1] Test shell, US1-1: an explicit enumeration serializing stem 1, log 1, log 2, stem 2, log 3 with the default grouping, `Complete()`: one set with one collection (group `collection`, sequence 1) whose lines are in that order; `Contains<Stem>()` and `Contains<Log>()`, `Count` 5, `CountOf<Stem>()` 2, `CountOf<Log>()` 3, `Size` equal to the bytes, in `Forestry.Serialization/test/CollectingLifetimeTests.cs`
+- [ ] T011 [P] [US1] Test shell, US1-2: the same with `Grouping = TelemetryCollectionGrouping.FromType`: two collections, group `Stem` (stem 1, stem 2) and group `Log` (log 1, log 2, log 3), in call order, in `CollectingLifetimeTests.cs`
+- [ ] T012 [P] [US1] Test shell, US1-3: the test grouping putting logs in groups named by a member's value: one collection per value, each group's `Keys` naming the member and value, stems in their own group, in `Forestry.Serialization/test/CollectionGroupingTests.cs`
+- [ ] T013 [P] [US1] Test shells, US1-4: the one-schema options subclass without a grouping groups by type; with `Any` it is refused with `InvalidOperationException` when the first collection would be created, nothing written, in `CollectionGroupingTests.cs`
+- [ ] T014 [P] [US1] Test shell, US1-5: after the last serialize and before `Complete()`, the handler has received nothing, in `CollectingLifetimeTests.cs`
+- [ ] T015 [P] [US1] Test shell, US1-6: `FromType` and only `Stem` telemetries: the set holds no `Log` collection and the factory no `Log` buffer, in `CollectingLifetimeTests.cs`
+- [ ] T016 [P] [US1] Test shell, US1-7 and research's worked example: `MaxTelemetries = 5`, 3 stems and 9 logs: `FromType` gives Stem.1 (3), Log.1 (5), Log.2 (4); `Any` gives collection.1 (5), .2 (5), .3 (2) in read order; no telemetry split; all in the set only at `Complete()`, in `CollectingLifetimeTests.cs`
+- [ ] T017 [P] [US1] Test shell, US1-8: one options instance, two enumerations one after the other: each set holds only its own collections, handed on at its own completion, in `CollectingLifetimeTests.cs`
+- [ ] T018 [P] [US1] Test shells, US1-9 and groups: with the derived `Stem` class only, `Contains<Stem>()` is false and `Contains<DerivedStem>()` true; `FromType`'s group for the derived class does not accept `Stem`; groups with equal name, types and keys are equal; `Any` and `FromType` return the same group instance per type, in `CollectionGroupingTests.cs`
+- [ ] T019 [P] [US1] Test shells, refusals (R78): collecting overloads with options without `Collecting`; a telemetry with no enumeration; a telemetry of an ended enumeration; a telemetry its group does not accept; `EndOfSourceSeals = false` when the options lock; a group name empty, with `..` or an invalid character (`ArgumentException`); each with nothing written, in `Forestry.Serialization/test/CollectingRefusalTests.cs`
+- [ ] T020 [P] [US1] Test shells, edge cases: a telemetry larger than `TargetSize` gets a collection of its own; an enumeration with no serialized telemetry hands no set, in `CollectingLifetimeTests.cs`
+- [ ] T021 [P] [US1] Test shells, R81 and FR-002: `Serialize(IEnumerable<Telemetry>, Stream, …)` with `Stem` and `Log` mixed writes each by its own type definition and reads back in order; with collecting off, the overloads with an output write exactly as before, in `Forestry.Serialization/test/SerializeTests.cs`
+- [ ] T022 [P] [US1] Test shells, real enumerators complete (sync `Deserialize` and async `DeserializeAsync` over a local document with stems and logs, each telemetry serialized with collecting): the set is handed on after the loop ends normally, `Telemetry.Enumeration.State` is `Completed`, in `Forestry.Serialization.Xml/test/EnumerationEndTests.cs`
+- [ ] T023 [US1] **Test review gate**: developer reviews T010-T022 (C4); changes go back to the spec first (G0)
 
 ### Implementation for User Story 1
 
-- [ ] T023 [US1] Implement `TelemetryEnumeration` (Id, state, typed values, internal end callbacks sync and async, `Begin`, `Attach`, `Complete`/`CompleteAsync`, ending once) and `EnumerationPropertyKey<T>` in `Forestry.Serialization/src/Collecting/`
-- [ ] T024 [US1] `TelemetryBuilder` creates one `TelemetryEnumeration` per enumeration and sets it on every telemetry it constructs (copies keep it) in `Forestry.Serialization/src/Reading/TelemetryBuilder.cs`; `FormatTelemetryEnumerator` completes it and `FormatTelemetryAsyncEnumerator` completes it asynchronously where `MoveNext` reaches the end, before returning false, in `Forestry.Serialization/src/Reading/`
-- [ ] T025 [US1] Implement `CollectionGroup` (validation, value equality, exact-type `Accepts`), `CollectionGroupKey`, `CollectionGrouping.Any` and `FromType` (cached groups) in `Forestry.Serialization/src/Collecting/`
-- [ ] T026 [US1] Implement `Collection` (public members over the protected core; counts per exact type; seal: complete the collection stream, record `SealedAt`; state changes) and `MemoryCollectionFactory` with its collection, in `Forestry.Serialization/src/Collecting/Collection.cs` and `MemoryCollectionFactory.cs`
-- [ ] T027 [US1] Implement `Collections` (creation order, groups, open collection and next sequence per group internally, totals; on completion seal the open ones, `Factory.MarkReady`, hand to the handler; `KeepAll`/`DeleteAll`), and `CollectionHandler.Keep`, in `Forestry.Serialization/src/Collecting/Collections.cs` and `CollectionHandler.cs`
-- [ ] T028 [US1] Implement `CollectingOptions` locking and refusals; `SerializeOptions` defaults (`DefaultGrouping`: `Any`, or `FromType` when `HasOneSchemaPerOutput`; refusal of a group accepting other than one type with one-schema formats; `CreateCollectionStream` plain; `CollectionFormat` `application/octet-stream`); `PendingBytes` counted by `IsFull`, in the files of T006
-- [ ] T029 [US1] Implement the four overloads (refusals R78; the set found or created in the enumeration under the options' key; group, accept check, open or create collection, write through the existing path, seal when full) in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Collect.cs`
-- [ ] T030 [US1] Run the core and XML tests; T009-T021 pass; nothing else regresses
+- [ ] T024 [US1] Implement `TelemetryEnumeration` (Id, state, typed values, internal end callbacks sync and async, `Begin`, `Attach`, `Complete`/`CompleteAsync`, ending once) and `EnumerationPropertyKey<T>` in `Forestry.Serialization/src/Collecting/`
+- [ ] T025 [US1] `TelemetryBuilder` creates one `TelemetryEnumeration` per enumeration and sets it on every telemetry it constructs (copies keep it) in `Forestry.Serialization/src/Reading/TelemetryBuilder.cs`; `FormatTelemetryEnumerator` completes it and `FormatTelemetryAsyncEnumerator` completes it asynchronously where `MoveNext` reaches the end, before returning false, in `Forestry.Serialization/src/Reading/`
+- [ ] T026 [US1] Implement `TelemetryCollectionGroup` (validation, value equality, exact-type `Accepts`), `TelemetryCollectionGroupKey`, `TelemetryCollectionGrouping.Any` and `FromType` (cached groups) in `Forestry.Serialization/src/Collecting/`
+- [ ] T027 [US1] Implement `TelemetryCollection` (public members over the protected core; counts per exact type; seal: complete the collection stream, record `SealedAt`; state changes) and `MemoryTelemetryCollectionFactory` with its collection, in `Forestry.Serialization/src/Collecting/TelemetryCollection.cs` and `MemoryTelemetryCollectionFactory.cs`
+- [ ] T028 [US1] Implement `TelemetryCollectionSet` (creation order, groups, open collection and next sequence per group internally, totals; on completion seal the open ones, `Factory.MarkReady`, hand to the handler; `KeepAll`/`DeleteAll`), and `TelemetryCollectionHandler.Keep`, in `Forestry.Serialization/src/Collecting/TelemetryCollectionSet.cs` and `TelemetryCollectionHandler.cs`
+- [ ] T029 [US1] Implement `CollectingOptions` locking and refusals; `SerializeOptions` defaults (`DefaultGrouping`: `Any`, or `FromType` when `HasOneSchemaPerOutput`; refusal of a group accepting other than one type with one-schema formats; `CreateCollectionStream` plain; `TelemetryCollectionFormat` `application/octet-stream`); `PendingBytes` counted by `IsFull`, in the files of T007
+- [ ] T030 [US1] Implement the four overloads (refusals R78; the set found or created in the enumeration under the options' key; group, accept check, open or create collection, write through the existing path, seal when full) in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Collect.cs`
+- [ ] T031 [US1] Run the core and XML tests; T010-T022 pass; nothing else regresses
 
 **Checkpoint**: collections work end to end with the memory factory and the default or a recording
 handler.
@@ -124,19 +125,19 @@ nothing and no buffer remains (quickstart row 2).
 
 ### Test shells for User Story 2 ⚠️
 
-- [ ] T031 [P] [US2] Test shell, US2-1: a local XML document broken part-way (sync and async): the exception reaches the test unchanged, the handler received nothing, the memory factory holds no buffer, in `Forestry.Serialization.Xml/test/EnumerationEndTests.cs`
-- [ ] T032 [P] [US2] Test shell, US2-2: `break` after some telemetries: deleted, state `Abandoned`, in `EnumerationEndTests.cs`
-- [ ] T033 [P] [US2] Test shell, US2-3: a cancellation token cancelled during `DeserializeAsync`: deleted, in `EnumerationEndTests.cs`
-- [ ] T034 [P] [US2] Test shell, US2-4: a collection sealed because it was full, then the document fails: deleted with the others, in `EnumerationEndTests.cs`
-- [ ] T035 [P] [US2] Test shell, US2-5: a grouping that throws inside the loop: the exception reaches the test from that serialize call; the collections are deleted when the enumerator is disposed, in `EnumerationEndTests.cs`
-- [ ] T036 [P] [US2] Test shell: an explicit enumeration disposed without `Complete()` deletes; `Complete()` after `Dispose()` does nothing, in `Forestry.Serialization/test/CollectingAbandonTests.cs`
-- [ ] T037 [US2] **Test review gate**: developer reviews T031-T036
+- [ ] T032 [P] [US2] Test shell, US2-1: a local XML document broken part-way (sync and async): the exception reaches the test unchanged, the handler received nothing, the memory factory holds no buffer, in `Forestry.Serialization.Xml/test/EnumerationEndTests.cs`
+- [ ] T033 [P] [US2] Test shell, US2-2: `break` after some telemetries: deleted, state `Abandoned`, in `EnumerationEndTests.cs`
+- [ ] T034 [P] [US2] Test shell, US2-3: a cancellation token cancelled during `DeserializeAsync`: deleted, in `EnumerationEndTests.cs`
+- [ ] T035 [P] [US2] Test shell, US2-4: a collection sealed because it was full, then the document fails: deleted with the others, in `EnumerationEndTests.cs`
+- [ ] T036 [P] [US2] Test shell, US2-5: a grouping that throws inside the loop: the exception reaches the test from that serialize call; the collections are deleted when the enumerator is disposed, in `EnumerationEndTests.cs`
+- [ ] T037 [P] [US2] Test shell: an explicit enumeration disposed without `Complete()` deletes; `Complete()` after `Dispose()` does nothing, in `Forestry.Serialization/test/CollectingAbandonTests.cs`
+- [ ] T038 [US2] **Test review gate**: developer reviews T032-T037
 
 ### Implementation for User Story 2
 
-- [ ] T038 [US2] Enumerators abandon the enumeration from `Dispose`/`DisposeAsync` when not completed, in `Forestry.Serialization/src/Reading/FormatTelemetryEnumerator.cs` and `FormatTelemetryAsyncEnumerator.cs`; `TelemetryEnumeration.Dispose`/`DisposeAsync` abandon unless completed
-- [ ] T039 [US2] `Collections` on abandon: complete each open collection stream with an exception, delete every collection, never call the handler, in `Forestry.Serialization/src/Collecting/Collections.cs`
-- [ ] T040 [US2] Run the core and XML tests; T031-T036 pass
+- [ ] T039 [US2] Enumerators abandon the enumeration from `Dispose`/`DisposeAsync` when not completed, in `Forestry.Serialization/src/Reading/FormatTelemetryEnumerator.cs` and `FormatTelemetryAsyncEnumerator.cs`; `TelemetryEnumeration.Dispose`/`DisposeAsync` abandon unless completed
+- [ ] T040 [US2] `TelemetryCollectionSet` on abandon: complete each open collection stream with an exception, delete every collection, never call the handler, in `Forestry.Serialization/src/Collecting/TelemetryCollectionSet.cs`
+- [ ] T041 [US2] Run the core and XML tests; T032-T037 pass
 
 ---
 
@@ -149,44 +150,44 @@ nothing and no buffer remains (quickstart row 2).
 
 ### Test shells for User Story 3 ⚠️
 
-- [ ] T041 [P] [US3] Test shell, US3-1: default handler: every collection's state is `Kept` and its buffer remains, in `Forestry.Serialization/test/CollectionHandlerTests.cs`
-- [ ] T042 [P] [US3] Test shell, US3-2: a handler reads a collection twice: same bytes, `Size` known before reading and equal to the bytes read, in `CollectionHandlerTests.cs`
-- [ ] T043 [P] [US3] Test shell, US3-3: a handler that calls `DeleteAll()`: no buffer remains; reading a deleted collection throws, in `CollectionHandlerTests.cs`
-- [ ] T044 [P] [US3] Test shell, US3-4: a handler that deletes one collection then throws: the others are kept, the exception is thrown from `Complete()` unchanged, in `CollectionHandlerTests.cs`
-- [ ] T045 [P] [US3] Test shell, US3-5: a handler waiting on a `TaskCompletionSource`: `CompleteAsync()` does not finish until it is released, in `CollectionHandlerTests.cs`
-- [ ] T046 [P] [US3] Test shell, US3-6: the set's `EnumerationId`, `Groups`, `InGroup`, `Count`, `TelemetryCount`, `Size`; each collection's group, sequence, types, counts, bytes written, size, format and sealed time (UTC, within the test's run); each group's name, types and keys, in `CollectionHandlerTests.cs`
-- [ ] T047 [P] [US3] Test shell: the synchronous end (`Complete()`) calls `Handle`, the asynchronous one (`CompleteAsync()`) `HandleAsync`, never the other, in `CollectionHandlerTests.cs`
-- [ ] T048 [US3] **Test review gate**: developer reviews T041-T047
+- [ ] T042 [P] [US3] Test shell, US3-1: default handler: every collection's state is `Kept` and its buffer remains, in `Forestry.Serialization/test/CollectionHandlerTests.cs`
+- [ ] T043 [P] [US3] Test shell, US3-2: a handler reads a collection twice: same bytes, `Size` known before reading and equal to the bytes read, in `CollectionHandlerTests.cs`
+- [ ] T044 [P] [US3] Test shell, US3-3: a handler that calls `DeleteAll()`: no buffer remains; reading a deleted collection throws, in `CollectionHandlerTests.cs`
+- [ ] T045 [P] [US3] Test shell, US3-4: a handler that deletes one collection then throws: the others are kept, the exception is thrown from `Complete()` unchanged, in `CollectionHandlerTests.cs`
+- [ ] T046 [P] [US3] Test shell, US3-5: a handler waiting on a `TaskCompletionSource`: `CompleteAsync()` does not finish until it is released, in `CollectionHandlerTests.cs`
+- [ ] T047 [P] [US3] Test shell, US3-6: the set's `EnumerationId`, `Groups`, `InGroup`, `Count`, `TelemetryCount`, `Size`; each collection's group, sequence, types, counts, bytes written, size, format and sealed time (UTC, within the test's run); each group's name, types and keys, in `CollectionHandlerTests.cs`
+- [ ] T048 [P] [US3] Test shell: the synchronous end (`Complete()`) calls `Handle`, the asynchronous one (`CompleteAsync()`) `HandleAsync`, never the other, in `CollectionHandlerTests.cs`
+- [ ] T049 [US3] **Test review gate**: developer reviews T042-T048
 
 ### Implementation for User Story 3
 
-- [ ] T049 [US3] `Collection.Keep`/`Delete` and async through the core members, state checks (reading a deleted collection throws), in `Forestry.Serialization/src/Collecting/Collection.cs`
-- [ ] T050 [US3] `Collections` hand-over: wait for the handler; on its exception keep every collection not deleted, then rethrow, in `Forestry.Serialization/src/Collecting/Collections.cs`
-- [ ] T051 [US3] Run the core tests; T041-T047 pass
+- [ ] T050 [US3] `Collection.Keep`/`Delete` and async through the core members, state checks (reading a deleted collection throws), in `Forestry.Serialization/src/Collecting/TelemetryCollection.cs`
+- [ ] T051 [US3] `TelemetryCollectionSet` hand-over: wait for the handler; on its exception keep every collection not deleted, then rethrow, in `Forestry.Serialization/src/Collecting/TelemetryCollectionSet.cs`
+- [ ] T052 [US3] Run the core tests; T042-T048 pass
 
 ---
 
 ## Phase 5: User Story 4 - Collections on disk survive a crash (Priority: P2)
 
-**Goal**: `FileCollectionFactory` with a folder per document, the manifest and `Recover` (R74).
+**Goal**: `FileTelemetryCollectionFactory` with a folder per document, the manifest and `Recover` (R74).
 
 **Independent Test**: collections in a temp folder; a new factory's `Recover` hands on `ready/` sets,
 deletes `pending/`, leaves `kept/` (quickstart row 4).
 
 ### Test shells for User Story 4 ⚠️
 
-- [ ] T052 [P] [US4] Test shell, US4-1: collecting with the file factory: kept collections are files under `kept/{enumeration id}/` named `{group name}.{sequence}{extension}` (a group name's `/` segments as folders), readable after the factory is gone, in `Forestry.Serialization/test/FileCollectionFactoryTests.cs`
-- [ ] T053 [P] [US4] Test shell, US4-2: a completed document left in `ready/` (handler that throws before deciding, then a new factory): `Recover(handler)` hands on one set with the same groups (names, types, keys) and collections (sequence, counts, sizes, format); `RecoverAsync` the same, in `FileCollectionFactoryTests.cs`
-- [ ] T054 [P] [US4] Test shell, US4-3: a document left in `pending/` (enumeration never ended): deleted by `Recover`, never handed on, in `FileCollectionFactoryTests.cs`
-- [ ] T055 [P] [US4] Test shell, US4-4: collections in `kept/`: left alone by `Recover`, in `FileCollectionFactoryTests.cs`
-- [ ] T056 [P] [US4] Test shell: an abandoned enumeration leaves no folder in `pending/`, `ready/` or `kept/`, in `FileCollectionFactoryTests.cs`
-- [ ] T057 [US4] **Test review gate**: developer reviews T052-T056
+- [ ] T053 [P] [US4] Test shell, US4-1: collecting with the file factory: kept collections are files under `kept/{enumeration id}/` named `{group name}.{sequence}{extension}` (a group name's `/` segments as folders), readable after the factory is gone, in `Forestry.Serialization/test/FileCollectionFactoryTests.cs`
+- [ ] T054 [P] [US4] Test shell, US4-2: a completed document left in `ready/` (handler that throws before deciding, then a new factory): `Recover(handler)` hands on one set with the same groups (names, types, keys) and collections (sequence, counts, sizes, format); `RecoverAsync` the same, in `FileCollectionFactoryTests.cs`
+- [ ] T055 [P] [US4] Test shell, US4-3: a document left in `pending/` (enumeration never ended): deleted by `Recover`, never handed on, in `FileCollectionFactoryTests.cs`
+- [ ] T056 [P] [US4] Test shell, US4-4: collections in `kept/`: left alone by `Recover`, in `FileCollectionFactoryTests.cs`
+- [ ] T057 [P] [US4] Test shell: an abandoned enumeration leaves no folder in `pending/`, `ready/` or `kept/`, in `FileCollectionFactoryTests.cs`
+- [ ] T058 [US4] **Test review gate**: developer reviews T053-T057
 
 ### Implementation for User Story 4
 
-- [ ] T058 [US4] Implement `FileCollectionFactory` and its collection (`pending/{id}/` while running; `MarkReady` writes `collections.json` with System.Text.Json and renames the folder to `ready/{id}/`; `Keep` moves a file to `kept/{id}/`; `Delete` deletes; sync and async), in `Forestry.Serialization/src/Collecting/FileCollectionFactory.cs`
-- [ ] T059 [US4] Implement `FileCollectionFactory.Recover`/`RecoverAsync` (delete `pending/`; rebuild each `ready/` set from its manifest and hand it to the handler; leave `kept/`), in `FileCollectionFactory.cs`
-- [ ] T060 [US4] Run the core tests; T052-T056 pass
+- [ ] T059 [US4] Implement `FileTelemetryCollectionFactory` and its collection (`pending/{id}/` while running; `MarkReady` writes `collections.json` with System.Text.Json and renames the folder to `ready/{id}/`; `Keep` moves a file to `kept/{id}/`; `Delete` deletes; sync and async), in `Forestry.Serialization/src/Collecting/FileTelemetryCollectionFactory.cs`
+- [ ] T060 [US4] Implement `FileTelemetryCollectionFactory.Recover`/`RecoverAsync` (delete `pending/`; rebuild each `ready/` set from its manifest and hand it to the handler; leave `kept/`), in `FileTelemetryCollectionFactory.cs`
+- [ ] T061 [US4] Run the core tests; T053-T057 pass
 
 ---
 
@@ -199,13 +200,13 @@ deletes `pending/`, leaves `kept/` (quickstart row 4).
 
 ### Test shells for User Story 5 ⚠️
 
-- [ ] T061 [P] [US5] Test shell, US5-1: `Begin()`, `Attach` each hand-built telemetry, serialize, `Complete()`: the set is handed on, in `Forestry.Serialization/test/CollectingLifetimeTests.cs`
-- [ ] T062 [P] [US5] Test shell, US5-2: the same ended by `Dispose()` without completion: deleted; `Attach` of a telemetry that already has an enumeration throws, in `Forestry.Serialization/test/CollectingAbandonTests.cs`
-- [ ] T063 [US5] **Test review gate**: developer reviews T061-T062
+- [ ] T062 [P] [US5] Test shell, US5-1: `Begin()`, `Attach` each hand-built telemetry, serialize, `Complete()`: the set is handed on, in `Forestry.Serialization/test/CollectingLifetimeTests.cs`
+- [ ] T063 [P] [US5] Test shell, US5-2: the same ended by `Dispose()` without completion: deleted; `Attach` of a telemetry that already has an enumeration throws, in `Forestry.Serialization/test/CollectingAbandonTests.cs`
+- [ ] T064 [US5] **Test review gate**: developer reviews T062-T063
 
 ### Implementation for User Story 5
 
-- [ ] T064 [US5] Complete anything US1/US2 left out for explicit enumerations (`Attach` refusal), in `Forestry.Serialization/src/Collecting/TelemetryEnumeration.cs`; run the core tests
+- [ ] T065 [US5] Complete anything US1/US2 left out for explicit enumerations (`Attach` refusal), in `Forestry.Serialization/src/Collecting/TelemetryEnumeration.cs`; run the core tests
 
 ---
 
@@ -219,32 +220,32 @@ gzip equal to plain (quickstart row 6).
 
 ### Test shells for User Story 6 ⚠️
 
-- [ ] T065 [P] [US6] Test shells: `Compression = None` gives format `application/jsonl`, `.jsonl`, no encoding; `Gzip` gives `.jsonl.gz`, `gzip`, a complete gzip stream whose lines equal the plain run; `SizeIsCompressed` with gzip refused; a mixed collection (Stem and Log lines) reads back line by line, each by its own type (R81), in `Forestry.Serialization.JsonLines/test/JsonLinesCollectingTests.cs`
-- [ ] T066 [P] [US6] Test shell, US6-1 / SC-002: each masked sample in the repository root's `samples/stanford/documents/` deserialized and collected as JSON Lines on a file factory in a temp folder: with `Any`, one collection per document in read order; with `FromType`, one Stem and one Log collection per document; line counts equal to the telemetry counts, each line parsing back to the telemetry deserialized directly, in `../stanford/Forestry.StanForD/test/CollectingSamplesTests.cs`
-- [ ] T067 [P] [US6] Test shell, US6-2: the same with gzip, lines equal, in `CollectingSamplesTests.cs`; and a `[RealDocumentFact]` over `STANFORD_HPR_FOLDER` (counts only, nothing written into the repository)
-- [ ] T068 [US6] **Test review gate**: developer reviews T065-T067
+- [ ] T066 [P] [US6] Test shells: `Compression = None` gives format `application/jsonl`, `.jsonl`, no encoding; `Gzip` gives `.jsonl.gz`, `gzip`, a complete gzip stream whose lines equal the plain run; `SizeIsCompressed` with gzip refused; a mixed collection (Stem and Log lines) reads back line by line, each by its own type (R81), in `Forestry.Serialization.JsonLines/test/JsonLinesCollectingTests.cs`
+- [ ] T067 [P] [US6] Test shell, US6-1 / SC-002: each masked sample in the repository root's `samples/stanford/documents/` deserialized and collected as JSON Lines on a file factory in a temp folder: with `Any`, one collection per document in read order; with `FromType`, one Stem and one Log collection per document; line counts equal to the telemetry counts, each line parsing back to the telemetry deserialized directly, in `../stanford/Forestry.StanForD/test/CollectingSamplesTests.cs`
+- [ ] T068 [P] [US6] Test shell, US6-2: the same with gzip, lines equal, in `CollectingSamplesTests.cs`; and a `[RealDocumentFact]` over `STANFORD_HPR_FOLDER` (counts only, nothing written into the repository)
+- [ ] T069 [US6] **Test review gate**: developer reviews T066-T068
 
 ### Implementation for User Story 6
 
-- [ ] T069 [US6] Add `JsonLinesCompression` and `SerializeJsonLinesOptions.Compression`; override `CreateCollectionStream` (a `GZipStream` under the collection stream when `Gzip`) and `CollectionFormat`, in `Forestry.Serialization.JsonLines/src/JsonLinesCompression.cs` and `SerializeJsonLinesOptions.cs`
-- [ ] T070 [US6] Run the JSON Lines and StanForD tests; T065-T067 pass
+- [ ] T070 [US6] Add `JsonLinesCompression` and `SerializeJsonLinesOptions.Compression`; override `CreateCollectionStream` (a `GZipStream` under the collection stream when `Gzip`) and `TelemetryCollectionFormat`, in `Forestry.Serialization.JsonLines/src/JsonLinesCompression.cs` and `SerializeJsonLinesOptions.cs`
+- [ ] T071 [US6] Run the JSON Lines and StanForD tests; T066-T068 pass
 
 ---
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T071 [P] Memory test (SC-004, C8): collecting 100,000 generated telemetries in one explicit enumeration on the memory factory with small limits and a handler deleting each set; managed memory after a forced collection does not grow with the count, in `Forestry.Serialization/test/CollectingMemoryTests.cs`
-- [ ] T072 [P] Documentation (R79, FR-024): "chunk" → "collection" in the root `README.md` (Big data shape, Big data clients; drop "partitioning" from the deserialization step; "one telemetry type per file" as the `FromType` grouping an external-table client chooses), `../parquet/Forestry.Parquet/README.md`, `../stanford/Forestry.StanForD.Harvesting/README.md`; Parquet's *column chunk* and XML buffer chunks keep their names
-- [ ] T073 [P] Documentation (R79, FR-025): rewrite the "Collections" section of `Forestry.Serialization/README.md` as the how-to (switching on, groupings and groups, collections and factories, the enumeration's lifetime, the handler, recovery, what the package does not do), collection writers as a subsection; Compression section in `Forestry.Serialization.JsonLines/README.md`
-- [ ] T074 [P] CHANGELOG entries in `Forestry.Serialization/CHANGELOG.md` and `Forestry.Serialization.JsonLines/CHANGELOG.md`; public surface test updated in `Forestry.Serialization/test/PublicSurfaceTests.cs`
-- [ ] T075 Run every test project (core, XML, JSON Lines, StanForD) and quickstart's scenarios; core collection tests under 10 seconds (SC-006); mark the spec Implemented
+- [ ] T072 [P] Memory test (SC-004, C8): collecting 100,000 generated telemetries in one explicit enumeration on the memory factory with small limits and a handler deleting each set; managed memory after a forced collection does not grow with the count, in `Forestry.Serialization/test/CollectingMemoryTests.cs`
+- [ ] T073 [P] Documentation (R79, FR-024): "chunk" → "collection" in the root `README.md` (Big data shape, Big data clients; drop "partitioning" from the deserialization step; "one telemetry type per file" as the `FromType` grouping an external-table client chooses), `../parquet/Forestry.Parquet/README.md`, `../stanford/Forestry.StanForD.Harvesting/README.md`; Parquet's *column chunk* and XML buffer chunks keep their names
+- [ ] T074 [P] Documentation (R79, FR-025): rewrite the "Collections" section of `Forestry.Serialization/README.md` as the how-to (switching on, groupings and groups, collections and factories, the enumeration's lifetime, the handler, recovery, what the package does not do), collection writers as a subsection; Compression section in `Forestry.Serialization.JsonLines/README.md`
+- [ ] T075 [P] CHANGELOG entries in `Forestry.Serialization/CHANGELOG.md` and `Forestry.Serialization.JsonLines/CHANGELOG.md`; public surface test updated in `Forestry.Serialization/test/PublicSurfaceTests.cs`
+- [ ] T076 Run every test project (core, XML, JSON Lines, StanForD) and quickstart's scenarios; core collection tests under 10 seconds (SC-006); mark the spec Implemented
 
 ---
 
 ## Dependencies & Execution Order
 
 - **Phase 0** (T001) before everything: names may change.
-- **Phase 1** (T002-T008) before every story: the surface the shells compile against.
+- **Phase 1** (T003-T009) before every story: the surface the shells compile against.
 - **US1** (Phase 2) before US2-US6.
 - **US2, US3, US4, US5** each need only US1; US2 before US4 is easier (deletion in memory before on
   disk).
@@ -257,18 +258,18 @@ Shells → review gate → implementation → test run.
 
 ### Parallel Opportunities
 
-- Phase 1: T002-T006 and T008 are [P] (different files); T007 after T002-T006.
+- Phase 1: T002 first (renames files the others touch); then T003-T007 and T009 are [P] (different files); T008 after T003-T007.
 - Every story's shells are [P] among themselves.
-- After US1: US2, US3 and US4 share `Collections.cs` and `Collection.cs`, so implement them one at a
+- After US1: US2, US3 and US4 share `TelemetryCollectionSet.cs` and `TelemetryCollection.cs`, so implement them one at a
   time; their shells can be written together.
-- Polish: T071-T074 in parallel.
+- Polish: T072-T075 in parallel.
 
 ## Parallel Example: User Story 1 shells
 
 ```text
-T009-T019 in Forestry.Serialization/test/CollectingLifetimeTests.cs, CollectionGroupingTests.cs, CollectingRefusalTests.cs
-T020      in Forestry.Serialization/test/SerializeTests.cs
-T021      in Forestry.Serialization.Xml/test/EnumerationEndTests.cs
+T010-T020 in Forestry.Serialization/test/CollectingLifetimeTests.cs, CollectionGroupingTests.cs, CollectingRefusalTests.cs
+T021      in Forestry.Serialization/test/SerializeTests.cs
+T022      in Forestry.Serialization.Xml/test/EnumerationEndTests.cs
 ```
 
 ## Implementation Strategy

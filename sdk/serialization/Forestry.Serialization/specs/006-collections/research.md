@@ -15,13 +15,13 @@ await foreach (Telemetry t in DeserializeAsync(document, readOptions))   // Form
 │ + TelemetryEnumeration (one per enumeration, Id), set on every telemetry it builds; copies keep it
 │
 ├─ MoveNextAsync → true, t                       t.Enumeration.State: Running
-│    await SerializeAsync(t, writeOptions)       + Collections in t.Enumeration (typed key), created once
+│    await SerializeAsync(t, writeOptions)       + TelemetryCollectionSet in t.Enumeration (typed key), created once
 │                                                + group = Grouping.GroupOf(t); accepts t's exact type?
 │                                                + group's open collection? no: Factory.Create(group, seq)
 │                                                +   write t; full? seal now (writer freed), keep in set
 ├─ MoveNextAsync → true, t' ...
 ├─ MoveNextAsync → false (source read)           + seal open collections; factory marks the set ready;
-│                                                +   Handler.HandleAsync(the document's Collections)
+│                                                +   Handler.HandleAsync(the document's TelemetryCollectionSet)
 └─ DisposeAsync                                  + not completed? delete every collection of the set
 ```
 
@@ -44,7 +44,7 @@ nothing.
   - `State`: `Running`, `Completed` or `Abandoned`.
   - Named, typed values, as .NET's `HttpRequestOptions`: `EnumerationPropertyKey<T>(string name)`,
     `Set<T>(key, value)`, `TryGetValue<T>(key, out T value)`. Collecting keeps the document's
-    `Collections` there.
+    `TelemetryCollectionSet` there.
   - Internal end callbacks, synchronous and asynchronous.
 
   The enumerators end it: `MoveNext` returning false completes it; `Dispose` before that abandons it.
@@ -81,8 +81,8 @@ nothing.
 
 - **Decision**: `SerializeOptions.Collecting` (null: collections off), a sealed `CollectingOptions`:
   `Factory` (required), `Grouping` (null: the format's default, R76), `Handler` (default
-  `CollectionHandler.Keep`), `Limits` (`MonitoringCollectionOptions`, null:
-  `SerializeOptions.DefaultCollectionOptions`), `EndOfSourceSeals` (default true; false refused when
+  `TelemetryCollectionHandler.Keep`), `Limits` (`TelemetryCollectionLimits`, null:
+  `SerializeOptions.DefaultCollectionLimits`), `EndOfSourceSeals` (default true; false refused when
   the options lock). Locked with the options.
 - **Rationale**: FR-001; SC-001 (one required setting). Grouping, buffering and handling are three
   settings because they vary independently (developer, 2026-12-01: grouping is not storage).
@@ -90,14 +90,14 @@ nothing.
 ## R72 - Groupings and groups
 
 - **Decision**:
-  - `CollectionGrouping` (abstract): `CollectionGroup GroupOf(Telemetry telemetry)`; built in `Any`
+  - `TelemetryCollectionGrouping` (abstract): `TelemetryCollectionGroup GroupOf(Telemetry telemetry)`; built in `Any`
     (one group named `collection`, any type) and `FromType` (one group per exact type, named after the
     type's name, accepting only it). Custom groupings subclass it.
-  - `CollectionGroup` (sealed, value equality on name, types and keys): `Name` (path-safe: letters,
+  - `TelemetryCollectionGroup` (sealed, value equality on name, types and keys): `Name` (path-safe: letters,
     digits, `-`, `_`, `.`, `=`, and `/` between non-empty segments; no `..`), `TelemetryTypes`
     (`IReadOnlyList<Type>`, empty: any), `Accepts<T>()`/`Accepts(Type)` comparing the exact type,
-    `Keys` (`IReadOnlyList<CollectionGroupKey>`, empty for the built-ins).
-  - `CollectionGroupKey` (record): `Member` (the member's name), `Form` (how the value was formed, null
+    `Keys` (`IReadOnlyList<TelemetryCollectionGroupKey>`, empty for the built-ins).
+  - `TelemetryCollectionGroupKey` (record): `Member` (the member's name), `Form` (how the value was formed, null
     for as is, e.g. `"month"`), `Value` (formatted text).
   - Serializing refuses a telemetry whose exact type its group does not accept, before writing it.
 - **Rationale**: FR-004 to FR-007. Keys name members so a format (Parquet's footer) or a client (ADX
@@ -108,7 +108,7 @@ nothing.
 
 ## R73 - The document's collections in the enumeration
 
-- **Decision**: On a telemetry's first collecting serialize, a `Collections` set is created and kept in
+- **Decision**: On a telemetry's first collecting serialize, a `TelemetryCollectionSet` set is created and kept in
   the enumeration under an internal typed key per options instance. It holds, in creation order, every
   collection of the document; internally the open collection and next sequence per group. It registers
   for the enumeration's end: completed → seal the open ones, ask the factory to mark the set ready, hand
@@ -122,17 +122,17 @@ nothing.
 ## R74 - Collections and factories
 
 - **Decision**:
-  - `Collection` (abstract): `Group`, `Sequence`, `TelemetryTypes` (exact types contained, in order of
+  - `TelemetryCollection` (abstract): `Group`, `Sequence`, `TelemetryTypes` (exact types contained, in order of
     first appearance), `Contains<T>()` (exact type), `Count`, `CountOf<T>()`, `BytesWritten`, `Size`,
     `Format`, `State` (`Open`, `Sealed`, `Ready`, `Kept`, `Deleted`), `SealedAt`; `OpenRead`/
     `OpenReadAsync` (a new readable stream each time, length known: `Size`), `Keep`/`KeepAsync`,
     `Delete`/`DeleteAsync`. A factory's collection implements protected abstract members to open its
     buffer for writing, open it for reading, and keep and delete it.
-  - `CollectionFactory` (abstract): `Create(TelemetryEnumeration, CollectionGroup, int sequence,
-    CollectionFormat)` and its async form; `MarkReady(Collections)`/async (a crash after this hands the
-    set on at recovery); `Recover(CollectionHandler)`/`RecoverAsync`.
-  - `MemoryCollectionFactory`: buffers in memory; `Recover` finds nothing.
-  - `FileCollectionFactory(root)`: `pending/{enumeration id}/` while the document is read; at
+  - `TelemetryCollectionFactory` (abstract): `Create(TelemetryEnumeration, TelemetryCollectionGroup, int sequence,
+    TelemetryCollectionFormat)` and its async form; `MarkReady(TelemetryCollectionSet)`/async (a crash after this hands the
+    set on at recovery); `Recover(TelemetryCollectionHandler)`/`RecoverAsync`.
+  - `MemoryTelemetryCollectionFactory`: buffers in memory; `Recover` finds nothing.
+  - `FileTelemetryCollectionFactory(root)`: `pending/{enumeration id}/` while the document is read; at
     completion a manifest `collections.json` (groups with types and keys, collections with sequence,
     types, counts, sizes, format, sealed time) is written and the folder renamed to `ready/{id}/`
     (atomic within the root's volume); a kept collection moves to `kept/{id}/`; files are named
@@ -147,8 +147,8 @@ nothing.
 
 ## R75 - The handler
 
-- **Decision**: `CollectionHandler` (abstract): `Handle(Collections)` and `ValueTask
-  HandleAsync(Collections, CancellationToken)`; `CollectionHandler.Keep` (default) keeps every
+- **Decision**: `TelemetryCollectionHandler` (abstract): `Handle(TelemetryCollectionSet)` and `ValueTask
+  HandleAsync(TelemetryCollectionSet, CancellationToken)`; `TelemetryCollectionHandler.Keep` (default) keeps every
   collection. The enumeration's synchronous end calls `Handle`, its asynchronous end `HandleAsync`, and
   waits (backpressure). A handler's exception keeps every collection not already deleted, then is
   rethrown from the `MoveNext` (or `Complete`) that ended the enumeration. Collections the handler
@@ -162,17 +162,17 @@ nothing.
 ## R76 - Format hooks
 
 - **Decision**: On `SerializeOptions`, protected virtual:
-  - `CollectionGrouping DefaultGrouping` (`Any`; `FromType` when `HasOneSchemaPerOutput`).
+  - `TelemetryCollectionGrouping DefaultGrouping` (`Any`; `FromType` when `HasOneSchemaPerOutput`).
   - `bool HasOneSchemaPerOutput` (false; Parquet's options later true). Then a group accepting other
     than exactly one type is refused when its first collection would be created.
-  - `MonitoringCollectionStream CreateCollectionStream(Stream buffer, CollectionGroup group,
-    MonitoringCollectionOptions limits)` (a plain one over the buffer): the format sees the group.
-  - `CollectionFormat CollectionFormat` (`application/octet-stream`, no extension, no encoding).
+  - `TelemetryCollectionStream CreateCollectionStream(Stream buffer, TelemetryCollectionGroup group,
+    TelemetryCollectionLimits limits)` (a plain one over the buffer): the format sees the group.
+  - `TelemetryCollectionFormat CollectionFormat` (`application/octet-stream`, no extension, no encoding).
 
   JSON Lines: `SerializeJsonLinesOptions.Compression` (`None` default, `Gzip`): a `GZipStream` under the
   collection stream; format `application/jsonl`, `.jsonl` or `.jsonl.gz`, encoding `gzip`.
   `SizeIsCompressed` with gzip is refused for now (limits count the uncompressed bytes the collection
-  stream sees). `MonitoringCollectionStream` gets `protected virtual long PendingBytes => 0`, added to
+  stream sees). `TelemetryCollectionStream` gets `protected virtual long PendingBytes => 0`, added to
   `BytesWritten` by `IsFull` (FR-023).
 - **Rationale**: FR-006, FR-022, FR-023: with Parquet storage and format intertwine, with JSON Lines
   they do not (developer, 2026-12-01), so the format states its rule and default.
@@ -229,6 +229,22 @@ nothing.
   Output definition (constitution 5.0.0) now allows it.
 - **Rationale**: The Output definition used to promise one type per output; nothing tested the
   opposite.
+
+## R83 - Names
+
+- **Decision**: The collecting types are prefixed with Telemetry (`TelemetryCollection`,
+  `TelemetryCollectionGroup`, `TelemetryCollectionGroupKey`, `TelemetryCollectionGrouping`,
+  `TelemetryCollectionSet`, `TelemetryCollectionFactory`, `MemoryTelemetryCollectionFactory`,
+  `FileTelemetryCollectionFactory`, `TelemetryCollectionHandler`, `TelemetryCollectionState`,
+  `TelemetryCollectionFormat`); `CollectingOptions` and `Forestry.Serialization.Collecting` stay. Spec
+  004's writers are renamed with them: `MonitoringCollectionStream` → `TelemetryCollectionStream`,
+  `MonitoringCollectionPipeWriter` → `TelemetryCollectionPipeWriter`, `MonitoringCollectionOptions` →
+  `TelemetryCollectionLimits`, `SerializeOptions.DefaultCollectionOptions` → `DefaultCollectionLimits`;
+  `ICollectionWriter` keeps its name. The README, CHANGELOG and tests that name them follow; spec 004's
+  documents keep the old names as history.
+- **Rationale**: `Collection` is too close to `System.Collections` and too generic (developer,
+  2026-12-01); one prefix for one idea, and nothing is released, so the rename is cheap now.
+- **Alternatives considered**: Keeping the Monitoring prefix on the writers (two prefixes for one idea).
 
 ## R82 - Order of work
 

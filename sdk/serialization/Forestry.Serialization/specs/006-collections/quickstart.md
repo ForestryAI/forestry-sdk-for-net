@@ -43,7 +43,7 @@ Expected: all pass; the collection tests in the core finish in under 10 seconds 
 ```csharp
 SerializeJsonLinesOptions writeOptions = new()
 {
-    Collecting = new CollectingOptions { Factory = new FileCollectionFactory(@"C:\collections") }, // keeps by default
+    Collecting = new CollectingOptions { Factory = new FileTelemetryCollectionFactory(@"C:\collections") }, // keeps by default
 };
 writeOptions.AddHarvesting();
 
@@ -52,6 +52,6 @@ await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(do
     await TelemetrySerialization.SerializeAsync(telemetry, writeOptions);
 }
 // the enumeration ended: C:\collections\kept\{enumeration id}\collection.1.jsonl holds the document's
-// stems and logs in read order (Grouping = CollectionGrouping.FromType: Stem.1.jsonl and Log.1.jsonl,
+// stems and logs in read order (Grouping = TelemetryCollectionGrouping.FromType: Stem.1.jsonl and Log.1.jsonl,
 // the shape for ADX external tables)
 ```

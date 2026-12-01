@@ -60,7 +60,8 @@ Found while specifying (code read 2026-12-01):
   protected `OnCompleted(exception)` hook. `MonitoringCollectionOptions` holds `TargetSize`,
   `MaxTelemetries`, `SizeIsCompressed`, `LeaveOpen` and buffering; `SerializeOptions.DefaultCollectionOptions`
   holds a default. Nothing opens, seals or hands on a collection: that was left to "whoever collects"
-  (#141).
+  (#141). This feature renames them `TelemetryCollectionStream`, `TelemetryCollectionPipeWriter`,
+  `TelemetryCollectionLimits` and `DefaultCollectionLimits` (see Clarifications).
 - **Deserialize enumerations** (specs 002, 003): every `Deserialize`/`DeserializeAsync` overload reads
   one document. Its enumerator has two ends: `MoveNext` returning false once the source is completely
   read, and `Dispose` (always called by `foreach`, also after a `break` or an exception). Its
@@ -135,6 +136,16 @@ Found while specifying (code read 2026-12-01):
 - Q: Does the handler get one collection at a time? → A: No: it gets the document's **set** of
   collections at once, after the document has been read completely, matching "all together or not at
   all" (developer).
+- Q: Are `Collection` and `CollectionGroup` good names? → A: No: too close to `System.Collections` and
+  too generic. The family is prefixed with Telemetry: `TelemetryCollection`, `TelemetryCollectionGroup`
+  (and its key), `TelemetryCollectionGrouping`, `TelemetryCollectionSet` (the document's set),
+  `TelemetryCollectionFactory` (memory and file), `TelemetryCollectionHandler`,
+  `TelemetryCollectionState`, `TelemetryCollectionFormat`; `CollectingOptions` and the namespace
+  `Forestry.Serialization.Collecting` keep theirs, naming the act. Spec 004's writers are renamed with
+  them, while nothing is released: `MonitoringCollectionStream` → `TelemetryCollectionStream`,
+  `MonitoringCollectionPipeWriter` → `TelemetryCollectionPipeWriter`, `MonitoringCollectionOptions` →
+  `TelemetryCollectionLimits`, `SerializeOptions.DefaultCollectionOptions` → `DefaultCollectionLimits`
+  (developer).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -366,7 +377,7 @@ collection's lines with the telemetries deserialized directly.
 
 - **FR-001**: The base serialize options MUST let a developer switch collections on and set: the
   collection factory, the grouping (when not set, the format's default), the handler (keeps by
-  default), the collection limits (today's `MonitoringCollectionOptions`), and whether the end of the
+  default), the collection limits (`TelemetryCollectionLimits`, spec 004's `MonitoringCollectionOptions` renamed), and whether the end of the
   source ends the document's collections (default yes; "no" is not supported in this feature and is
   refused).
 - **FR-002**: With collections switched off, serializing MUST behave exactly as before this feature.
@@ -472,7 +483,7 @@ collection's lines with the telemetries deserialized directly.
   abandoned), sealed time.
 - **Collection factory**: Creates collections and their buffers; memory and file built in; the file
   factory recovers after a crash.
-- **Collections (the document's set)**: The collections of one enumeration, by group, with totals;
+- **TelemetryCollectionSet (the document's set)**: The collections of one enumeration, by group, with totals;
   what the handler receives.
 - **Collection handler**: Receives a document's set; keeps by default.
 - **Format's schema rule**: Whether a format allows several telemetry types per output (JSON Lines) or

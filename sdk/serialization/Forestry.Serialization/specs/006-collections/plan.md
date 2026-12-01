@@ -11,16 +11,16 @@ Collecting moves into Forestry.Serialization, with its lifetime decided by the d
 enumeration. Every telemetry gets a `TelemetryEnumeration` (a `PipelineMessage`-like state with named,
 typed values, ended by the enumerator: completed when the source is read, abandoned on any other end).
 New `Serialize`/`SerializeAsync` overloads without an output put each telemetry in a group chosen by a
-`CollectionGrouping` (`Any` or `FromType` built in, custom ones for members, e.g. a client's
-partitions) and write it into the group's open `Collection`, created by a `CollectionFactory` (memory
-or file) with a buffer, through a `MonitoringCollectionStream`; full collections are sealed and kept in
-the document's `Collections` set in the enumeration. When the enumeration completes, the set is marked
-ready and handed, once, to a `CollectionHandler` (synchronous and asynchronous methods; keeps by
+`TelemetryCollectionGrouping` (`Any` or `FromType` built in, custom ones for members, e.g. a client's
+partitions) and write it into the group's open `TelemetryCollection`, created by a `TelemetryCollectionFactory` (memory
+or file) with a buffer, through a `TelemetryCollectionStream`; full collections are sealed and kept in
+the document's `TelemetryCollectionSet` set in the enumeration. When the enumeration completes, the set is marked
+ready and handed, once, to a `TelemetryCollectionHandler` (synchronous and asynchronous methods; keeps by
 default), which owns the collections; any other end deletes them all. The file factory keeps a
 document's collections in one folder (`pending/` → `ready/` with a manifest → `kept/`) so recovery
 after a crash hands on only completed documents, as sets. Formats choose the default grouping and may
 declare one schema per output (Parquet later); JSON Lines gets gzip. The masked StanForD samples make
-the working example. Decisions: [research.md](research.md) R68-R82.
+the working example. Decisions: [research.md](research.md) R68-R83.
 
 ## Technical Context
 
@@ -56,14 +56,14 @@ today. No performance gate (C6: the example first).
 **Constraints**:
 - C0: the core references no format; formats add theirs through the options hooks.
 - C8 (5.0.0): no state in a serialize call or the options; state in the enumeration.
-- A5: no output names in core: `CollectionFormat` values come from the format package.
+- A5: no output names in core: `TelemetryCollectionFormat` values come from the format package.
 - The package defines no partitions (developer): groups with keys, nothing more.
 - Every package builds and its tests pass at every commit; `TreatWarningsAsErrors`; XML docs (D0).
 - Never a real StanForD document or identifier in the repository (masked samples only).
 
 **Scale/Scope**: Six stories, 26 functional requirements. Roughly 16 new source files in
 Forestry.Serialization (`Collecting/`), changes to `Telemetry`, `TelemetryBuilder`, both enumerators,
-`SerializeOptions`, `MonitoringCollectionStream`, `TelemetrySerialization`; 2 files in JSON Lines;
+`SerializeOptions`, `TelemetryCollectionStream`, `TelemetrySerialization`; 2 files in JSON Lines;
 tests in four projects; four READMEs and two CHANGELOGs.
 
 ## Constitution Check
@@ -77,7 +77,7 @@ tests in four projects; four READMEs and two CHANGELOGs.
 | C2 Single pass | Unchanged | Pass |
 | C3 Tested through a real format | Collecting in core tested through the string test format and explicit enumerations; real enumerator ends in XML tests; gzip in JSON Lines tests (R80) | Pass |
 | C4 Test-first | Shells per story, review gate before code (tasks) | Pass |
-| C5 Design ownership | R68-R82 are proposals until confirmed (T001) | Pass |
+| C5 Design ownership | R68-R83 are proposals until confirmed (T001) | Pass |
 | C6 Working example first | US6 StanForD example before any performance work; none planned | Pass |
 | C7 Flat telemetries | Unchanged | Pass |
 | C8 Streaming writes (5.0.0) | Each telemetry written forward to its collection; state in `TelemetryEnumeration`; never sends; memory test (R80) | Pass |
@@ -96,7 +96,7 @@ Re-checked after Phase 1 design: no change.
 ```text
 specs/006-collections/
 ├── plan.md
-├── research.md            # R68-R82
+├── research.md            # R68-R83
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/
@@ -119,15 +119,15 @@ sdk/serialization/Forestry.Serialization/
 │   ├── Collecting/                           # new
 │   │   ├── TelemetryEnumeration.cs, TelemetryEnumerationState.cs, EnumerationPropertyKey.cs
 │   │   ├── CollectingOptions.cs
-│   │   ├── CollectionGrouping.cs, CollectionGroup.cs, CollectionGroupKey.cs
-│   │   ├── Collection.cs, CollectionState.cs, CollectionFormat.cs
-│   │   ├── Collections.cs                    # the document's set
-│   │   ├── CollectionFactory.cs, MemoryCollectionFactory.cs, FileCollectionFactory.cs
-│   │   └── CollectionHandler.cs
+│   │   ├── TelemetryCollectionGrouping.cs, TelemetryCollectionGroup.cs, TelemetryCollectionGroupKey.cs
+│   │   ├── TelemetryCollection.cs, TelemetryCollectionState.cs, TelemetryCollectionFormat.cs
+│   │   ├── TelemetryCollectionSet.cs                    # the document's set
+│   │   ├── TelemetryCollectionFactory.cs, MemoryTelemetryCollectionFactory.cs, FileTelemetryCollectionFactory.cs
+│   │   └── TelemetryCollectionHandler.cs
 │   ├── Serialization/
 │   │   ├── SerializeOptions.cs               # + Collecting and the format's hooks
 │   │   └── TelemetrySerialization.Collect.cs # the four overloads without an output
-│   └── Writing/MonitoringCollectionStream.cs # + PendingBytes
+│   └── Writing/TelemetryCollectionStream.cs # + PendingBytes
 ├── test/
 │   ├── CollectingLifetimeTests.cs            # US1, US5
 │   ├── CollectionGroupingTests.cs            # US1 groupings and groups

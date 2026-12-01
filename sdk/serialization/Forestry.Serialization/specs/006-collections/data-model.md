@@ -6,12 +6,12 @@ Entities of spec 006 and their states; members in [contracts/public-api.md](cont
 TelemetryEnumeration (one document)                    ← every telemetry of the document points to it
   Id, State
   values (named, typed keys)
-    [collections key] ─► Collections (the document's set)
-                           ├─ Collection  group "Stem", seq 1   state Sealed   ─┐
-                           ├─ Collection  group "Log",  seq 1   state Sealed    ├─► buffers (from the factory:
-                           └─ Collection  group "Log",  seq 2   state Open     ─┘   memory or file)
+    [collections key] ─► TelemetryCollectionSet (the document's set)
+                           ├─ TelemetryCollection  group "Stem", seq 1   state Sealed   ─┐
+                           ├─ TelemetryCollection  group "Log",  seq 1   state Sealed    ├─► buffers (from the factory:
+                           └─ TelemetryCollection  group "Log",  seq 2   state Open     ─┘   memory or file)
 
-CollectionGrouping ── GroupOf(telemetry) ──► CollectionGroup  (name, accepted types, keys)
+TelemetryCollectionGrouping ── GroupOf(telemetry) ──► TelemetryCollectionGroup  (name, accepted types, keys)
 ```
 
 ## TelemetryEnumeration
@@ -20,13 +20,13 @@ CollectionGrouping ── GroupOf(telemetry) ──► CollectionGroup  (name, a
 |---|---|
 | Id | Version 7 GUID |
 | State | `Running` → `Completed` or `Abandoned`; ended once |
-| Values | Named, typed keys (`EnumerationPropertyKey<T>`); collecting keeps a `Collections` per options instance |
+| Values | Named, typed keys (`EnumerationPropertyKey<T>`); collecting keeps a `TelemetryCollectionSet` per options instance |
 
 - Created by `TelemetryBuilder` per deserialize enumeration, or by `TelemetryEnumeration.Begin()`.
 - Every telemetry built in it, and every shallow copy handed out, refers to it.
 - Not thread-safe: one enumeration, one consumer.
 
-## CollectionGroup
+## TelemetryCollectionGroup
 
 | Field | Rule |
 |---|---|
@@ -37,7 +37,7 @@ CollectionGrouping ── GroupOf(telemetry) ──► CollectionGroup  (name, a
 - Value equality on name, types and keys.
 - `Accepts<T>()` compares the exact type, never a base type.
 
-## Collection
+## TelemetryCollection
 
 | Field | Meaning |
 |---|---|
@@ -61,7 +61,7 @@ Create ─► Open ──full──► Sealed ─┐
 
 - A telemetry is never split between collections; telemetries are in serialize order.
 
-## Collections (the document's set)
+## TelemetryCollectionSet (the document's set)
 
 | Field | Meaning |
 |---|---|
@@ -70,7 +70,7 @@ Create ─► Open ──full──► Sealed ─┐
 | InGroup(group) | A group's collections, by sequence |
 | Count, Size | Totals over its collections |
 
-## FileCollectionFactory on disk
+## FileTelemetryCollectionFactory on disk
 
 | Folder | Holds | At `Recover` |
 |---|---|---|
