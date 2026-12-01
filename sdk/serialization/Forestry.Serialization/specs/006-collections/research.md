@@ -1,6 +1,6 @@
 # Research: Collections
 
-Decisions for spec 006 (#141), numbered after spec 005's R58-R67. Each is a proposal until the
+Decisions for spec 006 (#141), numbered after spec 005's R58-R67 (R81 added during the review of the acceptance scenarios). Each is a proposal until the
 developer confirms it (C5).
 
 ## The layer underneath
@@ -14,7 +14,7 @@ await foreach (Telemetry t in DeserializeAsync(document, readOptions))   // Form
 │ + TelemetryEnumeration (one per enumeration), set on every telemetry it builds; copies keep it
 │
 ├─ MoveNextAsync → true, t                       t.Enumeration: Running
-│    await SerializeAsync(t, writeOptions)       + collecting: key (Stem, partition) → open collection?
+│    await SerializeAsync(t, writeOptions)       + collecting: group (partition [, Stem]) → open collection?
 │                                                +   no: store.OpenWrite → CreateCollectionStream → register
 │                                                +   write t; IsFull? seal now (writer freed), hold
 ├─ MoveNextAsync → true, t' ...
@@ -23,7 +23,9 @@ await foreach (Telemetry t in DeserializeAsync(document, readOptions))   // Form
 └─ DisposeAsync                                  + not completed? Enumeration.Abandon: delete all
 ```
 
-**Worked example**: a document with 3 stems and 9 logs, `MaxTelemetries = 5`, no partition function.
+**Worked example**: a document with 3 stems and 9 logs, `MaxTelemetries = 5`, no partition function,
+**types separated** (as an external-table client sets; R71). With types mixed (the JSON Lines
+default), the same document gives collections of 5, 5 and 2 telemetries in read order.
 
 | Step | Stem collections | Log collections | Handler |
 |---|---|---|---|
@@ -83,10 +85,14 @@ Clarifications: all together or not at all).
 
 - **Decision**: `SerializeOptions.Collecting` (null by default: collections off), a sealed
   `CollectingOptions` with `Store` (required), `Handler` (default `CollectionHandler.Keep`),
-  `PartitionKey` (`Func<Telemetry, string?>?`, null for one partition per type), `Limits`
+  `PartitionKey` (`Func<Telemetry, string?>?`, null for one partition), `SeparateTelemetryTypes`
+  (`bool?`: null lets the format decide, R75; `true` one collection per type; `false` mixed in
+  serialize order, refused for a format with one schema per output), `Limits`
   (`MonitoringCollectionOptions`, default `SerializeOptions.DefaultCollectionOptions`) and
   `EndOfSourceSeals` (default true; false refused when the options lock). Locked with the options.
-- **Rationale**: FR-001; SC-001 (store and handler, partition optional). `Limits` reuses spec 004's type
+- **Rationale**: FR-001, FR-001a; SC-001 (store and handler, partition optional). Grouping is not
+  storage (developer, 2026-12-01): what comes next may never store a collection, so mixing in call
+  order is the default where the format allows it. `Limits` reuses spec 004's type
   so limits mean the same with or without collecting.
 - **Alternatives considered**: Settings flat on `SerializeOptions` (five related members mixed with
   format settings).
@@ -95,7 +101,8 @@ Clarifications: all together or not at all).
 
 - **Decision**: On a telemetry's first collecting serialize, the enumeration's bag gets a `Collector`
   (internal) under the options instance's key; it registers for the enumeration's end. It holds open
-  collections in a dictionary keyed by (telemetry type, partition key) and a list of sealed, held
+  collections in a dictionary keyed by group: (partition key) when types are mixed, (telemetry type,
+  partition key) when separated; and a list of sealed, held
   collections. No locks: one enumeration, one consumer (constitution C8). Two options instances on one
   enumeration get two collectors.
 - **Rationale**: State lives in the enumeration, never the options (C8 5.0.0); options stay shareable
@@ -111,8 +118,8 @@ Clarifications: all together or not at all).
   unhandled keys, after deleting the rest). Built in: `MemoryCollectionStore` (a dictionary of byte
   buffers and states; `Recover` returns nothing) and `FileCollectionStore(root)`: one folder per state,
   `open/`, `sealed/`, `ready/`, `kept/`, a state change being a rename within the root's volume
-  (atomic); under each, `{telemetry type}/{partition key}/{key}{extension}`, so `kept/` mirrors a blob
-  layout. `Recover` deletes `open/` and `sealed/` (a document not completely read) and returns
+  (atomic); under each, `[{telemetry type}/]{partition key}/{key}{extension}` (the type folder only
+  when types are separated), so `kept/` mirrors a blob layout. `Recover` deletes `open/` and `sealed/` (a document not completely read) and returns
   `ready/`. The client calls `Recover`/`RecoverAsync` with its handler at start; the store never calls
   a handler from its constructor.
 - **Rationale**: FR-011 to FR-013 and the all-or-nothing clarification: a crash between seal and
@@ -123,8 +130,8 @@ Clarifications: all together or not at all).
 ## R74 - Sealed collections and the handler
 
 - **Decision**:
-  - `SealedCollection` (sealed class, `IDisposable`, `IAsyncDisposable`): `Key`, `TelemetryType`,
-    `PartitionKey`, `Format` (`CollectionFormat`: media type, file extension, content encoding),
+  - `SealedCollection` (sealed class, `IDisposable`, `IAsyncDisposable`): `Key`, `TelemetryTypes`
+    (the types it holds, in order of first appearance), `PartitionKey`, `Format` (`CollectionFormat`: media type, file extension, content encoding),
     `Size` (stored bytes), `TelemetryCount`, `SealedAt`; `OpenRead`/`OpenReadAsync`; `Keep()`. Dispose
     deletes from the store unless kept; a handle never disposed keeps its bytes.
   - Abstract `CollectionHandler` with `Handle(SealedCollection)` and `ValueTask
@@ -145,23 +152,26 @@ Clarifications: all together or not at all).
 - **Decision**: Collecting always writes through a `MonitoringCollectionStream` (both paths: `Stream`
   has asynchronous writes), created by a new `protected virtual MonitoringCollectionStream
   CreateCollectionStream(Stream stored, MonitoringCollectionOptions limits)` on `SerializeOptions`
-  (default: a plain one over the stored stream), and described by `protected virtual CollectionFormat
-  CollectionFormat`. JSON Lines overrides both: `SerializeJsonLinesOptions.Compression`
+  (default: a plain one over the stored stream), described by `protected virtual CollectionFormat
+  CollectionFormat`, and constrained by `protected virtual bool HasOneSchemaPerOutput` (default
+  false; Parquet's options will return true, so types are separated when the settings leave it
+  open, and refused when they mix explicitly; FR-001a). JSON Lines overrides both: `SerializeJsonLinesOptions.Compression`
   (`None` default, `Gzip`) wraps the stored stream in a `GZipStream` under the collection stream, and
   the format is `application/jsonl`, `.jsonl` or `.jsonl.gz`, encoding `gzip`. Limits count the bytes
   the collection stream sees (uncompressed); `SizeIsCompressed` with gzip is refused for now.
   `MonitoringCollectionStream` gets `protected virtual long PendingBytes => 0`, added to
   `BytesWritten` by `IsFull`, for a format that buffers (Parquet's row group, FR-019).
 - **Rationale**: One hook for compression and for format-specific writers; no `PipeWriter` path in
-  collecting, since the store hands out streams.
+  collecting, since the store hands out streams. The schema rule belongs to the format: with Parquet
+  storage and format intertwine, with JSON Lines they do not (developer, 2026-12-01).
 - **Alternatives considered**: A collecting `PipeWriter` (adds a second path with nothing to gain);
   compression as a store concern (the format names the file and its encoding).
 
 ## R76 - Keys and names
 
-- **Decision**: `CollectionKey`: telemetry type name, partition key (null or a path-safe text) and a
-  unique part (`Guid.CreateVersion7()`, so keys sort by creation). File name `{type}-{unique}`
-  plus the format's extension. A partition key is refused if it is empty or holds characters invalid in
+- **Decision**: `CollectionKey`: telemetry type name (null when types are mixed), partition key (null
+  or a path-safe text) and a unique part (`Guid.CreateVersion7()`, so keys sort by creation). File
+  name `{type}-{unique}`, or `{unique}` when mixed, plus the format's extension. A partition key is refused if it is empty or holds characters invalid in
   a path segment (`/` allowed as a separator for nested folders, `..` refused).
 - **Rationale**: Unique per collection (spec, Assumptions); deterministic names from document identity
   come later.
@@ -201,6 +211,15 @@ Clarifications: all together or not at all).
   - Memory: a core test collecting a generated stream of telemetries shows memory does not grow with
     their number (SC-004, C8).
 - **Rationale**: C3, C4 (shells first per story), C6 (the StanForD example before performance work).
+
+## R81 - Several telemetry types in one output
+
+- **Decision**: Collecting relies on serializing writing each telemetry by its own type definition
+  into the same output, as `Serialize(IEnumerable<Telemetry>, Stream, …)` already does (definition
+  looked up per telemetry). A test in the core (string test format) and one in JSON Lines check a mixed
+  output reads back telemetry by telemetry; the Output definition (constitution 5.0.0) now allows it.
+- **Rationale**: The Output definition used to promise one type per output; nothing in the writers
+  depended on it, but nothing tested the opposite either.
 
 ## R80 - Order of work
 

@@ -212,10 +212,12 @@ Workflow). Terms are defined under Definitions.
   of document or output parts (e.g. an XML element, a JSON property) are its own.
 - **Output**: What serializing writes to: a `Stream`, or (async) a `PipeWriter`, handed in by the
   caller and never disposed or completed by serializing; or, with collections switched on, a
-  collection's output from the collection store. One telemetry type per output. Partition metadata
-  is the client's (#147); sending is a handler's.
-- **Collection**: Telemetries of one telemetry type and one partition key from one deserialize
-  enumeration, serialized together into one output, sealed when the enumeration's source is
+  collection's output from the collection store. An output may hold several telemetry types, each
+  written by its own type definition, unless the format allows one schema per output (e.g.
+  Parquet). Partition metadata is the client's (#147); sending is a handler's.
+- **Collection**: Telemetries of one partition key from one deserialize enumeration, in the order
+  they were serialized, and of one telemetry type when the collecting settings or the format
+  separate types, serialized together into one output, sealed when the enumeration's source is
   completely read (or on its limits) and handed to a handler, or abandoned otherwise (#141).
   Monitoring is two-fold: *collecting*, then later *analysing*; a collection is what is collected.
   Not a C# collection type: C7's "never collections" is about member types.
@@ -273,8 +275,9 @@ Workflow). Terms are defined under Definitions.
   - C8 redefined: serializing also writes to a collection's output from the store; state across calls
     lives in the enumeration's state the telemetries carry (or an explicitly ended scope), never in the
     options or a serialize call; the enumeration's end seals or abandons; serializing never sends.
-  - Definitions: Output and Collection redefined (collections are the package's; partition metadata
-    the client's, sending a handler's); Collection writer reworded (created by collecting); Enumeration
+  - Definitions: Output and Collection redefined (collections are the package's; an output may mix
+    telemetry types unless the settings or the format separate them; partition metadata the
+    client's, sending a handler's); Collection writer reworded (created by collecting); Enumeration
     state added.
 
 - **4.0.1** (2026-11-26, agreed by the developer in #138, takes effect on merge to `main`). Reason:

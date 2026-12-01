@@ -51,6 +51,7 @@ namespace Forestry.Serialization
         // R75
         protected virtual MonitoringCollectionStream CreateCollectionStream(Stream stored, MonitoringCollectionOptions limits);
         protected virtual CollectionFormat CollectionFormat { get; }
+        protected virtual bool HasOneSchemaPerOutput { get; }   // false; Parquet later true (FR-001a)
     }
 }
 
@@ -61,13 +62,14 @@ namespace Forestry.Serialization.Collecting
     {
         public required CollectionStore Store { get; init; }
         public CollectionHandler Handler { get; init; }                  // default CollectionHandler.Keep
-        public Func<Telemetry, string?>? PartitionKey { get; init; }     // null: one partition per type
+        public Func<Telemetry, string?>? PartitionKey { get; init; }     // null: one partition
+        public bool? SeparateTelemetryTypes { get; init; }               // null: the format decides (JSON Lines mixes)
         public MonitoringCollectionOptions? Limits { get; init; }        // null: SerializeOptions.DefaultCollectionOptions
         public bool EndOfSourceSeals { get; init; }                      // default true; false refused
     }
 
     // R76
-    public readonly record struct CollectionKey(string TelemetryType, string? PartitionKey, Guid Unique);
+    public readonly record struct CollectionKey(string? TelemetryType, string? PartitionKey, Guid Unique);  // type null when mixed
 
     // R75
     public sealed record CollectionFormat(string MediaType, string Extension, string? ContentEncoding);
@@ -109,7 +111,7 @@ namespace Forestry.Serialization.Collecting
     public sealed class SealedCollection : IDisposable, IAsyncDisposable
     {
         public CollectionKey Key { get; }
-        public string TelemetryType { get; }
+        public IReadOnlyList<string> TelemetryTypes { get; }   // in order of first appearance
         public string? PartitionKey { get; }
         public CollectionFormat Format { get; }
         public long Size { get; }

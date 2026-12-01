@@ -17,7 +17,7 @@ completes, all its collections become ready and are handed, one at a time, to a 
 (synchronous and asynchronous methods; keeps by default) as `SealedCollection` handles that own the
 stored bytes; any other end deletes them all. The file store keeps states as folders so recovery after
 a crash hands on only completed documents. JSON Lines gets gzip. The masked StanForD samples make the
-working example. Decisions: [research.md](research.md) R68-R80.
+working example. Decisions: [research.md](research.md) R68-R81.
 
 ## Technical Context
 
@@ -70,7 +70,7 @@ tests in four projects; four READMEs and two CHANGELOGs.
 | C2 Single pass | Unchanged | Pass |
 | C3 Tested through a real format | Collecting in core tested through the string test format and explicit enumerations; real enumerator ends in XML tests; gzip in JSON Lines tests (R79) | Pass |
 | C4 Test-first | Shells per story, review gate before code (tasks) | Pass |
-| C5 Design ownership | R68-R80 are proposals until confirmed (T001) | Pass |
+| C5 Design ownership | R68-R81 are proposals until confirmed (T001) | Pass |
 | C6 Working example first | US6 StanForD example before any performance work; none planned | Pass |
 | C7 Flat telemetries | Unchanged | Pass |
 | C8 Streaming writes (5.0.0) | Each telemetry written forward to its collection; state in `TelemetryEnumeration`; never sends; memory test (R79) | Pass |
@@ -89,7 +89,7 @@ Re-checked after Phase 1 design: no change.
 ```text
 specs/006-collections/
 ├── plan.md
-├── research.md            # R68-R80
+├── research.md            # R68-R81
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/

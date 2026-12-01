@@ -31,12 +31,12 @@ Expected: all pass; the collection tests in the core finish in under 10 seconds 
 
 | Scenario | Where | Expected |
 |---|---|---|
-| A document's Stem and Log telemetries collected (US1) | core, memory store | one sealed collection per type, handed on only after the enumeration ends |
+| A document's Stem and Log telemetries collected (US1) | core, memory store | one collection in call order (mixed) or one per type (separated), handed on only after the enumeration ends |
 | A failing, broken-off or cancelled enumeration (US2) | XML tests, real enumerators | handler hears nothing; store empty |
 | Handler keeps, deletes, throws, waits (US3) | core | bytes kept or deleted as told; exception after all others handed on |
 | Crash recovery (US4) | core, file store in a temp folder | `ready/` handed on; `open/` and `sealed/` deleted; `kept/` untouched |
 | Hand-built telemetries (US5) | core, `TelemetryEnumeration.Begin()` | sealed on `Complete`, abandoned on `Dispose` |
-| Masked StanForD samples into JSON Lines (US6) | StanForD tests, file store | one Stem and one Log collection per document; lines equal telemetries; gzip equal to plain |
+| Masked StanForD samples into JSON Lines (US6) | StanForD tests, file store | one collection per document (mixed) or one Stem and one Log (separated); lines equal telemetries; gzip equal to plain |
 
 ## Use it
 
@@ -51,5 +51,6 @@ await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(do
 {
     await TelemetrySerialization.SerializeAsync(telemetry, writeOptions);
 }
-// the enumeration ended: C:\collections\kept\Stem\... and ...\Log\... hold this document's collections
+// the enumeration ended: C:\collections\kept\ holds this document's collection, stems and logs in read order
+// (SeparateTelemetryTypes = true: kept\Stem\... and kept\Log\..., the shape for ADX external tables)
 ```
