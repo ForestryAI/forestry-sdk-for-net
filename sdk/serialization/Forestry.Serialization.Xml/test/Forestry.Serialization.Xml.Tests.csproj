@@ -33,8 +33,10 @@
     <ProjectReference Include="..\src\Forestry.Serialization.Xml.csproj" />
   </ItemGroup>
 
-  <!-- The core tests' string test format, for writing in the memory test (spec 004 T020, research R55) -->
+  <!-- The core tests' string test format, for writing in the memory test (spec 004 T020, research R55), and the
+       recording collection handler, for the enumeration's ends (spec 006 T022) -->
   <ItemGroup>
     <Compile Include="..\..\Forestry.Serialization\test\Fixtures\TestingSerializeOptions.cs" Link="Fixtures\TestingSerializeOptions.cs" />
+    <Compile Include="..\..\Forestry.Serialization\test\Fixtures\RecordingCollectionHandler.cs" Link="Fixtures\RecordingCollectionHandler.cs" />
   </ItemGroup>
 </Project>

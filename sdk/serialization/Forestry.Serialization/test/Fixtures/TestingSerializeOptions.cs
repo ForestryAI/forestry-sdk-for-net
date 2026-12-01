@@ -42,6 +42,13 @@ namespace Forestry.Serialization.Tests.Fixtures
         /// </summary>
         public Action? OnTelemetryWritten { get; init; }
 
+        /// <summary>
+        /// Act as a format with one schema per output, as Parquet will (spec 006 US1-4)
+        /// </summary>
+        public bool OneSchemaPerOutput { get; init; }
+
+        protected override bool HasOneSchemaPerOutput => OneSchemaPerOutput;
+
         protected override TelemetryWriter CreateWriter() => new LineTelemetryWriter(OmitNulls, OnTelemetryWritten, System.Text.Encoding.UTF8.GetBytes(Delimiter));
 
         /// <summary>

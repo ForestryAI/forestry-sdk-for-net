@@ -47,7 +47,7 @@ TelemetryCollectionGrouping ── GroupOf(telemetry) ──► TelemetryCollect
 | Count, CountOf<T>() | Whole telemetries written, in total and per exact type |
 | BytesWritten | Bytes the format wrote (uncompressed): what limits count |
 | Size | Bytes in the buffer (compressed when the format compresses): what an upload sends |
-| Format | Media type, extension, content encoding |
+| Format | Content type, extension, content encoding |
 | State | See below |
 | SealedAt | UTC time of the seal |
 

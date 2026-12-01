@@ -71,7 +71,7 @@ namespace Forestry.Serialization.Collecting
     {
         public required TelemetryCollectionFactory Factory { get; init; }
         public TelemetryCollectionGrouping? Grouping { get; init; }               // null: the format's default
-        public TelemetryCollectionHandler Handler { get; init; }                  // default TelemetryCollectionHandler.Keep
+        public TelemetryCollectionHandler? Handler { get; init; }                 // null: TelemetryCollectionHandler.Keep
         public TelemetryCollectionLimits? Limits { get; init; }        // null: SerializeOptions.DefaultCollectionLimits
         public bool EndOfSourceSeals { get; init; }                      // default true; false refused
     }
@@ -100,7 +100,7 @@ namespace Forestry.Serialization.Collecting
     public sealed record TelemetryCollectionGroupKey(string Member, string? Form, string Value);
 
     // R76
-    public sealed record TelemetryCollectionFormat(string MediaType, string Extension, string? ContentEncoding);
+    public sealed record TelemetryCollectionFormat(string ContentType, string Extension, string? ContentEncoding);
 
     public enum TelemetryCollectionState { Open, Sealed, Ready, Kept, Deleted }
 
@@ -165,8 +165,8 @@ namespace Forestry.Serialization.Collecting
         public abstract ValueTask RecoverAsync(TelemetryCollectionHandler handler, CancellationToken cancellationToken = default);
     }
 
-    public sealed class MemoryTelemetryCollectionFactory : TelemetryCollectionFactory { }
-    public sealed class FileTelemetryCollectionFactory : TelemetryCollectionFactory { public FileTelemetryCollectionFactory(string root); }
+    public sealed class MemoryTelemetryCollectionFactory : TelemetryCollectionFactory { public int BufferCount { get; } }   // buffers not deleted, for tests
+    public sealed class FileTelemetryCollectionFactory : TelemetryCollectionFactory { public FileTelemetryCollectionFactory(string root); public string Root { get; } }
 
     // R75
     public abstract class TelemetryCollectionHandler

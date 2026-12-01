@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using Forestry.Serialization.Collecting;
 using Forestry.Serialization.Converters;
 using Forestry.Serialization.Definitions;
 using Forestry.Serialization.Writing;
@@ -39,6 +40,48 @@ namespace Forestry.Serialization
         }
 
         private TelemetryCollectionLimits _defaultCollectionLimits = TelemetryCollectionLimits.Default;
+
+        /// <summary>
+        /// Collections switched on: telemetries serialized without an output go into collections, ended with their
+        /// enumeration (spec 006 research R71). Null (default) for collections off; locked with the options
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The options are read-only</exception>
+        public CollectingOptions? Collecting
+        {
+            get => throw new NotImplementedException();
+            set => throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// The format's grouping when <see cref="CollectingOptions.Grouping"/> is not set:
+        /// <see cref="TelemetryCollectionGrouping.Any"/>, or <see cref="TelemetryCollectionGrouping.FromType"/> when
+        /// <see cref="HasOneSchemaPerOutput"/> (spec 006 research R76)
+        /// </summary>
+        protected virtual TelemetryCollectionGrouping DefaultGrouping => throw new NotImplementedException();
+
+        /// <summary>
+        /// Whether the format allows one schema per output (e.g. Parquet): its collections then hold one telemetry
+        /// type each, and a group accepting other than exactly one type is refused. False by default
+        /// </summary>
+        protected virtual bool HasOneSchemaPerOutput => false;
+
+        /// <summary>
+        /// The collection stream a collection's telemetries are written through, over its
+        /// <paramref name="buffer"/>; a format may add its own layer (e.g. compression) or read the
+        /// <paramref name="group"/> (e.g. Parquet's schema). By default a plain <see cref="TelemetryCollectionStream"/>
+        /// </summary>
+        /// <param name="buffer">The collection's buffer, from its factory</param>
+        /// <param name="group">The collection's group</param>
+        /// <param name="limits">The collection's limits</param>
+        /// <returns></returns>
+        protected virtual TelemetryCollectionStream CreateCollectionStream(Stream buffer, TelemetryCollectionGroup group, TelemetryCollectionLimits limits) =>
+            throw new NotImplementedException();
+
+        /// <summary>
+        /// How the format's collections are written: content type, extension, content encoding. By default
+        /// <c>application/octet-stream</c>, no extension, no encoding
+        /// </summary>
+        protected virtual TelemetryCollectionFormat CollectionFormat => throw new NotImplementedException();
 
         /// <summary>
         /// The format's writer: how a telemetry is framed and how each value is represented. Called once per

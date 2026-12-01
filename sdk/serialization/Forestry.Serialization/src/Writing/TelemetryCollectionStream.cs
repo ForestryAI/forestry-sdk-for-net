@@ -49,6 +49,12 @@ namespace Forestry.Serialization.Writing
         /// <inheritdoc/>
         public bool IsFull => Options.IsFull(Sequence, BytesWritten);
 
+        /// <summary>
+        /// Bytes the format holds that have not reached the stream yet (e.g. Parquet's open row group), counted
+        /// towards the collection's size by <see cref="IsFull"/> (spec 006 research R76). 0 by default
+        /// </summary>
+        protected virtual long PendingBytes => throw new NotImplementedException();
+
         void ICollectionWriterSequence.OnTelemetryWritten() => Sequence++;
 
         /// <inheritdoc/>

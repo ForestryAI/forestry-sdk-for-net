@@ -85,7 +85,7 @@ tests in four projects; four READMEs and two CHANGELOGs.
 | S0 Developer-chosen types | Unchanged; collecting creates no telemetry | Pass |
 | S1 Fail fast | Refusals before writing (R78); group names validated (R72) | Pass |
 | A1 No third-party packages | BCL only | Pass |
-| A5 No output names in core | Formats name extensions and media types | Pass |
+| A5 No output names in core | Formats name extensions and content types | Pass |
 
 Re-checked after Phase 1 design: no change.
 
