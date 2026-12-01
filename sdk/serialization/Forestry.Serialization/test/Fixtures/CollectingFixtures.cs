@@ -82,11 +82,11 @@ namespace Forestry.Serialization.Tests.Fixtures
             TelemetryCollectionGrouping? grouping = null,
             TelemetryCollectionHandler? handler = null,
             Writing.TelemetryCollectionLimits? limits = null,
-            bool oneSchemaPerOutput = false)
+            bool singleTelemetryType = false)
         {
             TestingSerializeOptions options = new()
             {
-                OneSchemaPerOutput = oneSchemaPerOutput,
+                SingleTelemetryType = singleTelemetryType,
                 Collecting = new CollectingOptions
                 {
                     Factory = factory ?? new MemoryTelemetryCollectionFactory(),

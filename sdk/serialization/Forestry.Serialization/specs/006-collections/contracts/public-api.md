@@ -57,8 +57,8 @@ namespace Forestry.Serialization
         public CollectingOptions? Collecting { get; set; }   // R71; null: collections off
 
         // R76: the format's collecting
-        protected virtual TelemetryCollectionGrouping DefaultGrouping { get; }       // Any; FromType when HasOneSchemaPerOutput
-        protected virtual bool HasOneSchemaPerOutput { get; }               // false
+        protected virtual TelemetryCollectionGrouping DefaultGrouping { get; }       // Any; FromType when RequiresSingleTelemetryType
+        protected virtual bool RequiresSingleTelemetryType { get; }         // false; Parquet later true (one schema per output)
         protected virtual TelemetryCollectionStream CreateCollectionStream(Stream buffer, TelemetryCollectionGroup group, TelemetryCollectionLimits limits);
         protected virtual TelemetryCollectionFormat CollectionFormat { get; }
     }

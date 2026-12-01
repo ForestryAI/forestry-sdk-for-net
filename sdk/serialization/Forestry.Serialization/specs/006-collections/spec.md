@@ -133,6 +133,10 @@ Found while specifying (code read 2026-12-01):
   metadata and state): memory or file built in. Grouping and factories are separate settings, so any
   grouping works with any factory. The document's collections are kept in the enumeration's state, under
   a named, typed key (as .NET's `HttpRequestOptionsKey<T>`), until the enumeration ends (developer).
+- Q: Is `HasOneSchemaPerOutput` a good name for the format's rule? → A: No: it leans towards the
+  format, not collections. `RequiresSingleTelemetryType`: the format requires each collection to hold
+  a single telemetry type; one schema per output (Parquet) stays the reason, in its documentation
+  (developer, review of US1's surface).
 - Q: Does the handler get one collection at a time? → A: No: it gets the document's **set** of
   collections at once, after the document has been read completely, matching "all together or not at
   all" (developer).
@@ -395,8 +399,9 @@ collection's lines with the telemetries deserialized directly.
   group per exact telemetry type, named after it). Other groupings plug in through the same
   abstraction; the package defines no partitions.
 - **FR-006**: A format MUST provide the default grouping (JSON Lines: `Any`) and MUST be able to
-  declare that it allows one schema per output; such a format defaults to `FromType` and refuses a
-  group accepting more than one type before its first collection is created.
+  declare that it requires a single telemetry type per collection (`RequiresSingleTelemetryType`,
+  because it has one schema per output, e.g. Parquet); such a format defaults to `FromType` and
+  refuses a group accepting other than exactly one type before its first collection is created.
 - **FR-007**: A telemetry whose exact type its group does not accept MUST be refused before it is
   written. "Accepts" and "contains" compare exact types, never base types.
 

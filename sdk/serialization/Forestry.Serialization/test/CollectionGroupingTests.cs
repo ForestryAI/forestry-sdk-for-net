@@ -12,7 +12,7 @@ namespace Forestry.Serialization.Tests
     /// Test shells written before any code (C4). For the review gate (T023), the assumed behaviour (research R72,
     /// R76): a grouping puts each telemetry in a <c>TelemetryCollectionGroup</c> (name, exact accepted types, keys);
     /// groups compare by value; "accepts" and "contains" compare exact types; a format with one schema per output
-    /// (the string test format with <c>OneSchemaPerOutput</c>) defaults to <c>FromType</c> and refuses a group
+    /// (the string test format with <c>SingleTelemetryType</c>, so <c>RequiresSingleTelemetryType</c>) defaults to <c>FromType</c> and refuses a group
     /// accepting other than exactly one type before its first collection is created.
     /// </remarks>
     public sealed class CollectionGroupingTests
@@ -54,7 +54,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             RecordingCollectionHandler handler = new();
-            TestingSerializeOptions options = Options(handler: handler, oneSchemaPerOutput: true);
+            TestingSerializeOptions options = Options(handler: handler, singleTelemetryType: true);
             using TelemetryEnumeration enumeration = TelemetryEnumeration.Begin();
             Telemetry[] telemetries = FiveInCallOrder(enumeration);
 
@@ -78,7 +78,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             MemoryTelemetryCollectionFactory factory = new();
-            TestingSerializeOptions options = Options(factory, TelemetryCollectionGrouping.Any, oneSchemaPerOutput: true);
+            TestingSerializeOptions options = Options(factory, TelemetryCollectionGrouping.Any, singleTelemetryType: true);
             using TelemetryEnumeration enumeration = TelemetryEnumeration.Begin();
             CollectedStem stem = Stem(1);
             enumeration.Attach(stem);

@@ -162,8 +162,9 @@ nothing.
 ## R76 - Format hooks
 
 - **Decision**: On `SerializeOptions`, protected virtual:
-  - `TelemetryCollectionGrouping DefaultGrouping` (`Any`; `FromType` when `HasOneSchemaPerOutput`).
-  - `bool HasOneSchemaPerOutput` (false; Parquet's options later true). Then a group accepting other
+  - `TelemetryCollectionGrouping DefaultGrouping` (`Any`; `FromType` when `RequiresSingleTelemetryType`).
+  - `bool RequiresSingleTelemetryType` (false; Parquet's options later true, since Parquet has one
+    schema per output; named after what it does to collections, developer). Then a group accepting other
     than exactly one type is refused when its first collection would be created.
   - `TelemetryCollectionStream CreateCollectionStream(Stream buffer, TelemetryCollectionGroup group,
     TelemetryCollectionLimits limits)` (a plain one over the buffer): the format sees the group.
@@ -188,7 +189,7 @@ nothing.
 
 - **Decision**: `InvalidOperationException` with a message naming the cause for: collecting overloads
   without `Collecting`; a telemetry without an enumeration; an ended enumeration; a telemetry its group
-  does not accept; a group accepting several types with a one-schema format; `EndOfSourceSeals` false;
+  does not accept; a group accepting several types with a format requiring a single telemetry type (`RequiresSingleTelemetryType`); `EndOfSourceSeals` false;
   `SizeIsCompressed` with gzip; reading a deleted collection. `ArgumentException` for a group name that
   is not path-safe. A grouping's exception propagates unchanged from that serialize call. A telemetry
   larger than the target size gets a collection of its own (spec 004's boundary rule).

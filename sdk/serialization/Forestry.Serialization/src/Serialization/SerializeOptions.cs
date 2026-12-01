@@ -55,15 +55,17 @@ namespace Forestry.Serialization
         /// <summary>
         /// The format's grouping when <see cref="CollectingOptions.Grouping"/> is not set:
         /// <see cref="TelemetryCollectionGrouping.Any"/>, or <see cref="TelemetryCollectionGrouping.FromType"/> when
-        /// <see cref="HasOneSchemaPerOutput"/> (spec 006 research R76)
+        /// <see cref="RequiresSingleTelemetryType"/> (spec 006 research R76)
         /// </summary>
         protected virtual TelemetryCollectionGrouping DefaultGrouping => throw new NotImplementedException();
 
         /// <summary>
-        /// Whether the format allows one schema per output (e.g. Parquet): its collections then hold one telemetry
-        /// type each, and a group accepting other than exactly one type is refused. False by default
+        /// Whether the format requires each collection to hold a single, exact telemetry type, because it has one
+        /// schema per output (e.g. Parquet). The default grouping then becomes
+        /// <see cref="TelemetryCollectionGrouping.FromType"/>, and a group accepting other than exactly one type is
+        /// refused before its first collection is created. False by default (spec 006 research R76)
         /// </summary>
-        protected virtual bool HasOneSchemaPerOutput => false;
+        protected virtual bool RequiresSingleTelemetryType => false;
 
         /// <summary>
         /// The collection stream a collection's telemetries are written through, over its
