@@ -34,21 +34,33 @@ namespace Forestry.Serialization.Tests.Fixtures
     }
 
     /// <summary>
-    /// A custom grouping (US1-3): stems in group <c>Stem</c>; logs in groups named by their species,
-    /// <c>Log/species={value}</c>, each naming the member and its value in its keys
+    /// A custom grouping (US1-3): stems in group <c>Stem</c>; logs in groups named by an interpolated key on their
+    /// species, <c>Log/species={value}</c>, the species recorded as the key's hole
     /// </summary>
     public sealed class SpeciesGrouping : TelemetryCollectionGrouping
     {
         public static TelemetryCollectionGroup StemGroup { get; } = new("Stem", [typeof(CollectedStem)]);
 
+        private static readonly TelemetryCollectionGroupKey<CollectedLog> s_bySpecies =
+            new((log, key) => key.Write($"Log/species={log.Species}"));
+
         public override TelemetryCollectionGroup GroupOf(Telemetry telemetry) => telemetry switch
         {
-            CollectedLog log => new TelemetryCollectionGroup(
-                $"Log/species={log.Species}",
-                [typeof(CollectedLog)],
-                [new TelemetryCollectionGroupKey(nameof(CollectedLog.Species), null, log.Species ?? string.Empty)]),
+            CollectedLog log => s_bySpecies.GroupOf(log),
             _ => StemGroup
         };
+    }
+
+    /// <summary>
+    /// A stem with a cut time and a contract, for group key tests only (US1-3): never serialized
+    /// </summary>
+    public sealed class CutStem : Telemetry
+    {
+        public DateTimeOffset CutAt { get; set; }
+
+        public string? Contract { get; set; }
+
+        public int StemKey { get; set; }
     }
 
     /// <summary>

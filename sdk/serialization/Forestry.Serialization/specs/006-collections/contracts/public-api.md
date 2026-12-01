@@ -87,17 +87,42 @@ namespace Forestry.Serialization.Collecting
 
     public sealed class TelemetryCollectionGroup : IEquatable<TelemetryCollectionGroup>
     {
-        public TelemetryCollectionGroup(string name, IEnumerable<Type>? telemetryTypes = null, IEnumerable<TelemetryCollectionGroupKey>? keys = null);
+        public TelemetryCollectionGroup(string name, IEnumerable<Type>? telemetryTypes = null, IEnumerable<TelemetryCollectionGroupHole>? holes = null);
 
         public string Name { get; }
         public IReadOnlyList<Type> TelemetryTypes { get; }   // empty: any
-        public IReadOnlyList<TelemetryCollectionGroupKey> Keys { get; }
+        public IReadOnlyList<TelemetryCollectionGroupHole> Holes { get; }
 
         public bool Accepts<T>() where T : Telemetry;        // exact type
         public bool Accepts(Type telemetryType);
     }
 
-    public sealed record TelemetryCollectionGroupKey(string Member, string? Form, string Value);
+    public sealed record TelemetryCollectionGroupHole(string? Format, string Text, Type ValueType);
+
+    // R72: a key declared once per telemetry type, with an interpolated string; groups cached by text
+    public delegate void TelemetryCollectionGroupKeyFormatter<TTelemetry>(TTelemetry telemetry, TelemetryCollectionGroupKeyWriter key)
+        where TTelemetry : Telemetry;
+
+    public sealed class TelemetryCollectionGroupKey<TTelemetry> where TTelemetry : Telemetry
+    {
+        public TelemetryCollectionGroupKey(TelemetryCollectionGroupKeyFormatter<TTelemetry> formatter);
+        public TelemetryCollectionGroup GroupOf(TTelemetry telemetry);   // cached by the written text
+    }
+
+    public sealed class TelemetryCollectionGroupKeyWriter           // one per thread, created by the key
+    {
+        public void Write([InterpolatedStringHandlerArgument("")] ref TelemetryCollectionGroupKeyHandler text);
+    }
+
+    [InterpolatedStringHandler]
+    public ref struct TelemetryCollectionGroupKeyHandler
+    {
+        public TelemetryCollectionGroupKeyHandler(int literalLength, int formattedCount, TelemetryCollectionGroupKeyWriter key);
+        public void AppendLiteral(string value);
+        public void AppendFormatted<T>(T value, string? format = null);  // ISpanFormattable, invariant culture
+        public void AppendFormatted(ReadOnlySpan<char> value);
+        public void AppendFormatted(string? value);
+    }
 
     // R76
     public sealed record TelemetryCollectionFormat(string ContentType, string Extension, string? ContentEncoding);

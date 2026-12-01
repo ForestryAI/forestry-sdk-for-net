@@ -57,7 +57,7 @@ today. No performance gate (C6: the example first).
 - C0: the core references no format; formats add theirs through the options hooks.
 - C8 (5.0.0): no state in a serialize call or the options; state in the enumeration.
 - A5: no output names in core: `TelemetryCollectionFormat` values come from the format package.
-- The package defines no partitions (developer): groups with keys, nothing more.
+- The package defines no partitions (developer): groups with holes from a client's interpolated key, nothing more.
 - Every package builds and its tests pass at every commit; `TreatWarningsAsErrors`; XML docs (D0).
 - Never a real StanForD document or identifier in the repository (masked samples only).
 
@@ -119,7 +119,8 @@ sdk/serialization/Forestry.Serialization/
 │   ├── Collecting/                           # new
 │   │   ├── TelemetryEnumeration.cs, TelemetryEnumerationState.cs, EnumerationPropertyKey.cs
 │   │   ├── CollectingOptions.cs
-│   │   ├── TelemetryCollectionGrouping.cs, TelemetryCollectionGroup.cs, TelemetryCollectionGroupKey.cs
+│   │   ├── TelemetryCollectionGrouping.cs, TelemetryCollectionGroup.cs, TelemetryCollectionGroupHole.cs
+│   │   ├── TelemetryCollectionGroupKey.OfType.cs, TelemetryCollectionGroupKeyWriter.cs (writer and handler)
 │   │   ├── TelemetryCollection.cs, TelemetryCollectionState.cs, TelemetryCollectionFormat.cs
 │   │   ├── TelemetryCollectionSet.cs                    # the document's set
 │   │   ├── TelemetryCollectionFactory.cs, MemoryTelemetryCollectionFactory.cs, FileTelemetryCollectionFactory.cs

@@ -1,14 +1,14 @@
 namespace Forestry.Serialization.Collecting
 {
     /// <summary>
-    /// What may go in a collection and why: a name, the telemetry types it accepts, and the members of the
-    /// telemetries (with their values) that defined it, if any (spec 006 research R72). A grouping puts each
+    /// What may go in a collection and why: a name, the telemetry types it accepts, and the holes of the
+    /// interpolated key that formed its name, if any (spec 006 research R72). A grouping puts each
     /// telemetry in a group; a group fills one collection, or several when its limits are reached
     /// </summary>
     /// <remarks>
-    /// Groups with equal names, types and keys are the same group. "Accepts" compares the exact type: a group
+    /// Groups with equal names, types and holes are the same group. "Accepts" compares the exact type: a group
     /// accepting <c>Stem</c> does not accept a class deriving from it (unlike <see cref="Telemetry.Is{T}"/>).
-    /// Forestry.Serialization knows no partitions; a client turns a group's keys into partitions.
+    /// Forestry.Serialization knows no partitions; a client turns a group's holes into partitions.
     /// </remarks>
     public sealed class TelemetryCollectionGroup : IEquatable<TelemetryCollectionGroup>
     {
@@ -18,10 +18,11 @@ namespace Forestry.Serialization.Collecting
         /// <param name="name">Path-safe: letters, digits, <c>-</c>, <c>_</c>, <c>.</c>, <c>=</c>, and <c>/</c>
         /// between non-empty segments; no <c>..</c>; not empty</param>
         /// <param name="telemetryTypes">The exact telemetry types it accepts; none or null for any</param>
-        /// <param name="keys">The members that defined it, with their values; none or null for none</param>
+        /// <param name="holes">The holes of the interpolated key that formed its name, in order; none or null for
+        /// none</param>
         /// <exception cref="ArgumentException"><paramref name="name"/> is not path-safe, or a type is not a
         /// telemetry class</exception>
-        public TelemetryCollectionGroup(string name, IEnumerable<Type>? telemetryTypes = null, IEnumerable<TelemetryCollectionGroupKey>? keys = null) =>
+        public TelemetryCollectionGroup(string name, IEnumerable<Type>? telemetryTypes = null, IEnumerable<TelemetryCollectionGroupHole>? holes = null) =>
             throw new NotImplementedException();
 
         /// <summary>
@@ -35,10 +36,10 @@ namespace Forestry.Serialization.Collecting
         public IReadOnlyList<Type> TelemetryTypes => throw new NotImplementedException();
 
         /// <summary>
-        /// The members of the telemetries that defined the group, with their values; empty for the package's
-        /// groupings
+        /// The holes of the interpolated key that formed the group's name, in order (format, text, value type); empty
+        /// for the package's groupings
         /// </summary>
-        public IReadOnlyList<TelemetryCollectionGroupKey> Keys => throw new NotImplementedException();
+        public IReadOnlyList<TelemetryCollectionGroupHole> Holes => throw new NotImplementedException();
 
         /// <summary>
         /// Whether a telemetry of exactly <typeparamref name="T"/> may go in the group

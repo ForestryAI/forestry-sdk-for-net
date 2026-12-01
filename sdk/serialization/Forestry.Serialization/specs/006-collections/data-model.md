@@ -11,7 +11,8 @@ TelemetryEnumeration (one document)                    ← every telemetry of th
                            ├─ TelemetryCollection  group "Log",  seq 1   state Sealed    ├─► buffers (from the factory:
                            └─ TelemetryCollection  group "Log",  seq 2   state Open     ─┘   memory or file)
 
-TelemetryCollectionGrouping ── GroupOf(telemetry) ──► TelemetryCollectionGroup  (name, accepted types, keys)
+TelemetryCollectionGrouping ── GroupOf(telemetry) ──► TelemetryCollectionGroup  (name, accepted types, holes)
+   └ custom: TelemetryCollectionGroupKey<TTelemetry> ── key.Write($"{…:yyyy-MM}/{…}") ──► cached group by text
 ```
 
 ## TelemetryEnumeration
@@ -32,9 +33,10 @@ TelemetryCollectionGrouping ── GroupOf(telemetry) ──► TelemetryCollect
 |---|---|
 | Name | Path-safe: letters, digits, `-`, `_`, `.`, `=`, and `/` between non-empty segments; no `..`; not empty |
 | TelemetryTypes | Accepted exact types; empty: any (`Any`); exactly one for `FromType` |
-| Keys | Members that defined the group: (member name, form or null, value); empty for the built-ins |
+| Holes | The holes of the interpolated key that formed the name, in order: (format or null, text, value type); empty for the built-ins |
 
-- Value equality on name, types and keys.
+- Value equality on name, types and holes.
+- A key's written text is the group's identity and name; the key caches one group per text.
 - `Accepts<T>()` compares the exact type, never a base type.
 
 ## TelemetryCollection

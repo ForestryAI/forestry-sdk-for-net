@@ -40,11 +40,12 @@ namespace Forestry.Serialization.Tests
             RecordedSet set = Assert.Single(handler.Sets);
             Assert.Equal(["Stem", "Log/species=Spruce", "Log/species=Pine"], set.Set.Groups.Select(g => g.Name));
             RecordedCollection spruce = Assert.Single(set.Collections, c => c.Group.Name == "Log/species=Spruce");
-            TelemetryCollectionGroupKey key = Assert.Single(spruce.Group.Keys);
-            Assert.Equal(new TelemetryCollectionGroupKey(nameof(CollectedLog.Species), null, "Spruce"), key);
+            TelemetryCollectionGroupHole hole = Assert.Single(spruce.Group.Holes);
+            Assert.Equal(new TelemetryCollectionGroupHole(null, "Spruce", typeof(string)), hole);
+            Assert.Equal([typeof(CollectedLog)], spruce.Group.TelemetryTypes);
             Assert.Equal(2, spruce.Count);
             RecordedCollection stems = Assert.Single(set.Collections, c => c.Group.Name == "Stem");
-            Assert.Empty(stems.Group.Keys);
+            Assert.Empty(stems.Group.Holes);
             Assert.Equal(2, stems.Count);
         }
 
@@ -133,9 +134,9 @@ namespace Forestry.Serialization.Tests
         public void Equals_ForGroupsWithEqualNameTypesAndKeys_ItShould_BeTrue()
         {
             // Arrange
-            TelemetryCollectionGroup first = new("Log/species=Pine", [typeof(CollectedLog)], [new("Species", null, "Pine")]);
-            TelemetryCollectionGroup second = new("Log/species=Pine", [typeof(CollectedLog)], [new("Species", null, "Pine")]);
-            TelemetryCollectionGroup other = new("Log/species=Pine", [typeof(CollectedLog)], [new("Species", null, "Spruce")]);
+            TelemetryCollectionGroup first = new("Log/species=Pine", [typeof(CollectedLog)], [new(null, "Pine", typeof(string))]);
+            TelemetryCollectionGroup second = new("Log/species=Pine", [typeof(CollectedLog)], [new(null, "Pine", typeof(string))]);
+            TelemetryCollectionGroup other = new("Log/species=Pine", [typeof(CollectedLog)], [new("x", "Pine", typeof(string))]);
 
             // Act + Assert
             Assert.Equal(first, second);
@@ -158,5 +159,87 @@ namespace Forestry.Serialization.Tests
             Assert.Empty(TelemetryCollectionGrouping.Any.GroupOf(first).TelemetryTypes);
             Assert.True(TelemetryCollectionGrouping.Any.GroupOf(first).Accepts<CollectedLog>());
         }
+        // T012 - US1-3: an interpolated key reduces values by its format: every day of a month in one group, cached
+        [Fact]
+        public void GroupOf_ForTwoStemsOfTheSameMonthAndContract_ItShould_ReturnTheSameCachedGroup()
+        {
+            // Arrange
+            TelemetryCollectionGroupKey<CutStem> byMonthAndContract = new(
+                (stem, key) => key.Write($"{stem.CutAt:yyyy-MM}/{stem.Contract}"));
+            CutStem early = new() { CutAt = new DateTimeOffset(2026, 11, 3, 8, 0, 0, TimeSpan.Zero), Contract = "K-001" };
+            CutStem late = new() { CutAt = new DateTimeOffset(2026, 11, 27, 16, 30, 0, TimeSpan.Zero), Contract = "K-001" };
+
+            // Act
+            TelemetryCollectionGroup first = byMonthAndContract.GroupOf(early);
+            TelemetryCollectionGroup second = byMonthAndContract.GroupOf(late);
+
+            // Assert
+            Assert.Same(first, second);
+            Assert.Equal("2026-11/K-001", first.Name);
+            Assert.Equal(
+                [new TelemetryCollectionGroupHole("yyyy-MM", "2026-11", typeof(DateTimeOffset)), new TelemetryCollectionGroupHole(null, "K-001", typeof(string))],
+                first.Holes);
+            Assert.Equal([typeof(CutStem)], first.TelemetryTypes);
+        }
+
+        // T012 - US1-3: different text, different group
+        [Fact]
+        public void GroupOf_ForStemsOfTwoMonths_ItShould_ReturnTwoGroups()
+        {
+            // Arrange
+            TelemetryCollectionGroupKey<CutStem> byMonth = new(
+                (stem, key) => key.Write($"month={stem.CutAt:yyyy-MM}"));
+            CutStem november = new() { CutAt = new DateTimeOffset(2026, 11, 30, 23, 59, 0, TimeSpan.Zero) };
+            CutStem december = new() { CutAt = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero) };
+
+            // Act
+            TelemetryCollectionGroup first = byMonth.GroupOf(november);
+            TelemetryCollectionGroup second = byMonth.GroupOf(december);
+
+            // Assert
+            Assert.Equal("month=2026-11", first.Name);
+            Assert.Equal("month=2026-12", second.Name);
+            Assert.NotEqual(first, second);
+        }
+
+        // T012 - US1-3: a hole formats with the invariant culture, whatever the current culture
+        [Fact]
+        public void GroupOf_UnderASwedishCulture_ItShould_FormatInvariant()
+        {
+            // Arrange
+            TelemetryCollectionGroupKey<CutStem> byKeyAndTime = new(
+                (stem, key) => key.Write($"{stem.StemKey:D3}/{stem.CutAt:yyyy-MM-dd}"));
+            CutStem stem = new() { StemKey = 7, CutAt = new DateTimeOffset(2026, 11, 3, 8, 0, 0, TimeSpan.Zero) };
+            System.Globalization.CultureInfo current = System.Globalization.CultureInfo.CurrentCulture;
+
+            try
+            {
+                System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("sv-SE");
+
+                // Act
+                TelemetryCollectionGroup group = byKeyAndTime.GroupOf(stem);
+
+                // Assert
+                Assert.Equal("007/2026-11-03", group.Name);
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentCulture = current;
+            }
+        }
+
+        // T019 - a key whose text is not a path-safe name is refused
+        [Fact]
+        public void GroupOf_ForAKeyThatIsNotPathSafe_ItShould_Throw()
+        {
+            // Arrange
+            TelemetryCollectionGroupKey<CutStem> byContract = new(
+                (stem, key) => key.Write($"{stem.Contract}"));
+            CutStem stem = new() { Contract = "../K-001" };
+
+            // Act + Assert
+            Assert.ThrowsAny<ArgumentException>(() => byContract.GroupOf(stem));
+        }
+
     }
 }
