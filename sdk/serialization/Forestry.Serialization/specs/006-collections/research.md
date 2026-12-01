@@ -1,7 +1,8 @@
 # Research: Collections
 
-Decisions for spec 006 (#141), numbered after spec 005's R58-R67 (R81 added during the review of the acceptance scenarios). Each is a proposal until the
-developer confirms it (C5).
+Decisions for spec 006 (#141), numbered after spec 005's R58-R67. Reworked 2026-12-01 during the
+review of the acceptance scenarios (groupings, factories, the document's set). Each is a proposal
+until the developer confirms it (C5).
 
 ## The layer underneath
 
@@ -11,221 +12,229 @@ plugs in (marked `+`):
 ```
 await foreach (Telemetry t in DeserializeAsync(document, readOptions))   // FormatTelemetryAsyncEnumerator
 │   TelemetryBuilder (one per enumeration) builds telemetries; DeserializeContext for its policies
-│ + TelemetryEnumeration (one per enumeration), set on every telemetry it builds; copies keep it
+│ + TelemetryEnumeration (one per enumeration, Id), set on every telemetry it builds; copies keep it
 │
-├─ MoveNextAsync → true, t                       t.Enumeration: Running
-│    await SerializeAsync(t, writeOptions)       + collecting: group (partition [, Stem]) → open collection?
-│                                                +   no: store.OpenWrite → CreateCollectionStream → register
-│                                                +   write t; IsFull? seal now (writer freed), hold
+├─ MoveNextAsync → true, t                       t.Enumeration.State: Running
+│    await SerializeAsync(t, writeOptions)       + Collections in t.Enumeration (typed key), created once
+│                                                + group = Grouping.GroupOf(t); accepts t's exact type?
+│                                                + group's open collection? no: Factory.Create(group, seq)
+│                                                +   write t; full? seal now (writer freed), keep in set
 ├─ MoveNextAsync → true, t' ...
-├─ MoveNextAsync → false (source read)           + Enumeration.Complete: seal open, mark all ready,
-│                                                +   hand each to handler.HandleAsync, in order
-└─ DisposeAsync                                  + not completed? Enumeration.Abandon: delete all
+├─ MoveNextAsync → false (source read)           + seal open collections; factory marks the set ready;
+│                                                +   Handler.HandleAsync(the document's Collections)
+└─ DisposeAsync                                  + not completed? delete every collection of the set
 ```
 
-**Worked example**: a document with 3 stems and 9 logs, `MaxTelemetries = 5`, no partition function,
-**types separated** (as an external-table client sets; R71). With types mixed (the JSON Lines
-default), the same document gives collections of 5, 5 and 2 telemetries in read order.
+**Worked example**: a document with 3 stems and 9 logs, `MaxTelemetries = 5`.
 
-| Step | Stem collections | Log collections | Handler |
-|---|---|---|---|
-| stem 1, logs 1-3 | S1 open (1) | L1 open (3) | - |
-| stem 2, logs 4-6 | S1 open (2) | L1 full at 5: sealed, held; L2 open (1) | - |
-| stem 3, logs 7-9 | S1 open (3) | L2 open (4) | - |
-| `MoveNext` false | S1 sealed | L2 sealed; L1, L2 ready | S1, L1, L2 |
+| Grouping | Collections in the document's set | Handler |
+|---|---|---|
+| `Any` (JSON Lines default) | collection.1 (5: stem, logs…), collection.2 (5), collection.3 (2), in read order | the set, once, after `MoveNext` returns false |
+| `FromType` (Parquet default) | Stem.1 (3), Log.1 (5), Log.2 (4) | the same |
 
-Had the document failed at log 8: S1, L1 and L2 are deleted and the handler hears nothing (spec,
-Clarifications: all together or not at all).
+Had the document failed at log 8: every collection created so far is deleted and the handler receives
+nothing.
 
 ## R68 - The enumeration state on each telemetry
 
 - **Decision**: A public sealed `TelemetryEnumeration`, created by `TelemetryBuilder` with each
   enumeration and set on every telemetry it constructs (`Telemetry.Enumeration`, public getter,
-  internal setter). Telemetries handed out as shallow copies keep it (`MemberwiseClone`). It carries:
+  internal setter); telemetries handed out as shallow copies keep it (`MemberwiseClone`). It has:
+  - `Id`: a version 7 GUID, so enumerations sort by start; factories use it to keep documents apart.
   - `State`: `Running`, `Completed` or `Abandoned`.
-  - A property bag keyed by type, as System.ClientModel's `PipelineMessage`: `SetProperty(Type,
-    object?)`, `TryGetProperty(Type, out object?)`. Collecting keeps its state under its own key.
-  - Internal end callbacks, synchronous and asynchronous, for what registered with it (collecting).
-  The enumerators end it: `MoveNext` returning false calls `Complete`; `Dispose` before that calls
-  `Abandon`. An exception or cancellation from `MoveNext`, a `break`, or an exception in the loop body
-  all reach `Dispose` without completion (`foreach` guarantees it). Ending twice does nothing.
-- **Rationale**: The developer's model (spec, Clarifications): a telemetry acts like a
-  `PipelineMessage`, with state whose lifetime is the enumeration's. A public bag lets later features
-  (diagnostics, document identity) add state without new members; end callbacks stay internal until a
-  second user needs them.
-- **Alternatives considered**: Exposing `DeserializeContext` (it is the policies' working set, holds
-  open telemetries, and is cleared at the end; mixing serialization's state into it couples the two);
-  a context on the enumerable rather than each telemetry (lost when the developer chains enumerables);
-  state in the options (shared, locked, and wrong for two enumerations at once).
+  - Named, typed values, as .NET's `HttpRequestOptions`: `EnumerationPropertyKey<T>(string name)`,
+    `Set<T>(key, value)`, `TryGetValue<T>(key, out T value)`. Collecting keeps the document's
+    `Collections` there.
+  - Internal end callbacks, synchronous and asynchronous.
+
+  The enumerators end it: `MoveNext` returning false completes it; `Dispose` before that abandons it.
+  An exception or cancellation from `MoveNext`, a `break`, or an exception in the loop body all reach
+  `Dispose` without completion (`foreach` guarantees it). Ending twice does nothing.
+- **Rationale**: The developer's model: a telemetry acts like a `PipelineMessage`, with state whose
+  lifetime is the enumeration's. Named, typed keys return values without a cast and let two features
+  keep values of one type apart (developer, 2026-12-01). The values live on the enumeration, reached
+  through `telemetry.Enumeration`, so it is visible that every telemetry of the document shares them.
+- **Alternatives considered**: `Type` keys as `PipelineMessage` (a cast on every read, one value per
+  type); a `SetProperty` on `Telemetry` (reads as if each telemetry had its own); exposing
+  `DeserializeContext` (the policies' working set, cleared at the end); state in the options (shared,
+  locked, wrong for two enumerations at once).
 
 ## R69 - Telemetries without a deserialize enumeration
 
-- **Decision**: The developer creates a `TelemetryEnumeration` (`TelemetryEnumeration.Begin()`),
-  attaches hand-built telemetries to it (`Attach(telemetry)`, refused for a telemetry that already has
-  one), serializes them as usual, and ends it with `Complete()`/`CompleteAsync()`; `Dispose` without
-  completion abandons. Same lifecycle and the same code paths as a deserialize enumeration.
-- **Rationale**: One concept instead of a separate "scope" (FR-009); tests in the core package need it
-  anyway, since they have no format to read with (C3).
-- **Alternatives considered**: A `CollectingScope` with its own `Serialize` (a second way to serialize);
-  sealing on options disposal (options are shared and not disposable).
+- **Decision**: `TelemetryEnumeration.Begin()` creates one; `Attach(telemetry)` sets it on a hand-built
+  telemetry (refused when it already has one); `Complete()`/`CompleteAsync()` end it as a completed
+  document; `Dispose`/`DisposeAsync` without completion abandon it.
+- **Rationale**: One concept, the same code paths as a deserialize enumeration (FR-014); the core's
+  tests need it, having no format to read with (C3).
 
 ## R70 - Entry points
 
 - **Decision**: Four overloads on `TelemetrySerialization`, without an output: `Serialize(Telemetry,
   SerializeOptions)`, `Serialize(IEnumerable<Telemetry>, SerializeOptions)`, `SerializeAsync(Telemetry,
   SerializeOptions, CancellationToken)`, `SerializeAsync(IAsyncEnumerable<Telemetry>, SerializeOptions,
-  CancellationToken)`. They refuse options without `Collecting` set (`InvalidOperationException`), a
-  telemetry without an enumeration, and one whose enumeration has ended. The overloads with an output
-  are unchanged and never collect (FR-002, FR-002a).
+  CancellationToken)`. They refuse options without `Collecting`, a telemetry without an enumeration, and
+  one whose enumeration has ended. The overloads with an output are unchanged and never collect.
 - **Rationale**: Clarification Q3: a stream or pipe cannot be reused, so each collection needs its own
-  output from the store; no output at the call site means collections.
-- **Alternatives considered**: Ignoring a passed output when collecting (rejected by the developer).
+  buffer; no output at the call site means collections.
 
-## R71 - Collecting settings in the options
+## R71 - Collecting settings
 
-- **Decision**: `SerializeOptions.Collecting` (null by default: collections off), a sealed
-  `CollectingOptions` with `Store` (required), `Handler` (default `CollectionHandler.Keep`),
-  `PartitionKey` (`Func<Telemetry, string?>?`, null for one partition), `SeparateTelemetryTypes`
-  (`bool?`: null lets the format decide, R75; `true` one collection per type; `false` mixed in
-  serialize order, refused for a format with one schema per output), `Limits`
-  (`MonitoringCollectionOptions`, default `SerializeOptions.DefaultCollectionOptions`) and
-  `EndOfSourceSeals` (default true; false refused when the options lock). Locked with the options.
-- **Rationale**: FR-001, FR-001a; SC-001 (store and handler, partition optional). Grouping is not
-  storage (developer, 2026-12-01): what comes next may never store a collection, so mixing in call
-  order is the default where the format allows it. `Limits` reuses spec 004's type
-  so limits mean the same with or without collecting.
-- **Alternatives considered**: Settings flat on `SerializeOptions` (five related members mixed with
-  format settings).
+- **Decision**: `SerializeOptions.Collecting` (null: collections off), a sealed `CollectingOptions`:
+  `Factory` (required), `Grouping` (null: the format's default, R76), `Handler` (default
+  `CollectionHandler.Keep`), `Limits` (`MonitoringCollectionOptions`, null:
+  `SerializeOptions.DefaultCollectionOptions`), `EndOfSourceSeals` (default true; false refused when
+  the options lock). Locked with the options.
+- **Rationale**: FR-001; SC-001 (one required setting). Grouping, buffering and handling are three
+  settings because they vary independently (developer, 2026-12-01: grouping is not storage).
 
-## R72 - Collecting state per enumeration
-
-- **Decision**: On a telemetry's first collecting serialize, the enumeration's bag gets a `Collector`
-  (internal) under the options instance's key; it registers for the enumeration's end. It holds open
-  collections in a dictionary keyed by group: (partition key) when types are mixed, (telemetry type,
-  partition key) when separated; and a list of sealed, held
-  collections. No locks: one enumeration, one consumer (constitution C8). Two options instances on one
-  enumeration get two collectors.
-- **Rationale**: State lives in the enumeration, never the options (C8 5.0.0); options stay shareable
-  across concurrent enumerations (spec edge case).
-- **Alternatives considered**: A static registry keyed by enumeration (leaks when an enumeration is
-  never disposed).
-
-## R73 - The collection store
-
-- **Decision**: Abstract `CollectionStore` with synchronous and asynchronous members:
-  `OpenWrite(CollectionKey)`, `Seal(key)`, `MarkReady(key)`, `Keep(key)`, `Delete(key)`,
-  `OpenRead(key)` (a new readable stream each time), `GetLength(key)`, and `Recover()` (the ready,
-  unhandled keys, after deleting the rest). Built in: `MemoryCollectionStore` (a dictionary of byte
-  buffers and states; `Recover` returns nothing) and `FileCollectionStore(root)`: one folder per state,
-  `open/`, `sealed/`, `ready/`, `kept/`, a state change being a rename within the root's volume
-  (atomic); under each, `[{telemetry type}/]{partition key}/{key}{extension}` (the type folder only
-  when types are separated), so `kept/` mirrors a blob layout. `Recover` deletes `open/` and `sealed/` (a document not completely read) and returns
-  `ready/`. The client calls `Recover`/`RecoverAsync` with its handler at start; the store never calls
-  a handler from its constructor.
-- **Rationale**: FR-011 to FR-013 and the all-or-nothing clarification: a crash between seal and
-  completion must not hand on part of a document, so "sealed" and "ready" are distinct on disk.
-- **Alternatives considered**: A manifest file per collection (two writes per change, and a manifest
-  out of step with its file after a crash); file name suffixes (change the names a blob path mirrors).
-
-## R74 - Sealed collections and the handler
+## R72 - Groupings and groups
 
 - **Decision**:
-  - `SealedCollection` (sealed class, `IDisposable`, `IAsyncDisposable`): `Key`, `TelemetryTypes`
-    (the types it holds, in order of first appearance), `PartitionKey`, `Format` (`CollectionFormat`: media type, file extension, content encoding),
-    `Size` (stored bytes), `TelemetryCount`, `SealedAt`; `OpenRead`/`OpenReadAsync`; `Keep()`. Dispose
-    deletes from the store unless kept; a handle never disposed keeps its bytes.
-  - Abstract `CollectionHandler` with `Handle(SealedCollection)` and `ValueTask
-    HandleAsync(SealedCollection, CancellationToken)` (clarification Q2); `CollectionHandler.Keep` is
-    the default, keeping every collection.
-  - At the enumeration's completion, collections are handed one at a time in sealing order, each
-    awaited (backpressure, FR-015). A handler exception keeps that collection; the others are still
-    handed on; afterwards the exception is rethrown (several: `AggregateException`) from the
-    enumerator's `MoveNext` that completed the enumeration.
-- **Rationale**: FR-014 to FR-017; the synchronous path calls `Handle`, the asynchronous one
-  `HandleAsync`, chosen by the enumerator that ends the enumeration.
-- **Alternatives considered**: `IObserver<SealedCollection>` (synchronous `OnNext`, no backpressure);
-  stopping at the first handler exception (leaves the remaining ready collections unhandled until
-  recovery).
+  - `CollectionGrouping` (abstract): `CollectionGroup GroupOf(Telemetry telemetry)`; built in `Any`
+    (one group named `collection`, any type) and `FromType` (one group per exact type, named after the
+    type's name, accepting only it). Custom groupings subclass it.
+  - `CollectionGroup` (sealed, value equality on name, types and keys): `Name` (path-safe: letters,
+    digits, `-`, `_`, `.`, `=`, and `/` between non-empty segments; no `..`), `TelemetryTypes`
+    (`IReadOnlyList<Type>`, empty: any), `Accepts<T>()`/`Accepts(Type)` comparing the exact type,
+    `Keys` (`IReadOnlyList<CollectionGroupKey>`, empty for the built-ins).
+  - `CollectionGroupKey` (record): `Member` (the member's name), `Form` (how the value was formed, null
+    for as is, e.g. `"month"`), `Value` (formatted text).
+  - Serializing refuses a telemetry whose exact type its group does not accept, before writing it.
+- **Rationale**: FR-004 to FR-007. Keys name members so a format (Parquet's footer) or a client (ADX
+  partition paths and columns, #147) can use them, without the package knowing partitions. Exact types:
+  a collection of Biometria stems (deriving from `Stem`) has another schema than one of `Stem`s.
+- **Alternatives considered**: An opaque string (nothing tells a format or client what is in it); a
+  partition key and a "separate types" flag (two half-concepts; rejected by the developer).
 
-## R75 - The collection writer and format hooks
+## R73 - The document's collections in the enumeration
 
-- **Decision**: Collecting always writes through a `MonitoringCollectionStream` (both paths: `Stream`
-  has asynchronous writes), created by a new `protected virtual MonitoringCollectionStream
-  CreateCollectionStream(Stream stored, MonitoringCollectionOptions limits)` on `SerializeOptions`
-  (default: a plain one over the stored stream), described by `protected virtual CollectionFormat
-  CollectionFormat`, and constrained by `protected virtual bool HasOneSchemaPerOutput` (default
-  false; Parquet's options will return true, so types are separated when the settings leave it
-  open, and refused when they mix explicitly; FR-001a). JSON Lines overrides both: `SerializeJsonLinesOptions.Compression`
-  (`None` default, `Gzip`) wraps the stored stream in a `GZipStream` under the collection stream, and
-  the format is `application/jsonl`, `.jsonl` or `.jsonl.gz`, encoding `gzip`. Limits count the bytes
-  the collection stream sees (uncompressed); `SizeIsCompressed` with gzip is refused for now.
-  `MonitoringCollectionStream` gets `protected virtual long PendingBytes => 0`, added to
-  `BytesWritten` by `IsFull`, for a format that buffers (Parquet's row group, FR-019).
-- **Rationale**: One hook for compression and for format-specific writers; no `PipeWriter` path in
-  collecting, since the store hands out streams. The schema rule belongs to the format: with Parquet
-  storage and format intertwine, with JSON Lines they do not (developer, 2026-12-01).
-- **Alternatives considered**: A collecting `PipeWriter` (adds a second path with nothing to gain);
-  compression as a store concern (the format names the file and its encoding).
+- **Decision**: On a telemetry's first collecting serialize, a `Collections` set is created and kept in
+  the enumeration under an internal typed key per options instance. It holds, in creation order, every
+  collection of the document; internally the open collection and next sequence per group. It registers
+  for the enumeration's end: completed → seal the open ones, ask the factory to mark the set ready, hand
+  it to the handler; otherwise → delete them all. Public: `EnumerationId`, `Groups`, `InGroup(group)`,
+  `Count`, `Size`, enumerable over its collections, `KeepAll()`, `DeleteAll()` (and async). No locks:
+  one enumeration, one consumer (C8).
+- **Rationale**: FR-008 to FR-012; "only whole documents are taken in".
+- **Alternatives considered**: An internal collector (before the rework): the set is what the handler
+  needs anyway, so it is public.
 
-## R76 - Keys and names
+## R74 - Collections and factories
 
-- **Decision**: `CollectionKey`: telemetry type name (null when types are mixed), partition key (null
-  or a path-safe text) and a unique part (`Guid.CreateVersion7()`, so keys sort by creation). File
-  name `{type}-{unique}`, or `{unique}` when mixed, plus the format's extension. A partition key is refused if it is empty or holds characters invalid in
-  a path segment (`/` allowed as a separator for nested folders, `..` refused).
-- **Rationale**: Unique per collection (spec, Assumptions); deterministic names from document identity
-  come later.
+- **Decision**:
+  - `Collection` (abstract): `Group`, `Sequence`, `TelemetryTypes` (exact types contained, in order of
+    first appearance), `Contains<T>()` (exact type), `Count`, `CountOf<T>()`, `BytesWritten`, `Size`,
+    `Format`, `State` (`Open`, `Sealed`, `Ready`, `Kept`, `Deleted`), `SealedAt`; `OpenRead`/
+    `OpenReadAsync` (a new readable stream each time, length known: `Size`), `Keep`/`KeepAsync`,
+    `Delete`/`DeleteAsync`. A factory's collection implements protected abstract members to open its
+    buffer for writing, open it for reading, and keep and delete it.
+  - `CollectionFactory` (abstract): `Create(TelemetryEnumeration, CollectionGroup, int sequence,
+    CollectionFormat)` and its async form; `MarkReady(Collections)`/async (a crash after this hands the
+    set on at recovery); `Recover(CollectionHandler)`/`RecoverAsync`.
+  - `MemoryCollectionFactory`: buffers in memory; `Recover` finds nothing.
+  - `FileCollectionFactory(root)`: `pending/{enumeration id}/` while the document is read; at
+    completion a manifest `collections.json` (groups with types and keys, collections with sequence,
+    types, counts, sizes, format, sealed time) is written and the folder renamed to `ready/{id}/`
+    (atomic within the root's volume); a kept collection moves to `kept/{id}/`; files are named
+    `{group name}.{sequence}{extension}`, a group name's `/` segments as folders. `Recover` deletes
+    `pending/`, rebuilds each `ready/` set from its manifest for the handler, and leaves `kept/`. The
+    client calls `Recover` at start; a factory never calls a handler from its constructor.
+- **Rationale**: FR-016 to FR-018, the developer's recap (a factory creates an abstract collection that
+  points to a buffer, with metadata and a state). The manifest is what keeps groups' types and keys
+  across a crash; System.Text.Json is in the shared framework (A1).
+- **Alternatives considered**: A store plus a separate handle (two objects for one thing); one folder
+  per collection state (a set would be split across folders).
 
-## R77 - Refusals and edge cases
+## R75 - The handler
+
+- **Decision**: `CollectionHandler` (abstract): `Handle(Collections)` and `ValueTask
+  HandleAsync(Collections, CancellationToken)`; `CollectionHandler.Keep` (default) keeps every
+  collection. The enumeration's synchronous end calls `Handle`, its asynchronous end `HandleAsync`, and
+  waits (backpressure). A handler's exception keeps every collection not already deleted, then is
+  rethrown from the `MoveNext` (or `Complete`) that ended the enumeration. Collections the handler
+  neither keeps nor deletes stay where they are (losing data is worse than leaking a file); the file
+  factory's next `Recover` hands them on again.
+- **Rationale**: FR-019 to FR-021; one call per document matches "all together or not at all"
+  (developer, 2026-12-01).
+- **Alternatives considered**: One call per collection (the handler would have to collect them again
+  to know the document is complete); `IObserver` (no backpressure).
+
+## R76 - Format hooks
+
+- **Decision**: On `SerializeOptions`, protected virtual:
+  - `CollectionGrouping DefaultGrouping` (`Any`; `FromType` when `HasOneSchemaPerOutput`).
+  - `bool HasOneSchemaPerOutput` (false; Parquet's options later true). Then a group accepting other
+    than exactly one type is refused when its first collection would be created.
+  - `MonitoringCollectionStream CreateCollectionStream(Stream buffer, CollectionGroup group,
+    MonitoringCollectionOptions limits)` (a plain one over the buffer): the format sees the group.
+  - `CollectionFormat CollectionFormat` (`application/octet-stream`, no extension, no encoding).
+
+  JSON Lines: `SerializeJsonLinesOptions.Compression` (`None` default, `Gzip`): a `GZipStream` under the
+  collection stream; format `application/jsonl`, `.jsonl` or `.jsonl.gz`, encoding `gzip`.
+  `SizeIsCompressed` with gzip is refused for now (limits count the uncompressed bytes the collection
+  stream sees). `MonitoringCollectionStream` gets `protected virtual long PendingBytes => 0`, added to
+  `BytesWritten` by `IsFull` (FR-023).
+- **Rationale**: FR-006, FR-022, FR-023: with Parquet storage and format intertwine, with JSON Lines
+  they do not (developer, 2026-12-01), so the format states its rule and default.
+
+## R77 - Names
+
+- **Decision**: A collection's file or blob name is `{group name}.{sequence}{extension}` (e.g.
+  `Stem.1.parquet`, `collection.1.jsonl`); the factory keeps documents apart (the file factory by the
+  enumeration's folder).
+- **Rationale**: The developer's examples; deterministic per document once a document identity exists.
+
+## R78 - Refusals and edge cases
 
 - **Decision**: `InvalidOperationException` with a message naming the cause for: collecting overloads
-  without `Collecting`; a telemetry without an enumeration; an ended enumeration; `EndOfSourceSeals`
-  false; `SizeIsCompressed` with gzip; reading or deleting a deleted collection. A partition function's
-  exception propagates unchanged from that serialize call. A telemetry larger than the target size gets
-  a collection of its own (sealed after it, spec 004's boundary rule).
+  without `Collecting`; a telemetry without an enumeration; an ended enumeration; a telemetry its group
+  does not accept; a group accepting several types with a one-schema format; `EndOfSourceSeals` false;
+  `SizeIsCompressed` with gzip; reading a deleted collection. `ArgumentException` for a group name that
+  is not path-safe. A grouping's exception propagates unchanged from that serialize call. A telemetry
+  larger than the target size gets a collection of its own (spec 004's boundary rule).
 - **Rationale**: S1's spirit for writing: fail before writing part of an output.
 
-## R78 - Documentation
+## R79 - Documentation
 
 - **Decision**: "Chunk" → "collection" in the root README (Big data shape, Big data clients), the
   Forestry.Parquet and Forestry.StanForD.Harvesting READMEs; "partitioning" removed from the root
-  README's deserialization step. Forestry.Serialization's README section "Collections" (today about
-  the collection writers) is rewritten as the how-to: switching collections on, the enumeration's
-  lifetime, the handler's ownership, the stores, recovery, and what the package does not do; the
-  collection writers move to a subsection. The JSON Lines README gains a Compression section.
-  CHANGELOGs for both packages.
-- **Rationale**: FR-020, FR-021, D0.
+  README's deserialization step; "one telemetry type per file" reworded as the grouping an
+  external-table client chooses (`FromType`). Forestry.Serialization's README section "Collections" is
+  rewritten as the how-to (switching on, groupings and groups, collections and factories, the
+  enumeration's lifetime, the handler, recovery, what the package does not do), with the collection
+  writers as a subsection. The JSON Lines README gains a Compression section. CHANGELOGs for both.
+- **Rationale**: FR-024, FR-025, D0.
 
-## R79 - Tests
+## R80 - Tests
 
 - **Decision**:
-  - Core (`Forestry.Serialization.Tests`): lifetime, refusals, limits, partitions, the memory store,
-    the file store (in a temporary folder per test), the handler and recovery, through the string test
-    format and `TelemetryEnumeration.Begin()` (C3: no format reads in the core's tests).
+  - Core (`Forestry.Serialization.Tests`): lifetime, groupings and groups, refusals, limits, the memory
+    and file factories (a temporary folder per test), recovery and the handler, through the string test
+    format and `TelemetryEnumeration.Begin()` (C3).
   - XML (`Forestry.Serialization.Xml.Tests`): the real enumerators end the enumeration: completed,
     exception from a broken document, `break`, cancellation; sync and async.
-  - JSON Lines (`Forestry.Serialization.JsonLines.Tests`): gzip and format, lines equal to an
-    uncompressed run.
+  - JSON Lines (`Forestry.Serialization.JsonLines.Tests`): gzip and format; a mixed collection reads
+    back line by line (R81).
   - StanForD (`Forestry.StanForD.Tests`): the masked samples into JSON Lines collections on the file
-    store (US6, SC-002); real documents with `[RealDocumentFact]`.
-  - Memory: a core test collecting a generated stream of telemetries shows memory does not grow with
-    their number (SC-004, C8).
-- **Rationale**: C3, C4 (shells first per story), C6 (the StanForD example before performance work).
+    factory, `Any` and `FromType` (US6, SC-002); real documents with `[RealDocumentFact]`.
+  - Memory: collecting a generated stream of telemetries does not grow memory with their number
+    (SC-004, C8).
+- **Rationale**: C3, C4 (shells first per story), C6.
 
 ## R81 - Several telemetry types in one output
 
-- **Decision**: Collecting relies on serializing writing each telemetry by its own type definition
-  into the same output, as `Serialize(IEnumerable<Telemetry>, Stream, …)` already does (definition
-  looked up per telemetry). A test in the core (string test format) and one in JSON Lines check a mixed
-  output reads back telemetry by telemetry; the Output definition (constitution 5.0.0) now allows it.
-- **Rationale**: The Output definition used to promise one type per output; nothing in the writers
-  depended on it, but nothing tested the opposite either.
+- **Decision**: Collecting relies on serializing writing each telemetry by its own type definition into
+  the same output, as `Serialize(IEnumerable<Telemetry>, Stream, …)` already does. A core test (string
+  test format) and a JSON Lines test check a mixed output reads back telemetry by telemetry; the
+  Output definition (constitution 5.0.0) now allows it.
+- **Rationale**: The Output definition used to promise one type per output; nothing tested the
+  opposite.
 
-## R80 - Order of work
+## R82 - Order of work
 
-- **Decision**: US1 (with the memory store, `TelemetryEnumeration` and the overloads) → US2 (abandon,
-  including the XML enumerators) → US3 (handler ownership) → US4 (file store, recovery) → US5 (explicit
-  enumerations; most of it already exists after US1, its tests close it) → US6 (JSON Lines gzip and the
-  StanForD example) → documentation.
-- **Rationale**: Each story is testable on its own; the file store waits until the lifecycle is right
+- **Decision**: US1 (enumeration state, groupings, the memory factory, the set, the overloads) → US2
+  (deletion, the XML enumerators) → US3 (handler ownership) → US4 (file factory, manifest, recovery) →
+  US5 (explicit enumerations; mostly there after US1) → US6 (JSON Lines gzip and the StanForD example)
+  → documentation.
+- **Rationale**: Each story is testable on its own; the file factory waits until the lifecycle is right
   in memory.

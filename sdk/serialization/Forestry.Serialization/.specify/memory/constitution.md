@@ -126,15 +126,15 @@ Workflow). Terms are defined under Definitions.
 
 - **Covers**: Architecture
 - **Rule**: Serializing MUST write telemetries forward, one at a time, to an output it is handed or,
-  with collections switched on, to a collection's output from the collection store. A value goes
+  with collections switched on, to a collection's buffer from the collection factory. A value goes
   from a telemetry to its converter's `Write` without boxing (a composed getter per property
   definition). A serialize call holds no state of its own: per-call state (a pooled buffer) lives and
-  dies inside the call; state across calls (open collections, sequence count, bytes, limits) lives in
-  the deserialize enumeration's state that the telemetries carry, or in an explicitly ended scope for
-  telemetries without one, never in the options. The enumeration's end seals or abandons its
-  collections. Serializing writes to a plain `Stream` or `PipeWriter` and flushes it, but never
+  dies inside the call; state across calls (the document's collections, counts, bytes, limits) lives
+  in the deserialize enumeration's state that the telemetries carry, or in an enumeration the
+  developer begins for telemetries without one, never in the options. The enumeration's end hands the
+  document's collections on together, or deletes them. Serializing writes to a plain `Stream` or `PipeWriter` and flushes it, but never
   disposes or completes one it is handed; completing a collection writer finishes the output
-  properly (e.g. a footer). It never sends: a sealed collection goes to a handler. It works without a
+  properly (e.g. a footer). It never sends: the document's collections go to a handler. It works without a
   pipeline. Memory MUST NOT grow with the number of telemetries written, beyond what the format and
   each open collection hold on purpose (e.g. an open Parquet row group).
 - **Rationale**: Writing is the second half of the path to big data. Like C1 for reading, it must
@@ -212,13 +212,17 @@ Workflow). Terms are defined under Definitions.
   of document or output parts (e.g. an XML element, a JSON property) are its own.
 - **Output**: What serializing writes to: a `Stream`, or (async) a `PipeWriter`, handed in by the
   caller and never disposed or completed by serializing; or, with collections switched on, a
-  collection's output from the collection store. An output may hold several telemetry types, each
+  collection's buffer from the collection factory. An output may hold several telemetry types, each
   written by its own type definition, unless the format allows one schema per output (e.g.
-  Parquet). Partition metadata is the client's (#147); sending is a handler's.
-- **Collection**: Telemetries of one partition key from one deserialize enumeration, in the order
-  they were serialized, and of one telemetry type when the collecting settings or the format
-  separate types, serialized together into one output, sealed when the enumeration's source is
-  completely read (or on its limits) and handed to a handler, or abandoned otherwise (#141).
+  Parquet). The package knows no partitions (a client's, #147); sending is a handler's.
+- **Group**: What may go in a collection and why: a name, the telemetry types it accepts (exact
+  types), and the members of the telemetries (with their values) that defined it, if any. A grouping
+  puts each telemetry in a group: `Any` (one group, any type) and `FromType` (one group per type) are
+  the package's; others are custom.
+- **Collection**: One buffer of a group within one deserialize enumeration: its telemetries in the
+  order they were serialized, with what it contains (exact types, counts, bytes), sealed when full or
+  when the enumeration's source is completely read, then handed on with the document's other
+  collections, or deleted when the enumeration ends otherwise (#141).
   Monitoring is two-fold: *collecting*, then later *analysing*; a collection is what is collected.
   Not a C# collection type: C7's "never collections" is about member types.
 - **Enumeration state**: State shared by all telemetries of one deserialize enumeration, which
@@ -227,7 +231,7 @@ Workflow). Terms are defined under Definitions.
   collection: a collection stream (a `Stream` subclass) or a collection `PipeWriter` (decorating
   an inner `PipeWriter`), sharing one contract: its options, `Sequence` (bumped by serializing at
   each telemetry boundary), `BytesWritten`, `IsFull`, and a completion hook (ready or abandoned).
-  Created by collecting over the collection store, or passed by a caller; never required by a
+  Created by collecting over a collection's buffer, or passed by a caller; never required by a
   serializing signature that takes an output. Overridden by monitoring formatters.
 - **Converter**: Reads a member's value from UTF-8 (`Read`) and writes it (`Write`, delegating to
   the `TelemetryWriter`). Resolved once per property definition from the options. A format package
@@ -272,13 +276,14 @@ Workflow). Terms are defined under Definitions.
 - **5.0.0** (2026-12-01, agreed by the developer in #141, takes effect on merge to `main`). Reason:
   collecting telemetries into collections moves into the package (spec 006), its lifetime decided by
   the deserialize enumeration. A major break: C8 is redefined.
-  - C8 redefined: serializing also writes to a collection's output from the store; state across calls
-    lives in the enumeration's state the telemetries carry (or an explicitly ended scope), never in the
-    options or a serialize call; the enumeration's end seals or abandons; serializing never sends.
+  - C8 redefined: serializing also writes to a collection's buffer from a collection factory; state
+    across calls lives in the enumeration's state the telemetries carry (or an enumeration the
+    developer begins), never in the options or a serialize call; the enumeration's end hands the
+    document's collections on together or deletes them; serializing never sends.
   - Definitions: Output and Collection redefined (collections are the package's; an output may mix
-    telemetry types unless the settings or the format separate them; partition metadata the
-    client's, sending a handler's); Collection writer reworded (created by collecting); Enumeration
-    state added.
+    telemetry types unless the format allows one schema per output; no partitions in the package;
+    sending a handler's); Group and Enumeration state added; Collection writer reworded (created by
+    collecting).
 
 - **4.0.1** (2026-11-26, agreed by the developer in #138, takes effect on merge to `main`). Reason:
   spec 005 adds built-in converters for enums, `DateOnly`, `TimeOnly` and `TimeSpan`, with matching

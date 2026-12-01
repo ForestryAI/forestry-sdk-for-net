@@ -2,78 +2,80 @@
 
 Entities of spec 006 and their states; members in [contracts/public-api.md](contracts/public-api.md).
 
-## TelemetryEnumeration
+```
+TelemetryEnumeration (one document)                    ← every telemetry of the document points to it
+  Id, State
+  values (named, typed keys)
+    [collections key] ─► Collections (the document's set)
+                           ├─ Collection  group "Stem", seq 1   state Sealed   ─┐
+                           ├─ Collection  group "Log",  seq 1   state Sealed    ├─► buffers (from the factory:
+                           └─ Collection  group "Log",  seq 2   state Open     ─┘   memory or file)
 
-State shared by all telemetries of one enumeration (R68, R69).
+CollectionGrouping ── GroupOf(telemetry) ──► CollectionGroup  (name, accepted types, keys)
+```
+
+## TelemetryEnumeration
 
 | Field | Meaning |
 |---|---|
+| Id | Version 7 GUID |
 | State | `Running` → `Completed` or `Abandoned`; ended once |
-| Properties | Bag keyed by `Type` (as `PipelineMessage`); collecting keeps a collector per options instance |
-| End callbacks (internal) | Registered by collectors; called synchronously or asynchronously at the end |
+| Values | Named, typed keys (`EnumerationPropertyKey<T>`); collecting keeps a `Collections` per options instance |
 
 - Created by `TelemetryBuilder` per deserialize enumeration, or by `TelemetryEnumeration.Begin()`.
 - Every telemetry built in it, and every shallow copy handed out, refers to it.
 - Not thread-safe: one enumeration, one consumer.
 
-## Collector (internal)
-
-One per (enumeration, serialize options) (R72).
-
-| Field | Meaning |
-|---|---|
-| Open | group → open collection; group = (partition key) when types are mixed, (telemetry type, partition key) when separated |
-| Held | Collections sealed on their limits, waiting for the enumeration's end, in sealing order |
-
-## Collection (internal) and its states
-
-```
-            OpenWrite
-               │
-             Open ──full──► Sealed (held) ─┐
-               │                           │ enumeration completed
-               └─enumeration completed─► Sealed ─► Ready ─► handed to the handler
-               │                           │                     ├─ Keep() ─► Kept
-               └─enumeration abandoned─────┴─► Deleted           └─ Dispose ─► Deleted
-```
-
-- A telemetry is never split between collections; a collection holds whole telemetries only, in
-  serialize order.
-- Validation: limits from `CollectingOptions.Limits`; group fixed at open; types separated when
-  `SeparateTelemetryTypes` is true, or null and the format has one schema per output; `false` with
-  such a format refused.
-
-## CollectionKey
+## CollectionGroup
 
 | Field | Rule |
 |---|---|
-| TelemetryType | The telemetry's type name when types are separated; null when mixed |
-| PartitionKey | Null, or a path-safe text (`/` separates folders; empty, `..` and invalid path characters refused) |
-| Unique | Version 7 GUID, so keys sort by creation |
+| Name | Path-safe: letters, digits, `-`, `_`, `.`, `=`, and `/` between non-empty segments; no `..`; not empty |
+| TelemetryTypes | Accepted exact types; empty: any (`Any`); exactly one for `FromType` |
+| Keys | Members that defined the group: (member name, form or null, value); empty for the built-ins |
 
-## SealedCollection (handle)
+- Value equality on name, types and keys.
+- `Accepts<T>()` compares the exact type, never a base type.
+
+## Collection
 
 | Field | Meaning |
 |---|---|
-| Key | Where the store keeps it |
-| TelemetryTypes | The types it holds, in order of first appearance |
-| PartitionKey | From the key |
-| Format | Media type, file extension, content encoding (e.g. `application/jsonl`, `.jsonl.gz`, `gzip`) |
-| Size | Stored bytes (compressed when the format compresses) |
-| TelemetryCount | Whole telemetries written |
+| Group | The group it belongs to |
+| Sequence | 1, 2, … within its group in this document |
+| TelemetryTypes, Contains<T>() | Exact types written, in order of first appearance |
+| Count, CountOf<T>() | Whole telemetries written, in total and per exact type |
+| BytesWritten | Bytes the format wrote (uncompressed): what limits count |
+| Size | Bytes in the buffer (compressed when the format compresses): what an upload sends |
+| Format | Media type, extension, content encoding |
+| State | See below |
 | SealedAt | UTC time of the seal |
 
-Owns the stored bytes once handed to the handler: `Keep()` keeps them, disposing deletes them unless
-kept, never disposing keeps them.
+```
+Create ─► Open ──full──► Sealed ─┐
+            │                    │ enumeration completed: seal the open ones, factory marks ready
+            └────────────────────┴─► Ready ─► handler ─┬─ Keep ─► Kept
+            │                    │                     └─ Delete ─► Deleted
+            └─ enumeration abandoned (from Open or Sealed) ─► Deleted
+```
 
-## CollectionStore states on disk (FileCollectionStore)
+- A telemetry is never split between collections; telemetries are in serialize order.
 
-| Folder | Holds | After a crash (`Recover`) |
+## Collections (the document's set)
+
+| Field | Meaning |
+|---|---|
+| EnumerationId | The enumeration it belongs to |
+| Groups | Groups with at least one collection, in order of first use |
+| InGroup(group) | A group's collections, by sequence |
+| Count, Size | Totals over its collections |
+
+## FileCollectionFactory on disk
+
+| Folder | Holds | At `Recover` |
 |---|---|---|
-| `open/` | Being written | Deleted |
-| `sealed/` | Sealed, enumeration not completed | Deleted |
-| `ready/` | Enumeration completed, not yet handled | Returned for the handler |
-| `kept/` | Kept by a handler | Left alone |
+| `pending/{enumeration id}/` | Collections of a document being read | Deleted |
+| `ready/{enumeration id}/` | A completed document's collections and `collections.json` | Rebuilt as one set, handed to the handler |
+| `kept/{enumeration id}/` | Collections a handler kept | Left alone |
 
-Below each: `[{telemetry type}/]{partition key}/{key}{extension}`, the type folder and name prefix only
-when types are separated.
+Files: `{group name}.{sequence}{extension}`, a group name's `/` segments as folders.

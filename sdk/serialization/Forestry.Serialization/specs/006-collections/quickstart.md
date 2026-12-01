@@ -14,15 +14,15 @@ dotnet test sdk/serialization/Forestry.Serialization/Forestry.Serialization.slnx
 ```
 
 ```powershell
-dotnet test sdk/serialization/Forestry.Serialization.Xml
+dotnet test sdk/serialization/Forestry.Serialization.Xml/Forestry.Serialization.Xml.slnx
 ```
 
 ```powershell
-dotnet test sdk/serialization/Forestry.Serialization.JsonLines
+dotnet test sdk/serialization/Forestry.Serialization.JsonLines/Forestry.Serialization.JsonLines.slnx
 ```
 
 ```powershell
-dotnet test sdk/stanford/Forestry.StanForD
+dotnet test sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
 ```
 
 Expected: all pass; the collection tests in the core finish in under 10 seconds (SC-006).
@@ -31,19 +31,19 @@ Expected: all pass; the collection tests in the core finish in under 10 seconds 
 
 | Scenario | Where | Expected |
 |---|---|---|
-| A document's Stem and Log telemetries collected (US1) | core, memory store | one collection in call order (mixed) or one per type (separated), handed on only after the enumeration ends |
-| A failing, broken-off or cancelled enumeration (US2) | XML tests, real enumerators | handler hears nothing; store empty |
-| Handler keeps, deletes, throws, waits (US3) | core | bytes kept or deleted as told; exception after all others handed on |
-| Crash recovery (US4) | core, file store in a temp folder | `ready/` handed on; `open/` and `sealed/` deleted; `kept/` untouched |
-| Hand-built telemetries (US5) | core, `TelemetryEnumeration.Begin()` | sealed on `Complete`, abandoned on `Dispose` |
-| Masked StanForD samples into JSON Lines (US6) | StanForD tests, file store | one collection per document (mixed) or one Stem and one Log (separated); lines equal telemetries; gzip equal to plain |
+| A document's telemetries collected (US1) | core, memory factory | one set after the enumeration ends: one collection in call order (`Any`) or one per type (`FromType`) |
+| A failing, broken-off or cancelled enumeration (US2) | XML tests, real enumerators | handler receives nothing; no buffer remains |
+| Handler keeps, deletes, throws, waits (US3) | core | collections kept or deleted as told; all kept when it throws |
+| Crash recovery (US4) | core, file factory in a temp folder | `ready/` sets handed on with groups as they were; `pending/` deleted; `kept/` untouched |
+| Hand-built telemetries (US5) | core, `TelemetryEnumeration.Begin()` | handed on at `Complete`, deleted at `Dispose` |
+| Masked StanForD samples into JSON Lines (US6) | StanForD tests, file factory | one collection per document (`Any`) or one Stem and one Log (`FromType`); lines equal telemetries; gzip equal to plain |
 
 ## Use it
 
 ```csharp
 SerializeJsonLinesOptions writeOptions = new()
 {
-    Collecting = new CollectingOptions { Store = new FileCollectionStore(@"C:\collections") }, // keeps by default
+    Collecting = new CollectingOptions { Factory = new FileCollectionFactory(@"C:\collections") }, // keeps by default
 };
 writeOptions.AddHarvesting();
 
@@ -51,6 +51,7 @@ await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(do
 {
     await TelemetrySerialization.SerializeAsync(telemetry, writeOptions);
 }
-// the enumeration ended: C:\collections\kept\ holds this document's collection, stems and logs in read order
-// (SeparateTelemetryTypes = true: kept\Stem\... and kept\Log\..., the shape for ADX external tables)
+// the enumeration ended: C:\collections\kept\{enumeration id}\collection.1.jsonl holds the document's
+// stems and logs in read order (Grouping = CollectionGrouping.FromType: Stem.1.jsonl and Log.1.jsonl,
+// the shape for ADX external tables)
 ```
