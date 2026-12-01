@@ -44,4 +44,5 @@ Parquet and Biometria READMEs say "pipeline policy", not "directive" (R10).
 ## 5. Release dry run
 
 Run the release workflow on GitHub with package `Forestry.Core`, destination preview, dry run on.
-Expected: packed without errors (SC-006); choosing nuget.org is refused.
+Expected: packed without errors (SC-006). Amended 2026-12-01: nuget.org is allowed too (FR-014); its
+publish step waits for the developer's approval in the `nuget` environment.

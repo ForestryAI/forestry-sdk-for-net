@@ -71,7 +71,7 @@ jobs:
         env:
           PACKAGE: ${{ inputs.package || 'Forestry.Xml' }}
           DESTINATION: ${{ inputs.destination || 'preview' }}
-          NUGET_ORG_PACKAGES: >- 
+          NUGET_ORG_PACKAGES: >-
             Forestry.Raindrop
             Forestry.Core
         run: |

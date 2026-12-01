@@ -44,7 +44,8 @@ declares the surface they call (accepted in the other silos).
 - Collecting (#141), partitions (#147), diagnostics, authentication, the ADX client.
 - Working around System.ClientModel's other gaps (`retry-after-ms`, every 429 retried, stacked retries):
   listed in the README only.
-- Publishing Forestry.Core to nuget.org.
+- Publishing Forestry.Core to nuget.org (amended 2026-12-01: released there as `1.0.0-rc.1`, after this
+  slice merged; see FR-014).
 
 ---
 
