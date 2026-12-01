@@ -126,7 +126,7 @@ sdk/serialization/Forestry.Serialization/
 │   │   └── TelemetryCollectionHandler.cs
 │   ├── Serialization/
 │   │   ├── SerializeOptions.cs               # + Collecting and the format's hooks
-│   │   └── TelemetrySerialization.Collect.cs # the four overloads without an output
+│   │   └── TelemetrySerialization.Write.Collection.cs # the four overloads without an output
 │   └── Writing/TelemetryCollectionStream.cs # + PendingBytes
 ├── test/
 │   ├── CollectingLifetimeTests.cs            # US1, US5
