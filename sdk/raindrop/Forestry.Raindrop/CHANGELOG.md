@@ -2,7 +2,7 @@
 
 ## 1.0.0-rc.1 (2026-11-29)
 
-The first release of Forestry.Raindrop, and its first on nuget.org: the unreleased 1.0.0-beta.3 renamed as a release candidate, with nothing else changed (#161).
+The first release of Forestry.Raindrop, and its first on nuget.org: the unreleased 1.0.0-beta.3 renamed as a release candidate, with nothing else changed (#175).
 
 ### Breaking Changes
 - `Profile`, `Profile.Create` and the static `Identity.NewIdentity(profile[, nodeId])` are replaced by `IdentityOptions` and `IdentityFactory` (spec 001, #162).
