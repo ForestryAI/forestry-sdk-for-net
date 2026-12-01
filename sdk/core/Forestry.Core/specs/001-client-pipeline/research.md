@@ -180,6 +180,9 @@ System.ClientModel's source (Azure/azure-sdk-for-net, `sdk/core/System.ClientMod
   `1.0.0-beta.2 (Unreleased)`: every removed type with its System.ClientModel replacement; the date is
   set when released.
 - **Rationale**: FR-013, FR-014; the eng constitution governs workflow edits (a two-line change).
+- **Amended** (developer, 2026-12-01): Forestry.Core is released to nuget.org as `1.0.0-rc.1` before
+  the ADX client has used it; `Forestry.Core` joins `NUGET_ORG_PACKAGES` (a folded YAML string, split on
+  whitespace by the resolve step), in its own pull request as the workflow asks (eng spec 002 R10a).
 - **Alternatives considered**: releasing later, separately (the ADX client needs the package).
 
 ## R13 - Retries stack

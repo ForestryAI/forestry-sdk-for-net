@@ -2,7 +2,7 @@
 
 ## 1.0.0-rc.1 (2026-12-01)
 
-The first release of Forestry.Cre, and its first on nuget.org: the unreleased 1.0.0-beta.2 renamed as a release candidate, with nothing else changed (#175).
+The first release of Forestry.Core, and its first on nuget.org: the unreleased 1.0.0-beta.2 renamed as a release candidate, with nothing else changed (#175).
 
 ## 1.0.0-beta.2 (Unreleased)
 

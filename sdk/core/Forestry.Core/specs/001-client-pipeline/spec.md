@@ -147,7 +147,7 @@ Forestry.Core.
 3. **Given** the CHANGELOG, **When** a reader of the earlier beta upgrades, **Then** every removed type
    is listed with System.ClientModel's type that replaces it.
 4. **Given** the release workflow, **When** Forestry.Core is chosen for the preview feed, **Then** it
-   is packed and released; nuget.org stays refused for it.
+   is packed and released; nuget.org stays refused for it. (Amended 2026-12-01: nuget.org is allowed, see FR-014.)
 
 ---
 
@@ -211,7 +211,7 @@ Forestry.Core.
 - **FR-013**: The CHANGELOG MUST list every removed type with System.ClientModel's replacement, as
   breaking changes of the next beta.
 - **FR-014**: Forestry.Core MUST be releasable to the preview feed through the release workflow, and
-  MUST stay out of the nuget.org list until the ADX client has used it.
+  MUST stay out of the nuget.org list until the ADX client has used it. Amended (developer, 2026-12-01): Forestry.Core goes to nuget.org as `1.0.0-rc.1`, before the ADX client has used it, and is in the release workflow's `NUGET_ORG_PACKAGES`.
 
 **Tests (C4, A3)**
 
@@ -250,7 +250,8 @@ Forestry.Core.
 - Microsoft's Java (`io.clientcore:core`) and Python (`corehttp`) cores are in beta; they are named as
   counterparts, not depended on.
 - The package keeps the name Forestry.Core and its version line; the next release is a beta
-  (`1.0.0-beta.2`) on the preview feed, not nuget.org.
+  (`1.0.0-beta.2`) on the preview feed, not nuget.org. (Amended 2026-12-01: released as `1.0.0-rc.1`,
+  to nuget.org too; see FR-014.)
 - The `User-Agent` is System.ClientModel's form, `{application id} {assembly}/{version} ({framework};
   {OS})`, with the Forestry client's assembly (e.g. `Forestry.Adx/1.0.0-beta.1`), settled in the plan.
 - Adding Forestry.Core to the release workflow's package list is a one-line engineering change made in
@@ -268,4 +269,4 @@ Forestry.Core.
 - Authentication: System.ClientModel's authentication policies, or Azure's through Azure.Core, decided
   with the ADX client.
 - The ADX client itself, and Azurite in tests.
-- Publishing Forestry.Core to nuget.org.
+- Publishing Forestry.Core to nuget.org. (Amended 2026-12-01: now in scope; see FR-014.)

@@ -71,7 +71,9 @@ jobs:
         env:
           PACKAGE: ${{ inputs.package || 'Forestry.Xml' }}
           DESTINATION: ${{ inputs.destination || 'preview' }}
-          NUGET_ORG_PACKAGES: Forestry.Raindrop
+          NUGET_ORG_PACKAGES: >-
+            Forestry.Raindrop
+            Forestry.Core
         run: |
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::A release runs from main only, not $GITHUB_REF"
