@@ -8,11 +8,11 @@ namespace Forestry.Serialization.Writing
     /// </summary>
     /// <remarks>
     /// Completing (<see cref="Complete"/>, <see cref="CompleteAsync"/>, or disposing) flushes every byte to the
-    /// inner stream, disposes it unless <see cref="MonitoringCollectionOptions.LeaveOpen"/>, then calls
+    /// inner stream, disposes it unless <see cref="TelemetryCollectionLimits.LeaveOpen"/>, then calls
     /// <see cref="OnCompleted"/>: without an exception the collection is ready to hand on; with one it is
     /// abandoned. Disposing completes without an exception.
     /// </remarks>
-    public class MonitoringCollectionStream : Stream, ICollectionWriter, ICollectionWriterSequence
+    public class TelemetryCollectionStream : Stream, ICollectionWriter, ICollectionWriterSequence
     {
         private readonly Stream _inner;
 
@@ -22,9 +22,9 @@ namespace Forestry.Serialization.Writing
         /// A collection over <paramref name="inner"/>
         /// </summary>
         /// <param name="inner">Where the bytes go</param>
-        /// <param name="options">The collection's settings; <see cref="MonitoringCollectionOptions.Default"/> when null</param>
+        /// <param name="options">The collection's settings; <see cref="TelemetryCollectionLimits.Default"/> when null</param>
         /// <exception cref="ArgumentException"><paramref name="inner"/> cannot be written to</exception>
-        public MonitoringCollectionStream(Stream inner, MonitoringCollectionOptions? options = null)
+        public TelemetryCollectionStream(Stream inner, TelemetryCollectionLimits? options = null)
         {
             ArgumentNullException.ThrowIfNull(inner);
 
@@ -34,11 +34,11 @@ namespace Forestry.Serialization.Writing
             }
 
             _inner = inner;
-            Options = options ?? MonitoringCollectionOptions.Default;
+            Options = options ?? TelemetryCollectionLimits.Default;
         }
 
         /// <inheritdoc/>
-        public MonitoringCollectionOptions Options { get; }
+        public TelemetryCollectionLimits Options { get; }
 
         /// <inheritdoc/>
         public long Sequence { get; private set; }

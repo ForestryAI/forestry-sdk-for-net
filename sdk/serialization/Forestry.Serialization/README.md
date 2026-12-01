@@ -420,14 +420,14 @@ an object converter is not supported yet.
 
 ### Collections
 
-Monitoring collects telemetries into collections for big data. Pass a `MonitoringCollectionStream` (over
-a stream) or a `MonitoringCollectionPipeWriter` (over a pipe, or `Create` over a stream) in place of a
+Monitoring collects telemetries into collections for big data. Pass a `TelemetryCollectionStream` (over
+a stream) or a `TelemetryCollectionPipeWriter` (over a pipe, or `Create` over a stream) in place of a
 plain target: it counts telemetries (`Sequence`) and bytes (`BytesWritten`), says when it is full
 (`IsFull`, after a whole telemetry), and completing it reports the collection ready, or abandoned with an
 exception, through `OnCompleted`:
 
 ```csharp
-using MonitoringCollectionStream collection = new(file, new MonitoringCollectionOptions
+using TelemetryCollectionStream collection = new(file, new TelemetryCollectionLimits
 {
     TargetSize = 100 * 1024 * 1024,
     LeaveOpen = false,
@@ -446,7 +446,7 @@ foreach (Telemetry telemetry in telemetries)
 collection.Complete();
 ```
 
-Monitoring formatters derive from either writer to add their own behavior. `SerializeOptions.DefaultCollectionOptions`
+Monitoring formatters derive from either writer to add their own behavior. `SerializeOptions.DefaultCollectionLimits`
 holds the settings for collection writers created without their own.
 
 ## Status

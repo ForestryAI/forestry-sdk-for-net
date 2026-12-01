@@ -8,6 +8,7 @@
 - Converters read and write: `Converter<T>.Convert` is renamed `Read`, and `Write(T value, TelemetryWriter writer)` is added, virtual, its default throwing `NotSupportedException` (spec 004 US1, #144).
 - `DeserializeOptions` derives from `TelemetrySerializationOptions`, which now holds `Telemetries`, `Converters`, `FormatConverters`, locking and the definitions; `ConverterFactory.CreateConverter` and `TypeDefinition.Options` take or give `TelemetrySerializationOptions`; the read-only message no longer names deserialize options (spec 004 US2, #145).
 - `TypeDefinition` is abstract: each telemetry type's definition is a `TypeDefinition<T>` (spec 004, #145).
+- The collection writers take the Telemetry prefix of spec 006's collecting types: `MonitoringCollectionStream` is now `TelemetryCollectionStream`, `MonitoringCollectionPipeWriter` is now `TelemetryCollectionPipeWriter`, `MonitoringCollectionOptions` is now `TelemetryCollectionLimits`, and `SerializeOptions.DefaultCollectionOptions` is now `DefaultCollectionLimits`; members unchanged (spec 006, #179).
 
 ### Features Added
 - Built-in converters, both ways, for enums (by name; `[EnumMemberName]` for a document's own text; flags joined with `, `; a value with no name refused), `DateOnly` and `TimeOnly` (round-trip form) and `TimeSpan` (constant form) (spec 005 US1, #149).

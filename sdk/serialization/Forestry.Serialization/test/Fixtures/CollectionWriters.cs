@@ -6,7 +6,7 @@ namespace Forestry.Serialization.Tests.Fixtures
     /// A collection stream that records how it was completed, as a monitoring formatter would hand the
     /// collection on or abandon it (spec 004 tasks.md T034, research R51)
     /// </summary>
-    public sealed class RecordingCollectionStream(Stream inner, MonitoringCollectionOptions? options = null) : MonitoringCollectionStream(inner, options)
+    public sealed class RecordingCollectionStream(Stream inner, TelemetryCollectionLimits? options = null) : TelemetryCollectionStream(inner, options)
     {
         /// <summary>
         /// The inner stream, to read its length when completed
@@ -40,7 +40,7 @@ namespace Forestry.Serialization.Tests.Fixtures
     /// A collection stream that counts the calls to its <see cref="Write(ReadOnlySpan{byte})"/> override, so a
     /// test sees a monitoring formatter's override run (T037, FR-018)
     /// </summary>
-    public sealed class CountingCollectionStream(Stream inner, MonitoringCollectionOptions? options = null) : MonitoringCollectionStream(inner, options)
+    public sealed class CountingCollectionStream(Stream inner, TelemetryCollectionLimits? options = null) : TelemetryCollectionStream(inner, options)
     {
         public int Writes { get; private set; }
 

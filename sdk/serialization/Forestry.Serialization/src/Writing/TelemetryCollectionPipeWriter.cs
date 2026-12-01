@@ -11,12 +11,12 @@ namespace Forestry.Serialization.Writing
     /// </summary>
     /// <remarks>
     /// Completing (<see cref="Complete"/>, <see cref="CompleteAsync"/>) gets every byte to the inner writer,
-    /// completes it unless <see cref="MonitoringCollectionOptions.LeaveOpen"/> (one made by <see cref="Create"/>
+    /// completes it unless <see cref="TelemetryCollectionLimits.LeaveOpen"/> (one made by <see cref="Create"/>
     /// is always completed, and leaves its stream open as the options say), then calls
     /// <see cref="OnCompleted"/>: without an exception the collection is ready to hand on; with one it is
     /// abandoned.
     /// </remarks>
-    public class MonitoringCollectionPipeWriter : PipeWriter, ICollectionWriter, ICollectionWriterSequence
+    public class TelemetryCollectionPipeWriter : PipeWriter, ICollectionWriter, ICollectionWriterSequence
     {
         private readonly PipeWriter _inner;
 
@@ -31,40 +31,40 @@ namespace Forestry.Serialization.Writing
         /// A collection decorating <paramref name="inner"/>
         /// </summary>
         /// <param name="inner">Where the bytes go</param>
-        /// <param name="options">The collection's settings; <see cref="MonitoringCollectionOptions.Default"/> when null</param>
-        public MonitoringCollectionPipeWriter(PipeWriter inner, MonitoringCollectionOptions? options = null)
+        /// <param name="options">The collection's settings; <see cref="TelemetryCollectionLimits.Default"/> when null</param>
+        public TelemetryCollectionPipeWriter(PipeWriter inner, TelemetryCollectionLimits? options = null)
             : this(inner, options, ownsInner: false)
         {
         }
 
-        private MonitoringCollectionPipeWriter(PipeWriter inner, MonitoringCollectionOptions? options, bool ownsInner)
+        private TelemetryCollectionPipeWriter(PipeWriter inner, TelemetryCollectionLimits? options, bool ownsInner)
         {
             ArgumentNullException.ThrowIfNull(inner);
             _inner = inner;
             _ownsInner = ownsInner;
-            Options = options ?? MonitoringCollectionOptions.Default;
+            Options = options ?? TelemetryCollectionLimits.Default;
         }
 
         /// <summary>
         /// A collection writing to <paramref name="utf8"/> through the base class library's <see cref="PipeWriter"/>
-        /// (which cannot be subclassed), buffered by <see cref="MonitoringCollectionOptions.MinimumBufferSize"/>
-        /// and <see cref="MonitoringCollectionOptions.Pool"/>; the stream is disposed on completion unless
-        /// <see cref="MonitoringCollectionOptions.LeaveOpen"/>
+        /// (which cannot be subclassed), buffered by <see cref="TelemetryCollectionLimits.MinimumBufferSize"/>
+        /// and <see cref="TelemetryCollectionLimits.Pool"/>; the stream is disposed on completion unless
+        /// <see cref="TelemetryCollectionLimits.LeaveOpen"/>
         /// </summary>
         /// <param name="utf8"></param>
-        /// <param name="options">The collection's settings; <see cref="MonitoringCollectionOptions.Default"/> when null</param>
+        /// <param name="options">The collection's settings; <see cref="TelemetryCollectionLimits.Default"/> when null</param>
         /// <returns></returns>
-        public static MonitoringCollectionPipeWriter Create(Stream utf8, MonitoringCollectionOptions? options = null)
+        public static TelemetryCollectionPipeWriter Create(Stream utf8, TelemetryCollectionLimits? options = null)
         {
             ArgumentNullException.ThrowIfNull(utf8);
-            MonitoringCollectionOptions settings = options ?? MonitoringCollectionOptions.Default;
+            TelemetryCollectionLimits settings = options ?? TelemetryCollectionLimits.Default;
             PipeWriter inner = PipeWriter.Create(utf8, new StreamPipeWriterOptions(settings.Pool, settings.MinimumBufferSize, settings.LeaveOpen));
 
-            return new MonitoringCollectionPipeWriter(inner, settings, ownsInner: true);
+            return new TelemetryCollectionPipeWriter(inner, settings, ownsInner: true);
         }
 
         /// <inheritdoc/>
-        public MonitoringCollectionOptions Options { get; }
+        public TelemetryCollectionLimits Options { get; }
 
         /// <inheritdoc/>
         public long Sequence { get; private set; }
