@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Description>Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, and a pipeline policy from a delegate</Description>
     <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
-    <Version>1.0.0-beta.2</Version>
+    <Version>1.0.0-rc.1</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageTags>Forestry Core Pipeline System.ClientModel</PackageTags>
