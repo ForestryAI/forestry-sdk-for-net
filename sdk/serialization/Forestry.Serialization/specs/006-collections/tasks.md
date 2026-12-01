@@ -10,8 +10,8 @@ data-model.md, contracts/public-api.md, quickstart.md) and `.specify/memory/cons
 
 **Prerequisites**: research items R68-R83 confirmed by the developer (C5, T001).
 
-**Board**: feature #141; story issues to be created from this list after T001, each with its review
-gate.
+**Board**: feature #141; story issues #179 (US1, with T001-T009), #180 (US2), #181 (US3), #182 (US4),
+#183 (US5), #184 (US6, with the polish phase), each with its review gate.
 
 **Tests**: Required (constitution C4), as in specs 001-005. In every story phase: test shells first,
 one per acceptance scenario, quickstart row or edge case; then a **test review gate** (the developer
@@ -51,7 +51,7 @@ US1, US2 (P1), US3, US4 (P2), US5, US6 (P3), then polish. US2-US5 need US1; US6 
 
 ## Phase 0: Confirmation
 
-- [ ] T001 Developer confirms R68-R83 (C5) in `Forestry.Serialization/specs/006-collections/research.md`, including the names in `contracts/public-api.md` (namespace `Forestry.Serialization.Collecting`, `TelemetryEnumeration`, `EnumerationPropertyKey<T>`, `CollectingOptions`, `TelemetryCollectionGrouping` with `Any` and `FromType`, `TelemetryCollectionGroup`, `TelemetryCollectionGroupKey`, `TelemetryCollection`, `TelemetryCollectionSet` or `CollectionSet`, `TelemetryCollectionFactory`, `TelemetryCollectionHandler`); changes go back into research.md, data-model.md and the contract before T003
+- [x] T001 Developer confirms R68-R83 (C5) in `Forestry.Serialization/specs/006-collections/research.md`, including the names in `contracts/public-api.md` (namespace `Forestry.Serialization.Collecting`, `TelemetryEnumeration`, `EnumerationPropertyKey<T>`, `CollectingOptions`, `TelemetryCollectionGrouping` with `Any` and `FromType`, `TelemetryCollectionGroup`, `TelemetryCollectionGroupKey`, `TelemetryCollection`, `TelemetryCollectionSet` or `CollectionSet`, `TelemetryCollectionFactory`, `TelemetryCollectionHandler`); changes go back into research.md, data-model.md and the contract before T003 (2026-12-01: confirmed with no changes)
 
 ---
 
@@ -73,7 +73,7 @@ US1, US2 (P1), US3, US4 (P2), US5, US6 (P3), then polish. US2-US5 need US1; US6 
 
 ---
 
-## Phase 2: User Story 1 - A document's telemetries become its collections (Priority: P1) 🎯 MVP
+## Phase 2: User Story 1 - A document's telemetries become its collections (Priority: P1) 🎯 MVP (#179)
 
 **Goal**: groupings and groups, the memory factory, the document's set in the enumeration, collections
 sealed when full and handed on as one set when the enumeration completes; the enumerators complete the
@@ -116,7 +116,7 @@ handler.
 
 ---
 
-## Phase 3: User Story 2 - An enumeration that does not finish deletes its collections (Priority: P1)
+## Phase 3: User Story 2 - An enumeration that does not finish deletes its collections (Priority: P1) (#180)
 
 **Goal**: any end other than completion deletes every collection of the document (R68, R73).
 
@@ -141,7 +141,7 @@ nothing and no buffer remains (quickstart row 2).
 
 ---
 
-## Phase 4: User Story 3 - The handler owns the document's collections (Priority: P2)
+## Phase 4: User Story 3 - The handler owns the document's collections (Priority: P2) (#181)
 
 **Goal**: ownership of collections, keep or delete, exceptions, backpressure, the set's view (R73-R75).
 
@@ -167,7 +167,7 @@ nothing and no buffer remains (quickstart row 2).
 
 ---
 
-## Phase 5: User Story 4 - Collections on disk survive a crash (Priority: P2)
+## Phase 5: User Story 4 - Collections on disk survive a crash (Priority: P2) (#182)
 
 **Goal**: `FileTelemetryCollectionFactory` with a folder per document, the manifest and `Recover` (R74).
 
@@ -191,7 +191,7 @@ deletes `pending/`, leaves `kept/` (quickstart row 4).
 
 ---
 
-## Phase 6: User Story 5 - Telemetries without an enumeration (Priority: P3)
+## Phase 6: User Story 5 - Telemetries without an enumeration (Priority: P3) (#183)
 
 **Goal**: `TelemetryEnumeration.Begin()` and `Attach` for hand-built telemetries (R69).
 
@@ -210,7 +210,7 @@ deletes `pending/`, leaves `kept/` (quickstart row 4).
 
 ---
 
-## Phase 7: User Story 6 - StanForD documents into JSON Lines collections (Priority: P3)
+## Phase 7: User Story 6 - StanForD documents into JSON Lines collections (Priority: P3) (#184)
 
 **Goal**: JSON Lines compression and format; the masked StanForD samples collected on the file factory
 (R76, R80; C6).
