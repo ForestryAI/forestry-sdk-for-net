@@ -35,7 +35,7 @@ namespace Forestry.Serialization.Tests.Fixtures
 
     /// <summary>
     /// A custom grouping (US1-3): stems in group <c>Stem</c>; logs in groups named by an interpolated key on their
-    /// species, <c>Log/species={value}</c>, the species recorded as the key's hole
+    /// species, <c>Log/species={value}</c>
     /// </summary>
     public sealed class SpeciesGrouping : TelemetryCollectionGrouping
     {

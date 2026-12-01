@@ -138,11 +138,15 @@ Found while specifying (code read 2026-12-01):
   interpolated string over the telemetry's members (e.g.
   `(stem, key) => key.Write($"{stem.HarvestingCreationTime:yyyy-MM}/{stem.OperationalContractNumber}")`);
   the format in the interpolation reduces the value (every day of a month writes `2026-11`), the
-  written text is the group's identity and name, and the key caches groups by text. The group records
-  each hole (format, text, value type) for formats and clients. Replaces a record of member name,
-  "form" word and value. An attribute declaring keys on a developer's own classes may come later, with
+  written text is the group's identity and name, and the key caches groups by text. Replaces a record
+  of member name, "form" word and value. An attribute declaring keys on a developer's own classes may come later, with
   #147 (developer, review of US1's surface; tried 2026-12-01: a `ref struct` writer broke C#'s
   ref-safety rules, so the writer is a class reused per thread).
+- Q: Should a group record the holes of its key (format, text, value type)? → A: No: the written name
+  is the group's identity, as the opaque name first discussed, now formatted from the telemetry. What is
+  in a collection is told by its types and counts; ADX external tables read partition values from the
+  blob path (the name); a client declared its key and knows its layout. A group is a name and its
+  accepted types (developer, review of US1's surface).
 - Q: Is `HasOneSchemaPerOutput` a good name for the format's rule? → A: No: it leans towards the
   format, not collections. `RequiresSingleTelemetryType`: the format requires each collection to hold
   a single telemetry type; one schema per output (Parquet) stays the reason, in its documentation
@@ -206,8 +210,8 @@ one collection per type.
    in call order with its counts and size.
 3. **Given** a custom grouping that puts logs in groups named by an interpolated key on a member
    (e.g. `$"Log/species={log.Species}"`), **When** the enumeration ends normally, **Then** there is
-   one collection per group, each group recording the key's holes (format, text, value type), and
-   stems in their own group; two telemetries whose keys write the same text (e.g. `yyyy-MM` of two days
+   one collection per group, each named by its key's text (e.g. `Log/species=Spruce`), and stems in
+   their own group; two telemetries whose keys write the same text (e.g. `yyyy-MM` of two days
    of one month) share one cached group.
 4. **Given** a format with one schema per output and no grouping set, **When** a document is
    serialized, **Then** telemetries are grouped by type; **Given** a grouping whose group accepts more
@@ -284,7 +288,7 @@ deletes it, another that keeps them, and the default handler; check the buffers 
 6. **Given** the set, **When** it is examined, **Then** it lists the document's groups and their
    collections, with totals (count, size); each collection names its group, sequence, the types it
    contains, its count in total and per type, bytes written, size, format and sealed time; each group
-   its name, the types it accepts and the holes of the key that formed it.
+   its name and the types it accepts.
 
 ---
 
@@ -403,13 +407,12 @@ collection's lines with the telemetries deserialized directly.
 
 **Grouping**
 
-- **FR-004**: A grouping MUST put each telemetry in a group. A group MUST have a path-safe name, the
-  telemetry types it accepts (none listed: any), and the holes of the interpolated key that formed its
-  name, in order, each with its format, formatted text and value type (none for the built-in
-  groupings). A key is declared once per telemetry type with an interpolated string over the
-  telemetry's members, formatted with the invariant culture; its text is the group's identity, and a
-  grouping returns the cached group for a text it has seen, with no allocation per telemetry. Groups with equal names, types and member values are
-  the same group.
+- **FR-004**: A grouping MUST put each telemetry in a group. A group MUST have a path-safe name, its
+  identity, and the telemetry types it accepts (none listed: any); groups with equal names and types
+  are the same group. A group key MUST be declarable once per telemetry type with an interpolated
+  string over the telemetry's members, formatted with the invariant culture; its written text is the
+  group's name, and the key returns the cached group for a text it has seen, with no allocation per
+  telemetry.
 - **FR-005**: The package MUST provide two groupings: `Any` (one group, any type) and `FromType` (one
   group per exact telemetry type, named after it). Other groupings plug in through the same
   abstraction; the package defines no partitions.
@@ -498,8 +501,8 @@ collection's lines with the telemetries deserialized directly.
 - **Grouping**: Puts each telemetry in a group; `Any` and `FromType` built in, others custom.
 - **Group key**: Declared once per telemetry type with an interpolated string; writes a telemetry's
   key text into a reused buffer and returns the cached group for that text.
-- **Group**: What may go in and why: a name, the telemetry types it accepts, the holes of the key
-  that formed its name (format, text, value type).
+- **Group**: What may go in: a name (its identity, often a key's text) and the telemetry types it
+  accepts.
 - **Collection**: One buffer of a group: sequence, types contained, counts, bytes written, size, format,
   state (Open → Sealed → Ready → Kept or Deleted; or Open or Sealed → Deleted when the document is
   abandoned), sealed time.

@@ -87,17 +87,14 @@ namespace Forestry.Serialization.Collecting
 
     public sealed class TelemetryCollectionGroup : IEquatable<TelemetryCollectionGroup>
     {
-        public TelemetryCollectionGroup(string name, IEnumerable<Type>? telemetryTypes = null, IEnumerable<TelemetryCollectionGroupHole>? holes = null);
+        public TelemetryCollectionGroup(string name, IEnumerable<Type>? telemetryTypes = null);
 
         public string Name { get; }
         public IReadOnlyList<Type> TelemetryTypes { get; }   // empty: any
-        public IReadOnlyList<TelemetryCollectionGroupHole> Holes { get; }
 
         public bool Accepts<T>() where T : Telemetry;        // exact type
         public bool Accepts(Type telemetryType);
     }
-
-    public sealed record TelemetryCollectionGroupHole(string? Format, string Text, Type ValueType);
 
     // R72: a key declared once per telemetry type, with an interpolated string; groups cached by text
     public delegate void TelemetryCollectionGroupKeyFormatter<TTelemetry>(TTelemetry telemetry, TelemetryCollectionGroupKeyWriter key)

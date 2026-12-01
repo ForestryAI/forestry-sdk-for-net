@@ -27,7 +27,7 @@ namespace Forestry.Serialization.Collecting
         public TelemetryCollectionGroupKey(TelemetryCollectionGroupKeyFormatter<TTelemetry> formatter) => throw new NotImplementedException();
 
         /// <summary>
-        /// The group <paramref name="telemetry"/> goes in: named by its key's text, with the key's holes, accepting
+        /// The group <paramref name="telemetry"/> goes in: named by its key's text, accepting
         /// exactly <typeparamref name="TTelemetry"/>
         /// </summary>
         /// <param name="telemetry"></param>

@@ -93,19 +93,16 @@ nothing.
   - `TelemetryCollectionGrouping` (abstract): `TelemetryCollectionGroup GroupOf(Telemetry telemetry)`; built in `Any`
     (one group named `collection`, any type) and `FromType` (one group per exact type, named after the
     type's name, accepting only it). Custom groupings subclass it.
-  - `TelemetryCollectionGroup` (sealed, value equality on name, types and holes): `Name` (path-safe: letters,
+  - `TelemetryCollectionGroup` (sealed, value equality on name and types): `Name` (path-safe: letters,
     digits, `-`, `_`, `.`, `=`, and `/` between non-empty segments; no `..`), `TelemetryTypes`
-    (`IReadOnlyList<Type>`, empty: any), `Accepts<T>()`/`Accepts(Type)` comparing the exact type,
-    `Holes` (`IReadOnlyList<TelemetryCollectionGroupHole>`, empty for the built-ins).
-  - `TelemetryCollectionGroupHole` (record): `Format` (after `:`, null for none), `Text` (formatted,
-    invariant culture), `ValueType`.
+    (`IReadOnlyList<Type>`, empty: any), `Accepts<T>()`/`Accepts(Type)` comparing the exact type.
   - `TelemetryCollectionGroupKey<TTelemetry>` (developer, 2026-12-01): declared once with a
     `TelemetryCollectionGroupKeyFormatter<TTelemetry>`, e.g.
     `new((stem, key) => key.Write($"{stem.HarvestingCreationTime:yyyy-MM}/{stem.OperationalContractNumber}"))`.
     `TelemetryCollectionGroupKeyWriter.Write` takes a custom interpolated string handler
     (`TelemetryCollectionGroupKeyHandler`, as `MemoryExtensions.TryWrite`'s): literals and values are
     written into the writer's reused `char` buffer, values through `ISpanFormattable` with the invariant
-    culture, each hole recorded. `GroupOf(telemetry)` looks the written text up in a
+    culture. `GroupOf(telemetry)` looks the written text up in a
     `Dictionary<string, TelemetryCollectionGroup>` through `GetAlternateLookup<ReadOnlySpan<char>>()`:
     a hit allocates nothing; a miss creates the string and the group (accepting exactly `TTelemetry`)
     once. The text is the identity, so the format reduces the value (`yyyy-MM` puts every day of a month
@@ -114,14 +111,16 @@ nothing.
     (CS8350, tried 2026-12-01).
   - Serializing refuses a telemetry whose exact type its group does not accept, before writing it.
 - **Rationale**: FR-004 to FR-007. A key reads as the path it produces, its format reduces values, and
-  groups are cached by text; holes give a format (Parquet's footer) or a client (ADX partition paths and
-  columns, #147) what formed a group, without the package knowing partitions. An interpolated string
-  cannot tell which member filled a hole, so the client names holes as it declared them. Exact types:
+  groups are cached by text. The name is all a group needs beyond its types (developer, 2026-12-01):
+  what a collection holds is told by its types and counts; ADX external tables read partition values
+  from the blob path, which is the name; a client declared its key and knows its layout; the package
+  knows no partitions. Exact types:
   a collection of Biometria stems (deriving from `Stem`) has another schema than one of `Stem`s.
 - **Alternatives considered**: An opaque string (nothing tells a format or client what is in it); a
   partition key and a "separate types" flag (two half-concepts; rejected by the developer); a record
   of member name, a "form" word (`month`) and value (a word less precise than a format string, and no
-  caching); a key per member typed by its value (`TelemetryCollectionGroupKey<T>` with a non-generic
+  caching); recording each hole of the key (format, text, value type) on the group (tried, then dropped
+  by the developer: nothing needs it that the name and types do not give); a key per member typed by its value (`TelemetryCollectionGroupKey<T>` with a non-generic
   base: several keys per group, and the identity question of value versus text); an attribute on the
   telemetry's members (later, with #147: the classes are often not the client's).
 
@@ -152,14 +151,14 @@ nothing.
     set on at recovery); `Recover(TelemetryCollectionHandler)`/`RecoverAsync`.
   - `MemoryTelemetryCollectionFactory`: buffers in memory; `Recover` finds nothing.
   - `FileTelemetryCollectionFactory(root)`: `pending/{enumeration id}/` while the document is read; at
-    completion a manifest `collections.json` (groups with types and holes, collections with sequence,
+    completion a manifest `collections.json` (groups with names and types, collections with sequence,
     types, counts, sizes, format, sealed time) is written and the folder renamed to `ready/{id}/`
     (atomic within the root's volume); a kept collection moves to `kept/{id}/`; files are named
     `{group name}.{sequence}{extension}`, a group name's `/` segments as folders. `Recover` deletes
     `pending/`, rebuilds each `ready/` set from its manifest for the handler, and leaves `kept/`. The
     client calls `Recover` at start; a factory never calls a handler from its constructor.
 - **Rationale**: FR-016 to FR-018, the developer's recap (a factory creates an abstract collection that
-  points to a buffer, with metadata and a state). The manifest is what keeps groups' types and holes (a hole's value type by its assembly-qualified name)
+  points to a buffer, with metadata and a state). The manifest is what keeps groups' names and types (by assembly-qualified name)
   across a crash; System.Text.Json is in the shared framework (A1).
 - **Alternatives considered**: A store plus a separate handle (two objects for one thing); one folder
   per collection state (a set would be split across folders).
@@ -253,7 +252,7 @@ nothing.
 ## R83 - Names
 
 - **Decision**: The collecting types are prefixed with Telemetry (`TelemetryCollection`,
-  `TelemetryCollectionGroup`, `TelemetryCollectionGroupHole`, `TelemetryCollectionGroupKey<TTelemetry>`, `TelemetryCollectionGrouping`,
+  `TelemetryCollectionGroup`, `TelemetryCollectionGroupKey<TTelemetry>`, `TelemetryCollectionGrouping`,
   `TelemetryCollectionSet`, `TelemetryCollectionFactory`, `MemoryTelemetryCollectionFactory`,
   `FileTelemetryCollectionFactory`, `TelemetryCollectionHandler`, `TelemetryCollectionState`,
   `TelemetryCollectionFormat`); `CollectingOptions` and `Forestry.Serialization.Collecting` stay. Spec

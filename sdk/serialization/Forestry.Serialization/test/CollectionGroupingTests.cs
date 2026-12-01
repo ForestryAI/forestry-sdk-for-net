@@ -40,12 +40,9 @@ namespace Forestry.Serialization.Tests
             RecordedSet set = Assert.Single(handler.Sets);
             Assert.Equal(["Stem", "Log/species=Spruce", "Log/species=Pine"], set.Set.Groups.Select(g => g.Name));
             RecordedCollection spruce = Assert.Single(set.Collections, c => c.Group.Name == "Log/species=Spruce");
-            TelemetryCollectionGroupHole hole = Assert.Single(spruce.Group.Holes);
-            Assert.Equal(new TelemetryCollectionGroupHole(null, "Spruce", typeof(string)), hole);
             Assert.Equal([typeof(CollectedLog)], spruce.Group.TelemetryTypes);
             Assert.Equal(2, spruce.Count);
             RecordedCollection stems = Assert.Single(set.Collections, c => c.Group.Name == "Stem");
-            Assert.Empty(stems.Group.Holes);
             Assert.Equal(2, stems.Count);
         }
 
@@ -129,19 +126,21 @@ namespace Forestry.Serialization.Tests
             Assert.Equal([typeof(DerivedStem)], group.TelemetryTypes);
         }
 
-        // T018 - groups compare by value
+        // T018 - groups compare by name and types
         [Fact]
-        public void Equals_ForGroupsWithEqualNameTypesAndKeys_ItShould_BeTrue()
+        public void Equals_ForGroupsWithEqualNameAndTypes_ItShould_BeTrue()
         {
             // Arrange
-            TelemetryCollectionGroup first = new("Log/species=Pine", [typeof(CollectedLog)], [new(null, "Pine", typeof(string))]);
-            TelemetryCollectionGroup second = new("Log/species=Pine", [typeof(CollectedLog)], [new(null, "Pine", typeof(string))]);
-            TelemetryCollectionGroup other = new("Log/species=Pine", [typeof(CollectedLog)], [new("x", "Pine", typeof(string))]);
+            TelemetryCollectionGroup first = new("Log/species=Pine", [typeof(CollectedLog)]);
+            TelemetryCollectionGroup second = new("Log/species=Pine", [typeof(CollectedLog)]);
+            TelemetryCollectionGroup otherName = new("Log/species=Spruce", [typeof(CollectedLog)]);
+            TelemetryCollectionGroup otherTypes = new("Log/species=Pine", [typeof(CollectedStem)]);
 
             // Act + Assert
             Assert.Equal(first, second);
             Assert.Equal(first.GetHashCode(), second.GetHashCode());
-            Assert.NotEqual(first, other);
+            Assert.NotEqual(first, otherName);
+            Assert.NotEqual(first, otherTypes);
         }
 
         // T018 - the package's groupings return the same group instance per type
@@ -176,9 +175,6 @@ namespace Forestry.Serialization.Tests
             // Assert
             Assert.Same(first, second);
             Assert.Equal("2026-11/K-001", first.Name);
-            Assert.Equal(
-                [new TelemetryCollectionGroupHole("yyyy-MM", "2026-11", typeof(DateTimeOffset)), new TelemetryCollectionGroupHole(null, "K-001", typeof(string))],
-                first.Holes);
             Assert.Equal([typeof(CutStem)], first.TelemetryTypes);
         }
 
@@ -202,7 +198,7 @@ namespace Forestry.Serialization.Tests
             Assert.NotEqual(first, second);
         }
 
-        // T012 - US1-3: a hole formats with the invariant culture, whatever the current culture
+        // T012 - US1-3: a key formats with the invariant culture, whatever the current culture
         [Fact]
         public void GroupOf_UnderASwedishCulture_ItShould_FormatInvariant()
         {

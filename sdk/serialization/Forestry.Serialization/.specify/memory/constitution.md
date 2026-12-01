@@ -215,10 +215,10 @@ Workflow). Terms are defined under Definitions.
   collection's buffer from the collection factory. An output may hold several telemetry types, each
   written by its own type definition, unless the format allows one schema per output (e.g.
   Parquet). The package knows no partitions (a client's, #147); sending is a handler's.
-- **Group**: What may go in a collection and why: a name, the telemetry types it accepts (exact
-  types), and the members of the telemetries (with their values) that defined it, if any. A grouping
-  puts each telemetry in a group: `Any` (one group, any type) and `FromType` (one group per type) are
-  the package's; others are custom.
+- **Group**: What may go in a collection: a name, its identity, and the telemetry types it accepts
+  (exact types). A grouping puts each telemetry in a group: `Any` (one group, any type) and `FromType`
+  (one group per type) are the package's; others are custom, often naming groups with a key written
+  from the telemetry by an interpolated string (e.g. `2026-11/K-001`).
 - **Collection**: One buffer of a group within one deserialize enumeration: its telemetries in the
   order they were serialized, with what it contains (exact types, counts, bytes), sealed when full or
   when the enumeration's source is completely read, then handed on with the document's other
