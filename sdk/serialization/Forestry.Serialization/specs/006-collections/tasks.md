@@ -127,9 +127,9 @@ completion (quickstart row 2).
 
 ### Test shells for User Story 3 ⚠️
 
-- [ ] T028 [P] [US3] Test shells, US3-1: `Deserialize` over the same document with a factory in `Observers`: `OnNext` per telemetry before the consumer, `OnCompleted` once; a broken document: `OnError`; a `break`: `OnError` with `EnumerationStoppedException`; a throwing observer: all hear `OnError`, in `Forestry.Serialization.Xml/test/ObservingTests.US3.cs`
-- [ ] T029 [P] [US3] Test shell, US3-2: a factory in `AsyncObservers` and `Deserialize`: `InvalidOperationException` before the first telemetry is read, saying asynchronous observers need `DeserializeAsync`, in `ObservingTests.US3.cs`
-- [ ] T030 [P] [US3] Test shell, US3-3: a factory in each list and `DeserializeAsync`: both hear each telemetry and the end, in `ObservingTests.US3.cs`
+- [x] T028 [P] [US3] Test shells, US3-1: `Deserialize` over the same document with a factory in `Observers`: `OnNext` per telemetry before the consumer, `OnCompleted` once; a broken document: `OnError`; a `break`: `OnError` with `EnumerationStoppedException`; a throwing observer: all hear `OnError`, in `Forestry.Serialization.Xml/test/ObservingTests.US3.cs` (2026-12-02: written in `ObservingTests.US3.cs` (four tests); fails until US3 is implemented)
+- [x] T029 [P] [US3] Test shell, US3-2: a factory in `AsyncObservers` and `Deserialize`: `InvalidOperationException` before the first telemetry is read, saying asynchronous observers need `DeserializeAsync`, in `ObservingTests.US3.cs` (2026-12-02: written; fails until US3 is implemented)
+- [x] T030 [P] [US3] Test shell, US3-3: a factory in each list and `DeserializeAsync`: both hear each telemetry and the end, in `ObservingTests.US3.cs` (2026-12-02: written; passes already, since US1's asynchronous enumerator tells synchronous observers too)
 - [ ] T031 [US3] **Test review gate**: developer reviews T028-T030
 
 ### Implementation for User Story 3
