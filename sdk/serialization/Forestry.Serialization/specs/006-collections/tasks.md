@@ -130,12 +130,12 @@ completion (quickstart row 2).
 - [x] T028 [P] [US3] Test shells, US3-1: `Deserialize` over the same document with a factory in `Observers`: `OnNext` per telemetry before the consumer, `OnCompleted` once; a broken document: `OnError`; a `break`: `OnError` with `EnumerationStoppedException`; a throwing observer: all hear `OnError`, in `Forestry.Serialization.Xml/test/ObservingTests.US3.cs` (2026-12-02: written in `ObservingTests.US3.cs` (four tests); fails until US3 is implemented)
 - [x] T029 [P] [US3] Test shell, US3-2: a factory in `AsyncObservers` and `Deserialize`: `InvalidOperationException` before the first telemetry is read, saying asynchronous observers need `DeserializeAsync`, in `ObservingTests.US3.cs` (2026-12-02: written; fails until US3 is implemented)
 - [x] T030 [P] [US3] Test shell, US3-3: a factory in each list and `DeserializeAsync`: both hear each telemetry and the end, in `ObservingTests.US3.cs` (2026-12-02: written; passes already, since US1's asynchronous enumerator tells synchronous observers too)
-- [ ] T031 [US3] **Test review gate**: developer reviews T028-T030
+- [x] T031 [US3] **Test review gate**: developer reviews T028-T030 (developer, 2026-12-02: "gate passed")
 
 ### Implementation for User Story 3
 
-- [ ] T032 [US3] Implement internal `ObservedTelemetryEnumerator` (`IEnumerator<Telemetry>`), sharing the notification rules with the asynchronous one, and the refusal of asynchronous observer factories, in `Forestry.Serialization/src/Observing/ObservedTelemetryEnumerator.cs`
-- [ ] T033 [US3] Wrap the synchronous enumerator in `TelemetryEnumerable.GetEnumerator` only when the options have observer factories, in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Read.cs`; run the core and XML tests; T028-T030 pass
+- [x] T032 [US3] Implement internal `ObservedTelemetryEnumerator` (`IEnumerator<Telemetry>`), sharing the notification rules with the asynchronous one, and the refusal of asynchronous observer factories, in `Forestry.Serialization/src/Observing/ObservedTelemetryEnumerator.cs` (2026-12-02: done; the refusal message (`Formatting.AsyncObserversOnSynchronousPath`) names `DeserializeAsync` and `Observers`)
+- [x] T033 [US3] Wrap the synchronous enumerator in `TelemetryEnumerable.GetEnumerator` only when the options have observer factories, in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Read.cs`; run the core and XML tests; T028-T030 pass (2026-12-02: done; core 169, XML 234, JSON Lines 15, all green; XML performance 5/5)
 
 ---
 

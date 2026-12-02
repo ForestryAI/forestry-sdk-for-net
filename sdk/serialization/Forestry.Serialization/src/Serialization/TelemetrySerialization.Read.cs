@@ -25,7 +25,10 @@ namespace Forestry.Serialization
                     Throwing.WhenEnumeratedTwice();
                 }
 
-                return options.CreateTelemetryEnumerator(utf8);
+                FormatTelemetryEnumerator telemetries = options.CreateTelemetryEnumerator(utf8);
+
+                // observed only when there are observer factories (spec 006 R70): otherwise nothing is added
+                return options.HasObserverFactories ? new ObservedTelemetryEnumerator(telemetries, options) : telemetries;
             }
 
             IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

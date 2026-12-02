@@ -89,6 +89,7 @@ namespace Forestry.Serialization
 
         internal static string EnumeratedTwice => GetResourceString(nameof(EnumeratedTwice), @"The telemetries of a deserialization can be enumerated once: deserialize again to read the document again.");
         internal static string EnumerationStopped => GetResourceString(nameof(EnumerationStopped), @"The enumeration was disposed before its source was read completely.");
+        internal static string AsyncObserversOnSynchronousPath => GetResourceString(nameof(AsyncObserversOnSynchronousPath), @"Asynchronous observers (DeserializeOptions.AsyncObservers) need DeserializeAsync: a synchronous deserialization cannot await them. Use DeserializeAsync, or add synchronous observers to DeserializeOptions.Observers.");
 
         internal static string PartialAtFinalBlock => GetResourceString(nameof(PartialAtFinalBlock), @"The format asked for more bytes after the final block.");
 
