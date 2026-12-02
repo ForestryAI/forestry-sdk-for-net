@@ -103,12 +103,12 @@ completion (quickstart row 2).
 
 ### Test shells for User Story 2 ⚠️
 
-- [ ] T018 [P] [US2] Test shell, US2-1: a local document broken part-way: the observer hears `OnErrorAsync` with the reading exception (same instance), the consumer gets it unchanged, no completion, in `Forestry.Serialization.Xml/test/ObservingTests.US2.cs`
-- [ ] T019 [P] [US2] Test shell, US2-2: a token cancelled during `DeserializeAsync`: `OnErrorAsync` with an `OperationCanceledException` that is not an `EnumerationStoppedException`, in `ObservingTests.US2.cs`
-- [ ] T020 [P] [US2] Test shell, US2-3: `break` after the first telemetry: `OnErrorAsync` with an `EnumerationStoppedException` (also an `OperationCanceledException`), no completion, in `ObservingTests.US2.cs`
-- [ ] T021 [P] [US2] Test shell, US2-4: two observers, the first throwing in `OnNextAsync` for the second telemetry: reading stops (no third telemetry heard), both hear `OnErrorAsync` with that exception, the consumer gets it, in `ObservingTests.US2.cs`
-- [ ] T022 [P] [US2] Test shell, US2-5: after any end, `DisposeAsync` tells nothing more (one end per observer), in `ObservingTests.US2.cs`
-- [ ] T023 [P] [US2] Test shells, R71: a factory that throws: the deserialization fails before reading, observers already created hear `OnErrorAsync`; one observer's `OnCompletedAsync` throws: the other still hears completion, then the exception reaches the consumer, in `ObservingTests.US2.cs`
+- [x] T018 [P] [US2] Test shell, US2-1: a local document broken part-way: the observer hears `OnErrorAsync` with the reading exception (same instance), the consumer gets it unchanged, no completion, in `Forestry.Serialization.Xml/test/ObservingTests.US2.cs` (2026-12-02: written in `ObservingTests.US2.cs`; fails until US2 is implemented)
+- [x] T019 [P] [US2] Test shell, US2-2: a token cancelled during `DeserializeAsync`: `OnErrorAsync` with an `OperationCanceledException` that is not an `EnumerationStoppedException`, in `ObservingTests.US2.cs` (2026-12-02: written in `ObservingTests.US2.cs`; fails until US2 is implemented)
+- [x] T020 [P] [US2] Test shell, US2-3: `break` after the first telemetry: `OnErrorAsync` with an `EnumerationStoppedException` (also an `OperationCanceledException`), no completion, in `ObservingTests.US2.cs` (2026-12-02: written in `ObservingTests.US2.cs`; fails until US2 is implemented)
+- [x] T021 [P] [US2] Test shell, US2-4: two observers, the first throwing in `OnNextAsync` for the second telemetry: reading stops (no third telemetry heard), both hear `OnErrorAsync` with that exception, the consumer gets it, in `ObservingTests.US2.cs` (2026-12-02: written in `ObservingTests.US2.cs`; fails until US2 is implemented)
+- [x] T022 [P] [US2] Test shell, US2-5: after any end, `DisposeAsync` tells nothing more (one end per observer), in `ObservingTests.US2.cs` (2026-12-02: written; after completion passes already (US1), after an error fails until US2)
+- [x] T023 [P] [US2] Test shells, R71: a factory that throws: the deserialization fails before reading, observers already created hear `OnErrorAsync`; one observer's `OnCompletedAsync` throws: the other still hears completion, then the exception reaches the consumer, in `ObservingTests.US2.cs` (2026-12-02: written in `ObservingTests.US2.cs`; fails until US2 is implemented)
 - [ ] T024 [US2] **Test review gate**: developer reviews T018-T023
 
 ### Implementation for User Story 2
