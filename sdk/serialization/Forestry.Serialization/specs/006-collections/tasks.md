@@ -109,13 +109,13 @@ completion (quickstart row 2).
 - [x] T021 [P] [US2] Test shell, US2-4: two observers, the first throwing in `OnNextAsync` for the second telemetry: reading stops (no third telemetry heard), both hear `OnErrorAsync` with that exception, the consumer gets it, in `ObservingTests.US2.cs` (2026-12-02: written in `ObservingTests.US2.cs`; fails until US2 is implemented)
 - [x] T022 [P] [US2] Test shell, US2-5: after any end, `DisposeAsync` tells nothing more (one end per observer), in `ObservingTests.US2.cs` (2026-12-02: written; after completion passes already (US1), after an error fails until US2)
 - [x] T023 [P] [US2] Test shells, R71: a factory that throws: the deserialization fails before reading, observers already created hear `OnErrorAsync`; one observer's `OnCompletedAsync` throws: the other still hears completion, then the exception reaches the consumer, in `ObservingTests.US2.cs` (2026-12-02: written in `ObservingTests.US2.cs`; fails until US2 is implemented)
-- [ ] T024 [US2] **Test review gate**: developer reviews T018-T023
+- [x] T024 [US2] **Test review gate**: developer reviews T018-T023 (developer, 2026-12-02: "looks good"; the tests stay in the XML package, C3)
 
 ### Implementation for User Story 2
 
 - [x] T025 [US2] Implement `EnumerationStoppedException` (message in `Formatting`) in `Forestry.Serialization/src/Observing/EnumerationStoppedException.cs` (2026-12-02: done during US1, since T006 checks the default message (`Formatting.EnumerationStopped`))
-- [ ] T026 [US2] `ObservedTelemetryAsyncEnumerator`: catch reading's and observers' exceptions, tell `OnErrorAsync` to every observer once, rethrow (observers' own failures aggregated after the first); `DisposeAsync` before an end tells `EnumerationStoppedException`; a factory's failure handled before reading, in `ObservedTelemetryAsyncEnumerator.cs`
-- [ ] T027 [US2] Run the core and XML tests; T018-T023 pass
+- [x] T026 [US2] `ObservedTelemetryAsyncEnumerator`: catch reading's and observers' exceptions, tell `OnErrorAsync` to every observer once, rethrow (observers' own failures aggregated after the first); `DisposeAsync` before an end tells `EnumerationStoppedException`; a factory's failure handled before reading, in `ObservedTelemetryAsyncEnumerator.cs` (2026-12-02: done; observers' own failures while being told an error are thrown with it in an `AggregateException`; on completion one failure is rethrown as it is, several together)
+- [x] T027 [US2] Run the core and XML tests; T018-T023 pass (2026-12-02: core 169, XML 228, all green)
 
 ---
 
