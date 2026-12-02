@@ -147,11 +147,11 @@ completion (quickstart row 2).
 
 ### Test shells for User Story 4 ⚠️
 
-- [ ] T034 [P] [US4] Test shell, US4-1: two factories in `AsyncObservers`: two observers created in list order, each telemetry and the end told first to the first, in `Forestry.Serialization.Xml/test/ObservingTests.US4.cs`
-- [ ] T035 [P] [US4] Test shell, US4-2: one options instance, two documents one after the other: each gets new observers; each observer hears only its document, in `ObservingTests.US4.cs`
-- [ ] T036 [P] [US4] Test shell, US4-3: one options instance (no enumeration policies), two documents deserialized at the same time with `Task.WhenAll`: each enumeration's observers hear only their document, in `ObservingTests.US4.cs`
-- [ ] T037 [P] [US4] Test shell, US4-4: adding a factory after the options were used throws `InvalidOperationException`, in `ObservingTests.US4.cs`
-- [ ] T038 [P] [US4] Test shell, US4-5: a factory returning null for one of two documents: that document behaves as without it, the other is observed; a factory returning a new observer per call: each document gets its own, in `ObservingTests.US4.cs`
+- [x] T034 [P] [US4] Test shell, US4-1: two factories in `AsyncObservers`: two observers created in list order, each telemetry and the end told first to the first, in `Forestry.Serialization.Xml/test/ObservingTests.US4.cs` (2026-12-02: written in `ObservingTests.US4.cs`; passes already with US1-US3)
+- [x] T035 [P] [US4] Test shell, US4-2: one options instance, two documents one after the other: each gets new observers; each observer hears only its document, in `ObservingTests.US4.cs` (2026-12-02: written in `ObservingTests.US4.cs`; passes already with US1-US3)
+- [x] T036 [P] [US4] Test shell, US4-3: one options instance (no enumeration policies), two documents deserialized at the same time with `Task.WhenAll`: each enumeration's observers hear only their document, in `ObservingTests.US4.cs` (2026-12-02: written in `ObservingTests.US4.cs`; passes already with US1-US3)
+- [x] T037 [P] [US4] Test shell, US4-4: adding a factory after the options were used throws `InvalidOperationException`, in `ObservingTests.US4.cs` (2026-12-02: written in `ObservingTests.US4.cs`; passes already with US1-US3)
+- [x] T038 [P] [US4] Test shell, US4-5: a factory returning null for one of two documents: that document behaves as without it, the other is observed; a factory returning a new observer per call: each document gets its own, in `ObservingTests.US4.cs` (2026-12-02: written in `ObservingTests.US4.cs`; passes already with US1-US3)
 - [ ] T039 [US4] **Test review gate**: developer reviews T034-T038
 
 ### Implementation for User Story 4
