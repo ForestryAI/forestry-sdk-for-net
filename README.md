@@ -137,7 +137,9 @@ The tradeoff is slower queries and bigger files.
 
 The separate libraries in this SDK come together in big data **clients**. A client communicates with
 one resource, local or remote, and carries that resource's own options: location, credentials,
-security. Clients are named after their resource, e.g. `Forestry.StanForD.Azure.BlobStorage`. During
+security. Clients are named after the platform that analyses their telemetries, not the storage the
+files land in: [Forestry.ADX](sdk/adx/Forestry.ADX/README.md) is the Azure Data Explorer client, though its files go
+to Azure Blob Storage, because ADX's analysis design decides its collections and partitions. During
 the POC there is a single client, which turns local StanForD documents into local files of JSON Lines.
 
 Whatever the resource, every StanForD client does the same work:
@@ -196,7 +198,7 @@ Querying the files happens outside this SDK.
 - **Next**: writing telemetries in `Forestry.Serialization`, JSON Lines first; the single local client that turns
   StanForD documents into JSON Lines files in partition folders.
 - **Later**: `Forestry.StanForD.Harvesting` split out;
-  `Forestry.Biometria` with Extensions from Sender; clients for remote resources such as `Forestry.StanForD.Azure.BlobStorage`; a
+  `Forestry.Biometria` with Extensions from Sender; clients for remote resources such as `Forestry.ADX`; a
   UTF-8 Parquet writer (`Forestry.Parquet`); performance testing against real documents.
 
 ## Packages
@@ -213,6 +215,7 @@ In the order of the path from a StanForD document to big data files:
 | [Forestry.Biometria](sdk/biometria/README.md) | `sdk/biometria` | [Biometria](https://www.biometria.se/)'s Harvesting on top: Stem and Log telemetries extended with Sender's Extension, the production planner above all. | Planned |
 | [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. Formerly Forestry.Turn. | In development |
 | [Forestry.Parquet](sdk/parquet/Forestry.Parquet/README.md) | `sdk/parquet` | Forward-only UTF-8 Parquet writer for flat telemetries. | Planned, later |
+| [Forestry.ADX](sdk/adx/Forestry.ADX/README.md) | `sdk/adx` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: observes deserializations into partitioned collections of telemetries and sends them to Azure Blob Storage for ADX. | Planned |
 
 Outside that path:
 
