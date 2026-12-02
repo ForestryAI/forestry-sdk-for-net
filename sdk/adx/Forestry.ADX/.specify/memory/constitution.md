@@ -6,7 +6,9 @@ defined under Definitions. 1.0.0 agreed by the developer (2026-12-02), drafted b
 
 **Scope**: the package `Forestry.ADX` in `sdk/adx/Forestry.ADX/` and its tests: the Azure Data
 Explorer client, which observes deserializations into partitioned collections of telemetries and
-sends the sealed collections to Azure Blob Storage, where ADX reads them as external tables. Out of
+sends the sealed collections to Azure Blob Storage, where ADX reads them as external tables. And the
+bridge package `Forestry.ADX.StanForD` in `sdk/adx/Forestry.ADX.StanForD/` and its tests: presets and
+upload methods for StanForD documents (e.g. `AddHarvesting`, `UploadHarvestingAsync`). Out of
 scope: querying (NL→KQL lives in Chat); defining ADX's external tables (kept outside this SDK);
 calling ADX itself; reading documents into telemetries (Forestry.Serialization and the format and
 standard packages); replaying documents already sent; SDK engineering (governed by `eng/`).
@@ -106,7 +108,9 @@ standard packages); replaying documents already sent; SDK engineering (governed 
   engineering constitution (`eng/.specify/memory/constitution.md`, Definitions).
 - **A1** (Architecture): References the SDK's own packages (Forestry.Serialization and its JSON
   Lines writer, Forestry.Core) and System.ClientModel, nothing else: no Azure.Core, no Azure.Identity,
-  no Azure.Storage.Blobs, no Kusto library, no third-party NuGet package.
+  no Azure.Storage.Blobs, no Kusto library, no third-party NuGet package. Forestry.ADX knows no
+  standard (e.g. StanForD); the bridge Forestry.ADX.StanForD references Forestry.ADX and
+  Forestry.StanForD (and what they bring) and nothing else.
 - **A2** (Workflow): Builds follow the SDK's shared engineering (`Directory.Build.props`, `eng/`,
   `doc/dev/`), referenced, not copied.
 - **A3** (Code quality): Every test labels its steps `// Arrange`, `// Act`, `// Assert`, and no test
@@ -139,7 +143,12 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 
 ## Amendments
 
+- **1.1.0** (2026-12-02, agreed by the developer, takes effect on merge to `main`). Reason: a user should
+  only create the client and upload, with StanForD presets (partitions, block sizes, telemetries) set up
+  by a bridge package rather than by hand (developer, 2026-12-02). MINOR: Scope adds the bridge
+  `Forestry.ADX.StanForD`; A1 says what it references, and that Forestry.ADX knows no standard.
+
 - **1.0.0** (2026-12-02, agreed by the developer as drafted, takes effect on merge to `main`). First
   version, drafted by Claude.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
