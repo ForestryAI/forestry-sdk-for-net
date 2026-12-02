@@ -24,7 +24,7 @@ groupings and partitions belong to the client, which builds them as an observer 
 - **No state on telemetries** (developer, 2026-12-02): telemetries carry no properties and are not
   disposable; an observer keeps whatever state it needs (an open file, its groups).
 - **One observer per deserialization** (developer, 2026-12-02): observers usually hold per-document state,
-  while deserialize options are shared and locked; so the options hold subscription factories, and each
+  while deserialize options are shared and locked; so the options hold observer factories, and each
   deserialization (each enumeration) gets observers of its own.
 - **Synchronous and asynchronous** (developer, 2026-12-01, kept): the synchronous `Deserialize` overloads
   exist, so observers have synchronous methods too; leaving them out would leave developers wondering.
@@ -85,17 +85,25 @@ Found while specifying (code read 2026-12-02):
   synchronous observers are the BCL's `IObserver<Telemetry>` (Microsoft's), asynchronous observers the
   package's own asynchronous observer, so a developer sees at once which is which (developer: option B).
   The synchronous enumeration tells synchronous observers only, and refuses to start while asynchronous
-  subscriptions exist (it cannot await them); the asynchronous enumeration tells both, synchronous observers
+  observer factories exist (it cannot await them); the asynchronous enumeration tells both, synchronous observers
   called in place (derived from the developer's answer, to confirm at the plan's gate).
+- Q: Is a dedicated list type (`SubscriptionCollection`) needed for the subscription points? → A: No: the
+  word "collection" means something else here, and the options already expose locked lists as plain
+  `IList<T>` (`Converters`). The two points are `Observers` and `AsyncObservers`, lists of factories that
+  each return an observer (or null to skip a document); the observable stays internal (developer).
+- Q: May factories be registered for specific telemetry types? → A: No, only `Telemetry` for now: an observer
+  filters with `is` in one line; typed registration would bring rules (exact or derived types, ordering, the
+  end still heard without any matching telemetry) for little gain, and an adapter can come later without
+  changing the contract (developer).
 
 ## User Scenarios & Testing *(mandatory)*
 
 The users of this feature are:
 
-- a **client author** (the ADX client next) who subscribes an observer factory to the deserialize options
+- a **client author** (the ADX client next) who adds an observer factory to the deserialize options
   and, in the observer, serializes telemetries into collections of its own, sealing them when the document
   ends
-- a **developer** who deserializes documents as today and expects nothing to change unless they subscribe
+- a **developer** who deserializes documents as today and expects nothing to change unless they add an observer factory
 - a **reader** of the documentation who needs to know when each observer method is called, in which order,
   and what the package does not do (collections, partitions, backpressure)
 
@@ -104,7 +112,7 @@ document are tested in the core's tests.
 
 ### User Story 1 - Observe a document asynchronously (Priority: P1)
 
-A client author adds a subscription factory to the deserialize options. Each time a document is
+A client author adds an observer factory to the deserialize options' `AsyncObservers`. Each time a document is
 deserialized asynchronously, the factory creates an observer for that deserialization. The observer hears
 each telemetry before it is handed out, and, once the document has been read completely, that it completed.
 The enumeration waits for each call to the observer before reading on.
@@ -112,19 +120,19 @@ The enumeration waits for each call to the observer before reading on.
 **Why this priority**: It is the feature: a client can react to each telemetry and to the end of the document,
 which is what collections need.
 
-**Independent Test**: With an XML document of orders and lines and a recording asynchronous subscription, enumerate
+**Independent Test**: With an XML document of orders and lines and a recording asynchronous observer factory, enumerate
 `DeserializeAsync` and check the observer was created once, heard every telemetry in read order before the
 consumer got it, and heard completion once, after the last telemetry and before the enumeration returned.
 
 **Acceptance Scenarios**:
 
-1. **Given** a subscription factory on the options, **When** a document is deserialized asynchronously and
+1. **Given** an observer factory in `AsyncObservers`, **When** a document is deserialized asynchronously and
    enumerated to its end, **Then** the factory is asked once, its observer hears each telemetry in read
    order, and then completion, once.
 2. **Given** the same, **When** the consumer receives a telemetry, **Then** the observer has already heard it.
 3. **Given** an observer whose asynchronous call takes a while, **When** a telemetry is read, **Then** the
    next telemetry is not read until that call has finished.
-4. **Given** no subscription factory, **When** a document is deserialized, **Then** nothing changes from
+4. **Given** no observer factory, **When** a document is deserialized, **Then** nothing changes from
    today.
 5. **Given** the observer heard completion, **When** the consumer's loop ends, **Then** the enumeration has
    ended (completion is heard before `MoveNextAsync` returns false).
@@ -164,8 +172,8 @@ never completion.
 ### User Story 3 - Observe a document synchronously (Priority: P2)
 
 The same as Story 1 and 2 on the synchronous path (`Deserialize` over a string or memory), with
-synchronous observers: the BCL's `IObserver<Telemetry>`, subscribed through the options' synchronous
-subscription point.
+synchronous observers: the BCL's `IObserver<Telemetry>`, returned by a factory in the options'
+`Observers`.
 
 **Why this priority**: The synchronous overloads exist and are used in tests and small documents; observing
 them is expected, but the asynchronous path is the client's.
@@ -174,22 +182,22 @@ them is expected, but the asynchronous path is the client's.
 
 **Acceptance Scenarios**:
 
-1. **Given** a synchronous subscription, **When** a document is deserialized synchronously, **Then** its
+1. **Given** a factory in `Observers`, **When** a document is deserialized synchronously, **Then** its
    `IObserver<Telemetry>` hears each telemetry (`OnNext`) and the end (`OnCompleted` or `OnError`).
-2. **Given** an asynchronous subscription on the options, **When** a document is deserialized
+2. **Given** a factory in `AsyncObservers`, **When** a document is deserialized
    synchronously, **Then** it is refused before the first telemetry is read, with an exception saying
    asynchronous observers need `DeserializeAsync`.
-3. **Given** a synchronous and an asynchronous subscription, **When** a document is deserialized
+3. **Given** a factory in each list, **When** a document is deserialized
    asynchronously, **Then** both observers hear each telemetry and the end, the synchronous one called in
    place.
 
 ---
 
-### User Story 4 - Several subscriptions and several documents (Priority: P2)
+### User Story 4 - Several observer factories and several documents (Priority: P2)
 
-A client subscribes more than one factory (e.g. one observer writing collections, one counting telemetries
+A client adds more than one factory (e.g. one observer writing collections, one counting telemetries
 for diagnostics), and deserializes many documents with the same options, one after another or at the same
-time. Each deserialization gets its own observers, created in subscription order and told in that order.
+time. Each deserialization gets its own observers, created in list order and told in that order.
 
 **Why this priority**: Clients rarely do one thing, and options are shared across documents; per-document
 state must never cross documents.
@@ -200,15 +208,15 @@ four observers created, each hearing only its own document's telemetries and end
 **Acceptance Scenarios**:
 
 1. **Given** two factories, **When** a document is deserialized, **Then** two observers are created, in
-   subscription order, and each telemetry and the end are told to them in that order.
+   list order, and each telemetry and the end are told to them in that order.
 2. **Given** one options instance, **When** two documents are deserialized one after the other, **Then** each
    gets new observers, and no observer hears the other document.
 3. **Given** one options instance, **When** two documents are deserialized at the same time, **Then** each
    enumeration's observers hear only their own document.
 4. **Given** the options were used, **When** a factory is added, **Then** it is refused (options are
    read-only once used).
-5. **Given** a factory that returns no observer for a deserialization, **When** it is deserialized, **Then**
-   that factory is simply not told anything for that document.
+5. **Given** a factory that returns null for a deserialization, **When** it is deserialized, **Then** that
+   deserialization behaves as without it.
 
 ---
 
@@ -237,14 +245,14 @@ stream's lines with the telemetries deserialized directly.
 ### Edge Cases
 
 - A document with no telemetries: the observer is created, hears no telemetry, and hears completion.
-- A factory that throws when asked for an observer: the deserialization fails before the first telemetry is
-  read, with that exception; observers already created hear the error.
+- A factory that throws: the deserialization fails before the first telemetry is read, with that exception;
+  observers already created hear the error.
 - An enumerable enumerated twice: refused as today, before any factory is asked.
 - An observer that is also used by the consumer's loop (e.g. both serialize): nothing prevents it; the
   observer is told first.
 - Telemetries kept by a policy and handed out as copies: the observer hears what the consumer gets, in the
   same order.
-- The consumer never enumerates (creates the enumerable and drops it): no observer is created.
+- The consumer never enumerates (creates the enumerable and drops it): no factory is called.
 
 ## Requirements *(mandatory)*
 
@@ -253,17 +261,17 @@ stream's lines with the telemetries deserialized directly.
 **Contracts**
 
 - **FR-001**: Synchronous observers MUST be the BCL's `IObserver<Telemetry>`. Forestry.Serialization MUST
-  define an asynchronous observer (each telemetry, completion, an error, each awaitable and cancellable) and
-  an asynchronous observable, in the shape of Orleans' `IAsyncObserver<T>`/`IAsyncObservable<T>`, without
-  referencing Orleans or any other package (A1).
-- **FR-002**: The deserialize options MUST hold two subscription points, synchronous and asynchronous, each a
-  list of subscription factories added before the options are used and refused afterwards; each
-  deserialization MUST ask every factory, in subscription order, for its own subscription when enumeration
-  starts.
+  define an asynchronous observer (each telemetry, completion, an error, each awaitable and cancellable), in
+  the shape of Orleans' `IAsyncObserver<T>`, without referencing Orleans or any other package (A1).
+- **FR-002**: The deserialize options MUST hold two lists of observer factories, synchronous (`Observers`)
+  and asynchronous (`AsyncObservers`), plain lists changed before the options are used and refused
+  afterwards; each deserialization MUST call every factory, in list order, when enumeration starts, and
+  observe with each observer returned (a factory returning null skips that deserialization). Observers are of
+  `Telemetry`; there is no registration per telemetry type.
 
 **Notifications**
 
-- **FR-003**: Each telemetry MUST be told to every observer, in subscription order, before it is handed to the
+- **FR-003**: Each telemetry MUST be told to every observer, in list order, before it is handed to the
   consumer; the enumeration MUST wait for each call before reading on.
 - **FR-004**: When the source has been read completely, every observer MUST be told of completion, once,
   before the enumeration reports its end.
@@ -273,9 +281,9 @@ stream's lines with the telemetries deserialized directly.
   deriving from `OperationCanceledException` that says so; an observer's failure as its exception, after
   which reading stops and the exception is rethrown to the consumer.
 - **FR-006**: The synchronous enumeration MUST tell synchronous observers only, and refuse to start while
-  asynchronous subscriptions exist; the asynchronous enumeration MUST tell both, synchronous observers called
+  `AsyncObservers` is not empty; the asynchronous enumeration MUST tell both, synchronous observers called
   in place.
-- **FR-007**: With no subscription factory, deserializing MUST behave exactly as before this feature.
+- **FR-007**: With no observer factory, deserializing MUST behave exactly as before this feature.
 
 **Scope**
 
@@ -284,7 +292,7 @@ stream's lines with the telemetries deserialized directly.
 
 **Documentation (D0)**
 
-- **FR-009**: The package README MUST gain a how-to on observing a deserialization: subscribing a factory, the
+- **FR-009**: The package README MUST gain a how-to on observing a deserialization: adding an observer factory, the
   order and timing of calls, the ends, synchronous and asynchronous paths, and how a client builds
   collections (pointing to the example).
 - **FR-010**: "Chunk" MUST be replaced by "collection" in the root README (Big data shape, Big data clients),
@@ -302,10 +310,8 @@ stream's lines with the telemetries deserialized directly.
 
 - **Observer**: Hears one deserialization: each telemetry, then completion or an error; synchronous (the
   BCL's `IObserver<Telemetry>`) or asynchronous (the package's).
-- **Observable**: The deserialization's enumeration, telling its observers; synchronous (`IObservable<Telemetry>`)
-  or asynchronous (the package's).
-- **Subscription factory**: Held by one of the options' two subscription points; subscribes its observers to
-  each deserialization.
+- **Observer factory**: Held by one of the options' two lists; returns an observer (or null) for each
+  deserialization.
 - **Stop exception**: Derives from `OperationCanceledException`; tells observers the consumer stopped before the
   source's end.
 
@@ -313,11 +319,11 @@ stream's lines with the telemetries deserialized directly.
 
 ### Measurable Outcomes
 
-- **SC-001**: A client observes deserialization by adding one factory to one of the options' subscription
-  points and writing one observer; nothing else in its reading code changes.
+- **SC-001**: A client observes deserialization by adding one factory to one of the options' observer
+  lists and writing one observer; nothing else in its reading code changes.
 - **SC-002**: In every test, each observer hears every telemetry exactly once, in read order, and exactly one
   end.
-- **SC-003**: Deserializing without subscriptions takes no longer and allocates no more than before (within
+- **SC-003**: Deserializing without observer factories takes no longer and allocates no more than before (within
   the performance gate's tolerance).
 - **SC-004**: For every masked StanForD sample, the example observer's sealed streams hold 100% of the
   document's telemetries, one stream per telemetry type.

@@ -4,35 +4,35 @@ Members in [contracts/public-api.md](contracts/public-api.md); decisions in [res
 
 ```
 DeserializeOptions (shared, locked once used)
-  Subscriptions       [ deserialization => deserialization.Subscribe(new MyObserver()) , … ]
-  AsyncSubscriptions  [ (deserialization, ct) => deserialization.SubscribeAsync(new MyAsyncObserver(), ct) , … ]
-        │ asked once per deserialization, in order, when enumeration starts
+  Observers       [ () => new MyObserver() , … ]        IList<Func<IObserver<Telemetry>?>>
+  AsyncObservers  [ () => new MyAsyncObserver() , … ]   IList<Func<IAsyncObserver<Telemetry>?>>
+        │ each factory called once per deserialization, in list order, when enumeration starts; null skips
         ▼
-observed enumerator (one per deserialization) = the observable
-  observers: [ sync…, async… ] in subscription order
+observed enumerator (one per deserialization)
+  observers: [ async…, sync… ] in list order
 ```
 
-## Subscription factory
+## Observer factory
 
-| Kind | Type | Called with |
+| List | Factory | Observer |
 |---|---|---|
-| Synchronous | `Action<IObservable<Telemetry>>` | the deserialization's synchronous observable |
-| Asynchronous | `Func<IAsyncObservable<Telemetry>, CancellationToken, ValueTask>` | its asynchronous observable and the enumeration's token |
+| `Observers` | `Func<IObserver<Telemetry>?>` | the BCL's `IObserver<Telemetry>` |
+| `AsyncObservers` | `Func<IAsyncObserver<Telemetry>?>` | the package's `IAsyncObserver<Telemetry>` |
 
-- Added before the options are used; refused afterwards.
-- A synchronous deserialization refuses to start while asynchronous factories exist.
+- Changed before the options are used; refused afterwards.
+- A synchronous deserialization refuses to start while `AsyncObservers` is not empty.
+- Observers are of `Telemetry`; an observer filters by type itself.
 
 ## Observed enumeration and its states
 
 ```
-Created ─► Subscribing (factories run) ─► Reading ─┬─ source read ─────────► Completed   (OnCompleted to all)
-                                                   ├─ reading throws ──────► Faulted     (OnError(ex) to all, rethrow)
-                                                   ├─ cancelled ───────────► Faulted     (OnError(OperationCanceledException))
-                                                   ├─ an observer throws ──► Faulted     (OnError(its ex) to all, rethrow)
-                                                   └─ disposed before end ─► Stopped     (OnError(EnumerationStoppedException))
+Created ─► Creating observers (factories run) ─► Reading ─┬─ source read ─────────► Completed (OnCompleted to all)
+                                                          ├─ reading throws ──────► Faulted   (OnError(ex) to all, rethrow)
+                                                          ├─ cancelled ───────────► Faulted   (OnError(OperationCanceledException))
+                                                          ├─ an observer throws ──► Faulted   (OnError(its ex) to all, rethrow)
+                                                          └─ disposed before end ─► Stopped   (OnError(EnumerationStoppedException))
 ```
 
-- Subscribing is only possible in the Subscribing state; an unsubscribed observer hears nothing more.
 - Exactly one end per observer.
 
 ## EnumerationStoppedException
