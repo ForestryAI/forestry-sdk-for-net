@@ -1,5 +1,6 @@
 using System.IO.Pipelines;
 using Forestry.Serialization.Converters;
+using Forestry.Serialization.Observing;
 using Forestry.Serialization.Policies;
 using Forestry.Serialization.Reading;
 
@@ -28,6 +29,27 @@ namespace Forestry.Serialization
         public PolicyCollection Policies => _policies ??= new PolicyCollection(this);
 
         private PolicyCollection? _policies;
+        #endregion
+
+        #region Observers
+        /// <summary>
+        /// Factories of synchronous observers (the BCL's <see cref="IObserver{T}"/>): each is called once per
+        /// deserialization, in list order, when its enumeration starts, and the observer it returns hears that
+        /// deserialization (each telemetry before it is handed out, then completion or an error); null skips it
+        /// (spec 006 research R69). Locked with the options
+        /// </summary>
+        /// <remarks>
+        /// A factory usually returns a new observer per deserialization, since an observer keeps state for one
+        /// document. Observers are of <see cref="Telemetry"/>; an observer filters by type itself.
+        /// </remarks>
+        public IList<Func<IObserver<Telemetry>?>> Observers => throw new NotImplementedException();
+
+        /// <summary>
+        /// Factories of asynchronous observers (<see cref="IAsyncObserver{T}"/>), as <see cref="Observers"/>. Only an
+        /// asynchronous deserialization (<c>DeserializeAsync</c>) can await them: a synchronous one refuses to start
+        /// while this list is not empty. Locked with the options
+        /// </summary>
+        public IList<Func<IAsyncObserver<Telemetry>?>> AsyncObservers => throw new NotImplementedException();
         #endregion
 
         #region Deserialization context
