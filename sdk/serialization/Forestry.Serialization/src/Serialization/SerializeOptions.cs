@@ -22,23 +22,23 @@ namespace Forestry.Serialization
         }
 
         /// <summary>
-        /// The collection settings used when a collection writer is created without its own; a format can set
-        /// its own default here. <see cref="MonitoringCollectionOptions.Default"/> until set; locked with the
+        /// The bounds used when a bounded writer is created without its own; a format can set
+        /// its own default here. <see cref="TelemetryBounds.Default"/> until set; locked with the
         /// options (spec 004 FR-026)
         /// </summary>
         /// <exception cref="InvalidOperationException">The options are read-only</exception>
-        public MonitoringCollectionOptions DefaultCollectionOptions
+        public TelemetryBounds DefaultBounds
         {
-            get => _defaultCollectionOptions;
+            get => _defaultBounds;
             set
             {
                 ArgumentNullException.ThrowIfNull(value);
                 ThrowingAssertNotReadOnly();
-                _defaultCollectionOptions = value;
+                _defaultBounds = value;
             }
         }
 
-        private MonitoringCollectionOptions _defaultCollectionOptions = MonitoringCollectionOptions.Default;
+        private TelemetryBounds _defaultBounds = TelemetryBounds.Default;
 
         /// <summary>
         /// The format's writer: how a telemetry is framed and how each value is represented. Called once per

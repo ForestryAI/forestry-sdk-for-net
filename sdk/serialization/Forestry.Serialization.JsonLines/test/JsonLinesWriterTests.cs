@@ -200,7 +200,7 @@ namespace Forestry.Serialization.JsonLines.Tests
             // Arrange
             SerializeJsonLinesOptions options = JsonLinesOutput.OptionsWith<EveryKindTelemetry>();
             using MemoryStream memory = new();
-            using MonitoringCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = true });
+            using BoundedTelemetryStream collection = new(memory, new TelemetryBounds { LeaveOpen = true });
 
             // Act
             TelemetrySerialization.Serialize(EveryKindTelemetry.WithValues(1), collection, options);

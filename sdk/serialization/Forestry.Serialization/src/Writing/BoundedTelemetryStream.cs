@@ -1,30 +1,30 @@
 namespace Forestry.Serialization.Writing
 {
     /// <summary>
-    /// A write-only stream over an inner <see cref="Stream"/> that knows about one collection (spec 004 research
+    /// A write-only stream over an inner <see cref="Stream"/> that counts the telemetries and bytes of one bounded output (spec 004 research
     /// R51): how many telemetries (<see cref="Sequence"/>) and bytes (<see cref="BytesWritten"/>) went in, whether
     /// it is full, and how it completed. Pass it to <c>TelemetrySerialization.Serialize</c> in place of a plain
     /// stream; monitoring formatters derive from it
     /// </summary>
     /// <remarks>
     /// Completing (<see cref="Complete"/>, <see cref="CompleteAsync"/>, or disposing) flushes every byte to the
-    /// inner stream, disposes it unless <see cref="MonitoringCollectionOptions.LeaveOpen"/>, then calls
-    /// <see cref="OnCompleted"/>: without an exception the collection is ready to hand on; with one it is
+    /// inner stream, disposes it unless <see cref="TelemetryBounds.LeaveOpen"/>, then calls
+    /// <see cref="OnCompleted"/>: without an exception the output is ready to hand on; with one it is
     /// abandoned. Disposing completes without an exception.
     /// </remarks>
-    public class MonitoringCollectionStream : Stream, ICollectionWriter, ICollectionWriterSequence
+    public class BoundedTelemetryStream : Stream, IBoundedTelemetryWriter, IBoundedTelemetryWriterSequence
     {
         private readonly Stream _inner;
 
         private bool _completed;
 
         /// <summary>
-        /// A collection over <paramref name="inner"/>
+        /// A bounded stream over <paramref name="inner"/>
         /// </summary>
         /// <param name="inner">Where the bytes go</param>
-        /// <param name="options">The collection's settings; <see cref="MonitoringCollectionOptions.Default"/> when null</param>
+        /// <param name="options">Its bounds; <see cref="TelemetryBounds.Default"/> when null</param>
         /// <exception cref="ArgumentException"><paramref name="inner"/> cannot be written to</exception>
-        public MonitoringCollectionStream(Stream inner, MonitoringCollectionOptions? options = null)
+        public BoundedTelemetryStream(Stream inner, TelemetryBounds? options = null)
         {
             ArgumentNullException.ThrowIfNull(inner);
 
@@ -34,11 +34,11 @@ namespace Forestry.Serialization.Writing
             }
 
             _inner = inner;
-            Options = options ?? MonitoringCollectionOptions.Default;
+            Options = options ?? TelemetryBounds.Default;
         }
 
         /// <inheritdoc/>
-        public MonitoringCollectionOptions Options { get; }
+        public TelemetryBounds Options { get; }
 
         /// <inheritdoc/>
         public long Sequence { get; private set; }
@@ -49,7 +49,7 @@ namespace Forestry.Serialization.Writing
         /// <inheritdoc/>
         public bool IsFull => Options.IsFull(Sequence, BytesWritten);
 
-        void ICollectionWriterSequence.OnTelemetryWritten() => Sequence++;
+        void IBoundedTelemetryWriterSequence.OnTelemetryWritten() => Sequence++;
 
         /// <inheritdoc/>
         public override bool CanRead => false;
@@ -58,7 +58,7 @@ namespace Forestry.Serialization.Writing
         public override bool CanSeek => false;
 
         /// <summary>
-        /// True until the collection is completed
+        /// True until completed
         /// </summary>
         public override bool CanWrite => !_completed;
 
@@ -76,7 +76,7 @@ namespace Forestry.Serialization.Writing
         /// Write to the inner stream and count the bytes
         /// </summary>
         /// <param name="buffer"></param>
-        /// <exception cref="InvalidOperationException">The collection is completed</exception>
+        /// <exception cref="InvalidOperationException">It is completed</exception>
         public override void Write(ReadOnlySpan<byte> buffer)
         {
             ThrowWhenCompleted();
@@ -93,7 +93,7 @@ namespace Forestry.Serialization.Writing
         /// <param name="buffer"></param>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
-        /// <exception cref="InvalidOperationException">The collection is completed</exception>
+        /// <exception cref="InvalidOperationException">It is completed</exception>
         public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
         {
             ThrowWhenCompleted();
@@ -121,10 +121,10 @@ namespace Forestry.Serialization.Writing
         public override void SetLength(long value) => throw new NotSupportedException();
 
         /// <summary>
-        /// End the collection: every byte reaches the inner stream, which is disposed unless left open, then
+        /// End the output: every byte reaches the inner stream, which is disposed unless left open, then
         /// <see cref="OnCompleted"/> is told ready (no exception) or abandoned. Once only
         /// </summary>
-        /// <param name="exception">Why the collection is abandoned; null when it is ready</param>
+        /// <param name="exception">Why the output is abandoned; null when it is ready</param>
         public void Complete(Exception? exception = null)
         {
             if (_completed)
@@ -146,7 +146,7 @@ namespace Forestry.Serialization.Writing
         /// <summary>
         /// As <see cref="Complete"/>, flushing and disposing asynchronously
         /// </summary>
-        /// <param name="exception">Why the collection is abandoned; null when it is ready</param>
+        /// <param name="exception">Why the output is abandoned; null when it is ready</param>
         /// <returns></returns>
         public async ValueTask CompleteAsync(Exception? exception = null)
         {
@@ -167,7 +167,7 @@ namespace Forestry.Serialization.Writing
         }
 
         /// <summary>
-        /// The collection ended, after every byte reached the inner stream: ready to hand on when
+        /// The output ended, after every byte reached the inner stream: ready to hand on when
         /// <paramref name="exception"/> is null, abandoned otherwise. Does nothing by default
         /// </summary>
         /// <param name="exception"></param>
@@ -176,7 +176,7 @@ namespace Forestry.Serialization.Writing
         }
 
         /// <summary>
-        /// Disposing completes the collection without an exception, if it is not completed yet
+        /// Disposing completes it without an exception, if it is not completed yet
         /// </summary>
         /// <param name="disposing"></param>
         protected override void Dispose(bool disposing)
@@ -200,7 +200,7 @@ namespace Forestry.Serialization.Writing
         {
             if (_completed)
             {
-                throw new InvalidOperationException(Formatting.CollectionCompleted);
+                throw new InvalidOperationException(Formatting.BoundedWriterCompleted);
             }
         }
     }

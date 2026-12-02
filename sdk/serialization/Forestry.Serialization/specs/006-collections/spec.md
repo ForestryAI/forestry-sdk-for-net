@@ -68,8 +68,9 @@ Found while specifying (code read 2026-12-02):
   (A1) (developer).
 - Q: Who handles backpressure? → A: The client; the enumeration only waits for each observer call before
   reading on (developer).
-- Q: Do the collection writers (`MonitoringCollectionStream` and its kin) change? → A: No: they stay as spec
-  004 made them; writers have nothing to do with how a client collects (developer).
+- Q: Do the collection writers (`MonitoringCollectionStream` and its kin) change? → A: Not in what they do:
+  they stay as spec 004 made them; writers have nothing to do with how a client collects (developer). Renamed
+  later as bounded writers (see below).
 
 ### Session 2026-12-02 (clarifications)
 
@@ -91,6 +92,12 @@ Found while specifying (code read 2026-12-02):
   word "collection" means something else here, and the options already expose locked lists as plain
   `IList<T>` (`Converters`). The two points are `Observers` and `AsyncObservers`, lists of factories that
   each return an observer (or null to skip a document); the observable stays internal (developer).
+- Q: Do the writers keep "Monitoring" and "Collection" in their names? → A: No: collections are a client's.
+  They are bounded writers: `MonitoringCollectionStream` → `BoundedTelemetryStream`,
+  `MonitoringCollectionPipeWriter` → `BoundedTelemetryPipeWriter`, `MonitoringCollectionOptions` →
+  `TelemetryBounds`, `ICollectionWriter` → `IBoundedTelemetryWriter`, `SerializeOptions.DefaultCollectionOptions`
+  → `DefaultBounds`; members unchanged. "Buffering" was considered and set aside: they pass bytes through, and
+  the reading side already uses buffering (`PipeReaderBuffering`) (developer, during US5).
 - Q: May factories be registered for specific telemetry types? → A: No, only `Telemetry` for now: an observer
   filters with `is` in one line; typed registration would bring rules (exact or derived types, ordering, the
   end still heard without any matching telemetry) for little gain, and an adapter can come later without
@@ -224,8 +231,8 @@ four observers created, each hearing only its own document's telemetries and end
 
 The working example (C6): an observer, as a client would write it, serializes each StanForD Harvesting
 telemetry of a masked sample as JSON Lines into a stream of its own per telemetry type, and on completion
-seals them (the collection writers' completion), or on an error abandons them. It shows that collections and
-partitions are a client's, built from the package's pieces, without the package defining them.
+seals them (the bounded writers' completion), or on an error abandons them. It shows that collections and
+partitions are a client's, built from the package's pieces (observers, bounded writers), without the package defining them.
 
 **Why this priority**: It proves the observer contract carries what collections need before the ADX client
 builds on it; it needs Stories 1 and 2.
@@ -343,4 +350,4 @@ stream's lines with the telemetries deserialized directly.
   spec, #147).
 - State or properties on telemetries; disposable telemetries.
 - Observing serialization.
-- Changes to the collection writers or format writers.
+- Changes to what the bounded writers (spec 004's collection writers, renamed) or format writers do.

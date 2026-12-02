@@ -44,7 +44,7 @@ dotnet add package Forestry.Serialization --prerelease
 ## Packages
 
 - **Forestry.Serialization**: the format-agnostic core: telemetries, options, type definitions, converters,
-  the pipelines that build telemetries, and writing them through a telemetry writer and collection
+  the pipelines that build telemetries, and writing them through a telemetry writer and bounded
   writers. It knows no format.
 - **Forestry.Serialization.Xml**: the XML format. Its options (`DeserializeXmlOptions`) choose XML and
   its reader feeds the core.
@@ -290,6 +290,95 @@ options.Policies.Add<Site>(new SiteKeptOut()).Add<Order>(new OrderWithSiteKey())
   path in the document (e.g. `Root/Log/LogKey`) and the class. A document cut off inside a telemetry
   throws, and that telemetry is never handed out.
 
+## Observing a deserialization
+
+A deserialization can be observed: an observer hears each telemetry before the consumer gets it, and then how
+the document ended, completed or not. That is what a client needs to build big data collections: it writes
+each telemetry into a collection of its own choosing, and seals the collections only when the whole document
+has been read. A telemetry cannot say it is the last one; only the deserialization knows when it has ended,
+so it tells its observers.
+
+```
+DeserializeAsync(document, options)
+  ├─ telemetry 1 ─► every observer: OnNextAsync(telemetry 1) ─► the consumer gets telemetry 1
+  ├─ telemetry 2 ─► every observer: OnNextAsync(telemetry 2) ─► the consumer gets telemetry 2
+  │   …
+  └─ the end     ─► every observer: OnCompletedAsync()       ─► MoveNextAsync returns false
+                    or, when it did not complete: OnErrorAsync(why)
+```
+
+### Adding observers
+
+The deserialize options hold factories of observers, in two lists: `Observers` for synchronous observers
+(the BCL's `IObserver<Telemetry>`) and `AsyncObservers` for asynchronous ones
+(`Forestry.Serialization.Observing.IAsyncObserver<Telemetry>`). Each factory is called once per
+deserialization, when its enumeration starts, so each document gets observers of its own, even when one
+options instance reads many documents, one after another or at the same time:
+
+```csharp
+DeserializeXmlOptions options = new DeserializeXmlOptions().AddHarvesting();
+options.AsyncObservers.Add(() => new CollectingObserver(writeOptions));   // a new observer per document
+
+await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(file, options, cancellationToken))
+{
+    // the observer has already heard this telemetry
+}
+// the observer heard OnCompletedAsync before the loop ended
+```
+
+- A factory returning null skips that deserialization. Factories, like the rest of the options, can be added
+  until the options are used, then the lists are read-only.
+- Observers are told in list order: asynchronous ones first, then synchronous ones.
+- Observers are of `Telemetry`: an observer interested in one telemetry type filters with `is`.
+- With no factory, nothing changes: the deserialization is not wrapped and costs nothing more.
+
+### Synchronous and asynchronous
+
+| Deserialization | Observers told | Notes |
+|---|---|---|
+| `DeserializeAsync` (stream, pipe) | `AsyncObservers` (awaited), then `Observers` (called in place) | the enumeration's cancellation token is passed to `IAsyncObserver` |
+| `Deserialize` (string, memory) | `Observers` | refused before anything is read while `AsyncObservers` is not empty: a synchronous deserialization cannot await |
+
+`IAsyncObserver<T>` is the awaitable counterpart of `IObserver<T>`, in the shape of
+[Microsoft Orleans](https://learn.microsoft.com/dotnet/orleans/streaming/)' stream observer, without any
+reference to Orleans: `OnNextAsync`, `OnCompletedAsync`, `OnErrorAsync`, each taking a `CancellationToken`.
+
+### How a deserialization ends
+
+Every observer hears exactly one end: `OnCompleted` when the document was read completely, otherwise
+`OnError` with an exception that says why, and never completion.
+
+| The deserialization | Observers hear | The consumer gets |
+|---|---|---|
+| read the document completely | `OnCompleted` | the end of the loop |
+| failed while reading (e.g. a value that cannot be converted) | `OnError` with that exception | the same exception |
+| was cancelled | `OnError` with the `OperationCanceledException` | the same exception |
+| was stopped by the consumer before the end (a `break`, the enumerator disposed) | `OnError` with an `EnumerationStoppedException`, which derives from `OperationCanceledException` | nothing: it stopped |
+| had an observer throw on a telemetry | `OnError` with that exception, every observer including the one that threw; reading stops | the same exception |
+| had a factory throw | `OnError`, the observers already created; nothing is read | the same exception |
+
+- An observer that throws in `OnCompleted` does not keep the others from hearing completion; its exception
+  reaches the consumer afterwards (several together in an `AggregateException`).
+- Since `EnumerationStoppedException` is an `OperationCanceledException`, code that treats a cancellation
+  treats an early stop alike; its type tells the two apart.
+
+### Collections are the client's
+
+Forestry.Serialization defines no collections, groupings, partitions or storage: an observer does that, as
+its client needs. A typical observer:
+
+- on each telemetry, finds or opens the collection for it (by telemetry type, by partition, …) and serializes
+  the telemetry into it, e.g. a [bounded writer](#bounded-writers) over a file;
+- on completion, seals every open collection (completes its writer) and hands it on, e.g. to an upload;
+- on an error, abandons every open collection (completes its writer with the error) and deletes it, since a
+  part of a document is not a document.
+
+The deserialization waits for each observer call before reading on, so a slow observer slows the reading
+rather than filling memory; anything more (buffering, parallel uploads) is the observer's own choice. The
+StanForD tests have a complete example, an observer writing one JSON Lines collection per telemetry type over
+the masked Harvesting samples:
+[CollectingObserver](../../stanford/Forestry.StanForD/test/Fixtures/CollectingObserver.cs).
+
 ## Serializing telemetries
 
 Writing is the other direction: telemetries out to a big data format. `DeserializeOptions` read and
@@ -418,16 +507,17 @@ otherwise its name and its converter), and the writer's end. An `ObjectConverter
 `Converters` replaces that walk for its type, e.g. for a format that routes members to columns. Reading
 an object converter is not supported yet.
 
-### Collections
+### Bounded writers
 
-Monitoring collects telemetries into collections for big data. Pass a `MonitoringCollectionStream` (over
-a stream) or a `MonitoringCollectionPipeWriter` (over a pipe, or `Create` over a stream) in place of a
-plain target: it counts telemetries (`Sequence`) and bytes (`BytesWritten`), says when it is full
-(`IsFull`, after a whole telemetry), and completing it reports the collection ready, or abandoned with an
-exception, through `OnCompleted`:
+A client that gathers telemetries into collections (for big data, e.g. one file per telemetry type) can write
+each one through a bounded writer. Pass a `BoundedTelemetryStream` (over a stream) or a
+`BoundedTelemetryPipeWriter` (over a pipe, or `Create` over a stream) in place of a plain target: it counts
+telemetries (`Sequence`) and bytes (`BytesWritten`), says when it reaches its bounds (`IsFull`, after a whole
+telemetry), and completing it reports the output ready, or abandoned with an exception, through
+`OnCompleted`:
 
 ```csharp
-using MonitoringCollectionStream collection = new(file, new MonitoringCollectionOptions
+using BoundedTelemetryStream output = new(file, new TelemetryBounds
 {
     TargetSize = 100 * 1024 * 1024,
     LeaveOpen = false,
@@ -435,19 +525,20 @@ using MonitoringCollectionStream collection = new(file, new MonitoringCollection
 
 foreach (Telemetry telemetry in telemetries)
 {
-    TelemetrySerialization.Serialize(telemetry, collection, options);
+    TelemetrySerialization.Serialize(telemetry, output, options);
 
-    if (collection.IsFull)
+    if (output.IsFull)
     {
-        break;   // complete it and start the next collection
+        break;   // complete it and start the next output
     }
 }
 
-collection.Complete();
+output.Complete();
 ```
 
-Monitoring formatters derive from either writer to add their own behavior. `SerializeOptions.DefaultCollectionOptions`
-holds the settings for collection writers created without their own.
+A client's own writers derive from either to add their own behavior. `SerializeOptions.DefaultBounds` holds the
+bounds of writers created without their own. Collections themselves are the client's; Forestry.Serialization
+defines none.
 
 ## Status
 
@@ -461,7 +552,7 @@ attributes and element text as members. Spec 003's three are done too
 in the document declared with the XML package's attributes, and one vocabulary, format and flatten.
 Spec 004's three are done too ([tasks.md](specs/004-writing-telemetries/tasks.md)): converters that read
 and write, serializing to a stream or pipe through a format's telemetry writer and each type's object
-converter, and collection writers.
+converter, and bounded writers (named collection writers then).
 Spec 005's five are done too ([tasks.md](specs/005-json-lines/tasks.md)): converters for enums, dates,
 times and durations, StanForD's enums written as StanForD texts, the JSON Lines format, XML enums as
 names or numbers and `xs:duration`, and a StanForD document's round trip to JSON Lines.

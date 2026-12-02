@@ -127,9 +127,8 @@ exception (abandoned) and deletes them; the consumer gets the exception.
 ## R72 - Telemetries and serialization unchanged
 
 - **Decision**: No properties, no `Dispose`, no enumeration reference on `Telemetry`; serializing, format
-  writers and the collection writers (`MonitoringCollectionStream`, `MonitoringCollectionPipeWriter`,
-  `MonitoringCollectionOptions`) unchanged; constitution 4.0.1 unchanged (observing is reading; C8's "collecting
-  is the caller's" holds).
+  writers and what the collection writers do unchanged (renamed bounded writers, R76); constitution 4.0.1
+  unchanged (observing is reading; C8's "collecting is the caller's" holds).
 - **Rationale**: FR-008; the developer's recap (2026-12-02).
 
 ## R73 - Tests
@@ -140,7 +139,7 @@ exception (abandoned) and deletes them; the consumer gets the exception.
   - XML (`Forestry.Serialization.Xml.Tests`): every notification scenario of US1-US4 through the real
     enumerators, with recording observers (sync and async) in the XML test fixtures.
   - StanForD (`Forestry.StanForD.Tests`): US5's example observer over the masked samples, writing JSON Lines
-    into `MonitoringCollectionStream`s per telemetry type; real documents with `[RealDocumentFact]`.
+    into `BoundedTelemetryStream`s per telemetry type; real documents with `[RealDocumentFact]`.
   - Performance: the XML performance tests (`Performance.runsettings`) run before and after, without
     observer factories (SC-003).
 - **Rationale**: C3, C4, C6.
@@ -153,6 +152,20 @@ exception (abandoned) and deletes them; the consumer gets the exception.
   "collection" in the root README, Forestry.Parquet's and Forestry.StanForD.Harvesting's READMEs, saying
   collections are a client's; "partitioning" removed from the root README's deserialization step. CHANGELOG.
 - **Rationale**: FR-009, FR-010, D0.
+
+## R76 - Bounded writers
+
+- **Decision**: Spec 004's collection writers are renamed after what they do, bounding and counting an output,
+  since collections are a client's: `MonitoringCollectionStream` → `BoundedTelemetryStream`,
+  `MonitoringCollectionPipeWriter` → `BoundedTelemetryPipeWriter`, `MonitoringCollectionOptions` →
+  `TelemetryBounds`, `ICollectionWriter` → `IBoundedTelemetryWriter` (internal `ICollectionWriterSequence` →
+  `IBoundedTelemetryWriterSequence`), `SerializeOptions.DefaultCollectionOptions` → `DefaultBounds`. Members and
+  behaviour unchanged; their XML docs speak of a bounded output; the README's "Collections" section becomes
+  "Bounded writers". Spec 004's documents keep the old names as history.
+- **Rationale**: "Monitoring" and "Collection" belonged to the first spec 006's idea of collections in the
+  package (developer, during US5). "Bounded" reads with `IsFull` and names the limits.
+- **Alternatives considered**: "Buffering" (they pass bytes through; the reading side already uses buffering,
+  `PipeReaderBuffering`); "Counting" (names half of what they do).
 
 ## R75 - Order of work
 

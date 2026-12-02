@@ -57,7 +57,7 @@ namespace Forestry.Serialization
 
         internal static string StreamCannotWrite => GetResourceString(nameof(StreamCannotWrite), @"The stream cannot be written to.");
 
-        internal static string CollectionCompleted => GetResourceString(nameof(CollectionCompleted), @"The collection is completed: it takes no more bytes.");
+        internal static string BoundedWriterCompleted => GetResourceString(nameof(BoundedWriterCompleted), @"The bounded writer is completed: it takes no more bytes.");
 
         internal static string TelemetryTypeConverterNotObjectConverter => GetResourceString(nameof(TelemetryTypeConverterNotObjectConverter), @"its converter '{0}' is not an ObjectConverter; a telemetry type is written by an ObjectConverter<T>.");
 

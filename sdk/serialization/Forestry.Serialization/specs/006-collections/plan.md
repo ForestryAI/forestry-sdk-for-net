@@ -12,9 +12,9 @@ observer factories, `Observers` (synchronous: the BCL's `IObserver<Telemetry>`) 
 package's `IAsyncObserver<T>`, in the shape of Orleans' streams). When a deserialization's enumeration starts,
 an observed enumerator wraps the format's: it calls each factory once for an observer of its own, then tells
 every observer each telemetry before handing it out, and completion when the source has been read, or an error otherwise
-(a stop exception deriving from `OperationCanceledException` when disposed early). Telemetries, serializing and
-the collection writers do not change. A client (the ADX client next) builds collections and partitions in its
-observer; a StanForD example shows how. Decisions: [research.md](research.md) R68-R75.
+(a stop exception deriving from `OperationCanceledException` when disposed early). Telemetries and serializing do
+not change; the collection writers are renamed bounded writers (R76). A client (the ADX client next) builds collections and partitions in its
+observer; a StanForD example shows how. Decisions: [research.md](research.md) R68-R76.
 
 ## Technical Context
 
@@ -60,7 +60,7 @@ four READMEs and a CHANGELOG.
 | C2 Single pass | Unchanged | Pass |
 | C3 Tested through a real format | Notifications tested through the XML package; core tests only what needs no document | Pass |
 | C4 Test-first | Shells per story, review gate before code (tasks) | Pass |
-| C5 Design ownership | R68-R75 proposals until confirmed (T001) | Pass |
+| C5 Design ownership | R68-R76 proposals until confirmed (T001) | Pass |
 | C6 Working example first | US5's StanForD example; no performance work beyond the no-regression check | Pass |
 | C7 Flat telemetries | Unchanged | Pass |
 | C8 Streaming writes | Unchanged: collecting stays the caller's (the observer's) | Pass |
@@ -79,7 +79,7 @@ Re-checked after Phase 1 design: no change.
 ```text
 specs/006-collections/
 ├── plan.md
-├── research.md            # R68-R75
+├── research.md            # R68-R76
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/

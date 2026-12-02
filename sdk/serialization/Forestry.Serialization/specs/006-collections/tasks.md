@@ -5,10 +5,10 @@ description: "Task list for Observing a deserialization (spec 006, redone)"
 
 # Tasks: Observing a deserialization
 
-**Input**: Design documents from `specs/006-collections/` (plan.md, spec.md, research.md R68-R75,
+**Input**: Design documents from `specs/006-collections/` (plan.md, spec.md, research.md R68-R76,
 data-model.md, contracts/public-api.md, quickstart.md) and `.specify/memory/constitution.md` 4.0.1.
 
-**Prerequisites**: research items R68-R75 confirmed by the developer (C5, T001).
+**Prerequisites**: research items R68-R76 confirmed by the developer (C5, T001).
 
 **Board**: feature #141; story issues #179 (US1, with T001-T006), #180 (US2), #181 (US3), #182 (US4),
 #183 (US5), #184 (documentation and polish), each with its review gate. Rewritten 2026-12-02 for the redone
@@ -48,7 +48,7 @@ surface they call (accepted in 001-005).
 
 ## Phase 0: Confirmation
 
-- [x] T001 Developer confirms R68-R75 (C5) in `Forestry.Serialization/specs/006-collections/research.md`, including the names in `contracts/public-api.md` (namespace `Forestry.Serialization.Observing`, `IAsyncObserver<T>`, `EnumerationStoppedException`, `DeserializeOptions.Observers` and `AsyncObservers`) and the derived rule that the asynchronous enumeration also tells synchronous observers while the synchronous one refuses asynchronous observer factories; changes go back into research.md, data-model.md and the contract before T002 (2026-12-02: confirmed by the developer, including the derived rule for the two paths)
+- [x] T001 Developer confirms R68-R76 (C5) in `Forestry.Serialization/specs/006-collections/research.md`, including the names in `contracts/public-api.md` (namespace `Forestry.Serialization.Observing`, `IAsyncObserver<T>`, `EnumerationStoppedException`, `DeserializeOptions.Observers` and `AsyncObservers`) and the derived rule that the asynchronous enumeration also tells synchronous observers while the synchronous one refuses asynchronous observer factories; changes go back into research.md, data-model.md and the contract before T002 (2026-12-02: confirmed by the developer, including the derived rule for the two paths)
 
 ---
 
@@ -152,11 +152,11 @@ completion (quickstart row 2).
 - [x] T036 [P] [US4] Test shell, US4-3: one options instance (no enumeration policies), two documents deserialized at the same time with `Task.WhenAll`: each enumeration's observers hear only their document, in `ObservingTests.US4.cs` (2026-12-02: written in `ObservingTests.US4.cs`; passes already with US1-US3)
 - [x] T037 [P] [US4] Test shell, US4-4: adding a factory after the options were used throws `InvalidOperationException`, in `ObservingTests.US4.cs` (2026-12-02: written in `ObservingTests.US4.cs`; passes already with US1-US3)
 - [x] T038 [P] [US4] Test shell, US4-5: a factory returning null for one of two documents: that document behaves as without it, the other is observed; a factory returning a new observer per call: each document gets its own, in `ObservingTests.US4.cs` (2026-12-02: written in `ObservingTests.US4.cs`; passes already with US1-US3)
-- [ ] T039 [US4] **Test review gate**: developer reviews T034-T038
+- [x] T039 [US4] **Test review gate**: developer reviews T034-T038 (developer, 2026-12-02: "gate passed")
 
 ### Implementation for User Story 4
 
-- [ ] T040 [US4] Complete anything US1-US3 left out for several factories and concurrent documents (order, isolation), in `Forestry.Serialization/src/Observing/`; run the core and XML tests; T034-T038 pass
+- [x] T040 [US4] Complete anything US1-US3 left out for several factories and concurrent documents (order, isolation), in `Forestry.Serialization/src/Observing/`; run the core and XML tests; T034-T038 pass (2026-12-02: nothing left out: T034-T038 pass with US1-US3's enumerators; core 169, XML 239)
 
 ---
 
@@ -170,9 +170,9 @@ masked StanForD samples, sealing on completion and abandoning on errors (C6).
 
 ### Test shells for User Story 5 ⚠️
 
-- [ ] T041 [P] [US5] Example fixture `CollectingObserver` in `../stanford/Forestry.StanForD/test/Fixtures/CollectingObserver.cs`: an `IAsyncObserver<Telemetry>`, returned by a factory in `AsyncObservers`, holding one `MonitoringCollectionStream` per telemetry type over a `MemoryStream` it keeps (`LeaveOpen`), serializing each telemetry with `SerializeJsonLinesOptions`, completing every stream on `OnCompletedAsync` (sealed) and with the exception on `OnErrorAsync` (abandoned); it records which streams were sealed or abandoned
-- [ ] T042 [P] [US5] Test shell, US5-1 / SC-004: each masked sample in the repository root's `samples/stanford/documents/` deserialized with the example observer's factory added: one sealed stems and one sealed logs stream per document; each line parses back to the telemetry deserialized directly, in `../stanford/Forestry.StanForD/test/ObservingSamplesTests.cs`
-- [ ] T043 [P] [US5] Test shell, US5-2: a masked sample cut short (its bytes truncated): the observer's streams are abandoned, none sealed, and the consumer gets the reading exception, in `ObservingSamplesTests.cs`; and a `[RealDocumentFact]` over `STANFORD_HPR_FOLDER` (counts only, nothing written into the repository)
+- [x] T041 [P] [US5] Example fixture `CollectingObserver` in `../stanford/Forestry.StanForD/test/Fixtures/CollectingObserver.cs`: an `IAsyncObserver<Telemetry>`, returned by a factory in `AsyncObservers`, holding one `BoundedTelemetryStream` (then `MonitoringCollectionStream`) per telemetry type over a `MemoryStream` it keeps (`LeaveOpen`), serializing each telemetry with `SerializeJsonLinesOptions`, completing every stream on `OnCompletedAsync` (sealed) and with the exception on `OnErrorAsync` (abandoned); it records which streams were sealed or abandoned (2026-12-02: written in `Forestry.StanForD/test/Fixtures/CollectingObserver.cs`; sealed collections by telemetry type, abandoned types, `Lines<T>()`)
+- [x] T042 [P] [US5] Test shell, US5-1 / SC-004: each masked sample in the repository root's `samples/stanford/documents/` deserialized with the example observer's factory added: one sealed stems and one sealed logs stream per document; each line parses back to the telemetry deserialized directly, in `../stanford/Forestry.StanForD/test/ObservingSamplesTests.cs` (2026-12-02: written; one sealed collection per telemetry type a sample holds (a sample with no stems or logs, 2026-01-21-0604, gets none), compared with `RoundTrip.Result.Differences()`; passes already with US1-US4)
+- [x] T043 [P] [US5] Test shell, US5-2: a masked sample cut short (its bytes truncated): the observer's streams are abandoned, none sealed, and the consumer gets the reading exception, in `ObservingSamplesTests.cs`; and a `[RealDocumentFact]` over `STANFORD_HPR_FOLDER` (counts only, nothing written into the repository) (2026-12-02: written; the sample with most telemetries cut in half abandons its collections; the real-documents fact reads `RealDocuments.Read()` (the folder, or the samples), as the round trip does; passes already)
 - [ ] T044 [US5] **Test review gate**: developer reviews T041-T043
 
 ### Implementation for User Story 5
@@ -183,7 +183,8 @@ masked StanForD samples, sealing on completion and abandoning on errors (C6).
 
 ## Phase 7: Documentation & Polish (#184)
 
-- [ ] T046 [P] Documentation (R74, FR-009): "Observing a deserialization" in `Forestry.Serialization/README.md` (observer factories, order and timing, the ends and their exceptions, sync and async, a client building collections, pointing to US5's example); its "Collections" section says collecting is a client's, built by observing
+- [x] T050 Rename spec 004's collection writers as bounded writers (R76): `BoundedTelemetryStream`, `BoundedTelemetryPipeWriter`, `TelemetryBounds`, `IBoundedTelemetryWriter`, `SerializeOptions.DefaultBounds`, with their files, XML docs, every use in the four packages' sources and tests, the README's "Bounded writers" section and a CHANGELOG entry (2026-12-02: done during US5, at the developer's request; all tests green)
+- [x] T046 [P] Documentation (R74, FR-009): "Observing a deserialization" in `Forestry.Serialization/README.md` (observer factories, order and timing, the ends and their exceptions, sync and async, a client building collections, pointing to US5's example); its "Collections" section says collecting is a client's, built by observing (2026-12-02: "Observing a deserialization" between "Failing fast" and "Serializing telemetries": a diagram of the calls, adding observers, sync and async, how it ends (a table of ends and exceptions), collections are the client's with a link to the StanForD example; the former "Collections" section is "Bounded writers" since T050)
 - [ ] T047 [P] Documentation (R74, FR-010): "chunk" → "collection" in the root `README.md` (Big data shape, Big data clients; collections are a client's, built by observing; drop "partitioning" from the deserialization step), `../parquet/Forestry.Parquet/README.md`, `../stanford/Forestry.StanForD.Harvesting/README.md`; Parquet's *column chunk* and XML buffer chunks keep their names
 - [ ] T048 [P] CHANGELOG entry in `Forestry.Serialization/CHANGELOG.md`; the public surface test in `Forestry.Serialization/test/PublicSurfaceTests.cs` lists the new names
 - [ ] T049 Run every test project (core, XML, JSON Lines, StanForD), the XML performance tests, and quickstart's scenarios; new tests under 10 seconds (SC-005); mark the spec Implemented
