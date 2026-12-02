@@ -86,5 +86,46 @@ namespace Forestry.Serialization.Tests
             // Assert
             Assert.Contains(name, names);
         }
+
+        // Spec 006 T048 (contracts/public-api.md, research R76): observing a deserialization, and the bounded writers
+        [Theory]
+        [InlineData("Forestry.Serialization.Observing.IAsyncObserver`1")]
+        [InlineData("Forestry.Serialization.Observing.IAsyncObserver`1.OnNextAsync")]
+        [InlineData("Forestry.Serialization.Observing.IAsyncObserver`1.OnCompletedAsync")]
+        [InlineData("Forestry.Serialization.Observing.IAsyncObserver`1.OnErrorAsync")]
+        [InlineData("Forestry.Serialization.Observing.EnumerationStoppedException")]
+        [InlineData("Forestry.Serialization.DeserializeOptions.Observers")]
+        [InlineData("Forestry.Serialization.DeserializeOptions.AsyncObservers")]
+        [InlineData("Forestry.Serialization.Writing.BoundedTelemetryStream")]
+        [InlineData("Forestry.Serialization.Writing.BoundedTelemetryPipeWriter")]
+        [InlineData("Forestry.Serialization.Writing.TelemetryBounds")]
+        [InlineData("Forestry.Serialization.Writing.IBoundedTelemetryWriter")]
+        [InlineData("Forestry.Serialization.SerializeOptions.DefaultBounds")]
+        public void PublicSurface_ForSpec006_ItShould_IncludeTheContractsNames(string name)
+        {
+            // Arrange + Act
+            List<string> names = [.. VisibleNames()];
+
+            // Assert
+            Assert.Contains(name, names);
+        }
+
+        // Spec 006 T048: neither the first spec 006's collecting types nor spec 004's former writer names remain
+        [Theory]
+        [InlineData("MonitoringCollectionStream")]
+        [InlineData("MonitoringCollectionPipeWriter")]
+        [InlineData("MonitoringCollectionOptions")]
+        [InlineData("ICollectionWriter")]
+        [InlineData("TelemetryCollection")]
+        [InlineData("TelemetryEnumeration")]
+        [InlineData("CollectingOptions")]
+        public void PublicSurface_ForSpec006_ItShould_NotIncludeRemovedNames(string typeName)
+        {
+            // Arrange + Act
+            List<string> names = [.. typeof(Telemetry).Assembly.GetExportedTypes().Select(type => type.Name)];
+
+            // Assert
+            Assert.DoesNotContain(typeName, names);
+        }
     }
 }

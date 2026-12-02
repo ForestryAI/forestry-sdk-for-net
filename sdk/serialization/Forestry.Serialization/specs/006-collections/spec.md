@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01 (redone 2026-12-02)
 
-**Status**: Draft
+**Status**: Implemented (2026-12-02; US1 #179, US2 #180, US3 #181, US4 #182, US5 #183, documentation #184)
 
 **Input**: User description (2026-12-02): "Redo spec 006-collections and remove all code created after the
 original tasks and stories. 006-collections is about making the internal enumeration when deserializing an
