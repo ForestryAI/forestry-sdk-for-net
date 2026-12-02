@@ -83,14 +83,14 @@ telemetry in read order before the consumer, completion once before the loop end
 - [x] T010 [P] [US1] Test shell, US1-4 / FR-007: no observer factory: the same telemetries as before, and the enumerator is the format's (or the owning wrapper), not an observed one, in `ObservingTests.US1.cs` (2026-12-02: written; passes already, since nothing changes without observer factories)
 - [x] T011 [P] [US1] Test shell, US1-5: `OnCompletedAsync` is logged before the `MoveNextAsync` that returned false completed, in `ObservingTests.US1.cs` (2026-12-02: written in `ObservingTests.US1.cs` (helpers in `ObservingTests.cs`); fails until US1 is implemented)
 - [x] T012 [P] [US1] Test shells, edge cases: a document with no telemetries (observer created, no `OnNextAsync`, `OnCompletedAsync` once); an enumerable created and never enumerated (factory never called); a factory returning null (that deserialization behaves as without it), in `ObservingTests.US1.cs` (2026-12-02: written in `ObservingTests.US1.cs` (helpers in `ObservingTests.cs`); fails until US1 is implemented)
-- [ ] T013 [US1] **Test review gate**: developer reviews T006-T012 (C4); changes go back to the spec first (G0)
+- [x] T013 [US1] **Test review gate**: developer reviews T006-T012 (C4); changes go back to the spec first (G0) (developer, 2026-12-02: reviewed, "it is fine")
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] Implement the two lists on `DeserializeOptions` (`OptionsObservableList<T>`, locked with the options), in `Forestry.Serialization/src/Serialization/DeserializeOptions.cs`
-- [ ] T015 [US1] Implement internal `ObservedTelemetryAsyncEnumerator` (`IAsyncEnumerator<Telemetry>`): calls the asynchronous then the synchronous factories once at the first `MoveNextAsync` (null skipped), tells observers in list order (awaiting asynchronous ones, calling synchronous ones in place), `OnNext` before returning true, `OnCompleted` before returning false, in `Forestry.Serialization/src/Observing/ObservedTelemetryAsyncEnumerator.cs`
-- [ ] T016 [US1] Wrap the asynchronous enumerator in `TelemetryAsyncEnumerable.GetAsyncEnumerator` only when the options have observer factories, around the owning wrapper when there is one, in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Read.cs`
-- [ ] T017 [US1] Run the core and XML tests; T006-T012 pass; nothing else regresses; the XML performance tests (quickstart) show no regression without observer factories (SC-003)
+- [x] T014 [US1] Implement the two lists on `DeserializeOptions` (`OptionsObservableList<T>`, locked with the options), in `Forestry.Serialization/src/Serialization/DeserializeOptions.cs` (2026-12-02: done with `OptionsObservableList<T>`; internal `HasObserverFactories` and `HasAsyncObserverFactories`)
+- [x] T015 [US1] Implement internal `ObservedTelemetryAsyncEnumerator` (`IAsyncEnumerator<Telemetry>`): calls the asynchronous then the synchronous factories once at the first `MoveNextAsync` (null skipped), tells observers in list order (awaiting asynchronous ones, calling synchronous ones in place), `OnNext` before returning true, `OnCompleted` before returning false, in `Forestry.Serialization/src/Observing/ObservedTelemetryAsyncEnumerator.cs` (2026-12-02: done; the factories run at the first `MoveNextAsync`, asynchronous ones first; errors come with US2 (T026))
+- [x] T016 [US1] Wrap the asynchronous enumerator in `TelemetryAsyncEnumerable.GetAsyncEnumerator` only when the options have observer factories, around the owning wrapper when there is one, in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Read.cs` (2026-12-02: done; wraps around the owning wrapper, with the enumeration's (linked) token)
+- [x] T017 [US1] Run the core and XML tests; T006-T012 pass; nothing else regresses; the XML performance tests (quickstart) show no regression without observer factories (SC-003) (2026-12-02: core 169, XML 220, JSON Lines 15, all green; XML performance 5/5. The T006 shell gained `Telemetries.Add<Log>()` before `MakeReadOnly`, which needs a telemetry type)
 
 ---
 
@@ -113,7 +113,7 @@ completion (quickstart row 2).
 
 ### Implementation for User Story 2
 
-- [ ] T025 [US2] Implement `EnumerationStoppedException` (message in `Formatting`) in `Forestry.Serialization/src/Observing/EnumerationStoppedException.cs`
+- [x] T025 [US2] Implement `EnumerationStoppedException` (message in `Formatting`) in `Forestry.Serialization/src/Observing/EnumerationStoppedException.cs` (2026-12-02: done during US1, since T006 checks the default message (`Formatting.EnumerationStopped`))
 - [ ] T026 [US2] `ObservedTelemetryAsyncEnumerator`: catch reading's and observers' exceptions, tell `OnErrorAsync` to every observer once, rethrow (observers' own failures aggregated after the first); `DisposeAsync` before an end tells `EnumerationStoppedException`; a factory's failure handled before reading, in `ObservedTelemetryAsyncEnumerator.cs`
 - [ ] T027 [US2] Run the core and XML tests; T018-T023 pass
 

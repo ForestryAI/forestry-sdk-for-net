@@ -12,6 +12,7 @@ namespace Forestry.Serialization.Observing
         /// The consumer stopped the enumeration before its source was read completely
         /// </summary>
         public EnumerationStoppedException()
+            : base(Formatting.EnumerationStopped)
         {
         }
 

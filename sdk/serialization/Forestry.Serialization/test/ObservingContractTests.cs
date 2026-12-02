@@ -60,6 +60,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             TestingDeserializeOptions options = new();
+            options.Telemetries.Add<Log>();
             options.Observers.Add(() => new NoObserver());
             options.MakeReadOnly();
 

@@ -88,6 +88,7 @@ namespace Forestry.Serialization
         internal static string EnumMemberNamesClash => GetResourceString(nameof(EnumMemberNamesClash), @"Enum '{0}': more than one member is named '{1}' ignoring case; member names (C# names or [EnumMemberName]) must be unique ignoring case.");
 
         internal static string EnumeratedTwice => GetResourceString(nameof(EnumeratedTwice), @"The telemetries of a deserialization can be enumerated once: deserialize again to read the document again.");
+        internal static string EnumerationStopped => GetResourceString(nameof(EnumerationStopped), @"The enumeration was disposed before its source was read completely.");
 
         internal static string PartialAtFinalBlock => GetResourceString(nameof(PartialAtFinalBlock), @"The format asked for more bytes after the final block.");
 

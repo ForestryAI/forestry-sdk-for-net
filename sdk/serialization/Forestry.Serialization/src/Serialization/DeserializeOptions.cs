@@ -42,14 +42,28 @@ namespace Forestry.Serialization
         /// A factory usually returns a new observer per deserialization, since an observer keeps state for one
         /// document. Observers are of <see cref="Telemetry"/>; an observer filters by type itself.
         /// </remarks>
-        public IList<Func<IObserver<Telemetry>?>> Observers => throw new NotImplementedException();
+        public IList<Func<IObserver<Telemetry>?>> Observers => _observers ??= new OptionsObservableList<Func<IObserver<Telemetry>?>>(this);
+
+        private OptionsObservableList<Func<IObserver<Telemetry>?>>? _observers;
 
         /// <summary>
         /// Factories of asynchronous observers (<see cref="IAsyncObserver{T}"/>), as <see cref="Observers"/>. Only an
         /// asynchronous deserialization (<c>DeserializeAsync</c>) can await them: a synchronous one refuses to start
         /// while this list is not empty. Locked with the options
         /// </summary>
-        public IList<Func<IAsyncObserver<Telemetry>?>> AsyncObservers => throw new NotImplementedException();
+        public IList<Func<IAsyncObserver<Telemetry>?>> AsyncObservers => _asyncObservers ??= new OptionsObservableList<Func<IAsyncObserver<Telemetry>?>>(this);
+
+        private OptionsObservableList<Func<IAsyncObserver<Telemetry>?>>? _asyncObservers;
+
+        /// <summary>
+        /// Whether any observer factory was added, so a deserialization is wrapped to be observed (spec 006 R70)
+        /// </summary>
+        internal bool HasObserverFactories => _observers is { Count: > 0 } || _asyncObservers is { Count: > 0 };
+
+        /// <summary>
+        /// Whether any asynchronous observer factory was added, which a synchronous deserialization refuses (FR-006)
+        /// </summary>
+        internal bool HasAsyncObserverFactories => _asyncObservers is { Count: > 0 };
         #endregion
 
         #region Deserialization context
