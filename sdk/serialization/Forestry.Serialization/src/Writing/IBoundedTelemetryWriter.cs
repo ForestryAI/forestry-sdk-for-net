@@ -1,16 +1,16 @@
 namespace Forestry.Serialization.Writing
 {
     /// <summary>
-    /// A writer that knows about one collection (spec 004 research R51): what
-    /// <see cref="MonitoringCollectionStream"/> and <see cref="MonitoringCollectionPipeWriter"/> share, so whoever
-    /// collects can read either the same way
+    /// A writer that counts what goes into one bounded output and knows its bounds (spec 004 research R51; renamed
+    /// in spec 006): what <see cref="BoundedTelemetryStream"/> and <see cref="BoundedTelemetryPipeWriter"/> share,
+    /// so a client can read either the same way
     /// </summary>
-    public interface ICollectionWriter
+    public interface IBoundedTelemetryWriter
     {
         /// <summary>
-        /// The collection's settings
+        /// Its bounds
         /// </summary>
-        MonitoringCollectionOptions Options { get; }
+        TelemetryBounds Options { get; }
 
         /// <summary>
         /// Telemetries written so far, raised by the serializer after each whole telemetry
@@ -18,7 +18,7 @@ namespace Forestry.Serialization.Writing
         long Sequence { get; }
 
         /// <summary>
-        /// Bytes that reached the collection writer
+        /// Bytes that reached the bounded writer
         /// </summary>
         long BytesWritten { get; }
 
@@ -29,13 +29,13 @@ namespace Forestry.Serialization.Writing
     }
 
     /// <summary>
-    /// How the serializer raises <see cref="ICollectionWriter.Sequence"/> at each telemetry boundary; internal,
+    /// How the serializer raises <see cref="IBoundedTelemetryWriter.Sequence"/> at each telemetry boundary; internal,
     /// so nothing else can (research R52)
     /// </summary>
-    internal interface ICollectionWriterSequence
+    internal interface IBoundedTelemetryWriterSequence
     {
         /// <summary>
-        /// One whole telemetry reached the collection writer
+        /// One whole telemetry reached the bounded writer
         /// </summary>
         void OnTelemetryWritten();
     }

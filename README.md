@@ -118,8 +118,9 @@ Telemetries written by this SDK follow these conventions:
   which enables partition pruning. The keys come from each telemetry, not from the document, so one document
   can land in several partitions, and partition paths and file names must allow their composite keys
   (date, contract, etc.) to vary
-- **One telemetry type per file**: Stem and Log telemetries go to separate files, not mixed
-- **Chunks, not documents**: files are written from chunks of telemetries, as described under
+- **One telemetry type per file**: Stem and Log telemetries go to separate files, not mixed; the client's
+  observer collects them that way for external tables
+- **Collections, not documents**: files are written from collections of telemetries, as described under
   [Big data clients](#big-data-clients)
 
 StanForD metrics as Parquet is the long-term goal. During the POC, [JSON Lines](https://jsonlines.org/)
@@ -145,20 +146,24 @@ Whatever the resource, every StanForD client does the same work:
   its configuration decides.
 - **Deserialization, per telemetry.** The client hands each document to `Forestry.Serialization`, which reads
   it through a format package (`Forestry.Serialization.Xml`, built on `Forestry.Xml`) while deserialization
-  policies flatten it into self-contained telemetries: identification, partitioning, conditional mapping,
-  dimensions. Deserialization is mandatory: its telemetries are what get collected and sent.
-- **Collecting, per chunk.** Telemetries are gathered into chunks, one telemetry type and one partition per
-  chunk, and written in the client's format (JSON Lines, later Parquet). This happens in the client, before
-  the pipeline (#141), as do partition folders and file names (#147).
-- **Pipeline, per call.** Each chunk ready to send goes to the resource in an HTTP call through a client
+  policies flatten it into self-contained telemetries: identification, conditional mapping, dimensions.
+  Deserialization is mandatory: its telemetries are what get collected and sent.
+- **Collecting, per collection.** The client observes the deserialization
+  ([Observing a deserialization](sdk/serialization/Forestry.Serialization/README.md#observing-a-deserialization),
+  #141): its observer gathers telemetries into collections, e.g. one telemetry type and one partition per
+  collection, writes them in the client's format (JSON Lines, later Parquet), and seals them when the
+  document has been read completely. This happens in the client, before the pipeline, as do partition
+  folders and file names (#147). Forestry.Serialization defines no collections.
+- **Pipeline, per call.** Each sealed collection goes to the resource in an HTTP call through a client
   pipeline: [System.ClientModel](https://www.nuget.org/packages/System.ClientModel)'s, with
   [Forestry.Core](sdk/core/Forestry.Core/README.md)'s defaults. Pipeline policies handle what concerns one
   call: headers, retries, and later diagnostics.
 
-There is no one-to-one mapping from a document to a file. Stem and Log telemetries go to separate chunks,
-and a document is not limited to one contract, so one document can produce chunks in several
-partitions. A chunk ends on size, where compaction matters for the format, as with Parquet. Whether
-the end of the input flushes a final chunk, and when chunks are sent, is the client's configuration,
+There is no one-to-one mapping from a document to a file. Stem and Log telemetries go to separate
+collections, and a document is not limited to one contract, so one document can produce collections in
+several partitions. A collection ends on size, where compaction matters for the format, as with Parquet, or
+with its document. Whether the end of the input seals the last collections, and when collections are sent,
+is the client's configuration,
 chosen for its resource: for Azure Data Explorer, for example, appending and compacting locally before
 sending is easier than appending to Parquet already in blob storage. Replaying documents that were
 already ingested needs a feature of its own, after the POC.
@@ -176,7 +181,7 @@ library plugs itself in with defaults that can be adjusted:
   Biometria's members, and its own deserialization policies, such as Extensions from Sender.
 
 So every StanForD client shares common options (deserialization policies, format, common pipeline policies)
-and adds its resource's options, including how it takes in documents and how it chunks, flushes and
+and adds its resource's options, including how it takes in documents and how it collects, seals and
 sends telemetries.
 
 Querying the files happens outside this SDK.

@@ -13,9 +13,10 @@ that feed a client's pipeline and on to big data.
   the reading side: UTF-8, forward only, writing straight to a `PipeWriter` or a stream that cannot
   seek (for example an upload). It covers what flat telemetries need, so no nested columns, and has no
   dependency on Forestry.Serialization. No third-party Parquet library is planned.
-- **Writing happens before the pipeline.** A client's collecting (#141) owns a format writer: JSON
-  Lines now, Parquet later. Appending a telemetry is a cheap call, held to the same standard as
-  deserialization policies (no allocation per value); closing a row group or file is the work per chunk,
+- **Writing happens before the pipeline.** A client's observer of the deserialization (#141) owns a format
+  writer per collection: JSON Lines now, Parquet later. Appending a telemetry is a cheap call, held to the
+  same standard as deserialization policies (no allocation per value); closing a row group or file is the
+  work per collection,
   and the sealed file is then sent in one call through the client pipeline (System.ClientModel's, with
   [Forestry.Core](../../core/Forestry.Core/README.md)'s defaults).
 
@@ -28,10 +29,10 @@ telemetries go in one at a time, but bytes come out per row group:
   as dimensions copied onto every telemetry, cost a few bits each with dictionary encoding. What is held is
   encoded, compressed pages, not telemetries.
 - **Per row group**, the columns are written one after another.
-- **Per chunk**, one or more row groups and then the footer make one file. A chunk ends on size, so
-  files come out large enough for big data without compacting small ones afterwards.
+- **Per collection**, one or more row groups and then the footer make one file. A collection ends on size,
+  so files come out large enough for big data without compacting small ones afterwards.
 
-The buffer of a row group is a deliberate allocation, sized by the chunk; nothing is allocated per
+The buffer of a row group is a deliberate allocation, sized by the collection; nothing is allocated per
 value.
 
 ## Who does what
@@ -40,7 +41,7 @@ value.
 | :--- | :--- |
 | **This package** | The format: schema, encodings, pages, column chunks, row groups, statistics and the footer |
 | **A codec, plugged in** | Compresses each page. GZIP is built into .NET; Snappy or ZSTD can come from a third-party package behind a small codec interface; uncompressed needs nothing |
-| **The client or resource** | When chunks are sent, and any compaction of files already written |
+| **The client or resource** | How telemetries are collected, when collections are sent, and any compaction of files already written |
 
 Compression cannot be applied to a finished file: Parquet compresses each page, and the footer records
 the codec and where every page starts. A gzipped Parquet file is no longer readable as Parquet.

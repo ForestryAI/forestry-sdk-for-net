@@ -3,7 +3,7 @@ using System.IO.Pipelines;
 namespace Forestry.Serialization.Writing
 {
     /// <summary>
-    /// A <see cref="PipeWriter"/> decorating an inner one that knows about one collection (spec 004 research
+    /// A <see cref="PipeWriter"/> decorating an inner one that counts the telemetries and bytes of one bounded output (spec 004 research
     /// R51): how many telemetries (<see cref="Sequence"/>) and bytes (<see cref="BytesWritten"/>) went in, whether
     /// it is full, and how it completed. Converters write straight into the inner writer's buffers (no copy);
     /// bytes are counted in <see cref="Advance"/>. Pass it to <c>TelemetrySerialization.SerializeAsync</c> in
@@ -11,12 +11,12 @@ namespace Forestry.Serialization.Writing
     /// </summary>
     /// <remarks>
     /// Completing (<see cref="Complete"/>, <see cref="CompleteAsync"/>) gets every byte to the inner writer,
-    /// completes it unless <see cref="MonitoringCollectionOptions.LeaveOpen"/> (one made by <see cref="Create"/>
+    /// completes it unless <see cref="TelemetryBounds.LeaveOpen"/> (one made by <see cref="Create"/>
     /// is always completed, and leaves its stream open as the options say), then calls
-    /// <see cref="OnCompleted"/>: without an exception the collection is ready to hand on; with one it is
+    /// <see cref="OnCompleted"/>: without an exception the output is ready to hand on; with one it is
     /// abandoned.
     /// </remarks>
-    public class MonitoringCollectionPipeWriter : PipeWriter, ICollectionWriter, ICollectionWriterSequence
+    public class BoundedTelemetryPipeWriter : PipeWriter, IBoundedTelemetryWriter, IBoundedTelemetryWriterSequence
     {
         private readonly PipeWriter _inner;
 
@@ -28,43 +28,43 @@ namespace Forestry.Serialization.Writing
         private bool _completed;
 
         /// <summary>
-        /// A collection decorating <paramref name="inner"/>
+        /// A bounded writer decorating <paramref name="inner"/>
         /// </summary>
         /// <param name="inner">Where the bytes go</param>
-        /// <param name="options">The collection's settings; <see cref="MonitoringCollectionOptions.Default"/> when null</param>
-        public MonitoringCollectionPipeWriter(PipeWriter inner, MonitoringCollectionOptions? options = null)
+        /// <param name="options">Its bounds; <see cref="TelemetryBounds.Default"/> when null</param>
+        public BoundedTelemetryPipeWriter(PipeWriter inner, TelemetryBounds? options = null)
             : this(inner, options, ownsInner: false)
         {
         }
 
-        private MonitoringCollectionPipeWriter(PipeWriter inner, MonitoringCollectionOptions? options, bool ownsInner)
+        private BoundedTelemetryPipeWriter(PipeWriter inner, TelemetryBounds? options, bool ownsInner)
         {
             ArgumentNullException.ThrowIfNull(inner);
             _inner = inner;
             _ownsInner = ownsInner;
-            Options = options ?? MonitoringCollectionOptions.Default;
+            Options = options ?? TelemetryBounds.Default;
         }
 
         /// <summary>
-        /// A collection writing to <paramref name="utf8"/> through the base class library's <see cref="PipeWriter"/>
-        /// (which cannot be subclassed), buffered by <see cref="MonitoringCollectionOptions.MinimumBufferSize"/>
-        /// and <see cref="MonitoringCollectionOptions.Pool"/>; the stream is disposed on completion unless
-        /// <see cref="MonitoringCollectionOptions.LeaveOpen"/>
+        /// A bounded writer writing to <paramref name="utf8"/> through the base class library's <see cref="PipeWriter"/>
+        /// (which cannot be subclassed), buffered by <see cref="TelemetryBounds.MinimumBufferSize"/>
+        /// and <see cref="TelemetryBounds.Pool"/>; the stream is disposed on completion unless
+        /// <see cref="TelemetryBounds.LeaveOpen"/>
         /// </summary>
         /// <param name="utf8"></param>
-        /// <param name="options">The collection's settings; <see cref="MonitoringCollectionOptions.Default"/> when null</param>
+        /// <param name="options">Its bounds; <see cref="TelemetryBounds.Default"/> when null</param>
         /// <returns></returns>
-        public static MonitoringCollectionPipeWriter Create(Stream utf8, MonitoringCollectionOptions? options = null)
+        public static BoundedTelemetryPipeWriter Create(Stream utf8, TelemetryBounds? options = null)
         {
             ArgumentNullException.ThrowIfNull(utf8);
-            MonitoringCollectionOptions settings = options ?? MonitoringCollectionOptions.Default;
+            TelemetryBounds settings = options ?? TelemetryBounds.Default;
             PipeWriter inner = PipeWriter.Create(utf8, new StreamPipeWriterOptions(settings.Pool, settings.MinimumBufferSize, settings.LeaveOpen));
 
-            return new MonitoringCollectionPipeWriter(inner, settings, ownsInner: true);
+            return new BoundedTelemetryPipeWriter(inner, settings, ownsInner: true);
         }
 
         /// <inheritdoc/>
-        public MonitoringCollectionOptions Options { get; }
+        public TelemetryBounds Options { get; }
 
         /// <inheritdoc/>
         public long Sequence { get; private set; }
@@ -75,13 +75,13 @@ namespace Forestry.Serialization.Writing
         /// <inheritdoc/>
         public bool IsFull => Options.IsFull(Sequence, BytesWritten);
 
-        void ICollectionWriterSequence.OnTelemetryWritten() => Sequence++;
+        void IBoundedTelemetryWriterSequence.OnTelemetryWritten() => Sequence++;
 
         /// <summary>
         /// Count the bytes and advance the inner writer
         /// </summary>
         /// <param name="bytes"></param>
-        /// <exception cref="InvalidOperationException">The collection is completed</exception>
+        /// <exception cref="InvalidOperationException">It is completed</exception>
         public override void Advance(int bytes)
         {
             ThrowWhenCompleted();
@@ -116,11 +116,11 @@ namespace Forestry.Serialization.Writing
         public override long UnflushedBytes => _inner.UnflushedBytes;
 
         /// <summary>
-        /// End the collection: the inner writer is completed (which flushes) unless left open, then
+        /// End the output: the inner writer is completed (which flushes) unless left open, then
         /// <see cref="OnCompleted"/> is told ready (no exception) or abandoned. Once only. Left open, bytes not yet
         /// flushed stay with the inner writer: prefer <see cref="CompleteAsync"/>, which flushes them
         /// </summary>
-        /// <param name="exception">Why the collection is abandoned; null when it is ready</param>
+        /// <param name="exception">Why the output is abandoned; null when it is ready</param>
         public override void Complete(Exception? exception = null)
         {
             if (_completed)
@@ -141,7 +141,7 @@ namespace Forestry.Serialization.Writing
         /// <summary>
         /// As <see cref="Complete"/>; left open, the inner writer is flushed so every byte reaches it
         /// </summary>
-        /// <param name="exception">Why the collection is abandoned; null when it is ready</param>
+        /// <param name="exception">Why the output is abandoned; null when it is ready</param>
         /// <returns></returns>
         public override async ValueTask CompleteAsync(Exception? exception = null)
         {
@@ -165,7 +165,7 @@ namespace Forestry.Serialization.Writing
         }
 
         /// <summary>
-        /// The collection ended, after every byte reached the inner writer: ready to hand on when
+        /// The output ended, after every byte reached the inner writer: ready to hand on when
         /// <paramref name="exception"/> is null, abandoned otherwise. Does nothing by default
         /// </summary>
         /// <param name="exception"></param>
@@ -177,7 +177,7 @@ namespace Forestry.Serialization.Writing
         {
             if (_completed)
             {
-                throw new InvalidOperationException(Formatting.CollectionCompleted);
+                throw new InvalidOperationException(Formatting.BoundedWriterCompleted);
             }
         }
     }

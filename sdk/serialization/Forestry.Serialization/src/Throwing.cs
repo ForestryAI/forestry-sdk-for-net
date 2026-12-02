@@ -208,6 +208,16 @@ namespace Forestry.Serialization
             throw new InvalidOperationException(Formatting.EnumeratedTwice);
         }
 
+        /// <summary>
+        /// A synchronous deserialization with asynchronous observer factories (spec 006 FR-006)
+        /// </summary>
+        /// <exception cref="InvalidOperationException"></exception>
+        [DoesNotReturn]
+        public static void WhenAsyncObserversOnSynchronousPath()
+        {
+            throw new InvalidOperationException(Formatting.AsyncObserversOnSynchronousPath);
+        }
+
         [DoesNotReturn]
         public static void WhenPartialAtFinalBlock()
         {

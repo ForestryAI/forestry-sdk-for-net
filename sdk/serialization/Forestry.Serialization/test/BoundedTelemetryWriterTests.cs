@@ -15,21 +15,21 @@ namespace Forestry.Serialization.Tests
     /// declares the surface they assume. For the review gate (T039), the assumed surface, in
     /// <c>Forestry.Serialization.Writing</c> (contracts/public-api.md, research R51-R53):
     /// <list type="bullet">
-    /// <item><c>ICollectionWriter</c>: <c>Options</c>, <c>Sequence</c>, <c>BytesWritten</c>, <c>IsFull</c>.</item>
-    /// <item><c>MonitoringCollectionStream(Stream, MonitoringCollectionOptions?)</c>, not sealed, with
+    /// <item><c>IBoundedTelemetryWriter</c>: <c>Options</c>, <c>Sequence</c>, <c>BytesWritten</c>, <c>IsFull</c>.</item>
+    /// <item><c>BoundedTelemetryStream(Stream, TelemetryBounds?)</c>, not sealed, with
     /// <c>Complete(Exception?)</c>, <c>CompleteAsync(Exception?)</c> and a <c>protected virtual
     /// OnCompleted(Exception?)</c>.</item>
-    /// <item><c>MonitoringCollectionPipeWriter(PipeWriter, MonitoringCollectionOptions?)</c> and its static
-    /// <c>Create(Stream, MonitoringCollectionOptions?)</c>, completed through <c>PipeWriter</c>'s own
+    /// <item><c>BoundedTelemetryPipeWriter(PipeWriter, TelemetryBounds?)</c> and its static
+    /// <c>Create(Stream, TelemetryBounds?)</c>, completed through <c>PipeWriter</c>'s own
     /// <c>Complete</c>/<c>CompleteAsync</c>.</item>
-    /// <item><c>MonitoringCollectionOptions</c> with <c>init</c> members and <c>Default</c>;
-    /// <c>SerializeOptions.DefaultCollectionOptions</c>.</item>
+    /// <item><c>TelemetryBounds</c> with <c>init</c> members and <c>Default</c>;
+    /// <c>SerializeOptions.DefaultBounds</c>.</item>
     /// </list>
     /// <c>Sequence</c> is raised by <c>TelemetrySerialization</c> after each whole telemetry (R52), so these
     /// tests serialize through it rather than writing to the collection writers directly, except where a
     /// test checks a write after completion.
     /// </remarks>
-    public sealed class CollectionWriterTests
+    public sealed class BoundedTelemetryWriterTests
     {
         private static readonly Guid Key = new("3cdb35d7-6108-4b19-8d30-d6dfd2c44e9b");
 
@@ -57,7 +57,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             using MemoryStream memory = new();
-            using MonitoringCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = true });
+            using BoundedTelemetryStream collection = new(memory, new TelemetryBounds { LeaveOpen = true });
             TestingSerializeOptions options = OptionsWithSample();
 
             // Act
@@ -77,7 +77,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             using MemoryStream memory = new();
-            using MonitoringCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = true, MaxTelemetries = 2 });
+            using BoundedTelemetryStream collection = new(memory, new TelemetryBounds { LeaveOpen = true, MaxTelemetries = 2 });
             TestingSerializeOptions options = OptionsWithSample();
             Sample[] samples = ThreeSamples;
 
@@ -95,7 +95,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             using MemoryStream memory = new();
-            using MonitoringCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = true, TargetSize = 10 });
+            using BoundedTelemetryStream collection = new(memory, new TelemetryBounds { LeaveOpen = true, TargetSize = 10 });
             TestingSerializeOptions options = OptionsWithSample();
 
             // Act + Assert
@@ -111,7 +111,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             using MemoryStream memory = new();
-            using RecordingCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = true });
+            using RecordingCollectionStream collection = new(memory, new TelemetryBounds { LeaveOpen = true });
             TestingSerializeOptions options = OptionsWithSample();
             TelemetrySerialization.Serialize(ThreeSamples, collection, options);
 
@@ -130,7 +130,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             using MemoryStream memory = new();
-            using RecordingCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = true });
+            using RecordingCollectionStream collection = new(memory, new TelemetryBounds { LeaveOpen = true });
             IOException failure = new("The disk is full.");
 
             // Act
@@ -147,7 +147,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             using MemoryStream memory = new();
-            using MonitoringCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = true });
+            using BoundedTelemetryStream collection = new(memory, new TelemetryBounds { LeaveOpen = true });
             collection.Complete();
 
             // Act + Assert
@@ -163,7 +163,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             MemoryStream memory = new();
-            MonitoringCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = leaveOpen });
+            BoundedTelemetryStream collection = new(memory, new TelemetryBounds { LeaveOpen = leaveOpen });
 
             // Act
             collection.Complete();
@@ -181,7 +181,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             Pipe pipe = new();
-            MonitoringCollectionPipeWriter collection = new(pipe.Writer, new MonitoringCollectionOptions { LeaveOpen = leaveOpen });
+            BoundedTelemetryPipeWriter collection = new(pipe.Writer, new TelemetryBounds { LeaveOpen = leaveOpen });
             await TelemetrySerialization.SerializeAsync(ThreeSamples[0], collection, OptionsWithSample());
 
             // Act
@@ -201,11 +201,11 @@ namespace Forestry.Serialization.Tests
             // Arrange
             TestingSerializeOptions options = OptionsWithSample();
             using MemoryStream expected = new();
-            using MonitoringCollectionStream stream = new(expected, new MonitoringCollectionOptions { LeaveOpen = true });
+            using BoundedTelemetryStream stream = new(expected, new TelemetryBounds { LeaveOpen = true });
             TelemetrySerialization.Serialize(ThreeSamples, stream, options);
 
             Pipe pipe = new();
-            MonitoringCollectionPipeWriter overPipe = new(pipe.Writer, new MonitoringCollectionOptions { LeaveOpen = true });
+            BoundedTelemetryPipeWriter overPipe = new(pipe.Writer, new TelemetryBounds { LeaveOpen = true });
 
             // Act
             foreach (Sample sample in ThreeSamples)
@@ -230,11 +230,11 @@ namespace Forestry.Serialization.Tests
             // Arrange
             TestingSerializeOptions options = OptionsWithSample();
             using MemoryStream expected = new();
-            using MonitoringCollectionStream stream = new(expected, new MonitoringCollectionOptions { LeaveOpen = true });
+            using BoundedTelemetryStream stream = new(expected, new TelemetryBounds { LeaveOpen = true });
             TelemetrySerialization.Serialize(ThreeSamples, stream, options);
 
             using MemoryStream memory = new();
-            MonitoringCollectionPipeWriter created = MonitoringCollectionPipeWriter.Create(memory, new MonitoringCollectionOptions { LeaveOpen = true });
+            BoundedTelemetryPipeWriter created = BoundedTelemetryPipeWriter.Create(memory, new TelemetryBounds { LeaveOpen = true });
 
             // Act
             foreach (Sample sample in ThreeSamples)
@@ -256,7 +256,7 @@ namespace Forestry.Serialization.Tests
         {
             // Arrange
             using MemoryStream memory = new();
-            using CountingCollectionStream collection = new(memory, new MonitoringCollectionOptions { LeaveOpen = true });
+            using CountingCollectionStream collection = new(memory, new TelemetryBounds { LeaveOpen = true });
 
             // Act
             TelemetrySerialization.Serialize(ThreeSamples[0], collection, OptionsWithSample());
@@ -268,20 +268,20 @@ namespace Forestry.Serialization.Tests
 
         // T038 - R53: limits must be positive when set
         [Fact]
-        public void MonitoringCollectionOptions_ForLimitsNotPositive_ItShould_Throw()
+        public void TelemetryBounds_ForLimitsNotPositive_ItShould_Throw()
         {
             // Act + Assert
-            Assert.Throws<ArgumentOutOfRangeException>(() => new MonitoringCollectionOptions { TargetSize = 0 });
-            Assert.Throws<ArgumentOutOfRangeException>(() => new MonitoringCollectionOptions { MaxTelemetries = -1 });
-            Assert.Throws<ArgumentOutOfRangeException>(() => new MonitoringCollectionOptions { MinimumBufferSize = 0 });
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TelemetryBounds { TargetSize = 0 });
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TelemetryBounds { MaxTelemetries = -1 });
+            Assert.Throws<ArgumentOutOfRangeException>(() => new TelemetryBounds { MinimumBufferSize = 0 });
         }
 
         // T038 - R53: the default leaves the inner target to be disposed and has no limits
         [Fact]
-        public void MonitoringCollectionOptions_ForDefault_ItShould_NotLeaveOpenAndHaveNoLimits()
+        public void TelemetryBounds_ForDefault_ItShould_NotLeaveOpenAndHaveNoLimits()
         {
             // Arrange + Act
-            MonitoringCollectionOptions defaults = MonitoringCollectionOptions.Default;
+            TelemetryBounds defaults = TelemetryBounds.Default;
 
             // Assert
             Assert.False(defaults.LeaveOpen);
@@ -293,20 +293,20 @@ namespace Forestry.Serialization.Tests
 
         // T038 - FR-026: serialize options carry a default collection options, locked with the options
         [Fact]
-        public void DefaultCollectionOptions_ForSerializeOptions_ItShould_BeTheDefaultAndLockWithTheOptions()
+        public void DefaultBounds_ForSerializeOptions_ItShould_BeTheDefaultAndLockWithTheOptions()
         {
             // Arrange
             TestingSerializeOptions options = OptionsWithSample();
-            MonitoringCollectionOptions custom = new() { MaxTelemetries = 1_000 };
+            TelemetryBounds custom = new() { MaxTelemetries = 1_000 };
 
             // Act
-            Assert.Same(MonitoringCollectionOptions.Default, options.DefaultCollectionOptions);
-            options.DefaultCollectionOptions = custom;
+            Assert.Same(TelemetryBounds.Default, options.DefaultBounds);
+            options.DefaultBounds = custom;
             options.MakeReadOnly();
 
             // Assert
-            Assert.Same(custom, options.DefaultCollectionOptions);
-            Assert.Throws<InvalidOperationException>(() => options.DefaultCollectionOptions = MonitoringCollectionOptions.Default);
+            Assert.Same(custom, options.DefaultBounds);
+            Assert.Throws<InvalidOperationException>(() => options.DefaultBounds = TelemetryBounds.Default);
         }
     }
 }

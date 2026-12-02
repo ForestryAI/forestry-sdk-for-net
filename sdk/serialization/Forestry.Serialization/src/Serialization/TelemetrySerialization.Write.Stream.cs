@@ -55,19 +55,19 @@ namespace Forestry.Serialization
 
             using PooledBufferWriter buffer = new();
             TelemetryWriter writer = WriterFor(options, buffer);
-            ICollectionWriterSequence? collection = utf8 as ICollectionWriterSequence;
+            IBoundedTelemetryWriterSequence? bounded = utf8 as IBoundedTelemetryWriterSequence;
 
             foreach (Telemetry telemetry in telemetries)
             {
                 ArgumentNullException.ThrowIfNull(telemetry, nameof(telemetries));
                 WriteTelemetry(telemetry, options.ThrowingGetTypeDefinition(telemetry.GetType()), writer);
 
-                // A collection stream gets each telemetry as it ends, so its counts are exact at every boundary (R52)
-                if (collection is not null || buffer.WrittenCount >= FlushThreshold)
+                // A bounded stream gets each telemetry as it ends, so its counts are exact at every boundary (R52)
+                if (bounded is not null || buffer.WrittenCount >= FlushThreshold)
                 {
                     utf8.Write(buffer.WrittenSpan);
                     buffer.Clear();
-                    collection?.OnTelemetryWritten();
+                    bounded?.OnTelemetryWritten();
                 }
             }
 
@@ -133,7 +133,7 @@ namespace Forestry.Serialization
 
             using PooledBufferWriter buffer = new();
             TelemetryWriter writer = WriterFor(options, buffer);
-            ICollectionWriterSequence? collection = utf8 as ICollectionWriterSequence;
+            IBoundedTelemetryWriterSequence? bounded = utf8 as IBoundedTelemetryWriterSequence;
 
             await foreach (Telemetry telemetry in telemetries.WithCancellation(cancellationToken).ConfigureAwait(false))
             {
@@ -141,12 +141,12 @@ namespace Forestry.Serialization
                 ArgumentNullException.ThrowIfNull(telemetry, nameof(telemetries));
                 WriteTelemetry(telemetry, options.ThrowingGetTypeDefinition(telemetry.GetType()), writer);
 
-                // A collection stream gets each telemetry as it ends, so its counts are exact at every boundary (R52)
-                if (collection is not null || buffer.WrittenCount >= FlushThreshold)
+                // A bounded stream gets each telemetry as it ends, so its counts are exact at every boundary (R52)
+                if (bounded is not null || buffer.WrittenCount >= FlushThreshold)
                 {
                     await utf8.WriteAsync(buffer.WrittenMemory, cancellationToken).ConfigureAwait(false);
                     buffer.Clear();
-                    collection?.OnTelemetryWritten();
+                    bounded?.OnTelemetryWritten();
                 }
             }
 

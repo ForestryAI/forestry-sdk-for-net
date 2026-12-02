@@ -23,7 +23,7 @@ Not a complete list: an idea of what is particular to Harvesting.
 ### Moved from Forestry.StanForD
 
 - **Metrics**: the `Stem` and `Log` telemetries, the Harvesting header, and the deserialization policies that make each telemetry
-  self-contained (identification, partitioning, conditional mapping of measurements, stem metrics,
+  self-contained (identification, conditional mapping of measurements, stem metrics,
   dimensions copied onto stems and logs).
 - **Options**: `AddHarvesting` and `HarvestingOptions`.
 
@@ -43,22 +43,23 @@ Not a complete list: an idea of what is particular to Harvesting.
 - **Operator measurements** (M2, beside the machine's M1), deliberately ignored today (#109).
 - **Units**: the document's own today; converting them to one unit per column is an option to come.
 
-### In the client, per chunk or input
+### In the client, per collection or input
 
-These happen in the client around collecting (#141, #147), not in the client pipeline, whose pipeline
-policies only concern one HTTP call ([Forestry.Core](../../core/Forestry.Core/README.md)).
+These happen in the client, in its observer of the deserialization (#141, #147), not in the client pipeline,
+whose pipeline policies only concern one HTTP call ([Forestry.Core](../../core/Forestry.Core/README.md)).
+Collections are the client's: Forestry.Serialization defines none.
 
 
 - **Partition folders**, e.g. `/{year}/{month}/harvesting/{contract}/`. The keys come from each telemetry,
   so one document can land in several partitions.
-- **File names per chunk**, e.g. by stem key range: `stem-{first stem key}-{last stem key}` and
+- **File names per collection**, e.g. by stem key range: `stem-{first stem key}-{last stem key}` and
   `log-{first stem key}-{last stem key}`.
 - **Document checks** before deserialization, such as the StanForD version a document declares.
 
 ### Diagnostics
 
 Rather than an answer, a Harvesting ingestion is followed through diagnostics: exceptions, metrics
-(documents, stems and logs read, chunks written) and events (an unmatched category, a document that
+(documents, stems and logs read, collections written) and events (an unmatched category, a document that
 failed). In time, a diagnostics library (Forestry.Diagnostics, or a part of Forestry.Core) will let
 the client decide where diagnostics go, partly through pipeline policies (System.ClientModel's
 `MessageLoggingPolicy` is one already). Until then, this

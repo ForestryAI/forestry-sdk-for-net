@@ -28,14 +28,14 @@ namespace Forestry.Serialization
             definition.WriteTelemetry(telemetry, writer);
 
         /// <summary>
-        /// A whole telemetry reached <paramref name="target"/>: a collection writer raises its sequence (R52)
+        /// A whole telemetry reached <paramref name="target"/>: a bounded writer counts its sequence (R52)
         /// </summary>
         /// <param name="target"></param>
         private static void TelemetryWritten(object target)
         {
-            if (target is ICollectionWriterSequence collection)
+            if (target is IBoundedTelemetryWriterSequence bounded)
             {
-                collection.OnTelemetryWritten();
+                bounded.OnTelemetryWritten();
             }
         }
 

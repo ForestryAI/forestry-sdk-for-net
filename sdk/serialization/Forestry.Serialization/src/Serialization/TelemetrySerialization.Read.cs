@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO.Pipelines;
+using Forestry.Serialization.Observing;
 using Forestry.Serialization.Reading;
 
 namespace Forestry.Serialization
@@ -24,7 +25,10 @@ namespace Forestry.Serialization
                     Throwing.WhenEnumeratedTwice();
                 }
 
-                return options.CreateTelemetryEnumerator(utf8);
+                FormatTelemetryEnumerator telemetries = options.CreateTelemetryEnumerator(utf8);
+
+                // observed only when there are observer factories (spec 006 R70): otherwise nothing is added
+                return options.HasObserverFactories ? new ObservedTelemetryEnumerator(telemetries, options) : telemetries;
             }
 
             IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -90,7 +94,10 @@ namespace Forestry.Serialization
                     throw;
                 }
 
-                return linked is null && !isPipeOwned ? telemetries : new OwningTelemetryAsyncEnumerator(telemetries, isPipeOwned ? pipe : null, linked);
+                IAsyncEnumerator<Telemetry> enumerator = linked is null && !isPipeOwned ? telemetries : new OwningTelemetryAsyncEnumerator(telemetries, isPipeOwned ? pipe : null, linked);
+
+                // observed only when there are observer factories (spec 006 R70): otherwise nothing is added
+                return options.HasObserverFactories ? new ObservedTelemetryAsyncEnumerator(enumerator, options, token) : enumerator;
             }
         }
 

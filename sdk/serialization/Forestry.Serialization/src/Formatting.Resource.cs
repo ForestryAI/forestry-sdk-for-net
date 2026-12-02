@@ -57,7 +57,7 @@ namespace Forestry.Serialization
 
         internal static string StreamCannotWrite => GetResourceString(nameof(StreamCannotWrite), @"The stream cannot be written to.");
 
-        internal static string CollectionCompleted => GetResourceString(nameof(CollectionCompleted), @"The collection is completed: it takes no more bytes.");
+        internal static string BoundedWriterCompleted => GetResourceString(nameof(BoundedWriterCompleted), @"The bounded writer is completed: it takes no more bytes.");
 
         internal static string TelemetryTypeConverterNotObjectConverter => GetResourceString(nameof(TelemetryTypeConverterNotObjectConverter), @"its converter '{0}' is not an ObjectConverter; a telemetry type is written by an ObjectConverter<T>.");
 
@@ -88,6 +88,8 @@ namespace Forestry.Serialization
         internal static string EnumMemberNamesClash => GetResourceString(nameof(EnumMemberNamesClash), @"Enum '{0}': more than one member is named '{1}' ignoring case; member names (C# names or [EnumMemberName]) must be unique ignoring case.");
 
         internal static string EnumeratedTwice => GetResourceString(nameof(EnumeratedTwice), @"The telemetries of a deserialization can be enumerated once: deserialize again to read the document again.");
+        internal static string EnumerationStopped => GetResourceString(nameof(EnumerationStopped), @"The enumeration was disposed before its source was read completely.");
+        internal static string AsyncObserversOnSynchronousPath => GetResourceString(nameof(AsyncObserversOnSynchronousPath), @"Asynchronous observers (DeserializeOptions.AsyncObservers) need DeserializeAsync: a synchronous deserialization cannot await them. Use DeserializeAsync, or add synchronous observers to DeserializeOptions.Observers.");
 
         internal static string PartialAtFinalBlock => GetResourceString(nameof(PartialAtFinalBlock), @"The format asked for more bytes after the final block.");
 
