@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -33,5 +33,6 @@
 
 - As in specs 001 to 005, the spec names the package's existing types and Orleans' interfaces as the shape
   to follow, because its readers are .NET developers; the new types are shaped in the plan.
-- Three [NEEDS CLARIFICATION] markers remain (US2-3 early stop, US2-4 an observer's failure, US3-2 the
-  observer's shape); they go to the developer before `/speckit-clarify`.
+- The three [NEEDS CLARIFICATION] markers were answered by the developer on 2026-12-02 (stop exception
+  deriving from `OperationCanceledException`; an observer's failure told to all, then rethrown; BCL
+  `IObserver<Telemetry>` for sync and the package's observer for async, two subscription points).

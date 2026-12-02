@@ -1,0 +1,227 @@
+---
+
+description: "Task list for Observing a deserialization (spec 006, redone)"
+---
+
+# Tasks: Observing a deserialization
+
+**Input**: Design documents from `specs/006-collections/` (plan.md, spec.md, research.md R68-R75,
+data-model.md, contracts/public-api.md, quickstart.md) and `.specify/memory/constitution.md` 4.0.1.
+
+**Prerequisites**: research items R68-R75 confirmed by the developer (C5, T001).
+
+**Board**: feature #141; story issues #179 (US1, with T001-T006), #180 (US2), #181 (US3), #182 (US4),
+#183 (US5), #184 (documentation and polish), each with its review gate. Rewritten 2026-12-02 for the redone
+spec.
+
+**Tests**: Required (constitution C4), as in specs 001-005. In every story phase: test shells first, one per
+acceptance scenario, quickstart row or edge case; then a **test review gate** (the developer reviews the shells
+before any code); then implementation. A story's shells may not compile until its implementation declares the
+surface they call (accepted in 001-005).
+
+- **Where tests live** (C3, R73): contracts needing no document in `Forestry.Serialization/test`;
+  notifications in `Forestry.Serialization.Xml/test` through the real enumerators; the example in
+  `../stanford/Forestry.StanForD/test`.
+- **Every test** uses `// Arrange`, `// Act`, `// Assert` comments (A4); a test reading a document uses its own
+  local constant, one element per line.
+- **Never** a real StanForD document or identifier in a test or fixture; masked samples only.
+- **Every package builds and its tests pass at every commit.**
+
+**Organization**: Phase 0 confirmation, Phase 1 foundational surface, then stories in priority order: US1, US2
+(P1), US3, US4 (P2), US5 (P3), then documentation and polish. US2-US4 need US1; US5 needs US1 and US2.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
+- **[Story]**: The user story the task belongs to (US1-US5)
+- Paths are relative to `sdk/serialization/`: the core is `Forestry.Serialization/`, the XML format package
+  `Forestry.Serialization.Xml/`, and Forestry.StanForD is `../stanford/Forestry.StanForD/`
+
+## Not in this slice
+
+- Collections, groupings, partitions, collection storage, handlers, backpressure (the client's; ADX client spec,
+  #147).
+- State, properties or disposal on telemetries.
+- A convenience entry point that only drives observers; observing serialization.
+
+---
+
+## Phase 0: Confirmation
+
+- [ ] T001 Developer confirms R68-R75 (C5) in `Forestry.Serialization/specs/006-collections/research.md`, including the names in `contracts/public-api.md` (namespace `Forestry.Serialization.Observing`, `IAsyncObserver<T>`, `IAsyncObservable<T>`, `SubscriptionCollection<TSubscription>`, `EnumerationStoppedException`, `DeserializeOptions.Subscriptions` and `AsyncSubscriptions`) and the derived rule that the asynchronous enumeration also tells synchronous observers while the synchronous one refuses asynchronous subscriptions; changes go back into research.md, data-model.md and the contract before T002
+
+---
+
+## Phase 1: Foundational (blocking for every story)
+
+**Purpose**: the public surface every story's shells compile against, with bodies that throw
+`NotImplementedException`; no behaviour yet.
+
+- [ ] T002 [P] Declare `IAsyncObserver<in T>` (`OnNextAsync(T, CancellationToken)`, `OnCompletedAsync(CancellationToken)`, `OnErrorAsync(Exception, CancellationToken)`) and `IAsyncObservable<out T>` (`SubscribeAsync(IAsyncObserver<T>, CancellationToken)` returning `ValueTask<IAsyncDisposable>`) in `Forestry.Serialization/src/Observing/IAsyncObserver.OfType.cs` and `IAsyncObservable.OfType.cs`
+- [ ] T003 [P] Declare `SubscriptionCollection<TSubscription>` (`IReadOnlyList`, `Add`, `Remove`, `Clear`, refusing changes once the options are read-only) and `EnumerationStoppedException : OperationCanceledException` (three constructors) in `Forestry.Serialization/src/Observing/`
+- [ ] T004 Declare `DeserializeOptions.Subscriptions` (`SubscriptionCollection<Action<IObservable<Telemetry>>>`) and `AsyncSubscriptions` (`SubscriptionCollection<Func<IAsyncObservable<Telemetry>, CancellationToken, ValueTask>>`) in `Forestry.Serialization/src/Serialization/DeserializeOptions.cs`; XML docs on every new member (D0); `dotnet build` green in the core, XML, JSON Lines and StanForD packages
+- [ ] T005 [P] Test fixtures in `Forestry.Serialization.Xml/test/Fixtures/`: `RecordingObserver` (`IObserver<Telemetry>`, records each call with the telemetry and what the consumer had received so far; options to throw on a given telemetry or on completion) and `RecordingAsyncObserver` (`IAsyncObserver<Telemetry>`, the same, plus waiting on a `TaskCompletionSource` in `OnNextAsync`), each with a shared event log to check order across observers and the consumer
+- [ ] T006 [P] Core test file `Forestry.Serialization/test/ObservingContractTests.cs` with shells: `Subscriptions`/`AsyncSubscriptions` accept adds and removes until the options are used, then throw `InvalidOperationException`; `EnumerationStoppedException` derives from `OperationCanceledException` and has a message saying the enumeration was disposed before its source was read completely
+
+**Checkpoint**: the surface compiles; every story's shells can be written.
+
+---
+
+## Phase 2: User Story 1 - Observe a document asynchronously (Priority: P1) 🎯 MVP (#179)
+
+**Goal**: asynchronous subscription factories; the observed asynchronous enumerator tells each telemetry before
+handing it out and completion before the end (R68-R70).
+
+**Independent Test**: orders and lines document, recording asynchronous subscription: one observer, every
+telemetry in read order before the consumer, completion once before the loop ends (quickstart row 1).
+
+### Test shells for User Story 1 ⚠️
+
+- [ ] T007 [P] [US1] Test shell, US1-1: one asynchronous subscription; `DeserializeAsync` over a local document of two orders and three lines, enumerated to its end: the factory called once, its observer heard the five telemetries in read order, then `OnCompletedAsync` once, in `Forestry.Serialization.Xml/test/ObservingTests.US1.cs`
+- [ ] T008 [P] [US1] Test shell, US1-2: in the shared event log, each `OnNextAsync(t)` comes before the consumer's receipt of `t`, in `ObservingTests.US1.cs`
+- [ ] T009 [P] [US1] Test shell, US1-3: an observer waiting on a `TaskCompletionSource` in `OnNextAsync` for the first telemetry: `MoveNextAsync` does not complete until it is released, and the second telemetry is not heard before, in `ObservingTests.US1.cs`
+- [ ] T010 [P] [US1] Test shell, US1-4 / FR-007: no subscription: the same telemetries as before, and the enumerator is the format's (or the owning wrapper), not an observed one, in `ObservingTests.US1.cs`
+- [ ] T011 [P] [US1] Test shell, US1-5: `OnCompletedAsync` is logged before the `MoveNextAsync` that returned false completed, in `ObservingTests.US1.cs`
+- [ ] T012 [P] [US1] Test shells, edge cases: a document with no telemetries (observer created, no `OnNextAsync`, `OnCompletedAsync` once); an enumerable created and never enumerated (factory never called); `SubscribeAsync` called after the factory returned throws `InvalidOperationException`; a subscription handle disposed during enumeration stops that observer's calls and it hears no end, in `ObservingTests.US1.cs`
+- [ ] T013 [US1] **Test review gate**: developer reviews T006-T012 (C4); changes go back to the spec first (G0)
+
+### Implementation for User Story 1
+
+- [ ] T014 [US1] Implement `SubscriptionCollection<TSubscription>` (locking through the options) and the two properties on `DeserializeOptions`, in the files of T003, T004
+- [ ] T015 [US1] Implement internal `ObservedTelemetryAsyncEnumerator` (`IAsyncEnumerator<Telemetry>`, `IAsyncObservable<Telemetry>`, `IObservable<Telemetry>`): runs the asynchronous then the synchronous factories once at the first `MoveNextAsync` (subscribing only then), tells observers in subscription order (awaiting asynchronous ones, calling synchronous ones in place), `OnNext` before returning true, `OnCompleted` before returning false; subscription handles remove an observer, in `Forestry.Serialization/src/Observing/ObservedTelemetryAsyncEnumerator.cs`
+- [ ] T016 [US1] Wrap the asynchronous enumerator in `TelemetryAsyncEnumerable.GetAsyncEnumerator` only when the options have subscriptions, around the owning wrapper when there is one, in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Read.cs`
+- [ ] T017 [US1] Run the core and XML tests; T006-T012 pass; nothing else regresses; the XML performance tests (quickstart) show no regression without subscriptions (SC-003)
+
+---
+
+## Phase 3: User Story 2 - Ends other than completion (Priority: P1) (#180)
+
+**Goal**: errors told once to every observer, with the right exception (R71).
+
+**Independent Test**: broken document, cancellation, `break`, failing observer: one `OnErrorAsync` each, never
+completion (quickstart row 2).
+
+### Test shells for User Story 2 ⚠️
+
+- [ ] T018 [P] [US2] Test shell, US2-1: a local document broken part-way: the observer hears `OnErrorAsync` with the reading exception (same instance), the consumer gets it unchanged, no completion, in `Forestry.Serialization.Xml/test/ObservingTests.US2.cs`
+- [ ] T019 [P] [US2] Test shell, US2-2: a token cancelled during `DeserializeAsync`: `OnErrorAsync` with an `OperationCanceledException` that is not an `EnumerationStoppedException`, in `ObservingTests.US2.cs`
+- [ ] T020 [P] [US2] Test shell, US2-3: `break` after the first telemetry: `OnErrorAsync` with an `EnumerationStoppedException` (also an `OperationCanceledException`), no completion, in `ObservingTests.US2.cs`
+- [ ] T021 [P] [US2] Test shell, US2-4: two observers, the first throwing in `OnNextAsync` for the second telemetry: reading stops (no third telemetry heard), both hear `OnErrorAsync` with that exception, the consumer gets it, in `ObservingTests.US2.cs`
+- [ ] T022 [P] [US2] Test shell, US2-5: after any end, `DisposeAsync` tells nothing more (one end per observer), in `ObservingTests.US2.cs`
+- [ ] T023 [P] [US2] Test shells, R71: a factory that throws: the deserialization fails before reading, observers already subscribed hear `OnErrorAsync`; one observer's `OnCompletedAsync` throws: the other still hears completion, then the exception reaches the consumer, in `ObservingTests.US2.cs`
+- [ ] T024 [US2] **Test review gate**: developer reviews T018-T023
+
+### Implementation for User Story 2
+
+- [ ] T025 [US2] Implement `EnumerationStoppedException` (message in `Formatting`) in `Forestry.Serialization/src/Observing/EnumerationStoppedException.cs`
+- [ ] T026 [US2] `ObservedTelemetryAsyncEnumerator`: catch reading's and observers' exceptions, tell `OnErrorAsync` to every observer once, rethrow (observers' own failures aggregated after the first); `DisposeAsync` before an end tells `EnumerationStoppedException`; a factory's failure handled before reading, in `ObservedTelemetryAsyncEnumerator.cs`
+- [ ] T027 [US2] Run the core and XML tests; T018-T023 pass
+
+---
+
+## Phase 4: User Story 3 - Observe a document synchronously (Priority: P2) (#181)
+
+**Goal**: the synchronous path with `IObserver<Telemetry>`; asynchronous subscriptions refused there (R68, R70).
+
+**Independent Test**: US1 and US2's scenarios on `Deserialize` with `IObserver<Telemetry>` (quickstart row 3).
+
+### Test shells for User Story 3 ⚠️
+
+- [ ] T028 [P] [US3] Test shells, US3-1: `Deserialize` over the same document with a synchronous subscription: `OnNext` per telemetry before the consumer, `OnCompleted` once; a broken document: `OnError`; a `break`: `OnError` with `EnumerationStoppedException`; a throwing observer: all hear `OnError`, in `Forestry.Serialization.Xml/test/ObservingTests.US3.cs`
+- [ ] T029 [P] [US3] Test shell, US3-2: an asynchronous subscription on the options and `Deserialize`: `InvalidOperationException` before the first telemetry is read, saying asynchronous observers need `DeserializeAsync`, in `ObservingTests.US3.cs`
+- [ ] T030 [P] [US3] Test shell, US3-3: a synchronous and an asynchronous subscription on `DeserializeAsync`: both hear each telemetry and the end, in `ObservingTests.US3.cs`
+- [ ] T031 [US3] **Test review gate**: developer reviews T028-T030
+
+### Implementation for User Story 3
+
+- [ ] T032 [US3] Implement internal `ObservedTelemetryEnumerator` (`IEnumerator<Telemetry>`, `IObservable<Telemetry>`), sharing the notification rules with the asynchronous one, and the refusal of asynchronous subscriptions, in `Forestry.Serialization/src/Observing/ObservedTelemetryEnumerator.cs`
+- [ ] T033 [US3] Wrap the synchronous enumerator in `TelemetryEnumerable.GetEnumerator` only when the options have subscriptions, in `Forestry.Serialization/src/Serialization/TelemetrySerialization.Read.cs`; run the core and XML tests; T028-T030 pass
+
+---
+
+## Phase 5: User Story 4 - Several subscriptions and several documents (Priority: P2) (#182)
+
+**Goal**: factories per deserialization, in order; nothing crosses documents (R69, R70).
+
+**Independent Test**: two factories, two documents, sequential and concurrent (quickstart row 4).
+
+### Test shells for User Story 4 ⚠️
+
+- [ ] T034 [P] [US4] Test shell, US4-1: two asynchronous factories: two observers created in order, each telemetry and the end told first to the first, in `Forestry.Serialization.Xml/test/ObservingTests.US4.cs`
+- [ ] T035 [P] [US4] Test shell, US4-2: one options instance, two documents one after the other: each gets new observers; each observer hears only its document, in `ObservingTests.US4.cs`
+- [ ] T036 [P] [US4] Test shell, US4-3: one options instance (no enumeration policies), two documents deserialized at the same time with `Task.WhenAll`: each enumeration's observers hear only their document, in `ObservingTests.US4.cs`
+- [ ] T037 [P] [US4] Test shell, US4-4: adding a factory after the options were used throws `InvalidOperationException`, in `ObservingTests.US4.cs`
+- [ ] T038 [P] [US4] Test shell, US4-5: a factory that subscribes nothing for a deserialization: that deserialization behaves as without it; a factory subscribing two observers: both hear everything, in `ObservingTests.US4.cs`
+- [ ] T039 [US4] **Test review gate**: developer reviews T034-T038
+
+### Implementation for User Story 4
+
+- [ ] T040 [US4] Complete anything US1-US3 left out for several factories and concurrent documents (order, isolation), in `Forestry.Serialization/src/Observing/`; run the core and XML tests; T034-T038 pass
+
+---
+
+## Phase 6: User Story 5 - A client's collections, as an example (Priority: P3) (#183)
+
+**Goal**: an observer, as a client writes it, building JSON Lines collections per telemetry type from the
+masked StanForD samples, sealing on completion and abandoning on errors (C6).
+
+**Independent Test**: masked samples through the example observer; sealed streams' lines equal the telemetries
+(quickstart row 5).
+
+### Test shells for User Story 5 ⚠️
+
+- [ ] T041 [P] [US5] Example fixture `CollectingObserver` in `../stanford/Forestry.StanForD/test/Fixtures/CollectingObserver.cs`: an `IAsyncObserver<Telemetry>` holding one `MonitoringCollectionStream` per telemetry type over a `MemoryStream` it keeps (`LeaveOpen`), serializing each telemetry with `SerializeJsonLinesOptions`, completing every stream on `OnCompletedAsync` (sealed) and with the exception on `OnErrorAsync` (abandoned); it records which streams were sealed or abandoned
+- [ ] T042 [P] [US5] Test shell, US5-1 / SC-004: each masked sample in the repository root's `samples/stanford/documents/` deserialized with the example observer subscribed: one sealed stems and one sealed logs stream per document; each line parses back to the telemetry deserialized directly, in `../stanford/Forestry.StanForD/test/ObservingSamplesTests.cs`
+- [ ] T043 [P] [US5] Test shell, US5-2: a masked sample cut short (its bytes truncated): the observer's streams are abandoned, none sealed, and the consumer gets the reading exception, in `ObservingSamplesTests.cs`; and a `[RealDocumentFact]` over `STANFORD_HPR_FOLDER` (counts only, nothing written into the repository)
+- [ ] T044 [US5] **Test review gate**: developer reviews T041-T043
+
+### Implementation for User Story 5
+
+- [ ] T045 [US5] Make the example pass: anything the example shows missing goes back to US1-US4 first; run the StanForD tests; T042-T043 pass
+
+---
+
+## Phase 7: Documentation & Polish (#184)
+
+- [ ] T046 [P] Documentation (R74, FR-009): "Observing a deserialization" in `Forestry.Serialization/README.md` (subscription points, order and timing, the ends and their exceptions, sync and async, a client building collections, pointing to US5's example); its "Collections" section says collecting is a client's, built by observing
+- [ ] T047 [P] Documentation (R74, FR-010): "chunk" → "collection" in the root `README.md` (Big data shape, Big data clients; collections are a client's, built by observing; drop "partitioning" from the deserialization step), `../parquet/Forestry.Parquet/README.md`, `../stanford/Forestry.StanForD.Harvesting/README.md`; Parquet's *column chunk* and XML buffer chunks keep their names
+- [ ] T048 [P] CHANGELOG entry in `Forestry.Serialization/CHANGELOG.md`; the public surface test in `Forestry.Serialization/test/PublicSurfaceTests.cs` lists the new names
+- [ ] T049 Run every test project (core, XML, JSON Lines, StanForD), the XML performance tests, and quickstart's scenarios; new tests under 10 seconds (SC-005); mark the spec Implemented
+
+---
+
+## Dependencies & Execution Order
+
+- **Phase 0** (T001) before everything.
+- **Phase 1** (T002-T006) before every story.
+- **US1** before US2-US5; **US2** before US5 (the example abandons on errors).
+- **US3** and **US4** need US1 (and US2's error rules for US3's error scenarios).
+- **Documentation** after the stories.
+
+### Within Each Story
+
+Shells → review gate → implementation → test run.
+
+### Parallel Opportunities
+
+- Phase 1: T002, T003, T005, T006 [P]; T004 after T003.
+- Every story's shells are [P] among themselves; US3, US4 and US5's shells can be written together after US1.
+- US2, US3 and US4 share the observed enumerators, so implement them one at a time.
+- Documentation: T046-T048 in parallel.
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+US1 alone lets a client observe an asynchronous deserialization: each telemetry and its completion.
+
+### Incremental Delivery
+
+US1 → US2 (safe ends: what collections need) → US3 (sync) → US4 (several, concurrent) → US5 (the client's
+collections, as an example) → documentation and PR. Each story ends green, with its gate closed by the
+developer.
+
+## Notes
+
+- `tasks.md` is the truth (G0); the story issues' checklists mirror it.
+- Design changes found while implementing go back to research.md and the spec first (C5, G0).
