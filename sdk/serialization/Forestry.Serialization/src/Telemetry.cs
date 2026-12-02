@@ -15,8 +15,8 @@ namespace Forestry.Serialization
     /// "Telemetry" names the unit enumerated and has nothing to do with row-based vs columnar formats.
     /// </para>
     /// <para>
-    /// A telemetry's public surface is <see cref="Is{T}"/>, <see cref="AsType{T}"/> and <see cref="Enumeration"/>;
-    /// a telemetry costs its typed members and one reference to its enumeration (C1)
+    /// A telemetry's public surface is only <see cref="Is{T}"/> and <see cref="AsType{T}"/>; both are
+    /// non-virtual and need nothing stored on the telemetry, so a telemetry costs only its typed members (C1)
     /// </para>
     /// </remarks>
     public abstract class Telemetry
@@ -35,13 +35,6 @@ namespace Forestry.Serialization
         /// <typeparam name="T">A telemetry class</typeparam>
         /// <returns></returns>
         public bool Is<T>() where T : Telemetry => this is T;
-
-        /// <summary>
-        /// The enumeration (document) this telemetry came from, shared by all its telemetries and ended by it (spec 006
-        /// research R68); null for a telemetry built by hand and not attached to one
-        /// (<see cref="TelemetryEnumeration.Attach"/>). Copies keep it
-        /// </summary>
-        public TelemetryEnumeration? Enumeration { get; internal set; }
 
         /// <summary>
         /// A copy of this telemetry for the consumer when the context keeps the original (spec 002 isolation,

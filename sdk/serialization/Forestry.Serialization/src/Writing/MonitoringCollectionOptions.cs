@@ -5,18 +5,18 @@ namespace Forestry.Serialization.Writing
     /// <summary>
     /// Settings of one collection: whether completing it leaves its inner target open, its limits, and how a
     /// collection <c>PipeWriter</c> created over a stream buffers (spec 004 research R53). Immutable once
-    /// created, shared by <see cref="TelemetryCollectionStream"/> and <see cref="TelemetryCollectionPipeWriter"/>
+    /// created, shared by <see cref="MonitoringCollectionStream"/> and <see cref="MonitoringCollectionPipeWriter"/>
     /// </summary>
     /// <remarks>
     /// Monitoring collects telemetries into big data ready collections, then later analyses them; a collection
     /// is what is collected (spec 004 clarifications).
     /// </remarks>
-    public sealed class TelemetryCollectionLimits
+    public sealed class MonitoringCollectionOptions
     {
         /// <summary>
         /// No limits, the inner target disposed or completed with the collection, default buffering
         /// </summary>
-        public static TelemetryCollectionLimits Default { get; } = new();
+        public static MonitoringCollectionOptions Default { get; } = new();
 
         /// <summary>
         /// Whether completing the collection writer leaves its inner <see cref="Stream"/> undisposed, or its
@@ -71,7 +71,7 @@ namespace Forestry.Serialization.Writing
         public bool SizeIsCompressed { get; init; }
 
         /// <summary>
-        /// Minimum buffer size of the <c>PipeWriter</c> that <see cref="TelemetryCollectionPipeWriter.Create"/>
+        /// Minimum buffer size of the <c>PipeWriter</c> that <see cref="MonitoringCollectionPipeWriter.Create"/>
         /// creates over a stream. Default 4096
         /// </summary>
         /// <exception cref="ArgumentOutOfRangeException">Not positive</exception>
@@ -88,7 +88,7 @@ namespace Forestry.Serialization.Writing
         private readonly int _minimumBufferSize = 4096;
 
         /// <summary>
-        /// Memory pool of the <c>PipeWriter</c> that <see cref="TelemetryCollectionPipeWriter.Create"/> creates
+        /// Memory pool of the <c>PipeWriter</c> that <see cref="MonitoringCollectionPipeWriter.Create"/> creates
         /// over a stream; null for the shared pool
         /// </summary>
         public MemoryPool<byte>? Pool { get; init; }

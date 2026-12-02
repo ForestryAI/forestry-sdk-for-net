@@ -42,13 +42,6 @@ namespace Forestry.Serialization.Tests.Fixtures
         /// </summary>
         public Action? OnTelemetryWritten { get; init; }
 
-        /// <summary>
-        /// Act as a format that requires a single telemetry type per collection, as Parquet will (spec 006 US1-4)
-        /// </summary>
-        public bool SingleTelemetryType { get; init; }
-
-        protected override bool RequiresSingleTelemetryType => SingleTelemetryType;
-
         protected override TelemetryWriter CreateWriter() => new LineTelemetryWriter(OmitNulls, OnTelemetryWritten, System.Text.Encoding.UTF8.GetBytes(Delimiter));
 
         /// <summary>

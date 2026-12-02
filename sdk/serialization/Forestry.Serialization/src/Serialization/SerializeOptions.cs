@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using Forestry.Serialization.Collecting;
 using Forestry.Serialization.Converters;
 using Forestry.Serialization.Definitions;
 using Forestry.Serialization.Writing;
@@ -24,66 +23,22 @@ namespace Forestry.Serialization
 
         /// <summary>
         /// The collection settings used when a collection writer is created without its own; a format can set
-        /// its own default here. <see cref="TelemetryCollectionLimits.Default"/> until set; locked with the
+        /// its own default here. <see cref="MonitoringCollectionOptions.Default"/> until set; locked with the
         /// options (spec 004 FR-026)
         /// </summary>
         /// <exception cref="InvalidOperationException">The options are read-only</exception>
-        public TelemetryCollectionLimits DefaultCollectionLimits
+        public MonitoringCollectionOptions DefaultCollectionOptions
         {
-            get => _defaultCollectionLimits;
+            get => _defaultCollectionOptions;
             set
             {
                 ArgumentNullException.ThrowIfNull(value);
                 ThrowingAssertNotReadOnly();
-                _defaultCollectionLimits = value;
+                _defaultCollectionOptions = value;
             }
         }
 
-        private TelemetryCollectionLimits _defaultCollectionLimits = TelemetryCollectionLimits.Default;
-
-        /// <summary>
-        /// Collections switched on: telemetries serialized without an output go into collections, ended with their
-        /// enumeration (spec 006 research R71). Null (default) for collections off; locked with the options
-        /// </summary>
-        /// <exception cref="InvalidOperationException">The options are read-only</exception>
-        public CollectingOptions? Collecting
-        {
-            get => throw new NotImplementedException();
-            set => throw new NotImplementedException();
-        }
-
-        /// <summary>
-        /// The format's grouping when <see cref="CollectingOptions.Grouping"/> is not set:
-        /// <see cref="TelemetryCollectionGrouping.Any"/>, or <see cref="TelemetryCollectionGrouping.FromType"/> when
-        /// <see cref="RequiresSingleTelemetryType"/> (spec 006 research R76)
-        /// </summary>
-        protected virtual TelemetryCollectionGrouping DefaultGrouping => throw new NotImplementedException();
-
-        /// <summary>
-        /// Whether the format requires each collection to hold a single, exact telemetry type, because it has one
-        /// schema per output (e.g. Parquet). The default grouping then becomes
-        /// <see cref="TelemetryCollectionGrouping.FromType"/>, and a group accepting other than exactly one type is
-        /// refused before its first collection is created. False by default (spec 006 research R76)
-        /// </summary>
-        protected virtual bool RequiresSingleTelemetryType => false;
-
-        /// <summary>
-        /// The collection stream a collection's telemetries are written through, over its
-        /// <paramref name="buffer"/>; a format may add its own layer (e.g. compression) or read the
-        /// <paramref name="group"/> (e.g. Parquet's schema). By default a plain <see cref="TelemetryCollectionStream"/>
-        /// </summary>
-        /// <param name="buffer">The collection's buffer, from its factory</param>
-        /// <param name="group">The collection's group</param>
-        /// <param name="limits">The collection's limits</param>
-        /// <returns></returns>
-        protected virtual TelemetryCollectionStream CreateCollectionStream(Stream buffer, TelemetryCollectionGroup group, TelemetryCollectionLimits limits) =>
-            throw new NotImplementedException();
-
-        /// <summary>
-        /// How the format's collections are written: content type, extension, content encoding. By default
-        /// <c>application/octet-stream</c>, no extension, no encoding
-        /// </summary>
-        protected virtual TelemetryCollectionFormat CollectionFormat => throw new NotImplementedException();
+        private MonitoringCollectionOptions _defaultCollectionOptions = MonitoringCollectionOptions.Default;
 
         /// <summary>
         /// The format's writer: how a telemetry is framed and how each value is represented. Called once per

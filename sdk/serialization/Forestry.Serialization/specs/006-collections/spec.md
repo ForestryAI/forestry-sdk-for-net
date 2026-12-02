@@ -1,557 +1,313 @@
-# Feature Specification: Collections
+# Feature Specification: Observing a deserialization
 
 **Feature Branch**: `serialization-006-collections`
 
-**Created**: 2026-12-01
+**Created**: 2026-12-01 (redone 2026-12-02)
 
 **Status**: Draft
 
-**Input**: User description: "Spec 006 for Forestry.Serialization: collections (GitHub issue #141, as
-rewritten 2026-12-01). Telemetries are serialized into collections switched on and set in
-SerializeOptions (store, handler, partition function, end-of-source seals default true). A collection
-belongs to one deserialize enumeration (one document): Serialize registers it with the enumeration's
-state shared by all its telemetries; the enumeration's end seals (source completely read) or abandons
-(exception, early dispose). Opened lazily per telemetry type x partition key, sealed early on IsFull,
-built on the existing MonitoringCollectionStream/PipeWriter. Collection store abstraction (file,
-memory). At the seal the writer is freed and a sealed collection handle goes to an async collection
-handler (owns the stored bytes: dispose deletes, Keep keeps; default keep). Telemetries without
-enumeration state seal explicitly. Docs: chunk -> collection. Uploading (ADX, System.ClientModel) and
-partition metadata (#147) are out of scope." Source: GitHub issue
-ForestryAI/forestry-sdk-for-net#141, rewritten with the developer on 2026-12-01 after Forestry.Core
-spec 001 (#171) replaced Core's own pipe with System.ClientModel. Reworked the same day while
-reviewing the acceptance scenarios: grouping, collection factories and the document's collections
-handed on as one set (see Clarifications).
+**Input**: User description (2026-12-02): "Redo spec 006-collections and remove all code created after the
+original tasks and stories. 006-collections is about making the internal enumeration when deserializing an
+observable (async and sync) and having a subscription factory on the deserialize options." Source: GitHub
+issue ForestryAI/forestry-sdk-for-net#141, whose collections design (2026-12-01) is replaced: collections,
+groupings and partitions belong to the client, which builds them as an observer of the deserialization.
 
 ## Driving needs
 
-- **Telemetries become big data in collections** (developer, 2026-11-25): not one output per
-  telemetry or per call, but collections a big data resource or anything else can take in.
-- **Grouping is not storage** (developer, 2026-12-01): which telemetries go together (all of them in
-  call order, or one telemetry type each, or by members of the telemetries) is one concern; where
-  their bytes live (memory, file) is another; what happens next (kept, uploaded, never stored) is a
-  third. A format whose design needs one schema per output (Parquet) groups by type by default.
-- **No partitions in Forestry.Serialization** (developer, 2026-12-01): partitions are a big data
-  resource's concept. The package offers groups, which can say which members defined them; a client
-  turns that into partitions (#147).
-- **Intuitive to a developer** (developer, 2026-12-01): serializing keeps the handshake of
-  deserializing (a format, its options, a stream or a pipe). Collections are switched on and set in
-  the base serialize options; a developer enumerates telemetries and serializes each one, and never
-  starts, manages or flushes a collection. An ADX client's defaults are rarely adjusted.
-- **The enumeration decides the lifetime** (developer, 2026-12-01): a telemetry is an entry in a
-  collection. The state shared by all telemetries of one deserialize enumeration holds the document's
-  collections, and the enumeration's end (the source completely read, or not) decides whether they
-  are handed on or deleted. No serialize call can know it is the last; the enumeration's state does.
-- **Only whole documents are taken in** (developer, 2026-12-01): a document's collections are handed
-  on together, once the document has been read completely, or not at all.
-- **Collecting is not sending** (developer, 2026-12-01): what happens to the document's collections
-  is a handler's concern; the ADX client's handler is its own spec.
+- **The client owns collections** (developer, 2026-12-02): a client (e.g. the ADX client with a JSON Lines or
+  Parquet format) deserializes, decides how telemetries are grouped into collections and partitions, when
+  a collection is sealed or flushed, and what happens to it. Forestry.Serialization defines no collections.
+- **The end of a document is an event of the deserialization** (developer, 2026-12-02): the last telemetry is
+  handed out before the reader knows the source has ended, so no telemetry can say it is the last. Only the
+  enumeration knows, when it ends. So the enumeration is made observable, and observers hear each telemetry
+  and how the enumeration ended.
+- **No state on telemetries** (developer, 2026-12-02): telemetries carry no properties and are not
+  disposable; an observer keeps whatever state it needs (an open file, its groups).
+- **One observer per deserialization** (developer, 2026-12-02): observers usually hold per-document state,
+  while deserialize options are shared and locked; so the options hold subscription factories, and each
+  deserialization (each enumeration) gets observers of its own.
+- **Synchronous and asynchronous** (developer, 2026-12-01, kept): the synchronous `Deserialize` overloads
+  exist, so observers have synchronous methods too; leaving them out would leave developers wondering.
+- **Backpressure is the client's** (developer, 2026-12-02): the enumeration only waits for an observer before
+  reading on; buffering, parallel writes and batching are the client's choice.
 
 ## What exists today
 
-Found while specifying (code read 2026-12-01):
+Found while specifying (code read 2026-12-02):
 
-- **Serializing** (spec 004, #137): `TelemetrySerialization.Serialize`/`SerializeAsync` write one
-  telemetry or an enumerable of telemetries to a `Stream` or `PipeWriter` the caller hands in, through
-  the format's `TelemetryWriter` from the options (JSON Lines, spec 005, #138). The output is flushed,
-  never disposed or completed. Each telemetry is written by its own type definition.
-- **Collection writers** (spec 004): `MonitoringCollectionStream` and `MonitoringCollectionPipeWriter`
-  share `ICollectionWriter` (`Options`, `Sequence`, `BytesWritten`, `IsFull`); `Serialize` raises
-  `Sequence` after each whole telemetry when its output is one. Completing one is its end, with a
-  protected `OnCompleted(exception)` hook. `MonitoringCollectionOptions` holds `TargetSize`,
-  `MaxTelemetries`, `SizeIsCompressed`, `LeaveOpen` and buffering; `SerializeOptions.DefaultCollectionOptions`
-  holds a default. Nothing opens, seals or hands on a collection: that was left to "whoever collects"
-  (#141). This feature renames them `TelemetryCollectionStream`, `TelemetryCollectionPipeWriter`,
-  `TelemetryCollectionLimits` and `DefaultCollectionLimits` (see Clarifications).
-- **Deserialize enumerations** (specs 002, 003): every `Deserialize`/`DeserializeAsync` overload reads
-  one document. Its enumerator has two ends: `MoveNext` returning false once the source is completely
-  read, and `Dispose` (always called by `foreach`, also after a `break` or an exception). Its
-  `DeserializeContext` is shared by the enumeration's policies only; consumers get plain telemetries,
-  the original or a shallow copy.
-- **`Telemetry.Is<T>()`** follows C#'s `is`: true for `T` and for classes deriving from it.
-- **Constitution 4.0.1**: C8 says serializing "holds no state of its own" and that state across calls
-  "lives in an opt-in collection writer owned by whoever collects"; the Output definition says
-  "collections, partitions and storage are decided outside the package (#141)" and "one telemetry
-  type per output". This feature moves collecting into the package, so these are amended
-  (constitution 5.0.0, see Clarifications).
+- **Deserialize enumerations** (specs 001-003): every `Deserialize`/`DeserializeAsync` overload reads one
+  document and returns an enumerable that can be enumerated once; its enumerator (from the format, through
+  `DeserializeOptions`) is created when enumeration starts (`TelemetrySerialization.Read.cs`). It has two ends:
+  `MoveNext` returning false once the source is completely read, and `Dispose` (always called by `foreach`,
+  also after a `break` or an exception). Policies (`DeserializeOptions.Policies`) already act as telemetries
+  are built and at the end (`EnumerationPolicy.Clear`), but synchronously, per telemetry type, and without
+  saying how the enumeration ended.
+- **Serializing** (specs 004, 005): `TelemetrySerialization.Serialize`/`SerializeAsync` write telemetries to a
+  `Stream` or `PipeWriter` the caller hands in; collection writers (`MonitoringCollectionStream`,
+  `MonitoringCollectionPipeWriter`, `MonitoringCollectionOptions`) count telemetries and bytes for whoever
+  collects. Both stay as they are: an observer can use them.
+- **The first spec 006** (2026-12-01): collections, groupings, factories and a telemetry enumeration state in
+  Forestry.Serialization, with a constitution amendment (5.0.0). Its surface and shells are removed; the
+  constitution stays at 4.0.1. Its decisions that still hold (synchronous and asynchronous methods, the end
+  decided by the enumeration, exact types later for a client) are carried here.
 
 ## Clarifications
 
-### Session 2026-12-01 (from the conversation on #141)
+### Session 2026-12-02 (conversation, after the first spec 006)
 
-- Q: Where do collections live? → A: In Forestry.Serialization, next to the collection writers;
-  Forestry.Core stays System.ClientModel only, and Forestry.Serialization takes no dependency on Core
-  or System.ClientModel. The handler is the seam (developer).
-- Q: Does a collection span documents? → A: No (option A): the end of the source ends the document's
-  collections. Replay is per document. Collections spanning documents ("end of source seals" off) come
-  later, with a maximum age (developer).
-- Q: Is a pipeline policy, an observable or the client the owner of a collection? → A: The
-  enumeration's state, shared by all telemetries of one deserialize enumeration and ended by it
-  (developer).
-- Q: Does a collection seal itself after a quiet interval? → A: No. The enumeration's end is explicit;
-  a timer would race with writing and could seal half a document (developer).
-- Q: Does the constitution change? → A: Yes (Q1, option A): C8 and the Output and Collection
-  definitions are amended so collecting is in the package. A telemetry acts like System.ClientModel's
-  `PipelineMessage`, carrying state that whoever handles it can read and add to, but that state's
-  lifetime is the deserialize enumeration's. Serializing calls stay stateless; MAJOR, 5.0.0
-  (developer).
-- Q: Are collections on the synchronous path too? → A: Yes (Q2, option B): the handler has a
-  synchronous and an asynchronous method, as System.ClientModel's policies have `Process` and
-  `ProcessAsync`; the synchronous path calls the synchronous one. Leaving synchronous out would leave
-  developers wondering why (developer).
-- Q: Which entry points serialize into collections? → A: New overloads without an output (Q3, option
-  A), used only with collections; the existing overloads keep their output. A stream or pipe cannot be
-  reused (written, then emptied to start again), so each collection needs its own buffer (developer).
-
-### Session 2026-12-01 (/speckit-clarify)
-
-- Q: When a collection is sealed early because it is full and the same document later fails, is it
-  still handed on? → A: No (option A): a full collection is sealed at once (its writer freed) but
-  handed on only when the enumeration completes; if the enumeration fails, all of the document's
-  collections are deleted. A document's collections are handed on all together or not at all. A
-  setting to hand full collections on at once may come later (developer's gut feeling).
-
-### Session 2026-12-01 (review of the acceptance scenarios)
-
-- Q: Why are Stem and Log telemetries in two collections when a collection keeps serialize order? →
-  A: They need not be. Grouping is not storage: by default (JSON Lines) all telemetries go into one
-  group in call order; grouping by telemetry type is one built-in choice, and the default of a format
-  with one schema per output (Parquet) (developer).
-- Q: Does the package know partitions? → A: No. It offers a **grouping** that puts each telemetry in a
-  **group**: a group has a name, the telemetry types it accepts, and the members (with their values)
-  that defined it, if any. The package's groupings are `Any` (one group, any type) and `FromType`
-  (one group per type); groupings by members are custom, e.g. a client's partitions (#147)
-  (developer).
-- Q: What is a group, and what is a collection? → A: A group says what may go in and why; a collection
-  is one buffer of a group, and says what did go in (types, counts, bytes). A group fills more than one
-  collection when limits are reached (sequence 1, 2, …). Totals per group come from the document's set
-  of collections (developer).
-- Q: Does "contains a type" include derived types? → A: No: a collection's `Contains<T>()` and a group's
-  `Accepts<T>()` compare the exact type, so with an abstract `Animal` and a concrete `Dog`,
-  `Contains<Animal>()` is false when only dogs were written (unlike `Telemetry.Is<T>()`) (developer).
-- Q: Who creates collections, and where is a collection kept until the document is read? → A: A
-  **collection factory** in the options creates collections (each pointing to its buffer, with its
-  metadata and state): memory or file built in. Grouping and factories are separate settings, so any
-  grouping works with any factory. The document's collections are kept in the enumeration's state, under
-  a named, typed key (as .NET's `HttpRequestOptionsKey<T>`), until the enumeration ends (developer).
-- Q: How does a client say which members form a group, and how are groups cached? → A: With a group
-  key typed by the telemetry, `TelemetryCollectionGroupKey<TTelemetry>`, declared once with an
-  interpolated string over the telemetry's members (e.g.
-  `(stem, key) => key.Write($"{stem.HarvestingCreationTime:yyyy-MM}/{stem.OperationalContractNumber}")`);
-  the format in the interpolation reduces the value (every day of a month writes `2026-11`), the
-  written text is the group's identity and name, and the key caches groups by text. Replaces a record
-  of member name, "form" word and value. An attribute declaring keys on a developer's own classes may come later, with
-  #147 (developer, review of US1's surface; tried 2026-12-01: a `ref struct` writer broke C#'s
-  ref-safety rules, so the writer is a class reused per thread).
-- Q: Should a group record the holes of its key (format, text, value type)? → A: No: the written name
-  is the group's identity, as the opaque name first discussed, now formatted from the telemetry. What is
-  in a collection is told by its types and counts; ADX external tables read partition values from the
-  blob path (the name); a client declared its key and knows its layout. A group is a name and its
-  accepted types (developer, review of US1's surface).
-- Q: Is `HasOneSchemaPerOutput` a good name for the format's rule? → A: No: it leans towards the
-  format, not collections. `RequiresSingleTelemetryType`: the format requires each collection to hold
-  a single telemetry type; one schema per output (Parquet) stays the reason, in its documentation
-  (developer, review of US1's surface).
-- Q: Does the handler get one collection at a time? → A: No: it gets the document's **set** of
-  collections at once, after the document has been read completely, matching "all together or not at
-  all" (developer).
-- Q: Are `Collection` and `CollectionGroup` good names? → A: No: too close to `System.Collections` and
-  too generic. The family is prefixed with Telemetry: `TelemetryCollection`, `TelemetryCollectionGroup`
-  (and its key), `TelemetryCollectionGrouping`, `TelemetryCollectionSet` (the document's set),
-  `TelemetryCollectionFactory` (memory and file), `TelemetryCollectionHandler`,
-  `TelemetryCollectionState`, `TelemetryCollectionFormat`; `CollectingOptions` and the namespace
-  `Forestry.Serialization.Collecting` keep theirs, naming the act. Spec 004's writers are renamed with
-  them, while nothing is released: `MonitoringCollectionStream` → `TelemetryCollectionStream`,
-  `MonitoringCollectionPipeWriter` → `TelemetryCollectionPipeWriter`, `MonitoringCollectionOptions` →
-  `TelemetryCollectionLimits`, `SerializeOptions.DefaultCollectionOptions` → `DefaultCollectionLimits`
-  (developer).
+- Q: Do telemetries carry state (properties, `Dispose`) for collections? → A: No. An observer keeps its own
+  state; telemetries stay plain (developer).
+- Q: Who builds collections and partitions? → A: The client, as an observer of the deserialization; at most
+  an interface in Forestry.Serialization expresses the idea, if any (developer).
+- Q: Where do observers come from? → A: Subscription factories on the deserialize options; each
+  deserialization asks every factory for a new observer, so per-document state never crosses documents
+  (developer: "a factory was a great idea per deserialization").
+- Q: Are the observer interfaces the BCL's `IObserver<T>`? → A: No: they cannot be awaited. The package
+  defines its own synchronous and asynchronous observer and observable, in the shape of Microsoft Orleans'
+  streams (`IAsyncObserver<T>`, `IAsyncObservable<T>`) or a similar implementation, without referencing them
+  (A1) (developer).
+- Q: Who handles backpressure? → A: The client; the enumeration only waits for each observer call before
+  reading on (developer).
+- Q: Do the collection writers (`MonitoringCollectionStream` and its kin) change? → A: No: they stay as spec
+  004 made them; writers have nothing to do with how a client collects (developer).
 
 ## User Scenarios & Testing *(mandatory)*
 
 The users of this feature are:
 
-- a **developer** who deserializes documents and serializes each telemetry with collections switched
-  on, expecting each document's telemetries collected (by the grouping chosen) without managing them
-- a **client author** (the ADX client next) who writes a grouping (e.g. by members, for partitions)
-  and a handler that takes a document's collections and sends them, and needs to know what each
-  collection holds and when its bytes can go
-- an **operator** of a client that crashed, who expects no finished document to be lost and no part of
-  a document to be sent
-- a **reader** of the documentation who needs to know what a group and a collection are, when they
-  end, and what the package does not do (send, partition, compact)
+- a **client author** (the ADX client next) who subscribes an observer factory to the deserialize options
+  and, in the observer, serializes telemetries into collections of its own, sealing them when the document
+  ends
+- a **developer** who deserializes documents as today and expects nothing to change unless they subscribe
+- a **reader** of the documentation who needs to know when each observer method is called, in which order,
+  and what the package does not do (collections, partitions, backpressure)
 
-Serializing is still tested in the package's own tests through the string test format (C3); the JSON
-Lines package tests its own collecting, and the StanForD samples make the working example (C6).
+Reading behaviour is tested through the real XML format package (C3); the observer contracts that need no
+document are tested in the core's tests.
 
-### User Story 1 - A document's telemetries become its collections (Priority: P1)
+### User Story 1 - Observe a document asynchronously (Priority: P1)
 
-A developer switches collections on in the serialize options with a collection factory, then
-enumerates a document's telemetries and serializes each one. The grouping puts each telemetry in a
-group: by default (JSON Lines) one group holding every telemetry in call order; with `FromType`, one
-group per telemetry type. A group's collection is created on its first telemetry, and another follows
-when it is full. When the document has been read completely, the handler receives the document's set
-of collections, once.
+A client author adds a subscription factory to the deserialize options. Each time a document is
+deserialized asynchronously, the factory creates an observer for that deserialization. The observer hears
+each telemetry before it is handed out, and, once the document has been read completely, that it completed.
+The enumeration waits for each call to the observer before reading on.
 
-**Why this priority**: It is the feature: telemetries become big data ready collections without the
-developer managing them.
+**Why this priority**: It is the feature: a client can react to each telemetry and to the end of the document,
+which is what collections need.
 
-**Independent Test**: With the memory factory and a recording handler, deserialize a small document
-with two telemetry types, serialize each telemetry, and check that the handler received, after the
-enumeration ended and not before, one set holding one collection in call order; then with `FromType`,
-one collection per type.
+**Independent Test**: With an XML document of orders and lines and a recording observer factory, enumerate
+`DeserializeAsync` and check the observer was created once, heard every telemetry in read order before the
+consumer got it, and heard completion once, after the last telemetry and before the enumeration returned.
 
 **Acceptance Scenarios**:
 
-1. **Given** collections switched on with the default grouping and telemetries serialized in the order
-   stem 1, log 1, log 2, stem 2, log 3, **When** the enumeration ends normally, **Then** the handler
-   receives one set holding one collection with those telemetries in that order; it contains `Stem`
-   and `Log`, with a count of 5 (2 stems, 3 logs) and its size.
-2. **Given** the same with the `FromType` grouping, **When** the enumeration ends normally, **Then**
-   the set holds two collections: group Stem (stem 1, stem 2) and group Log (log 1, log 2, log 3), each
-   in call order with its counts and size.
-3. **Given** a custom grouping that puts logs in groups named by an interpolated key on a member
-   (e.g. `$"Log/species={log.Species}"`), **When** the enumeration ends normally, **Then** there is
-   one collection per group, each named by its key's text (e.g. `Log/species=Spruce`), and stems in
-   their own group; two telemetries whose keys write the same text (e.g. `yyyy-MM` of two days
-   of one month) share one cached group.
-4. **Given** a format with one schema per output and no grouping set, **When** a document is
-   serialized, **Then** telemetries are grouped by type; **Given** a grouping whose group accepts more
-   than one type with that format, **When** its first collection would be created, **Then** it is
-   refused with an exception before anything is written.
-5. **Given** scenario 1, **When** the last telemetry has been serialized but the enumeration has not
-   yet ended, **Then** the handler has received nothing.
-6. **Given** `FromType` and a document with no telemetries of one type, **When** it is serialized,
-   **Then** the set holds no collection (and no buffer exists) for that type.
-7. **Given** collection limits small enough to be reached, **When** a collection becomes full after a
-   telemetry, **Then** it is sealed at once, the next telemetry of its group goes to the group's next
-   collection (sequence 2), no telemetry is split between two collections, and the handler receives
-   both in the set only when the enumeration ends.
-8. **Given** the same options used by two enumerations, one after the other, **When** both are
-   serialized, **Then** each enumeration's set holds only its own collections, handed on at its own
+1. **Given** a subscription factory on the options, **When** a document is deserialized asynchronously and
+   enumerated to its end, **Then** the factory is asked once, its observer hears each telemetry in read
+   order, and then completion, once.
+2. **Given** the same, **When** the consumer receives a telemetry, **Then** the observer has already heard it.
+3. **Given** an observer whose asynchronous call takes a while, **When** a telemetry is read, **Then** the
+   next telemetry is not read until that call has finished.
+4. **Given** no subscription factory, **When** a document is deserialized, **Then** nothing changes from
+   today.
+5. **Given** the observer heard completion, **When** the consumer's loop ends, **Then** the enumeration has
+   ended (completion is heard before `MoveNextAsync` returns false).
+
+---
+
+### User Story 2 - Ends other than completion (Priority: P1)
+
+If the document cannot be read to its end (an exception from the document, a cancellation, the consumer
+stopping its loop early, or the observer itself failing), the observer hears that the enumeration ended
+without completing, so it can abandon what it was building (e.g. delete an unsealed file).
+
+**Why this priority**: A client that only hears completion cannot tell a finished document from a failed one;
+a partial document sent as complete misleads every query.
+
+**Independent Test**: Through the XML package, end an enumeration four ways (a broken document, a
+cancellation, a `break`, an observer that throws) and check the observer heard the matching end, once, and
+never completion.
+
+**Acceptance Scenarios**:
+
+1. **Given** a document that fails part-way, **When** it is enumerated, **Then** the observer hears the
+   error with the reading exception, and the exception reaches the consumer unchanged.
+2. **Given** a cancellation during asynchronous reading, **When** the enumeration ends, **Then** the
+   observer hears an error (a cancellation).
+3. **Given** a consumer that stops early (`break`), **When** the enumerator is disposed, **Then** the
+   observer hears that the enumeration ended without completing. [NEEDS CLARIFICATION: is an early stop an
+   error with a dedicated exception, a cancellation exception, or a third kind of end?]
+4. **Given** an observer whose call for one telemetry throws, **When** the enumeration goes on, **Then**
+   [NEEDS CLARIFICATION: does the enumeration stop, tell the failing observer (and the others) of the error,
+   and rethrow to the consumer; or does it only rethrow?]
+5. **Given** any end, **When** the enumerator is disposed afterwards, **Then** no observer hears a second
    end.
-9. **Given** a collection holding only telemetries of a class derived from another telemetry class,
-   **When** it is asked whether it contains the base class, **Then** the answer is no.
 
 ---
 
-### User Story 2 - An enumeration that does not finish deletes its collections (Priority: P1)
+### User Story 3 - Observe a document synchronously (Priority: P2)
 
-If the document cannot be read to its end (an exception, a cancellation, or the developer stopping
-the loop early), its collections hold part of a document. They are abandoned: their buffers are
-deleted, and the handler receives nothing.
+The same as Story 1 and 2 on the synchronous path (`Deserialize` over a string or memory): the observer's
+synchronous methods are called, never the asynchronous ones.
 
-**Why this priority**: A partial document sent as if it were complete misleads every query; an
-unsealed Parquet file is invalid. Without this, Story 1 is unsafe.
+**Why this priority**: The synchronous overloads exist and are used in tests and small documents; observing
+them is expected, but the asynchronous path is the client's.
 
-**Independent Test**: With the memory factory and a recording handler, stop an enumeration three ways
-(an exception from the document, a `break`, a cancellation) after some telemetries were serialized,
-and check the handler received nothing and no buffer remains.
+**Independent Test**: The scenarios of Stories 1 and 2 on `Deserialize`, checking only synchronous methods
+were called.
 
 **Acceptance Scenarios**:
 
-1. **Given** a document that fails part-way, **When** its telemetries are serialized until the
-   failure, **Then** every collection of the document is deleted, the handler receives nothing, and
-   the exception reaches the developer unchanged.
-2. **Given** a loop that stops early (`break`), **When** the enumerator is disposed, **Then** the
-   collections are deleted.
-3. **Given** a cancellation, **When** the enumeration ends, **Then** the collections are deleted.
-4. **Given** a collection already sealed because it was full, **When** the enumeration later fails,
-   **Then** it is deleted with the others.
-5. **Given** serializing itself throws for one telemetry inside the loop (e.g. a grouping that
-   throws), **When** the enumerator is disposed, **Then** the collections are deleted.
+1. **Given** a subscription factory, **When** a document is deserialized synchronously, **Then** the
+   observer's synchronous methods hear each telemetry and the end, and no asynchronous method is called.
+2. **Given** an asynchronous deserialization, **When** it is observed, **Then** no synchronous method is
+   called. [NEEDS CLARIFICATION: is an observer one type with both synchronous and asynchronous methods (as
+   System.ClientModel's policies have `Process` and `ProcessAsync`), or two interfaces, a factory saying which
+   it supports, and a deserialization refusing an observer that lacks its path?]
 
 ---
 
-### User Story 3 - The handler owns the document's collections (Priority: P2)
+### User Story 4 - Several subscriptions and several documents (Priority: P2)
 
-A client author writes a handler, with a synchronous and an asynchronous method. It receives the
-document's set of collections, can read each collection's bytes as often as needed, and decides what
-happens to them: keep them, or delete them once done. Without a handler of their own, collections are
-kept. A slow handler slows the enumeration down instead of filling memory or disk.
+A client subscribes more than one factory (e.g. one observer writing collections, one counting telemetries
+for diagnostics), and deserializes many documents with the same options, one after another or at the same
+time. Each deserialization gets its own observers, created in subscription order and told in that order.
 
-**Why this priority**: It is the seam the ADX client builds on; Story 1 is useful with the default
-handler alone (collections kept locally).
+**Why this priority**: Clients rarely do one thing, and options are shared across documents; per-document
+state must never cross documents.
 
-**Independent Test**: With the memory factory, a handler that reads each collection twice and then
-deletes it, another that keeps them, and the default handler; check the buffers after each.
+**Independent Test**: Two factories, two documents (sequential, then concurrent) on one options instance:
+four observers created, each hearing only its own document's telemetries and end.
 
 **Acceptance Scenarios**:
 
-1. **Given** no handler set, **When** a document is serialized, **Then** its collections are kept.
-2. **Given** a handler that reads a collection, **When** it reads it a second time, **Then** it gets
-   the same bytes, and the length was known before reading (an upload can be retried).
-3. **Given** a handler that deletes the collections when done, **When** it has finished, **Then** no
-   buffer remains.
-4. **Given** a handler that throws, **When** the document's collections are handed on, **Then** they
-   are all kept, and the exception reaches the developer where the enumeration ended.
-5. **Given** a handler that waits before returning, **When** the enumeration ends, **Then** it does
-   not finish until the handler returns.
-6. **Given** the set, **When** it is examined, **Then** it lists the document's groups and their
-   collections, with totals (count, size); each collection names its group, sequence, the types it
-   contains, its count in total and per type, bytes written, size, format and sealed time; each group
-   its name and the types it accepts.
+1. **Given** two factories, **When** a document is deserialized, **Then** two observers are created, in
+   subscription order, and each telemetry and the end are told to them in that order.
+2. **Given** one options instance, **When** two documents are deserialized one after the other, **Then** each
+   gets new observers, and no observer hears the other document.
+3. **Given** one options instance, **When** two documents are deserialized at the same time, **Then** each
+   enumeration's observers hear only their own document.
+4. **Given** the options were used, **When** a factory is added, **Then** it is refused (options are
+   read-only once used).
+5. **Given** a factory that returns no observer for a deserialization, **When** it is deserialized, **Then**
+   that factory is simply not told anything for that document.
 
 ---
 
-### User Story 4 - Collections on disk survive a crash (Priority: P2)
+### User Story 5 - A client's collections, as an example (Priority: P3)
 
-A developer chooses the file factory. If the process stops before a document's collections were
-handled, no finished document is lost and no part of a document is handed on: at the next start, the
-collections of each document read completely are handed to the handler again, one set per document,
-and the rest are deleted.
+The working example (C6): an observer, as a client would write it, serializes each StanForD Harvesting
+telemetry of a masked sample as JSON Lines into a stream of its own per telemetry type, and on completion
+seals them (the collection writers' completion), or on an error abandons them. It shows that collections and
+partitions are a client's, built from the package's pieces, without the package defining them.
 
-**Why this priority**: The memory factory is enough for tests and the first example; the file factory
-is what a real client runs on.
+**Why this priority**: It proves the observer contract carries what collections need before the ADX client
+builds on it; it needs Stories 1 and 2.
 
-**Independent Test**: Write collections with the file factory into a test folder, leave one document
-unfinished and one finished but unhandled (simulating a stop), create a new file factory over the same
-folder, and check its recovery hands on the finished document's set and deletes the other.
-
-**Acceptance Scenarios**:
-
-1. **Given** the file factory, **When** a document is serialized, **Then** its kept collections are
-   files in the factory's folder, readable after the process ends.
-2. **Given** a folder with a document read completely but not yet handled, **When** a new file factory
-   recovers it, **Then** the handler receives that document's set, with its groups (names, types,
-   members) and collections as they were.
-3. **Given** a folder with a document not read completely, **When** a new file factory recovers it,
-   **Then** its collections are deleted and never handed on.
-4. **Given** a folder with collections the handler kept, **When** a new file factory recovers it,
-   **Then** they are left alone and not handed on again.
-
----
-
-### User Story 5 - Telemetries without an enumeration (Priority: P3)
-
-A developer serializes telemetries that did not come from a deserialize enumeration (built by hand,
-from another source, in tests) with collections switched on. They begin an enumeration of their own,
-attach the telemetries, and end it explicitly.
-
-**Why this priority**: Deserialized telemetries are the main path; this keeps collections usable
-everywhere else and keeps tests simple.
-
-**Independent Test**: Serialize hand-built telemetries with collections switched on, end their
-enumeration, and check the handler received the set; dispose it without ending and check the
-collections were deleted.
+**Independent Test**: Run the masked samples through the example observer in StanForD's tests; compare each
+stream's lines with the telemetries deserialized directly.
 
 **Acceptance Scenarios**:
 
-1. **Given** hand-built telemetries attached to an enumeration of the developer's, **When** they are
-   serialized and the enumeration completed, **Then** the handler receives their set.
-2. **Given** the same, **When** the enumeration is disposed without completing, **Then** the
-   collections are deleted.
-
----
-
-### User Story 6 - StanForD documents into JSON Lines collections (Priority: P3)
-
-The working example (C6): the masked StanForD Harvesting samples are deserialized and each telemetry
-serialized as JSON Lines with collections on the file factory: one collection per document in read
-order by default, or, with `FromType` (the shape an external-table client uses), one stems and one logs
-collection per document; optionally gzipped; each line parsing back to its telemetry.
-
-**Why this priority**: It proves the whole path on real-shaped data before the ADX client builds on
-it; it needs Stories 1 to 4.
-
-**Independent Test**: Run the samples through collections into a test folder and compare each
-collection's lines with the telemetries deserialized directly.
-
-**Acceptance Scenarios**:
-
-1. **Given** each masked sample document, **When** it is collected as JSON Lines, **Then** its set
-   holds one collection in read order (default grouping), or one Stem and one Log collection
-   (`FromType`), and the line counts equal the telemetry counts.
-2. **Given** JSON Lines gzip switched on, **When** a collection is sealed, **Then** it is a complete
-   gzip stream whose lines equal the uncompressed run's.
+1. **Given** each masked sample, **When** it is deserialized with the example observer, **Then** there is one
+   sealed stems stream and one sealed logs stream per document, and their lines equal the telemetries.
+2. **Given** a sample cut short, **When** it is deserialized with the example observer, **Then** its streams
+   are abandoned, not sealed.
 
 ---
 
 ### Edge Cases
 
-- A telemetry larger than the collection's target size: the collection holds it alone and is sealed
-  after it (collections are cut between telemetries, never inside one).
-- Two concurrent enumerations on the same serialize options: each has its own collections; nothing is
-  shared between them except the options.
-- A telemetry serialized after its enumeration has ended (kept in a list, serialized later): refused
-  with an exception naming the cause.
-- A deserialize enumeration whose telemetries are never serialized: no collection is created; the
-  handler receives nothing (no empty set).
-- A grouping that puts a telemetry in a group that does not accept its type: refused with an exception
-  at that serialize call, nothing written.
-- A group name that is empty or not path-safe: refused with an exception at that serialize call.
-- An enumerator held by hand and never disposed, or a process crash: nothing is handed on; the file
-  factory's recovery deletes the unfinished document (Story 4); the memory factory loses it.
-- The handler reads a collection after deleting it: refused.
-- Collections switched off: serializing is exactly as today (spec 004), to the output the caller hands
-  in.
-- The synchronous path (`Deserialize` over a string, `Serialize` without `await`) with collections: the
-  enumeration's end calls the handler's synchronous method; a handler that only does real work
-  asynchronously documents what its synchronous method does.
-- A collections overload called with options that have collections switched off: refused with an
-  exception, nothing written.
+- A document with no telemetries: the observer is created, hears no telemetry, and hears completion.
+- A factory that throws when asked for an observer: the deserialization fails before the first telemetry is
+  read, with that exception; observers already created hear the error.
+- An enumerable enumerated twice: refused as today, before any factory is asked.
+- An observer that is also used by the consumer's loop (e.g. both serialize): nothing prevents it; the
+  observer is told first.
+- Telemetries kept by a policy and handed out as copies: the observer hears what the consumer gets, in the
+  same order.
+- The consumer never enumerates (creates the enumerable and drops it): no observer is created.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-**Options**
+**Contracts**
 
-- **FR-001**: The base serialize options MUST let a developer switch collections on and set: the
-  collection factory, the grouping (when not set, the format's default), the handler (keeps by
-  default), the collection limits (`TelemetryCollectionLimits`, spec 004's `MonitoringCollectionOptions` renamed), and whether the end of the
-  source ends the document's collections (default yes; "no" is not supported in this feature and is
-  refused).
-- **FR-002**: With collections switched off, serializing MUST behave exactly as before this feature.
-- **FR-003**: Serializing into collections MUST go through overloads that take no output (one
-  telemetry or an enumerable, synchronous and asynchronous); they MUST refuse options without
-  collections switched on, and the existing overloads, which take an output, MUST never collect.
+- **FR-001**: Forestry.Serialization MUST define an observer of a deserialization with, for each telemetry,
+  for completion and for an error, a synchronous and an asynchronous method; and an observable contract for
+  the enumeration, in the shape of Orleans' `IAsyncObserver<T>`/`IAsyncObservable<T>`, without referencing
+  Orleans or any other package (A1).
+- **FR-002**: The deserialize options MUST hold subscription factories, added before the options are used and
+  refused afterwards; each deserialization MUST ask every factory, in subscription order, for an observer of
+  its own when enumeration starts.
 
-**Grouping**
+**Notifications**
 
-- **FR-004**: A grouping MUST put each telemetry in a group. A group MUST have a path-safe name, its
-  identity, and the telemetry types it accepts (none listed: any); groups with equal names and types
-  are the same group. A group key MUST be declarable once per telemetry type with an interpolated
-  string over the telemetry's members, formatted with the invariant culture; its written text is the
-  group's name, and the key returns the cached group for a text it has seen, with no allocation per
-  telemetry.
-- **FR-005**: The package MUST provide two groupings: `Any` (one group, any type) and `FromType` (one
-  group per exact telemetry type, named after it). Other groupings plug in through the same
-  abstraction; the package defines no partitions.
-- **FR-006**: A format MUST provide the default grouping (JSON Lines: `Any`) and MUST be able to
-  declare that it requires a single telemetry type per collection (`RequiresSingleTelemetryType`,
-  because it has one schema per output, e.g. Parquet); such a format defaults to `FromType` and
-  refuses a group accepting other than exactly one type before its first collection is created.
-- **FR-007**: A telemetry whose exact type its group does not accept MUST be refused before it is
-  written. "Accepts" and "contains" compare exact types, never base types.
+- **FR-003**: Each telemetry MUST be told to every observer, in subscription order, before it is handed to the
+  consumer; the enumeration MUST wait for each call before reading on.
+- **FR-004**: When the source has been read completely, every observer MUST be told of completion, once,
+  before the enumeration reports its end.
+- **FR-005**: When the enumeration ends otherwise (an exception from reading, a cancellation, disposed before
+  its end, an observer's failure), every observer MUST be told it ended without completing, once, and never
+  of completion.
+- **FR-006**: The synchronous enumeration MUST call only synchronous methods, the asynchronous one only
+  asynchronous methods.
+- **FR-007**: With no subscription factory, deserializing MUST behave exactly as before this feature.
 
-**Lifetime**
+**Scope**
 
-- **FR-008**: A deserialize enumeration MUST give its telemetries a shared state, ended by the
-  enumeration, holding named, typed values; the document's collections are kept there.
-- **FR-009**: Serializing a telemetry with collections switched on MUST write it, after the
-  telemetries serialized before it, into its group's open collection in its enumeration, creating the
-  collection through the factory on the group's first telemetry.
-- **FR-010**: After each telemetry, a collection that has reached a limit MUST be sealed at once (its
-  writer freed) and kept with the document's collections; the group's next telemetry goes to its next
-  collection (sequence + 1). A telemetry is never split between collections.
-- **FR-011**: When the enumeration ends with its source completely read, every open collection MUST be
-  sealed, and the document's set of collections handed to the handler once (no set when there are no
-  collections).
-- **FR-012**: When the enumeration ends otherwise (an exception, a cancellation, disposed before its
-  end), every collection of the document MUST be deleted and nothing handed to the handler.
-- **FR-013**: A telemetry whose enumeration has ended MUST be refused when serialized with collections
-  switched on.
-- **FR-014**: Telemetries without a deserialize enumeration MUST be collectable through an enumeration
-  the developer begins, attaches them to, and completes or disposes (Story 5).
-- **FR-015**: Collections MUST NOT seal on a timer or on their own.
-
-**Collections and factories**
-
-- **FR-016**: A collection MUST point to its buffer and carry its group, its sequence in the group, the
-  exact types it contains, its count in total and per type, the bytes written, its size, its format, its
-  state and its sealed time; it can be read again any number of times with its length known before
-  reading, kept, or deleted.
-- **FR-017**: A collection factory MUST create a group's collections with their buffers. The package
-  MUST provide a memory factory and a file factory; other factories plug in through the same
-  abstraction.
-- **FR-018**: The file factory MUST, when it recovers an existing folder, hand each document read
-  completely but not yet handled to the handler as one set, with its groups and collections as they
-  were, delete each document not read completely, and leave kept collections alone.
-
-**Handler**
-
-- **FR-019**: The handler MUST receive the document's set of collections, never their contents, and
-  MUST have a synchronous and an asynchronous method: the enumeration's synchronous end calls the
-  synchronous one, its asynchronous end the asynchronous one. The enumeration's end MUST wait for it,
-  so a slow handler slows the enumeration.
-- **FR-020**: The handler MUST own the collections from the hand-over: it can keep or delete each one.
-  The default handler keeps them.
-- **FR-021**: A handler's exception MUST leave every collection of the set kept, and reach the
-  developer where the enumeration ended.
-
-**Formats**
-
-- **FR-022**: A format package MUST be able to declare its own collecting settings and see a
-  collection's group when the collection is created (e.g. Parquet's schema and footer later); JSON Lines
-  MUST offer gzip on or off (default off) and report it in the collection's format.
-- **FR-023**: A format's own estimate of bytes not yet written MUST count towards the collection's size
-  limit (Parquet later buffers a row group).
+- **FR-008**: Forestry.Serialization MUST NOT define collections, groupings, partitions, collection storage or
+  backpressure; telemetries MUST NOT carry properties or be disposable.
 
 **Documentation (D0)**
 
-- **FR-024**: "Chunk" MUST be replaced by "collection" in the root README (Big data shape, Big data
-  clients), the Forestry.Parquet and Forestry.StanForD.Harvesting READMEs; Parquet's *column chunk*
-  and the XML reading buffer's chunks keep their names. The root README's deserialization step MUST
-  no longer list "partitioning", and its "one telemetry type per file" MUST read as the grouping an
-  external-table client chooses.
-- **FR-025**: The package README MUST gain a how-to on collections: switching them on, groupings and
-  groups, collections and factories, the enumeration's lifetime, the handler's ownership, recovery,
-  and what the package does not do (send, partition, compact, span documents).
+- **FR-009**: The package README MUST gain a how-to on observing a deserialization: subscribing a factory, the
+  order and timing of calls, the ends, synchronous and asynchronous paths, and how a client builds
+  collections (pointing to the example).
+- **FR-010**: "Chunk" MUST be replaced by "collection" in the root README (Big data shape, Big data clients),
+  the Forestry.Parquet and Forestry.StanForD.Harvesting READMEs, saying collections are a client's, built by
+  observing deserialization; Parquet's *column chunk* and the XML reading buffer's chunks keep their names.
+  The root README's deserialization step MUST no longer list "partitioning".
 
 **Tests (C3, C4, A4)**
 
-- **FR-026**: Lifetime, grouping, factories and handler behaviour MUST be tested in the package's own
-  tests through the string test format and telemetries from an enumeration the test begins; the real
-  enumerators' ends in the XML package's tests; JSON Lines collecting in its own tests; the StanForD
-  example where XML, JSON Lines and StanForD are combined.
+- **FR-011**: The observer contracts and options MUST be tested in the core's tests where no document is
+  needed; notifications through the real XML enumerators in the XML package's tests; the example where XML,
+  JSON Lines and StanForD are combined.
 
 ### Key Entities
 
-- **Enumeration state**: Shared by all telemetries of one enumeration, ended by it (completed or not);
-  holds named, typed values, among them the document's collections.
-- **Grouping**: Puts each telemetry in a group; `Any` and `FromType` built in, others custom.
-- **Group key**: Declared once per telemetry type with an interpolated string; writes a telemetry's
-  key text into a reused buffer and returns the cached group for that text.
-- **Group**: What may go in: a name (its identity, often a key's text) and the telemetry types it
-  accepts.
-- **Collection**: One buffer of a group: sequence, types contained, counts, bytes written, size, format,
-  state (Open → Sealed → Ready → Kept or Deleted; or Open or Sealed → Deleted when the document is
-  abandoned), sealed time.
-- **Collection factory**: Creates collections and their buffers; memory and file built in; the file
-  factory recovers after a crash.
-- **TelemetryCollectionSet (the document's set)**: The collections of one enumeration, by group, with totals;
-  what the handler receives.
-- **Collection handler**: Receives a document's set; keeps by default.
-- **Format's schema rule**: Whether a format allows several telemetry types per output (JSON Lines) or
-  one schema per output (Parquet).
+- **Observer**: Hears one deserialization: each telemetry, then completion or an error; synchronous and
+  asynchronous methods.
+- **Observable**: The deserialization's enumeration, telling its observers.
+- **Subscription factory**: Held by the deserialize options; creates an observer per deserialization.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: A developer switches collections on with one required setting (the factory) and writes
-  no code to start, seal or flush a collection.
-- **SC-002**: For every masked StanForD sample, collecting yields one set per document holding one
-  collection in read order (default grouping) or exactly one collection per telemetry type
-  (`FromType`), and 100% of telemetries are in exactly one collection.
-- **SC-003**: In every test that ends an enumeration other than by reading the source completely, the
-  handler receives nothing and no buffer remains.
-- **SC-004**: Memory while collecting does not grow with the number of telemetries, beyond each open
-  collection's own buffering (C8).
-- **SC-005**: After a simulated crash, 100% of the documents read completely but not handled are
-  handed on at recovery, each as one set, and none of a document not read completely.
-- **SC-006**: The default test run of the package's collection tests finishes in under 10 seconds,
-  without network access.
+- **SC-001**: A client observes deserialization by adding one factory to the options and writing one
+  observer; nothing else in its reading code changes.
+- **SC-002**: In every test, each observer hears every telemetry exactly once, in read order, and exactly one
+  end.
+- **SC-003**: Deserializing without subscriptions takes no longer and allocates no more than before (within
+  the performance gate's tolerance).
+- **SC-004**: For every masked StanForD sample, the example observer's sealed streams hold 100% of the
+  document's telemetries, one stream per telemetry type.
+- **SC-005**: The default test run of the new tests finishes in under 10 seconds, without network access.
 
 ## Assumptions
 
-- Collection names come from the group's name and the sequence (e.g. `stem.1.parquet`,
-  `collection.1.jsonl`); a factory adds what keeps two documents apart. Deterministic names derived
-  from the document, so a re-sent document overwrites rather than duplicates, need a document identity
-  the enumeration does not have yet; later.
-- Groupings by members, and turning a group's members into partitions (Hive-style paths, ADX partition
-  columns), are a client's (#147).
-- Uploading, the ADX client's handler, `BinaryContent` over a collection and System.ClientModel are the
-  ADX client's spec.
-- The existing collection writers are reused; changes to them are made only where the plan finds a
-  gap.
-- Nothing is released yet from this package beyond previews, so changes to its public API are
-  accepted.
+- Observers receive the telemetry the consumer receives (the same instance, or the same copy).
+- A deserialization is one document; a client wanting collections across documents does it in its own code.
+- A convenience entry point that enumerates a document only to drive its observers (no consumer loop) may
+  come later; today a client enumerates with an empty loop.
+- Nothing is released from this package beyond previews, so changes to its public API are accepted.
 
 ## Out of scope
 
-- Sending collections anywhere (ADX client spec).
-- Partitions, and groupings by members beyond a test's (#147).
-- Collections spanning documents, a maximum age, compaction.
-- A setting to hand full collections on before their enumeration completes.
-- Document identity and replay.
-- Parquet collecting (later; only FR-022's group hook and FR-023's estimate hook are in scope).
+- Collections, groupings, partitions, collection storage, handlers and backpressure (the client's; ADX client
+  spec, #147).
+- State or properties on telemetries; disposable telemetries.
+- Observing serialization.
+- Changes to the collection writers or format writers.

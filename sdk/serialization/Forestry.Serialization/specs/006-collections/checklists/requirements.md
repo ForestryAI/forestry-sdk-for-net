@@ -1,7 +1,7 @@
-# Specification Quality Checklist: Collections
+# Specification Quality Checklist: Observing a deserialization
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-01
+**Created**: 2026-12-02 (spec 006 redone)
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain
+- [ ] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,7 +31,7 @@
 
 ## Notes
 
-- As in specs 001 to 005, the spec names the package's existing types (`MonitoringCollectionStream`,
-  `SerializeOptions`, `Deserialize`) because its readers are .NET developers and the feature extends
-  those types; how new types are shaped is left to the plan.
-- Q1 to Q3 answered by the developer 2026-12-01 (constitution amendment A, sync and async handler B, overloads without an output A); recorded under Clarifications.
+- As in specs 001 to 005, the spec names the package's existing types and Orleans' interfaces as the shape
+  to follow, because its readers are .NET developers; the new types are shaped in the plan.
+- Three [NEEDS CLARIFICATION] markers remain (US2-3 early stop, US2-4 an observer's failure, US3-2 the
+  observer's shape); they go to the developer before `/speckit-clarify`.

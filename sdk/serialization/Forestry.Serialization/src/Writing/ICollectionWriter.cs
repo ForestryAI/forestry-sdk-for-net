@@ -2,7 +2,7 @@ namespace Forestry.Serialization.Writing
 {
     /// <summary>
     /// A writer that knows about one collection (spec 004 research R51): what
-    /// <see cref="TelemetryCollectionStream"/> and <see cref="TelemetryCollectionPipeWriter"/> share, so whoever
+    /// <see cref="MonitoringCollectionStream"/> and <see cref="MonitoringCollectionPipeWriter"/> share, so whoever
     /// collects can read either the same way
     /// </summary>
     public interface ICollectionWriter
@@ -10,7 +10,7 @@ namespace Forestry.Serialization.Writing
         /// <summary>
         /// The collection's settings
         /// </summary>
-        TelemetryCollectionLimits Options { get; }
+        MonitoringCollectionOptions Options { get; }
 
         /// <summary>
         /// Telemetries written so far, raised by the serializer after each whole telemetry

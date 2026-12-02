@@ -334,49 +334,6 @@ namespace Forestry.Serialization.Tests
             Assert.Throws<InvalidOperationException>(() => options.Telemetries.Add<OptionalSample>());
         }
 
-        // Spec 006 T021 - R81: several telemetry types in one output, each written by its own type definition
-        [Fact]
-        public void Serialize_ForStemsAndLogsMixedIntoOneStream_ItShould_WriteEachByItsOwnDefinitionInOrder()
-        {
-            // Arrange
-            TestingSerializeOptions options = new();
-            options.Telemetries.Add<CollectedStem>();
-            options.Telemetries.Add<CollectedLog>();
-            Telemetry[] telemetries = [CollectingFixtures.Stem(1), CollectingFixtures.Log(1, 1), CollectingFixtures.Log(1, 2, "Pine"), CollectingFixtures.Stem(2)];
-            using MemoryStream memory = new();
-
-            // Act
-            TelemetrySerialization.Serialize(telemetries, memory, options);
-
-            // Assert
-            Assert.Equal(telemetries.Select(CollectingFixtures.Line), ReadBack(memory).Split('\n', StringSplitOptions.RemoveEmptyEntries));
-        }
-
-        // Spec 006 T021 - FR-002: with collections switched on, the overloads with an output still write to it and
-        // never collect
-        [Fact]
-        public void Serialize_ToAStreamWithCollectionsSwitchedOn_ItShould_WriteAsWithoutAndCollectNothing()
-        {
-            // Arrange
-            Collecting.MemoryTelemetryCollectionFactory factory = new();
-            TestingSerializeOptions collecting = CollectingFixtures.Options(factory);
-            TestingSerializeOptions plain = new();
-            plain.Telemetries.Add<CollectedStem>();
-            plain.Telemetries.Add<CollectedLog>();
-            using TelemetryEnumeration enumeration = TelemetryEnumeration.Begin();
-            Telemetry[] telemetries = CollectingFixtures.FiveInCallOrder(enumeration);
-            using MemoryStream withCollecting = new();
-            using MemoryStream without = new();
-
-            // Act
-            TelemetrySerialization.Serialize(telemetries, withCollecting, collecting);
-            TelemetrySerialization.Serialize(telemetries, without, plain);
-
-            // Assert
-            Assert.Equal(without.ToArray(), withCollecting.ToArray());
-            Assert.Equal(0, factory.BufferCount);
-        }
-
         /// <summary>
         /// Hand out <paramref name="telemetries"/> one at a time, recording each pull in <paramref name="events"/>
         /// </summary>

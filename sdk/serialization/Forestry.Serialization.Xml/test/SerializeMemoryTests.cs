@@ -13,7 +13,7 @@ namespace Forestry.Serialization.Xml.Tests
     /// <remarks>
     /// Test shell written before any code (C4). It lives here, not in the core's tests, because it reads a
     /// document, which needs a real format reader (C3). It writes with the core tests' string test format,
-    /// linked into this project (<see cref="TestingSerializeOptions"/>), into a <c>TelemetryCollectionStream</c>
+    /// linked into this project (<see cref="TestingSerializeOptions"/>), into a <c>MonitoringCollectionStream</c>
     /// over <see cref="Stream.Null"/>, which keeps nothing and counts the telemetries (<c>Sequence</c>, US3).
     /// <para>
     /// Measured as in <see cref="MemoryTests"/>: live heap from the first telemetry to the last, after the
@@ -61,7 +61,7 @@ namespace Forestry.Serialization.Xml.Tests
             readOptions.Telemetries.Add<Log>();
             TestingSerializeOptions writeOptions = new();
             writeOptions.Telemetries.Add<Log>();
-            using TelemetryCollectionStream output = new(Stream.Null);
+            using MonitoringCollectionStream output = new(Stream.Null);
 
             long first = 0;
             int read = 0;
