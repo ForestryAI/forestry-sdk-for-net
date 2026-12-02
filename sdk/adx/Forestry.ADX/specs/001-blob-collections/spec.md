@@ -24,8 +24,12 @@
 - **Block blobs** (developer, 2026-12-02): collections are streamed as blocks and committed by the client;
   until then ADX cannot see them. Other block blob characteristics matter later.
 - **Resent, partial and concatenated documents** (developer, 2026-12-02): machines resend documents, and
-  users sometimes load partial or concatenated documents. Names carrying the source and the range of
-  telemetries let the client check before committing.
+  users sometimes load partial or concatenated documents. A name carrying the source and the first
+  sequence value identifies a collection, with its range in the blob's metadata; a resent document cannot
+  overwrite its blobs, and an overlap check can be opted into later.
+- **Identity is only as global as StanForD's** (developer, 2026-12-02): StanForD (Skogforsk) supports
+  globally unique identifiers only in theory; a machine user id might be unique within a contract. Names
+  are built from it anyway, and the README says plainly what that does and does not guarantee.
 
 ## What exists today
 
@@ -81,6 +85,34 @@ Found while specifying (code read 2026-12-02):
 - Q: Does an upload take a file path? → A: No: a file is just a stream. The client takes a `Stream` or a
   `PipeReader` and ignores file names entirely; which file holds which kind of document is the caller's
   concern. An option to check file extensions may come later.
+- Q: How is a collection's blob named? → A: `{machine user id}-{sequence start}-{sequence end}`, for stems
+  and logs alike; stem and log sequence keys from the same machine are unique. Uniqueness beyond that is
+  the user's to solve: StanForD supports globally unique ids only in theory, and a machine user id might
+  be global within a contract; the README documents it well.
+- Q: Is the overlap check (Q on overlaps above) part of this spec? → A: No: it becomes an opt-in later.
+  This spec only refuses to overwrite a committed blob, so a resent document with the same range is
+  reported as already uploaded. The actions agreed above stand for that later opt-in.
+- Q: How are partition values and names escaped? → A: They are not: blob names use only `a-z`, `A-Z`,
+  `0-9`, `=`, `/`, `-` and `.`, which avoids escaping entirely; this should not be a major problem.
+- Q: How are collections compressed while streamed as blocks? → A: Each block may be its own gzip member;
+  Blob Storage concatenates the blocks into one blob, concatenated gzip members are one valid gzip file,
+  and ADX reads gzip JSON Lines.
+- Q: Where does `UploadHarvestingAsync` live? → A: An extension method on the client, in the bridge.
+- Q: Blocks are put to a blob name that must be known when the first block is put, while a collection's
+  last sequence value is known only when it closes; how is a blob named? → A: `{source}-{first}` (e.g.
+  `{machine user id}-{first stem key}`), known when the collection opens; the range (first and last) goes
+  in the blob's metadata, set when the block list is committed. Supersedes `{start}-{end}` in the name.
+- Q: How do upload options say where telemetries go? → A: Through an abstraction in Forestry.ADX, a
+  blob layout, implemented by each bridge (e.g. a Harvesting layout in Forestry.ADX.StanForD). How
+  efficiently it builds paths and names is the implementation's: for StanForD Harvesting, Forwarding and
+  Quality, the date and the machine are the same for the whole document (from its header), so a path is
+  interpolated once per contract and cached; a contract usually appears once per document. A blob name is
+  built when a collection opens (the first telemetry of a partition, then each time the target size is
+  reached); blocks reuse their collection's name.
+- Q: Should the settings for a kind of document and the blob layout share a suffix such as `Policy`? → A:
+  No: "policy" already means pipeline policies (per call) and deserialization policies (per value). The
+  settings passed to an upload are `UploadOptions`, as the Azure SDK names a call's settings, held by name
+  in the client options' `Uploads`; the layout keeps its role name, `BlobLayout`.
 - Q: Ingest or upload? → A: Upload (`UploadAsync`, `UploadHarvestingAsync`): in ADX, ingestion means
   copying into its tables, which the client does not do.
 
@@ -90,7 +122,7 @@ Found while specifying (code read 2026-12-02):
 
 A client developer creates an `AzureDataExplorerClient` from a Blob Storage container's URL, a credential
 (e.g. `DefaultAzureCredential`) and options. They upload one document, from a `Stream` or a `PipeReader`,
-with a document kind: the deserialize options and the telemetry type layouts for that kind of document. The
+with upload options: the deserialize options and the blob layout for that kind of document. The
 client deserializes the document, streams one collection per telemetry type as JSON Lines in blocks,
 commits each collection as a blob once the whole document has been read, and returns
 `ClientResult<Upload>` explaining what was uploaded.
@@ -128,32 +160,36 @@ committed only after the document was read completely, with a bearer token on ev
 
 ### User Story 2 - Partitions and a layout ADX can declare (Priority: P1)
 
-The client developer says, per telemetry type, its folder name, the member that dates it and to which
-depth (year, month and day; or year and month), and the members that partition it after the date (e.g.
-the contract number). A document spanning several days or contracts gives one collection per type and
-partition. The README shows the layout as an ADX external table declares it.
+Upload options have a blob layout: given a telemetry, it says which partition the telemetry goes to (a
+path such as `stem/year=2026/month=12/day=02/contract=A`), or that it is left out; given a partition and
+the first telemetry of a collection, it names the blob; given a telemetry, it gives its sequence value.
+The layout is an abstraction in Forestry.ADX, implemented by bridges, which decide how to build and cache
+paths and names. A document spanning several days or contracts gives one collection per partition. The
+README shows how a layout's paths are declared in an ADX external table.
 
 **Why this priority**: External tables are defined over the layout, and ADX prunes partitions by it;
 telemetries are historical, so most queries select by date first.
 
-**Independent Test**: Upload a test document holding stems of two days and two contracts and check the
-blob names: one blob per type, day and contract, each under
-`{type}/year=…/month=…/day=…/contract=…/`, as the README's layout section describes.
+**Independent Test**: With a test layout partitioning by day and contract, upload a test document holding
+readings of two days and two contracts and check the blob names: one blob per day and contract, each
+under the path the layout gave.
 
 **Acceptance Scenarios**:
 
-1. **Given** Stem dated to the day and partitioned by contract, **When** a document with stems of two
-   contracts on one day is uploaded, **Then** there are two Stem blobs under
-   `stem/year=2026/month=12/day=02/contract={contract}/`, one per contract, and no stem is in the wrong one.
-2. **Given** a telemetry type dated to the month only, **When** a document is uploaded, **Then** its blobs are
-   under `year=…/month=…/` with no `day=` section, and the other partitions follow.
-3. **Given** a telemetry type with no date or partition members set, **When** a document is uploaded, **Then**
-   its telemetries go to one collection under the type's folder, with no partition sections.
-4. **Given** a partition value that cannot be part of a blob name as it is (e.g. `/`, `?`, `=`), **When** it
-   is written, **Then** it is escaped as the README says, and two different values never give the same
-   section.
-5. **Given** a date or partition member with no value (null) on a telemetry, **When** it is written, **Then**
-   it goes to the section the README names for a missing value, not to another partition.
+1. **Given** a layout partitioning by day and contract, **When** a document with telemetries of two
+   contracts on one day is uploaded, **Then** there are two blobs, one under each contract's path, and no
+   telemetry is in the wrong one.
+2. **Given** a layout that gives the same partition instance for consecutive telemetries, **When** a document
+   is uploaded, **Then** the client asks the layout for a path once per partition and for a name once per
+   collection, not per telemetry or per block.
+3. **Given** a layout that leaves a telemetry out (no partition), **When** a document is uploaded, **Then**
+   that telemetry is in no blob, and the result counts the telemetries left out per type.
+4. **Given** a path or a blob name holding a character other than `a-z`, `A-Z`, `0-9`, `=`, `/`, `-` and `.`
+   (e.g. a space, `å`, `?`), **When** the layout gives it, **Then** the upload fails before anything is
+   committed, with an error naming the telemetry type, the path or name and the character; nothing is
+   escaped.
+5. **Given** a new layout for every upload, **When** two documents are uploaded with the same upload options,
+   **Then** nothing one layout cached reaches the other.
 6. **Given** the README's layout section, **When** a reader writes an external table's partitions and path
    format from it, **Then** the table reads every blob the client committed for that type.
 
@@ -188,45 +224,46 @@ performance test.
 
 ---
 
-### User Story 4 - Resent, partial and concatenated documents (Priority: P2)
+### User Story 4 - Names that identify a collection (Priority: P2)
 
-A machine resends a document, or a user loads a partial or a concatenated document. Each blob's name
-carries its source, its telemetry type and the range of its telemetries' sequence (e.g.
-`{machine}-stem-{first stem key}-{last stem key}`), so before committing, the client checks the partition
-for blobs from the same source whose ranges overlap.
+Each blob's name carries the source and the first value of its telemetries' sequence:
+`{machine user id}-{first}`; the first and last values are in the blob's metadata. A machine resending a
+document gives the same names, and since a commit never overwrites a committed blob, the resent
+collections are reported as already uploaded rather than duplicated. The README explains how far such a name identifies a collection: StanForD's identifiers
+are globally unique only in theory, a machine user id might be unique within a contract, and stem and log
+sequence keys are unique per machine.
 
-**Why this priority**: Resent documents are common in production; catching them before commit keeps
-duplicates out of ADX, but the first stories already work without it.
+**Why this priority**: Resent documents are common in production; names that identify collections keep
+the commonest duplicates out of ADX and prepare the overlap check, but the first stories work without it.
 
-**Independent Test**: Upload a document, then the same document again, then a document cut from its
-first half, then one made of two documents concatenated, and check that the first is committed, the
-second and third are skipped and reported, and the fourth is committed with its overlap reported.
+**Independent Test**: Upload a document, then the same document again, and check that the first is
+committed, the second's collections are reported as already uploaded, and the first's blobs are unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** a telemetry type with a source member and a sequence member set, **When** a collection is
-   committed, **Then** its blob's name carries the source, the type and the first and last sequence values
-   it holds.
-2. **Given** a document already committed, **When** the same document is uploaded again, **Then** the client
-   finds a blob with the same source and range before committing, skips the commit, and reports the
-   collection as resent.
-3. **Given** a partial document, whose range lies inside a committed blob's range from the same source,
-   **When** it is uploaded, **Then** the client skips the commit and reports the collection as already
-   committed.
-4. **Given** a concatenated document, whose range covers committed blobs' ranges from the same source,
-   **When** it is uploaded, **Then** the client commits it and reports the blobs it overlaps.
-5. **Given** two consecutive Harvesting documents from one machine, **When** they are uploaded, **Then** the
-   one stem the second repeats (its first value equal to the previous range's last) is not an overlap, and
-   both are committed with nothing reported.
+1. **Given** a layout naming blobs `{source}-{first}`, **When** a collection is committed, **Then** its blob's
+   name is that with its extension, and its metadata holds the first and last sequence values it holds.
+2. **Given** a document already committed, **When** the same document is uploaded again, **Then** its
+   commits are refused by Blob Storage, the committed blobs are unchanged, and the result reports each
+   collection as already uploaded.
+3. **Given** a document whose collection has the same name as a committed blob but other telemetries
+   (e.g. a concatenated document starting where a committed one starts), **When** it is uploaded, **Then**
+   that collection is reported as already uploaded and not committed; the README says why such clashes
+   can happen (identity beyond the machine is not guaranteed; the overlap check comes later).
+4. **Given** the README, **When** a reader looks for what a name guarantees, **Then** it says StanForD's
+   identifiers are globally unique only in theory, that a machine user id might be unique within a
+   contract, and that the user solves uniqueness beyond that.
 
 ---
 
 ### User Story 5 - Harvesting in one call (Priority: P1)
 
 A developer adds Forestry.ADX.StanForD, creates the client, and uploads Harvesting documents in one call,
-`UploadHarvestingAsync`, from a `Stream` or a `PipeReader`. The Harvesting preset sets everything: StanForD
-Harvesting's deserialize options; the Stem and Log telemetries; their folders, dates (day), partitions
-(contract), sources (machine) and sequences (stem key); and block and target sizes. `AddHarvesting()` on
+`UploadHarvestingAsync`, an extension method on the client, from a `Stream` or a `PipeReader`. The
+Harvesting preset sets everything: StanForD Harvesting's deserialize options; the Harvesting layout (Stem
+and Log under `stem` and `log`, by the document's creation date to the day and by contract, named by
+machine user id and first stem key, a path interpolated once per contract and document); and block and
+target sizes. `AddHarvesting()` on
 the client options adjusts the preset when the defaults do not fit. Forwarding and Quality follow the same
 way once Forestry.StanForD reads them.
 
@@ -239,7 +276,8 @@ way once Forestry.StanForD reads them.
 
 1. **Given** a client with default options, **When** `UploadHarvestingAsync` uploads a masked Harvesting
    document from a `Stream`, **Then** Stem and Log blobs are committed under
-   `{stem|log}/year=…/month=…/day=…/contract=…/{machine}-{type}-{first}-{last}…`, and the result lists them.
+   `{stem|log}/year=…/month=…/day=…/contract=…/{machine user id}-{first stem key}…`, with the first and last
+   stem keys in their metadata, and the result lists them.
 2. **Given** the same Harvesting document as a `PipeReader`, **When** `UploadHarvestingAsync` uploads it,
    **Then** the blobs are the same as from the `Stream`.
 3. **Given** `AddHarvesting()` with an adjusted target size or partition, **When** Harvesting is uploaded,
@@ -275,7 +313,7 @@ it has no value before Stories 1 and 2.
 ### Edge Cases
 
 - A document with no telemetries puts no block and commits no blob.
-- A telemetry type in the document with no folder name set uses the type's name, as the README states.
+- A telemetry the layout has no partition for is left out and counted in the result.
 - The credential fails to give a token: the call fails before any block is put, and the exception says the
   credential failed without carrying its secrets.
 - Blob Storage refuses a call that retrying cannot fix (403, a missing container): the document fails with
@@ -283,10 +321,10 @@ it has no value before Stories 1 and 2.
 - Committing a document's blobs fails part way (one block list is committed, the next fails after its
   retries): the caller learns which blobs were committed and which were not; the uncommitted blocks
   expire.
-- The same document uploaded twice at the same time: both write blocks under the same name; at most one commit
-  wins, and the other is skipped and reported as resent.
-- A collection whose telemetries have no sequence value: its name uses the form the README names for a
-  missing range, and it is never matched as a resend.
+- The same document uploaded twice at the same time: both write blocks under the same name; at most one
+  commit wins, and the other is reported as already uploaded.
+- A collection whose telemetries have no source or sequence value: its name uses the form the README names
+  for a missing value, made only of the allowed characters.
 - The container URL already carries a SAS: out of scope for this spec (credential only); the README says
   so.
 - An observer the caller added to the same deserialize options also runs; the client's observer does not
@@ -307,8 +345,7 @@ it has no value before Stories 1 and 2.
 - **FR-003**: The client MUST call Azure Blob Storage only, through its REST API, and reference no Azure.Core,
   Azure.Storage.Blobs, Azure.Identity or Kusto package (C1, A1).
 - **FR-004**: The client MUST upload one document per call, asynchronously, with a cancellation token,
-  from a `Stream` or a `PipeReader`, with a document kind (deserialize options, telemetry
-  type layouts, sizes), observing the deserialization with an observer of its own added through
+  from a `Stream` or a `PipeReader`, with upload options (deserialize options, blob layout, sizes), observing the deserialization with an observer of its own added through
   `AsyncObservers`, and return `ClientResult<Upload>`. It MUST NOT take file paths, enumerate files or
   look at file names.
 - **FR-005**: Nothing the client writes (exceptions, diagnostics) MUST contain a token, an `Authorization`
@@ -333,30 +370,31 @@ it has no value before Stories 1 and 2.
 
 **Layout (C2)**
 
-- **FR-012**: The options MUST let the caller set, per telemetry type: its folder name; the member dating it
-  and its depth (year, month and day; or year and month); the members partitioning it after the date, in
-  order; and the members giving its source and sequence. A type without them uses its name and no
-  partition.
-- **FR-013**: A blob's name MUST be the type's folder, then the date sections (`year={yyyy}/month={MM}` and,
-  when dated to the day, `day={dd}`), then each partition as `{key}={value}`, then a file name.
-- **FR-014**: Partition values MUST be escaped so different values never give the same section, with a named
-  section for a missing value.
-- **FR-015**: A file name MUST carry the source, the telemetry type and the first and last sequence values of
-  the collection, and an extension saying its format and compression; blobs carry a content type and
-  encoding ADX's external tables accept.
-- **FR-016**: Before committing, the client MUST look in the blob's partition for committed blobs from the
-  same source and type whose ranges overlap its own, where a range whose first value is only the previous
-  range's last is no overlap; a commit MUST NOT overwrite a committed blob.
-- **FR-017**: When a collection's range equals or lies inside a committed range, the client MUST skip its
-  commit and report it as resent or already committed; when it covers committed ranges, the client MUST
-  commit it and report the blobs it overlaps. The outcome of every collection (committed, skipped,
-  overlapping) MUST be returned to the caller.
+- **FR-012**: Forestry.ADX MUST define a blob layout abstraction: for a telemetry, its partition or none
+  (left out); for a partition, its path; for a partition and a collection's first telemetry, the blob's
+  name; for a telemetry, its sequence value. Upload options MUST create a new layout for every upload, so
+  a layout may cache for one document.
+- **FR-013**: The client MUST keep one collection per partition the layout gives (the same partition
+  instance, the same collection), MUST ask for a partition's path once and for a blob's name once per
+  collection, and MUST NOT ask for names per block. A blob's full name is the path, `/`, the name and the
+  extension.
+- **FR-014**: Paths and names MUST be made only of `a-z`, `A-Z`, `0-9`, `=`, `/`, `-` and `.`; any other
+  character MUST fail the upload before anything is committed, naming the type, the path or name and the
+  character. Nothing is escaped. Layouts follow the `key=value` form, date first (clarified).
+- **FR-015**: A blob's name, as layouts give it, is `{source}-{first}` (e.g. `{machine user id}-{first stem
+  key}`), and the client adds an extension saying its format and compression; the blob's metadata MUST hold the first and last sequence
+  values, set when its block list is committed; blobs carry a content type ADX's external tables accept.
+- **FR-016**: A commit MUST NOT overwrite a committed blob; a collection whose blob already exists MUST be
+  reported as already uploaded, and the committed blob left unchanged.
+- **FR-017**: The outcome of every collection (committed, already uploaded, not committed after a failure)
+  MUST be returned to the caller.
 
 **Documentation and tests (D0, A3, A4)**
 
 - **FR-018**: The README MUST show how to create the client and upload a document, the layout per telemetry
   type in the form an external table declares it, what is committed after a document fails or is resent,
-  and the options; every example is a test.
+  what a blob's name guarantees about identity (StanForD's ids are globally unique only in theory; a
+  machine user id might be unique within a contract), and the options; every example is a test.
 - **FR-019**: Every public member MUST have XML docs; each public type in the data model MUST name the SDK
   piece it builds on (C0) and its Java or Python counterpart, or be listed as .NET only (C4).
 - **FR-020**: Each test MUST check one behaviour, label Arrange, Act and Assert, and use a mock transport or
@@ -364,12 +402,15 @@ it has no value before Stories 1 and 2.
 
 **The StanForD bridge (A1)**
 
-- **FR-021**: Forestry.ADX.StanForD MUST offer `UploadHarvestingAsync` on the client, uploading one
+- **FR-021**: Forestry.ADX.StanForD MUST offer `UploadHarvestingAsync` as an extension method on the client,
+  uploading one
   Harvesting document from a `Stream` or a `PipeReader` with the Harvesting preset, and
   returning `ClientResult<Upload>`.
-- **FR-022**: The Harvesting preset MUST set the deserialize options, the Stem and Log layouts (folder,
-  date to the day, contract partition, machine source, stem key sequence) and the block and target sizes;
-  `AddHarvesting()` on the client options MUST let the caller adjust any of them.
+- **FR-022**: The Harvesting preset MUST set the deserialize options, the Harvesting layout and the block
+  and target sizes; `AddHarvesting()` on the client options MUST let the caller adjust any of them. The
+  Harvesting layout MUST put Stem and Log under `stem` and `log`, partition them by the document's
+  creation date (UTC, to the day) and contract, name them `{machine user id}-{first stem key}`, use the
+  stem key as the sequence of both, and build each path once per contract and document.
 - **FR-023**: Forestry.ADX.StanForD MUST reference Forestry.ADX and Forestry.StanForD only.
 
 ### Key Entities
@@ -377,16 +418,21 @@ it has no value before Stories 1 and 2.
 - **AzureDataExplorerClient**: uploads documents; holds the container URL, the pipeline and the options.
 - **AzureDataExplorerClientOptions**: System.ClientModel's pipeline options, plus the presets added to it
   (e.g. Harvesting).
-- **Document kind**: what one kind of document needs to be uploaded: its deserialize options, its
-  telemetry type layouts, the block size and the collections' target size. A preset is a document kind
-  the bridge sets up.
-- **Telemetry type layout**: per telemetry type, its folder name, its date member and depth, its partition
-  members in order, and its source and sequence members.
+- **Upload options**: what one kind of document needs to be uploaded: its deserialize options, a factory
+  of its blob layout, the block size and the collections' target size. A preset is upload options the
+  bridge sets up.
+- **Blob layout**: per upload, says for each telemetry its partition (or none), and is implemented by
+  bridges; it may cache for one document.
+- **Blob partition**: a path within the container, the blob names of its collections, and the sequence
+  value of its telemetries.
 - **Collection**: telemetries of one type and one partition, streamed as blocks, then committed with its
   document or left uncommitted.
 - **Upload**: what the upload of one document did: per collection, its blob name and whether it was
-  committed, skipped as resent or already committed, or committed overlapping other blobs (named).
-- **Blob name**: `{folder}/year={yyyy}/month={MM}[/day={dd}]/{key}={value}…/{source}-{type}-{first}-{last}.{extension}`.
+  committed or already uploaded; per type, the telemetries left out.
+- **Blob name**: `{path}/{name}.{extension}`, e.g.
+  `stem/year=2026/month=12/day=02/contract=A/M7-101.jsonl.gz`, with
+  the first and last sequence values in its metadata,
+  made only of `a-z`, `A-Z`, `0-9`, `=`, `/`, `-` and `.`.
 
 ## Success Criteria *(mandatory)*
 
@@ -399,8 +445,8 @@ it has no value before Stories 1 and 2.
 - **SC-003**: An external table declared from the README's layout section reads every blob the client
   committed for its type, checked once by hand against a real ADX cluster before the spec is Implemented.
 - **SC-004**: After a failed, cancelled or stopped document, nothing of it is committed.
-- **SC-005**: In the tests, a resent or partial document is skipped and reported every time, and
-  consecutive Harvesting documents are never reported as overlapping.
+- **SC-005**: In the tests, a document uploaded twice leaves its first blobs unchanged and reports the
+  second's collections as already uploaded, every time.
 - **SC-006**: Peak memory does not grow with the input size in the performance tests.
 - **SC-007**: The default test run finishes without network access; every README example passes as a test;
   no missing-docs warning.
@@ -410,18 +456,20 @@ it has no value before Stories 1 and 2.
 - ADX reads the blobs as external tables; it is not called by the client (developer, 2026-12-02, to be
   confirmed later). Calling ADX would be an amendment of C1 or a package of its own.
 - JSON Lines, compressed with gzip, is the format during the POC; Parquet comes later through the same
-  collections. Compressing block by block so the blob stays one valid gzip stream is settled in the plan.
-- Months and days are written with two digits (`month=02`, `day=07`), so folders sort by date.
+  collections. Each block may be a gzip member of its own: concatenated, they are one valid gzip file.
+- Layouts write months and days with two digits (`month=02`, `day=07`), so folders sort by date.
+- StanForD's creation date (`HarvestingCreationTime`, from the header's `CreationDate`, in UTC) and machine
+  user id are the same for every telemetry of a document; the contract may vary but usually does not.
 - The date of a telemetry is a member of the telemetry (e.g. when a stem was harvested), never the time it
   was uploaded.
 - Sequence values grow within a source (e.g. StanForD stem keys per machine), so a first and last value
-  describe a collection's range.
+  (the first in the name, both in metadata) describe a collection's range; stem and log sequence keys from the same machine are unique.
 - One collection set per document: collections do not span documents in this spec.
 - A document in memory is uploaded through a `Stream` over it (e.g. `MemoryStream`); no overload for
   memory in this spec.
 - Uploading is asynchronous only; the container exists, and the client does not create it.
-- What the resend check misses (e.g. the same telemetries from different sources) is combed out by
-  pre-washing before ADX's tables.
+- What names do not catch (partial and concatenated documents, the same telemetries under other names) is
+  combed out by pre-washing before ADX's tables, until the overlap check is opted into.
 - Forestry.Core 1.0.0-rc.1, Forestry.Serialization and Forestry.Serialization.JsonLines are referenced as
   projects; the client is not released in this spec. The bridge Forestry.ADX.StanForD is set up in this
   spec, beside Forestry.ADX in `sdk/adx/`.
@@ -433,6 +481,8 @@ it has no value before Stories 1 and 2.
 - Calling ADX: management commands, queued ingestion, defining external tables.
 - A SAS URL or shared key instead of a token credential.
 - Several documents in one call (a directory, a list): the caller enumerates and uploads each.
+- Checking overlapping ranges before commit (partial and concatenated documents): an opt-in later, with the
+  actions clarified above.
 - File paths and file names: the caller opens the file as a stream; an option checking file extensions
   may come later.
 - Collections spanning several documents; replaying documents already uploaded.
