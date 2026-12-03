@@ -1,0 +1,5 @@
+<!-- https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-sln#migrate -->
+<Solution>
+  <Project Path="src/Forestry.ADX.StanForD.csproj" />
+  <Project Path="test/Forestry.ADX.StanForD.Tests.csproj" />
+</Solution>

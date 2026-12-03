@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Forestry ADX: the Azure Data Explorer client, observing deserializations into partitioned collections of telemetries sent to Azure Blob Storage</Description>
+    <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
+    <Version>1.0.0-beta.1</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackageTags>Forestry ADX AzureDataExplorer Kusto Telemetry</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Observing a deserialization and writing collections as JSON Lines -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)\..\..\..\serialization\Forestry.Serialization.JsonLines\src\Forestry.Serialization.JsonLines.csproj" />
+    <!-- Client pipeline for sending sealed collections -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)\..\..\..\core\Forestry.Core\src\Forestry.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Forestry.ADX.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

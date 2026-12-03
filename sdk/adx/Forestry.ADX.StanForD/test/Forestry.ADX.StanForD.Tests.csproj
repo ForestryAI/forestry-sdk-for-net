@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
+    <IsTestProject>true</IsTestProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)Forestry.ADX.StanForD.Tests.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <!-- Test package references -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Blob Storage and the credential in memory, shared with Forestry.ADX's tests -->
+  <ItemGroup>
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\CallbackObserver.cs" Link="Fixtures\CallbackObserver.cs" />
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\FakeBlobStorage.cs" Link="Fixtures\FakeBlobStorage.cs" />
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\FakeTokenProvider.cs" Link="Fixtures\FakeTokenProvider.cs" />
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\ChunkedStream.cs" Link="Fixtures\ChunkedStream.cs" />
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\MeasuringBlobStorage.cs" Link="Fixtures\MeasuringBlobStorage.cs" />
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\ReadmeExamples.cs" Link="Fixtures\ReadmeExamples.cs" />
+  </ItemGroup>
+
+  <!-- DefaultAzureCredential in the README's examples; the package itself never references it (constitution A1) -->
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+  </ItemGroup>
+
+  <!-- Both READMEs showing the examples, and the test file holding them, for ReadmeTests (as in Forestry.ADX's tests) -->
+  <ItemGroup>
+    <None Include="..\README.md" Link="Readme\README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Forestry.ADX\README.md" Link="Readme\Forestry.ADX.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ReadmeTests.cs" Link="Readme\ReadmeTests.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Source package references -->
+  <ItemGroup>
+    <ProjectReference Include="..\src\Forestry.ADX.StanForD.csproj" />
+  </ItemGroup>
+</Project>

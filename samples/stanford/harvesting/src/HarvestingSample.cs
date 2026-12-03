@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.IO.Compression;
-using System.Text;
 using Forestry.Serialization;
 using Forestry.Serialization.JsonLines;
 using Forestry.Serialization.Xml;
@@ -67,11 +65,11 @@ namespace Forestry.Samples.StanForD.Harvesting
                 }
             }
 
-            string? repository = Repository();
-            documents ??= repository is null ? Path.Combine("samples", "stanford", "documents") : Path.Combine(repository, "samples", "stanford", "documents");
+            string? repository = HarvestingDocuments.FindRepository();
+            documents ??= HarvestingDocuments.DefaultFolder;
             outputFolder ??= repository is null ? "out" : Path.Combine(repository, "samples", "stanford", "harvesting", "out");
 
-            List<(string Name, string Path)> files = Documents(documents, contract);
+            List<(string Name, string Path)> files = HarvestingDocuments.Find(documents, contract);
 
             if (files.Count == 0)
             {
@@ -100,7 +98,7 @@ namespace Forestry.Samples.StanForD.Harvesting
 
                     try
                     {
-                        foreach (Telemetry telemetry in TelemetrySerialization.Deserialize(Text(path), new DeserializeXmlOptions().AddHarvesting()))
+                        foreach (Telemetry telemetry in TelemetrySerialization.Deserialize(HarvestingDocuments.ReadText(path), new DeserializeXmlOptions().AddHarvesting()))
                         {
                             if (telemetry is Log log)
                             {
@@ -152,83 +150,6 @@ namespace Forestry.Samples.StanForD.Harvesting
                 ? $"Stopped at the cap of {cap} telemetries: the next stem and its logs did not fit."
                 : $"Every document read, under the cap of {cap} telemetries.");
             return 0;
-        }
-
-        /// <summary>
-        /// The masked Harvesting documents, <c>&lt;documents&gt;/&lt;contract&gt;/harvesting/*</c> (no deeper), oldest
-        /// first by their names (creation times); a plain document with a <c>.gz</c> twin is read once, from the
-        /// <c>.gz</c>
-        /// </summary>
-        private static List<(string Name, string Path)> Documents(string documents, string? contract)
-        {
-            if (!Directory.Exists(documents))
-            {
-                return [];
-            }
-
-            IEnumerable<string> contracts = contract is null
-                ? Directory.EnumerateDirectories(documents)
-                : Directory.Exists(Path.Combine(documents, contract)) ? [Path.Combine(documents, contract)] : [];
-
-            return
-            [
-                .. contracts
-                    .Select(folder => (Contract: Path.GetFileName(folder), Folder: Path.Combine(folder, "harvesting")))
-                    .Where(folder => Directory.Exists(folder.Folder))
-                    .SelectMany(folder => Directory.EnumerateFiles(folder.Folder)
-                        .Where(IsHarvesting)
-                        .Where(path => !HasGzipTwin(path))
-                        .Select(path => (Name: $"{folder.Contract}/{Path.GetFileName(path)}", Path: path)))
-                    .OrderBy(file => Path.GetFileName(file.Path), StringComparer.Ordinal)
-                    .ThenBy(file => file.Name, StringComparer.Ordinal),
-            ];
-        }
-
-        private static bool IsHarvesting(string path) =>
-            path.EndsWith(".hpr", StringComparison.OrdinalIgnoreCase)
-            || path.EndsWith(".hpr.xml", StringComparison.OrdinalIgnoreCase)
-            || path.EndsWith(".hpr.gz", StringComparison.OrdinalIgnoreCase);
-
-        private static bool HasGzipTwin(string path)
-        {
-            if (path.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-
-            string stem = path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) ? path[..^4] : path;
-            return File.Exists(stem + ".gz");
-        }
-
-        private static string Text(string path)
-        {
-            if (!path.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
-            {
-                return File.ReadAllText(path, Encoding.UTF8);
-            }
-
-            using GZipStream gzip = new(File.OpenRead(path), CompressionMode.Decompress);
-            using StreamReader reader = new(gzip, Encoding.UTF8);
-            return reader.ReadToEnd();
-        }
-
-        /// <summary>
-        /// The repository's root, above the running assembly or the current folder, or null outside it
-        /// </summary>
-        private static string? Repository()
-        {
-            foreach (string start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
-            {
-                for (DirectoryInfo? folder = new(start); folder is not null; folder = folder.Parent)
-                {
-                    if (Directory.Exists(Path.Combine(folder.FullName, "samples")) && Directory.Exists(Path.Combine(folder.FullName, "sdk")))
-                    {
-                        return folder.FullName;
-                    }
-                }
-            }
-
-            return null;
         }
     }
 }

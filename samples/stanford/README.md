@@ -9,6 +9,7 @@ harvesters and forwarders write, and the stem and log telemetries the SDK reads 
 | [`documents/`](documents) | Masked documents: one folder per contract, one folder per message |
 | [`masking/`](masking) | The masking tool, run on the developer's machine against real documents that never enter the repository |
 | [`harvesting/`](harvesting) | A sample turning the masked Harvesting documents into stem and log telemetries as JSON Lines (StanForD spec 002, User Story 3) |
+| [`upload/`](upload) | A sample uploading the masked Harvesting documents to Azure Blob Storage, for Azure Data Explorer (ADX) to read |
 
 ## StanForD and its messages
 
@@ -104,6 +105,30 @@ too, and a plain XML with a `.gz` twin is read once.
 A document repeats the previous document's last stem, so that stem is written twice with the same `Id`;
 removing duplicates is left to the reader. `Id` is not a global identifier: see Forestry.StanForD's
 README, "Identification".
+
+## Running the upload sample
+
+The upload sample sends masked Harvesting documents, oldest first, to a Blob Storage container with
+[Forestry.ADX.StanForD](../../sdk/adx/Forestry.ADX.StanForD/README.md). The container must exist, and you
+need the role Storage Blob Data Contributor on it; being its Owner is not enough. Sign in first, and name
+the sign-in to use:
+
+```powershell
+az login
+$env:AZURE_TOKEN_CREDENTIALS = 'AzureCliCredential'
+dotnet run --project samples/stanford/upload/src -- --container https://<account>.blob.core.windows.net/<container>
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `--container <url>` | required | The container, without a SAS |
+| `--count <n>` | 5 | The most documents uploaded |
+| `--contract <masked contract>` | every contract | Only that masked contract's documents |
+| `--documents <folder>` | `samples/stanford/documents/` | The folder of masked contracts to read |
+
+It prints Blob Storage's response for each blob, then how many stems and logs this run committed. Run it
+again and every blob is `AlreadyUploaded`. It stops at the first document that is refused. The exit code is
+0, 1 when there is no document or an upload failed, or 2 for a wrong option.
 
 ## Running the masking tool
 

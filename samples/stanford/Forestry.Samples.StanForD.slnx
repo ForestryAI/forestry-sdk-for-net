@@ -4,4 +4,6 @@
   <Project Path="masking/test/Forestry.Samples.StanForD.Masking.Tests.csproj" />
   <Project Path="harvesting/src/Forestry.Samples.StanForD.Harvesting.csproj" />
   <Project Path="harvesting/test/Forestry.Samples.StanForD.Harvesting.Tests.csproj" />
+  <Project Path="upload/src/Forestry.Samples.StanForD.Upload.csproj" />
+  <Project Path="upload/test/Forestry.Samples.StanForD.Upload.Tests.csproj" />
 </Solution>
