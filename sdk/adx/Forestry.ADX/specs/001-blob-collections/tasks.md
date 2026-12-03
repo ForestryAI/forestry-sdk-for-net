@@ -199,20 +199,20 @@ the first's blobs unchanged.
 
 ### Test shells for User Story 4 ⚠️
 
-- [ ] T049 [P] [US4] Names and metadata in `test/IdentityTests.cs` (US4-1, FR-015): a committed blob's name ends `{source}-{created}-{first}.jsonl.gz`; its metadata `first`, `last`, `count` match its readings; content type `application/x-ndjson`; no content encoding (R3)
-- [ ] T050 [P] [US4] Resent in `test/IdentityTests.cs` (US4-2, FR-016, SC-005): the same document twice → the second's collections `AlreadyUploaded`, the blobs' bytes and metadata unchanged
-- [ ] T051 [P] [US4] Nothing lost in `test/IdentityTests.cs` (US4-3): a later document (another creation time) starting at the same first sequence with more readings → `Committed` under its own name, the first blob unchanged, every reading of both documents stored
-- [ ] T052 [P] [US4] At the same time in `test/IdentityTests.cs` (edge case, R4): two uploads of the same document started together → one set `Committed`, the other `AlreadyUploaded`; the committed blob decompresses to exactly one copy of the readings (block IDs did not mix)
-- [ ] T053 [P] [US4] Commit failing part way in `test/IdentityTests.cs` (FR-010, R11): two partitions, the second's Put Block List scripted 403 → no exception; the first `Committed`, the second `NotCommitted` with status 403 and its error code
+- [x] T049 [P] [US4] Names and metadata in `test/IdentityTests.cs` (US4-1, FR-015): a committed blob's name ends `{source}-{created}-{first}.jsonl.gz`; its metadata `first`, `last`, `count` match its readings; content type `application/x-ndjson`; no content encoding (R3) (2026-12-03: written; passes already)
+- [x] T050 [P] [US4] Resent in `test/IdentityTests.cs` (US4-2, FR-016, SC-005): the same document twice → the second's collections `AlreadyUploaded`, the blobs' bytes and metadata unchanged (2026-12-03: written; passes already)
+- [x] T051 [P] [US4] Nothing lost in `test/IdentityTests.cs` (US4-3): a later document (another creation time) starting at the same first sequence with more readings → `Committed` under its own name, the first blob unchanged, every reading of both documents stored (2026-12-03: written; passes already)
+- [x] T052 [P] [US4] At the same time in `test/IdentityTests.cs` (edge case, R4): two uploads of the same document started together → one set `Committed`, the other `AlreadyUploaded`; the committed blob decompresses to exactly one copy of the readings (block IDs did not mix) (2026-12-03: written; passes already)
+- [x] T053 [P] [US4] Commit failing part way in `test/IdentityTests.cs` (FR-010, R11): two partitions, the second's Put Block List scripted 403 → no exception; the first `Committed`, the second `NotCommitted` with status 403 and its error code (2026-12-03: written; a 409 for another reason than an existing blob, e.g. `ContainerBeingDeleted`, fails until T055: it is reported as already uploaded)
 
 ### Review gate
 
-- [ ] T054 [US4] **Test review gate**: the developer reviews T049-T053 before T055 (C5)
+- [x] T054 [US4] **Test review gate**: the developer reviews T049-T053 before T055 (C5) (2026-12-03: passed)
 
 ### Implementation for User Story 4
 
-- [ ] T055 [US4] What T049-T053 show missing in `src/TelemetryBlockOperations.cs` and the observer
-- [ ] T056 [US4] Run `dotnet test Forestry.ADX/Forestry.ADX.slnx`: all pass
+- [x] T055 [US4] What T049-T053 show missing in `src/TelemetryBlockOperations.cs` and the observer (2026-12-03: done: only a 409 `BlobAlreadyExists`, or a 412, means already uploaded)
+- [x] T056 [US4] Run `dotnet test Forestry.ADX/Forestry.ADX.slnx`: all pass (2026-12-03: 72 and 25 tests pass, 0 warnings)
 
 **Checkpoint**: resent documents cannot duplicate or overwrite blobs; every collection's outcome is known.
 

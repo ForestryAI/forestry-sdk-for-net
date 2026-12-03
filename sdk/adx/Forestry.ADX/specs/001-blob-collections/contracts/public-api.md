@@ -96,4 +96,4 @@ public sealed class HarvestingBlobDefinition : BlobDefinition { /* R9 */ }
 | Call | Request | Success | Other |
 |---|---|---|---|
 | Put Block | `PUT {container}/{blob}?comp=block&blockid={base64}`, body: one gzip member | 201 | retried per Forestry.Core; then the upload throws |
-| Put Block List | `PUT {container}/{blob}?comp=blocklist`, `If-None-Match: *`, `x-ms-blob-content-type: application/x-ndjson`, `x-ms-meta-first/last/count`, body: `<BlockList><Latest>…</Latest></BlockList>` | 201 → Committed | 409/412 → AlreadyUploaded; other after retries → NotCommitted |
+| Put Block List | `PUT {container}/{blob}?comp=blocklist`, `If-None-Match: *`, `x-ms-blob-content-type: application/x-ndjson`, `x-ms-meta-first/last/count`, body: `<BlockList><Latest>…</Latest></BlockList>` | 201 → Committed | 409 `BlobAlreadyExists` or 412 → AlreadyUploaded; other after retries → NotCommitted |

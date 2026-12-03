@@ -170,10 +170,13 @@ namespace Forestry.ADX
                 // no response came, after the retries: reported below as not committed
             }
 
-            UploadResponseType responseType = response?.Status switch
+            string? errorCode = response is null ? null : TelemetryBlockOperations.GetErrorCode(response);
+
+            // 409 has other reasons too, e.g. a container being deleted: then nothing is stored
+            UploadResponseType responseType = (response?.Status, errorCode) switch
             {
-                201 => UploadResponseType.Committed,
-                409 or 412 => UploadResponseType.AlreadyUploaded,
+                (201, _) => UploadResponseType.Committed,
+                (409, "BlobAlreadyExists") or (412, _) => UploadResponseType.AlreadyUploaded,
                 _ => UploadResponseType.NotCommitted
             };
             bool isRefused = responseType == UploadResponseType.NotCommitted && response is not null;
@@ -187,7 +190,7 @@ namespace Forestry.ADX
                 Count = blob.Count,
                 ResponseType = responseType,
                 Status = isRefused ? response!.Status : null,
-                ErrorCode = isRefused ? TelemetryBlockOperations.GetErrorCode(response!) : null
+                ErrorCode = isRefused ? errorCode : null
             };
         }
 

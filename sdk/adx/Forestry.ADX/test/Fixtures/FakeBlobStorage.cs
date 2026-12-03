@@ -108,11 +108,16 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <summary>
         /// Answers calls of a kind with an error: the next <paramref name="times"/> of them, or all when not given
         /// </summary>
-        public void Fail(BlobCall call, int status, string errorCode, int times = int.MaxValue)
+        /// <param name="call">The kind of call</param>
+        /// <param name="status">The answer's status; 0 for no answer at all</param>
+        /// <param name="errorCode">The answer's error code</param>
+        /// <param name="times">How many calls fail</param>
+        /// <param name="blob">Only calls for blobs with this in their name, if given</param>
+        public void Fail(BlobCall call, int status, string errorCode, int times = int.MaxValue, string blob = "")
         {
             lock (_gate)
             {
-                _failures.Add(new Failure(call, status, errorCode) { Remaining = times });
+                _failures.Add(new Failure(call, status, errorCode, blob) { Remaining = times });
             }
         }
 
@@ -153,10 +158,10 @@ namespace Forestry.ADX.Tests.Fixtures
             {
                 _calls.Add(new RecordedCall(call, blob, uri, headers, body.Length));
 
-                if (_failures.Find(failure => failure.Call == call && failure.Remaining > 0) is { } failure)
+                if (_failures.Find(failure => failure.Call == call && failure.Remaining > 0 && blob.Contains(failure.Blob, StringComparison.Ordinal)) is { } failure)
                 {
                     failure.Remaining--;
-                    return Error(request, failure.Status, failure.ErrorCode);
+                    return failure.Status == 0 ? throw new HttpRequestException("No answer") : Error(request, failure.Status, failure.ErrorCode);
                 }
 
                 return call switch
@@ -225,7 +230,7 @@ namespace Forestry.ADX.Tests.Fixtures
             return response;
         }
 
-        private sealed record Failure(BlobCall Call, int Status, string ErrorCode)
+        private sealed record Failure(BlobCall Call, int Status, string ErrorCode, string Blob)
         {
             public int Remaining { get; set; }
         }
