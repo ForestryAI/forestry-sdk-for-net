@@ -28,19 +28,24 @@ namespace Forestry.ADX.Tests.Fixtures
         int BodyLength);
 
     /// <summary>
-    /// A committed blob: the bytes of its blocks in the order of its block list
+    /// A committed blob: its blocks in the order of its block list
     /// </summary>
     public sealed record CommittedBlob(
-        byte[] Bytes,
+        IReadOnlyList<byte[]> Blocks,
         string? ContentType,
         IReadOnlyDictionary<string, string> Metadata)
     {
         /// <summary>
         /// The JSON Lines lines, decompressed from the blob's gzip members
         /// </summary>
-        public IReadOnlyList<string> ReadLines()
+        public IReadOnlyList<string> ReadLines() => ReadLines([.. Blocks.SelectMany(block => block)]);
+
+        /// <summary>
+        /// The JSON Lines lines of one block, or of several as one file
+        /// </summary>
+        public static IReadOnlyList<string> ReadLines(byte[] bytes)
         {
-            using GZipStream gzip = new(new MemoryStream(Bytes), CompressionMode.Decompress);
+            using GZipStream gzip = new(new MemoryStream(bytes), CompressionMode.Decompress);
             using StreamReader reader = new(gzip, Encoding.UTF8);
             return reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
@@ -198,7 +203,7 @@ namespace Forestry.ADX.Tests.Fixtures
 
             const string Metadata = "x-ms-meta-";
             _blobs[blob] = new CommittedBlob(
-                [.. ids.SelectMany(id => blocks[id])],
+                [.. ids.Select(id => blocks[id])],
                 headers.GetValueOrDefault("x-ms-blob-content-type"),
                 headers.Where(header => header.Key.StartsWith(Metadata, StringComparison.OrdinalIgnoreCase))
                     .ToDictionary(header => header.Key[Metadata.Length..], header => header.Value, StringComparer.OrdinalIgnoreCase));

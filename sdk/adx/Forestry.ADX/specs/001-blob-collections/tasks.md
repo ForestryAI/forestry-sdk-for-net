@@ -171,19 +171,19 @@ all telemetries once; performance tests show peak memory flat against 10× input
 
 ### Test shells for User Story 3 ⚠️
 
-- [ ] T042 [P] [US3] Blocks in `test/BlockTests.cs` (US3-1, FR-007): block size 1 KiB → Put Block bodies decompress to about 1 KiB each (the last smaller); every committed blob decompresses, as one stream of concatenated gzip members, to its JSON Lines
-- [ ] T043 [P] [US3] Target size in `test/BlockTests.cs` (US3-2, FR-008): target size 4 KiB, one partition → several blobs, each named from its own first reading, none above the target by more than one reading; all committed after the document; together all readings once
-- [ ] T044 [P] [US3] Failure after a size close in `test/BlockTests.cs` (US3-3): a document failing after its first collection closed on size → no Put Block List at all
-- [ ] T045 [P] [US3] Memory in `test/PerformanceTests.cs` of both packages (US3-4, C3, SC-006; trait `Category=Performance`): peak managed memory uploading N and 10×N readings (Forestry.ADX) and 1 and 10 concatenated masked documents' worth of stems (bridge) differs by less than one block size
+- [x] T042 [P] [US3] Blocks in `test/BlockTests.cs` (US3-1, FR-007): block size 1 KiB → Put Block bodies decompress to about 1 KiB each (the last smaller); every committed blob decompresses, as one stream of concatenated gzip members, to its JSON Lines (2026-12-03: written; passes already)
+- [x] T043 [P] [US3] Target size in `test/BlockTests.cs` (US3-2, FR-008): target size 4 KiB, one partition → several blobs, each named from its own first reading, none above the target by more than one reading; all committed after the document; together all readings once (2026-12-03: written; passes already)
+- [x] T044 [P] [US3] Failure after a size close in `test/BlockTests.cs` (US3-3): a document failing after its first collection closed on size → no Put Block List at all (2026-12-03: written; passes already)
+- [x] T045 [P] [US3] Memory in `test/PerformanceTests.cs` of both packages (US3-4, C3, SC-006; trait `Category=Performance`): peak managed memory uploading N and 10×N readings (Forestry.ADX) and 1 and 10 concatenated masked documents' worth of stems (bridge) differs by less than one block size (2026-12-03: written; passes already, run with `-s Performance.runsettings`; both packages added to the performance jobs in `ci.yml`)
 
 ### Review gate
 
-- [ ] T046 [US3] **Test review gate**: the developer reviews T042-T045 before T047 (C5)
+- [x] T046 [US3] **Test review gate**: the developer reviews T042-T045 before T047 (C5) (2026-12-03: passed)
 
 ### Implementation for User Story 3
 
-- [ ] T047 [US3] What T042-T045 show missing in `src/` (closing on `IsFull`, buffer reuse, the compressed copy released after each put)
-- [ ] T048 [US3] Run both solutions, and `--filter Category=Performance` on both test projects: all pass
+- [x] T047 [US3] What T042-T045 show missing in `src/` (closing on `IsFull`, buffer reuse, the compressed copy released after each put) (2026-12-03: nothing missing: US1 built it)
+- [x] T048 [US3] Run both solutions, and `--filter Category=Performance` on both test projects: all pass (2026-12-03: 62 and 25 tests pass, and the memory test of each package; 0 warnings)
 
 **Checkpoint**: memory is bounded by block size × open collections.
 

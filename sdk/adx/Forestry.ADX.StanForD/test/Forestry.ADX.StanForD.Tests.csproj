@@ -28,6 +28,8 @@
     <Compile Include="..\..\Forestry.ADX\test\Fixtures\CallbackObserver.cs" Link="Fixtures\CallbackObserver.cs" />
     <Compile Include="..\..\Forestry.ADX\test\Fixtures\FakeBlobStorage.cs" Link="Fixtures\FakeBlobStorage.cs" />
     <Compile Include="..\..\Forestry.ADX\test\Fixtures\FakeTokenProvider.cs" Link="Fixtures\FakeTokenProvider.cs" />
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\ChunkedStream.cs" Link="Fixtures\ChunkedStream.cs" />
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\MeasuringBlobStorage.cs" Link="Fixtures\MeasuringBlobStorage.cs" />
   </ItemGroup>
 
   <!-- Source package references -->

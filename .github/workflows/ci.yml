@@ -94,6 +94,12 @@ jobs:
           - package: Forestry.Raindrop
             test-folder: sdk/raindrop/Forestry.Raindrop/test
             test-project: sdk/raindrop/Forestry.Raindrop/test/Forestry.Raindrop.Tests.csproj
+          - package: Forestry.ADX
+            test-folder: sdk/adx/Forestry.ADX/test
+            test-project: sdk/adx/Forestry.ADX/test/Forestry.ADX.Tests.csproj
+          - package: Forestry.ADX.StanForD
+            test-folder: sdk/adx/Forestry.ADX.StanForD/test
+            test-project: sdk/adx/Forestry.ADX.StanForD/test/Forestry.ADX.StanForD.Tests.csproj
     uses: ./.github/workflows/performance.yml
     with:
       package: ${{ matrix.package }}
