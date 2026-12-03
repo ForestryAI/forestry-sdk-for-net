@@ -29,12 +29,14 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <param name="days"><see cref="Day"/> when not given</param>
         /// <param name="created"><see cref="Created"/> when not given</param>
         /// <param name="unreadable">The number of a reading whose value cannot be read, if any</param>
+        /// <param name="notes">How many <see cref="TestNote"/>s follow the readings</param>
         public static byte[] Create(
             int readings,
             string[]? contracts = null,
             DateOnly[]? days = null,
             DateTimeOffset? created = null,
-            int? unreadable = null)
+            int? unreadable = null,
+            int notes = 0)
         {
             contracts ??= ["A"];
             days ??= [Day];
@@ -52,6 +54,11 @@ namespace Forestry.ADX.Tests.Fixtures
                       <Value>{(i + 1 == unreadable ? "unreadable" : "0.5")}</Value>
                     </Reading>
                     """);
+            }
+
+            for (int i = 0; i < notes; i++)
+            {
+                xml.Append("<Note><Text>A note</Text></Note>");
             }
 
             return Encoding.UTF8.GetBytes(xml.Append("</Readings>").ToString());

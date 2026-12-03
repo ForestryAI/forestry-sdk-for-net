@@ -11,14 +11,14 @@ namespace Forestry.ADX.Tests.Fixtures
         private readonly Dictionary<(DateOnly Day, string Contract), Partition> _partitions = [];
 
         /// <summary>
-        /// Added to every path, e.g. a character that is not allowed
+        /// Every partition's path, instead of one by day and contract
         /// </summary>
-        public string PathSuffix { get; init; } = string.Empty;
+        public string? Path { get; init; }
 
         /// <summary>
-        /// Added to every blob name, e.g. a character that is not allowed
+        /// Every blob's name, instead of one by document and first reading
         /// </summary>
-        public string NameSuffix { get; init; } = string.Empty;
+        public string? Name { get; init; }
 
         public int PartitionCalls { get; private set; }
 
@@ -50,7 +50,7 @@ namespace Forestry.ADX.Tests.Fixtures
                 get
                 {
                     definition.PathCalls++;
-                    return $"reading/day={day:yyyy-MM-dd}/contract={contract}{definition.PathSuffix}";
+                    return definition.Path ?? $"reading/day={day:yyyy-MM-dd}/contract={contract}";
                 }
             }
 
@@ -58,7 +58,7 @@ namespace Forestry.ADX.Tests.Fixtures
             {
                 definition.NameCalls++;
                 TestReading reading = (TestReading)first;
-                return $"{reading.Source}-{reading.Created.UtcDateTime:yyyyMMdd'T'HHmmss'Z'}-{reading.Sequence}{definition.NameSuffix}";
+                return definition.Name ?? $"{reading.Source}-{reading.Created.UtcDateTime:yyyyMMdd'T'HHmmss'Z'}-{reading.Sequence}";
             }
 
             public override long GetSequence(Telemetry telemetry) => ((TestReading)telemetry).Sequence;

@@ -14,10 +14,9 @@ namespace Forestry.ADX
     /// </remarks>
     internal sealed class TelemetryObserver(TelemetryBlockOperations operations, UploadOptions options) : IAsyncObserver<Telemetry>
     {
-        private const string Extension = ".jsonl.gz";
-
         private readonly Guid _upload = Guid.NewGuid();
         private readonly BlobDefinition _definition = options.CreateBlobDefinition();
+        private readonly BlobNames _names = new();
 
         /// <summary>
         /// Every blob, in the order opened
@@ -120,8 +119,7 @@ namespace Forestry.ADX
 
             if (!_open.TryGetValue((partition, telemetryType), out TelemetryBlob? blob))
             {
-                string blobName = $"{partition.Path}/{partition.GetBlobName(first)}{Extension}";
-                blob = new TelemetryBlob(partition, telemetryType, blobName, options.TargetSize);
+                blob = new TelemetryBlob(partition, telemetryType, _names.Create(partition, first), options.TargetSize);
                 _open.Add((partition, telemetryType), blob);
                 _blobs.Add(blob);
             }

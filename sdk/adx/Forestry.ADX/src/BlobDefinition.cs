@@ -25,7 +25,8 @@ namespace Forestry.ADX
     /// A partition of the collected telemetries: a folder in the container, and the names of the blobs in it
     /// </summary>
     /// <remarks>
-    /// Paths and names may hold only <c>a-z</c>, <c>A-Z</c>, <c>0-9</c>, <c>=</c>, <c>/</c>, <c>-</c> and <c>.</c>.
+    /// Paths and names may hold only <c>a-z</c>, <c>A-Z</c>, <c>0-9</c>, <c>=</c>, <c>/</c>, <c>-</c> and <c>.</c>, and no empty,
+    /// <c>.</c> or <c>..</c> folder. Anything else fails the upload, and nothing is committed.
     /// </remarks>
     public abstract class BlobPartition
     {

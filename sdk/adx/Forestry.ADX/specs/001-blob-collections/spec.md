@@ -394,7 +394,7 @@ it has no value before Stories 1 and 2.
   extension.
 - **FR-014**: Paths and names MUST be made only of `a-z`, `A-Z`, `0-9`, `=`, `/`, `-` and `.`; any other
   character MUST fail the upload before anything is committed, naming the type, the path or name and the
-  character. Nothing is escaped. Layouts follow the `key=value` form, date first (clarified).
+  character. Nothing is escaped. An empty, `.` or `..` part, and a blob name used twice in one upload, fail the same way. Layouts follow the `key=value` form, date first (clarified).
 - **FR-015**: A blob's name, as blob definitions give it, is `{source}-{created}-{first}` (e.g. `{machine user id}-{created}-{first stem
   key}`, the document's creation time in UTC as `yyyyMMddTHHmmssZ`), and the client adds an extension saying its format and compression; the blob's metadata MUST hold the first and last sequence
   values, set when its block list is committed; blobs carry a content type ADX's external tables accept.

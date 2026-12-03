@@ -112,20 +112,20 @@ per collection.
 
 ### Test shells for User Story 2 ⚠️
 
-- [ ] T025 [P] [US2] Partitions in `test/BlobDefinitionTests.cs` (US2-1): readings of contracts A and B on one day, interleaved → two blobs, `reading/day=…/contract=A/…` and `…/contract=B/…`, each with only its contract's readings
-- [ ] T026 [P] [US2] Asked once in `test/BlobDefinitionTests.cs` (US2-2, FR-013): 1,000 readings over 2 partitions → `Path` read twice, `GetBlobName` called twice, `GetPartition` 1,000 times
-- [ ] T027 [P] [US2] Left out in `test/BlobDefinitionTests.cs` (US2-3): a document with readings and another telemetry type the blob definition leaves out → no blob for the other type; `UploadResult.LeftOut[otherType]` equals its count
-- [ ] T028 [P] [US2] Characters in `test/BlobDefinitionTests.cs` (US2-4, FR-014): theory over a space, `å`, `?`, `\`, `#` in a path and in a name → `InvalidOperationException` naming the type, the path or name and the character, before any Put Block List; empty path, empty name, a path starting or ending with `/` → the same; two collections of one upload with the same blob name (their blocks would mix) → `InvalidOperationException` naming the blob, nothing committed
-- [ ] T029 [P] [US2] A blob definition per upload in `test/BlobDefinitionTests.cs` (US2-5): two uploads with the same `UploadOptions` → two `TestBlobDefinition` instances; the second's caches start empty
+- [x] T025 [P] [US2] Partitions in `test/BlobDefinitionTests.cs` (US2-1): readings of contracts A and B on one day, interleaved → two blobs, `reading/day=…/contract=A/…` and `…/contract=B/…`, each with only its contract's readings (2026-12-03: written; passes already)
+- [x] T026 [P] [US2] Asked once in `test/BlobDefinitionTests.cs` (US2-2, FR-013): 1,000 readings over 2 partitions → `Path` read twice, `GetBlobName` called twice, `GetPartition` 1,000 times (2026-12-03: written; passes with one blob per partition, fails with several: the path is asked for per blob)
+- [x] T027 [P] [US2] Left out in `test/BlobDefinitionTests.cs` (US2-3): a document with readings and another telemetry type the blob definition leaves out → no blob for the other type; `UploadResult.LeftOut[otherType]` equals its count (2026-12-03: written; passes already)
+- [x] T028 [P] [US2] Characters in `test/BlobDefinitionTests.cs` (US2-4, FR-014): theory over a space, `å`, `?`, `\`, `#` in a path and in a name → `InvalidOperationException` naming the type, the path or name and the character, before any Put Block List; empty path, empty name, a path starting or ending with `/`, a folder that is empty, `.` or `..` (it would leave the container) → the same; two collections of one upload with the same blob name (their blocks would mix) → `InvalidOperationException` naming the blob, nothing committed (2026-12-03: written; fails until T031)
+- [x] T029 [P] [US2] A blob definition per upload in `test/BlobDefinitionTests.cs` (US2-5): two uploads with the same `UploadOptions` → two `TestBlobDefinition` instances; the second's caches start empty (2026-12-03: written; passes already)
 
 ### Review gate
 
-- [ ] T030 [US2] **Test review gate**: the developer reviews T025-T029 before T031 (C5)
+- [x] T030 [US2] **Test review gate**: the developer reviews T025-T029 before T031 (C5) (2026-12-03: passed)
 
 ### Implementation for User Story 2
 
-- [ ] T031 [US2] `src/BlobNames.cs` and the observer (R8, FR-012 to FR-014): the allowed characters checked once per path and once per name; a blob name used twice in one upload refused; full names; left-out counts per type in `UploadResult`
-- [ ] T032 [US2] Run `dotnet test Forestry.ADX/Forestry.ADX.slnx`: T010-T029 pass, 0 build warnings
+- [x] T031 [US2] `src/BlobNames.cs` and the observer (R8, FR-012 to FR-014): the allowed characters and the folders checked once per path and once per name; a path asked for once per partition, also when it gets several blobs; a blob name used twice in one upload refused; full names; left-out counts per type in `UploadResult` (2026-12-03: done)
+- [x] T032 [US2] Run `dotnet test Forestry.ADX/Forestry.ADX.slnx`: T010-T029 pass, 0 build warnings (2026-12-03: 57 tests pass, 0 warnings)
 
 **Checkpoint**: any blob definition a bridge writes decides where telemetries go, at the cost it chooses.
 

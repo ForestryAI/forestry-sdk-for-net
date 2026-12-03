@@ -33,5 +33,5 @@ named after ADX.
 
 ## Status
 
-`AzureDataExplorerClient` uploads a document; checks of blob names and the StanForD presets come next. See
+`AzureDataExplorerClient` uploads a document; the StanForD presets come next. See
 [where the POC stands](../../../README.md#where-the-poc-stands).
