@@ -14,11 +14,11 @@ public class AzureDataExplorerClient
         AzureDataExplorerClientOptions? options = null);
 
     public Uri Container { get; }
-    public AzureDataExplorerClientOptions Options { get; }     // the named upload options; read-only after use
+    public AzureDataExplorerClientOptions Options { get; }     // holds the named upload options
 
-    public virtual Task<ClientResult<Upload>> UploadAsync(
+    public virtual Task<ClientResult<UploadResult>> UploadAsync(
         Stream document, UploadOptions options, CancellationToken cancellationToken = default);
-    public virtual Task<ClientResult<Upload>> UploadAsync(
+    public virtual Task<ClientResult<UploadResult>> UploadAsync(
         PipeReader document, UploadOptions options, CancellationToken cancellationToken = default);
 }
 
@@ -29,15 +29,15 @@ public class AzureDataExplorerClientOptions : ClientPipelineOptions
 
 public sealed class UploadOptions
 {
-    public UploadOptions(DeserializeOptions deserialize, SerializeJsonLinesOptions serialize);
-    public DeserializeOptions DeserializeOptions { get; }
+    public UploadOptions(Func<DeserializeOptions> createDeserializeOptions, SerializeJsonLinesOptions serialize);
+    public Func<DeserializeOptions> CreateDeserializeOptions { get; set; }   // again only when uploads overlap
     public SerializeJsonLinesOptions SerializeOptions { get; }
-    public Func<BlobLayout> CreateLayout { get; set; }   // called once per upload
+    public Func<BlobDefinition> CreateBlobDefinition { get; set; }   // called once per upload
     public long BlockSize { get; set; }   // 4 MiB
     public long TargetSize { get; set; }  // 100 MiB
 }
 
-public abstract class BlobLayout
+public abstract class BlobDefinition
 {
     public abstract BlobPartition? GetPartition(Telemetry telemetry);   // null: left out
 }
@@ -49,25 +49,25 @@ public abstract class BlobPartition
     public abstract long GetSequence(Telemetry telemetry); // every telemetry
 }
 
-public sealed class Upload
+public sealed class UploadResult
 {
-    public IReadOnlyList<UploadedCollection> Collections { get; }
+    public IReadOnlyList<UploadedBlob> Blobs { get; }
     public IReadOnlyDictionary<Type, long> LeftOut { get; }
 }
 
-public sealed class UploadedCollection
+public sealed class UploadedBlob
 {
-    public string BlobName { get; }
+    public string Name { get; }
     public Type TelemetryType { get; }
     public long? First { get; }
     public long? Last { get; }
     public long Count { get; }
-    public UploadOutcome Outcome { get; }
+    public UploadResponseType ResponseType { get; }
     public int? Status { get; }          // NotCommitted only
     public string? ErrorCode { get; }    // NotCommitted only
 }
 
-public enum UploadOutcome { Committed, AlreadyUploaded, NotCommitted }
+public enum UploadResponseType { Committed, AlreadyUploaded, NotCommitted }
 ```
 
 ## Forestry.ADX.StanForD (namespace `Forestry.ADX.StanForD`)
@@ -77,19 +77,19 @@ public static class HarvestingUpload
 {
     public const string Name = "Harvesting";
 
-    public static UploadOptions CreateOptions();     // CreateLayout = () => new HarvestingLayout()
+    public static UploadOptions CreateOptions();     // CreateBlobDefinition = () => new HarvestingBlobDefinition()
 
     public static AzureDataExplorerClientOptions AddHarvesting(
         this AzureDataExplorerClientOptions options, Action<UploadOptions>? configure = null);
 
-    public static Task<ClientResult<Upload>> UploadHarvestingAsync(
+    public static Task<ClientResult<UploadResult>> UploadHarvestingAsync(
         this AzureDataExplorerClient client, Stream document, CancellationToken cancellationToken = default);
-    public static Task<ClientResult<Upload>> UploadHarvestingAsync(
+    public static Task<ClientResult<UploadResult>> UploadHarvestingAsync(
         this AzureDataExplorerClient client, PipeReader document, CancellationToken cancellationToken = default);
 }
 ```
 
-public sealed class HarvestingLayout : BlobLayout { /* R9 */ }
+public sealed class HarvestingBlobDefinition : BlobDefinition { /* R9 */ }
 
 ## Blob Storage calls (REST, `x-ms-version: 2025-01-05`)
 

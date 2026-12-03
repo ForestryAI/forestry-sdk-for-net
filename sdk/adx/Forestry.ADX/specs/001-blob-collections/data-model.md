@@ -9,7 +9,7 @@ starts.
 - **Builds on**: Forestry.Core's `ForestryClientPipeline.Create`, System.ClientModel's `BearerTokenPolicy`,
   Forestry.Serialization's `DeserializeAsync` and observer factories.
 - **Holds**: the container URI (no SAS in this spec), the pipeline, the options.
-- **Does**: `UploadAsync(Stream | PipeReader, UploadOptions, CancellationToken)` → `ClientResult<Upload>`.
+- **Does**: `UploadAsync(Stream | PipeReader, UploadOptions, CancellationToken)` → `ClientResult<UploadResult>`.
 - **Rules**: one document per call; no file paths; throws on a failure while reading, nothing committed;
   commit failures are outcomes, not exceptions (R11).
 - **Counterparts**: Java: a client class over an `HttpPipeline` with a bearer token policy; Python: a
@@ -23,14 +23,13 @@ starts.
 
 ## UploadOptions
 
-- **Fields**: `DeserializeOptions` (the format's, e.g. `DeserializeXmlOptions`), `SerializeOptions`
-  (`SerializeJsonLinesOptions`), `CreateLayout` (`Func<BlobLayout>`, called once per upload), `BlockSize`
+- **Fields**: `CreateDeserializeOptions` (creates the format's, e.g. `DeserializeXmlOptions`), `SerializeOptions`
+  (`SerializeJsonLinesOptions`), `CreateBlobDefinition` (`Func<BlobDefinition>`, called once per upload), `BlockSize`
   (4 MiB), `TargetSize` (100 MiB).
-- **Rules**: the first upload with these options adds the client's observer factory to its deserialize options and
-  locks them; sizes are uncompressed bytes; `BlockSize` ≤ `TargetSize`.
+- **Rules**: each upload has deserialize options to itself, reused by later uploads (R7); sizes are uncompressed bytes; `BlockSize` ≤ `TargetSize`.
 - **Counterparts**: a plain settings object in both.
 
-## BlobLayout (abstract)
+## BlobDefinition (abstract)
 
 - **Builds on**: nothing; the extension point bridges implement (R8).
 - **Does**: `GetPartition(Telemetry)` → `BlobPartition?`, for every telemetry; null leaves it out.
@@ -45,23 +44,23 @@ starts.
   `GetSequence(Telemetry)` (every telemetry).
 - **Rules**: paths and names only `a-z`, `A-Z`, `0-9`, `=`, `/`, `-`, `.`, checked by the client; the client
   adds `.jsonl.gz`; the full blob name is `{Path}/{name}.jsonl.gz`.
-- **Counterparts**: as BlobLayout.
+- **Counterparts**: as BlobDefinition.
 
-## Upload, UploadedCollection, UploadOutcome
+## UploadResult, UploadedBlob, UploadResponseType
 
-- **Upload**: `Collections` (in the order they were opened); `LeftOut` (telemetries without a partition,
+- **UploadResult**: `Blobs` (in the order they were opened); `LeftOut` (telemetries without a partition,
   per type).
-- **UploadedCollection**: `BlobName`, `TelemetryType`, `First`, `Last`, `Count`, `Outcome`, and for
+- **UploadedBlob**: `Name`, `TelemetryType`, `First`, `Last`, `Count`, `ResponseType`, and for
   `NotCommitted` the `Status` and `ErrorCode` of the refusing call.
-- **UploadOutcome**: `Committed`, `AlreadyUploaded`, `NotCommitted`.
+- **UploadResponseType**: `Committed`, `AlreadyUploaded`, `NotCommitted`.
 - **Counterparts**: records in both.
 
-## Internal: BlobCollectionObserver, BlobCollection
+## Internal: TelemetryObserver, TelemetryBlob
 
-- **BlobCollectionObserver : IAsyncObserver&lt;Telemetry&gt;**: one per upload; the upload's layout; open
+- **TelemetryObserver : IAsyncObserver&lt;Telemetry&gt;**: one per upload; the upload's blob definition; open
   collections by partition instance (the last one checked first); closed collections waiting for the
   commit; the upload's `Guid` (R4, R6).
-- **BlobCollection**: blob name, a `BoundedTelemetryStream` over a reusable buffer, block IDs put, first,
+- **TelemetryBlob**: blob name, a `BoundedTelemetryStream` over a reusable buffer, block IDs put, first,
   last, count. States: **open** → (target size or document end) **closed** → (commit) **committed**,
   **already uploaded** or **not committed**; or (any error while reading) **abandoned**.
 
@@ -71,11 +70,11 @@ starts.
   adjusts the upload options named `Harvesting`.
 - **UploadHarvestingAsync(this AzureDataExplorerClient, Stream | PipeReader, CancellationToken)**: uploads
   with the client options' `Harvesting` upload options, or the default preset.
-- **Harvesting preset**: `DeserializeXmlOptions().AddHarvesting()`, `SerializeJsonLinesOptions().AddHarvesting()`,
-  `() => new HarvestingLayout()`.
-- **HarvestingLayout : BlobLayout**: Stem → `stem`, Log → `log`, anything else left out; partitions cached
+- **Harvesting preset**: `() => DeserializeXmlOptions().AddHarvesting()`, `SerializeJsonLinesOptions().AddHarvesting()`,
+  `() => new HarvestingBlobDefinition()`.
+- **HarvestingBlobDefinition : BlobDefinition**: Stem → `stem`, Log → `log`, anything else left out; partitions cached
   per type by contract (the previous telemetry's checked first); path
   `{folder}/year={yyyy}/month={MM}/day={dd}/contract={OperationalContractNumber}` from
   `HarvestingCreationTime` (UTC, the header's, same for the whole document), interpolated once per contract;
-  name `{MachineUserID}-{StemKey}`; sequence `StemKey` (R9).
+  name `{MachineUserID}-{created}-{StemKey}` (`HarvestingCreationTime` in UTC, `yyyyMMddTHHmmssZ`); sequence `StemKey` (R9).
 - **Counterparts**: extension functions (Kotlin) or static helpers (Java); module functions (Python).

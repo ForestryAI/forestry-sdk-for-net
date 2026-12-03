@@ -2,5 +2,6 @@
 
 ## 1.0.0-beta.1 (Unreleased)
 
-### Other Changes
-- The package is set up in `sdk/adx/Forestry.ADX`: source and test projects, no public types yet.
+### Features Added
+- `AzureDataExplorerClient` uploads a document's telemetries to Azure Blob Storage as gzip JSON Lines blobs, laid out
+  by a `BlobDefinition`. Blobs are committed only once the whole document was read.

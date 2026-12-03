@@ -41,5 +41,5 @@
   stem is no overlap.
 - **Simple use, 2026-12-02**: `UploadAsync` with upload options in Forestry.ADX; presets and
   `UploadHarvestingAsync` in the bridge Forestry.ADX.StanForD (constitution 1.1.0); result
-  `ClientResult<Upload>`. One document per call (`Stream`, `PipeReader`; file names ignored); callers enumerate files
+  `ClientResult<UploadResult>`. One document per call (`Stream`, `PipeReader`; file names ignored); callers enumerate files
   themselves; memory through a `Stream`.

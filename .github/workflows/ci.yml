@@ -45,6 +45,8 @@ jobs:
             slnx: sdk/core/Forestry.Core/Forestry.Core.slnx
           - package: Forestry.ADX
             slnx: sdk/adx/Forestry.ADX/Forestry.ADX.slnx
+          - package: Forestry.ADX.StanForD
+            slnx: sdk/adx/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
     uses: ./.github/workflows/build-test.yml
     with:
       package: ${{ matrix.package }}

@@ -23,8 +23,24 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- DefaultAzureCredential in the README's examples; the package itself never references it (constitution A1) -->
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+  </ItemGroup>
+
+  <!--
+    The README and the test file holding its examples (T057), copied to the output for ReadmeTests: CI builds
+    deterministically, which maps source paths to /_/, so the test cannot find them through [CallerFilePath]
+  -->
+  <ItemGroup>
+    <None Include="..\README.md" Link="Readme\README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ReadmeTests.cs" Link="Readme\ReadmeTests.cs" CopyToOutputDirectory="PreserveNewest" Condition="Exists('ReadmeTests.cs')" />
+  </ItemGroup>
+
   <!-- Source package references -->
   <ItemGroup>
     <ProjectReference Include="..\src\Forestry.ADX.csproj" />
+    <!-- The tests' documents are XML; the package itself knows no format -->
+    <ProjectReference Include="..\..\..\serialization\Forestry.Serialization.Xml\src\Forestry.Serialization.Xml.csproj" />
   </ItemGroup>
 </Project>

@@ -216,6 +216,7 @@ In the order of the path from a StanForD document to big data files:
 | [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. Formerly Forestry.Turn. | In development |
 | [Forestry.Parquet](sdk/parquet/Forestry.Parquet/README.md) | `sdk/parquet` | Forward-only UTF-8 Parquet writer for flat telemetries. | Planned, later |
 | [Forestry.ADX](sdk/adx/Forestry.ADX/README.md) | `sdk/adx` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: observes deserializations into partitioned collections of telemetries and sends them to Azure Blob Storage for ADX. | Planned |
+| [Forestry.ADX.StanForD](sdk/adx/Forestry.ADX.StanForD/README.md) | `sdk/adx` | Uploads StanForD documents with Forestry.ADX: presets for partitions, blob names and sizes, Harvesting first. | Planned |
 
 Outside that path:
 

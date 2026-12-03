@@ -1,7 +1,7 @@
 # Forestry ADX
 
 The [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview)
-client of the Forestry SDK, and the first client to observe a deserialization. Nothing is built yet;
+client of the Forestry SDK, and the first client to observe a deserialization. It is being built;
 this README states the goals. The SDK's [README](../../../README.md#big-data-clients) explains the whole
 path, from a device document to telemetries that feed a client's pipeline and on to big data.
 
@@ -33,5 +33,5 @@ named after ADX.
 
 ## Status
 
-Set up: source and test projects, no public types yet. See
+`AzureDataExplorerClient` uploads a document; checks of blob names and the StanForD presets come next. See
 [where the POC stands](../../../README.md#where-the-poc-stands).
