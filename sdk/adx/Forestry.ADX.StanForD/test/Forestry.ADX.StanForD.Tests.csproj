@@ -30,6 +30,19 @@
     <Compile Include="..\..\Forestry.ADX\test\Fixtures\FakeTokenProvider.cs" Link="Fixtures\FakeTokenProvider.cs" />
     <Compile Include="..\..\Forestry.ADX\test\Fixtures\ChunkedStream.cs" Link="Fixtures\ChunkedStream.cs" />
     <Compile Include="..\..\Forestry.ADX\test\Fixtures\MeasuringBlobStorage.cs" Link="Fixtures\MeasuringBlobStorage.cs" />
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\ReadmeExamples.cs" Link="Fixtures\ReadmeExamples.cs" />
+  </ItemGroup>
+
+  <!-- DefaultAzureCredential in the README's examples; the package itself never references it (constitution A1) -->
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+  </ItemGroup>
+
+  <!-- Both READMEs showing the examples, and the test file holding them, for ReadmeTests (as in Forestry.ADX's tests) -->
+  <ItemGroup>
+    <None Include="..\README.md" Link="Readme\README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Forestry.ADX\README.md" Link="Readme\Forestry.ADX.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ReadmeTests.cs" Link="Readme\ReadmeTests.cs" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Source package references -->

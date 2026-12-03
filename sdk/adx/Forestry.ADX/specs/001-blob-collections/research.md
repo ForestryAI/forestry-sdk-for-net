@@ -300,7 +300,7 @@ planning (2026-12-02). The developer agreed the plan, including R3, R7 and R11 a
 - **Decision**: Forestry.ADX's README: quick start with `UploadHarvestingAsync` and
   `DefaultAzureCredential` (pointing to the bridge); access (the role, R17); how an upload works (blocks, commit after the whole
   document, 7-day expiry); layout and the matching external table (`.create external table … partition by
-  … pathformat = …`, `dataformat = multijson`, gzip); blob names, why, and their limits (R9); results and failures; options and
+  … pathformat = …`, `dataformat = json`, gzip); blob names, why, and their limits (R9); results and failures; options and
   upload options. Forestry.ADX.StanForD's README: the Harvesting preset, every value it sets. Every code
   example is a test (D0).
 
