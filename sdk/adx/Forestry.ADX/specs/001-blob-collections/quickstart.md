@@ -33,7 +33,8 @@ No network: Blob Storage is the in-memory fake (research R13).
 1. In the shell used, narrow `DefaultAzureCredential` to the one source you have (research R17), e.g.
    `$env:AZURE_TOKEN_CREDENTIALS = 'AzureCliCredential'` after `az login`, or `'VisualStudioCredential'`.
 2. Upload a few masked Harvesting samples to a test container, with an identity holding Storage Blob Data
-   Contributor on it.
+   Contributor on it, using the [upload sample](../../../../../samples/stanford/README.md#running-the-upload-sample):
+   `dotnet run --project samples/stanford/upload/src -- --container <url>`. Steps 5 and 6 run it again.
 3. In ADX, create the external table from the README's layout section over that container.
 4. Check that `external_table("…") | count` equals the stems uploaded, that a query filtered on a day and a
    contract reads only that partition, and that the `.jsonl.gz` blobs (gzip member per block) are read.

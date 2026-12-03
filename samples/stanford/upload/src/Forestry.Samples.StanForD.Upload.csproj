@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Masked Harvesting documents to a Blob Storage container, for ADX (ADX spec 001, quickstart.md) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\harvesting\src\HarvestingDocuments.cs" Link="HarvestingDocuments.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\sdk\adx\Forestry.ADX.StanForD\src\Forestry.ADX.StanForD.csproj" />
+  </ItemGroup>
+</Project>

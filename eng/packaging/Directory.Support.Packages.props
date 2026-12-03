@@ -2,6 +2,9 @@
     <ItemGroup>
         <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
         <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.14" />
+
+        <!-- Tests and samples only, never a package: DefaultAzureCredential for Forestry.ADX (ADX spec 001, R1) -->
+        <PackageVersion Include="Azure.Identity" Version="1.21.0" />
     </ItemGroup>
     
     <ItemGroup Condition="'$(IsTestProject)' == 'true'">
@@ -9,9 +12,6 @@
 
         <PackageVersion Include="xunit" Version="2.9.3" />
         <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
-
-        <!-- Tests only: DefaultAzureCredential in Forestry.ADX's README examples (ADX spec 001, R1) -->
-        <PackageVersion Include="Azure.Identity" Version="1.21.0" />
 
         <PackageVersion Include="Microsoft.ServiceFabric" Version="11.8.121" />
 
