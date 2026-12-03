@@ -2,5 +2,6 @@
 
 ## 1.0.0-beta.1 (Unreleased)
 
-### Other Changes
-- The package is set up in `sdk/adx/Forestry.ADX.StanForD`: source and test projects, no public types yet.
+### Features Added
+- `UploadHarvestingAsync` uploads the stems and logs of a StanForD Harvesting document in one call; `AddHarvesting`
+  adjusts its preset.

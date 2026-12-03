@@ -25,6 +25,7 @@
 
   <!-- Blob Storage and the credential in memory, shared with Forestry.ADX's tests -->
   <ItemGroup>
+    <Compile Include="..\..\Forestry.ADX\test\Fixtures\CallbackObserver.cs" Link="Fixtures\CallbackObserver.cs" />
     <Compile Include="..\..\Forestry.ADX\test\Fixtures\FakeBlobStorage.cs" Link="Fixtures\FakeBlobStorage.cs" />
     <Compile Include="..\..\Forestry.ADX\test\Fixtures\FakeTokenProvider.cs" Link="Fixtures\FakeTokenProvider.cs" />
   </ItemGroup>

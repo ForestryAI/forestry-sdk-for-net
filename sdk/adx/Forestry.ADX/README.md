@@ -33,5 +33,6 @@ named after ADX.
 
 ## Status
 
-`AzureDataExplorerClient` uploads a document; the StanForD presets come next. See
+`AzureDataExplorerClient` uploads a document, and
+[Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md) uploads a Harvesting document in one call. See
 [where the POC stands](../../../README.md#where-the-poc-stands).

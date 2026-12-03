@@ -2,7 +2,7 @@
 
 The bridge between [Forestry.ADX](../Forestry.ADX/README.md) and
 [Forestry.StanForD](../../stanford/Forestry.StanForD/README.md): presets that upload StanForD documents to
-Azure Blob Storage for Azure Data Explorer in one call. Nothing is built yet; this README states the goals.
+Azure Blob Storage for Azure Data Explorer in one call. It is being built; this README states the goals.
 
 ## Goals
 
@@ -14,5 +14,5 @@ Azure Blob Storage for Azure Data Explorer in one call. Nothing is built yet; th
 
 ## Status
 
-Set up: source and test projects, no public types yet. The work is
+`UploadHarvestingAsync` and `AddHarvesting` work. The work is
 [ADX spec 001](../Forestry.ADX/specs/001-blob-collections/spec.md).

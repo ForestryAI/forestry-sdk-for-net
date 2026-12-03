@@ -187,6 +187,12 @@ planning (2026-12-02). The developer agreed the plan, including R3, R7 and R11 a
   - **Not safe against duplicates**: stems repeated in a later document are stored again (61% of the stems in
     the samples' documents were in an earlier one), and two organisations may use the same machine user id.
     A name cannot solve that; the manifest (R18) is for the repeated stems.
+- **Decision: machine names in blob names** (developer, 2026-12-03). A person names the machine, so
+  `MachineUserID` can hold characters a blob name cannot. In the blob's name only, letters lose their marks (`ö` → `o`,
+  `å` and `ä` → `a`) and other characters become `-`: `Skördare 7/B` → `Skordare-7-B`. A fixed table, not Unicode
+  normalization, which does nothing where .NET runs without language data (measured: invariant globalization), so one
+  document would get two names. Decided before anything is stored, since changing it later changes names. Contract
+  numbers are not changed but refused: they are what queries filter on.
 - **Rationale**: FR-015, FR-018, FR-022, US4, US5.
 - **Theory and practice** (developer, 2026-12-03): StanForD is a general exchange format; practice is
   narrower than what it allows. A Harvesting document's stems and logs normally reference one object

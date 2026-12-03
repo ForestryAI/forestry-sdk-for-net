@@ -141,21 +141,21 @@ document with nothing else set; Stem and Log blobs under the expected paths and 
 
 ### Test shells for User Story 5 ⚠️
 
-- [ ] T033 [P] [US5] Harvesting in `Forestry.ADX.StanForD/test/HarvestingUploadTests.cs` (US5-1, FR-021, FR-022): a masked Harvesting document from a `Stream` with default options → Stem blobs under `stem/year=…/month=…/day=…/contract=…/` and Log blobs under `log/…`, named `{MachineUserID}-{created}-{first StemKey}.jsonl.gz` (created: `CreationDate` in UTC as `yyyyMMddTHHmmssZ`), metadata first and last stem keys; the date is the document's `CreationDate` in UTC; every stem and log of the document is in one blob (compared with deserializing the document directly)
-- [ ] T034 [P] [US5] PipeReader in `HarvestingUploadTests.cs` (US5-2): the same document as a `PipeReader` → the same blobs
-- [ ] T035 [P] [US5] Adjusting in `HarvestingUploadTests.cs` (US5-3): `AddHarvesting(o => o.TargetSize = …)` → the adjusted size used (several blobs per partition), the blob definition and options otherwise the preset's; without `AddHarvesting` the default preset is used
-- [ ] T036 [P] [US5] Cached paths in `HarvestingUploadTests.cs` (R9): `HarvestingBlobDefinition` over a document of one contract returns the same partition instance for every stem and builds the path once (an internal counter visible to the tests); over two contracts, twice; a header or other telemetry → null
-- [ ] T037 [P] [US5] References in `HarvestingUploadTests.cs` (US5-4, FR-023, A1): the bridge assembly's referenced assemblies are Forestry.ADX's, Forestry.StanForD's and what they bring, nothing else
+- [x] T033 [P] [US5] Harvesting in `Forestry.ADX.StanForD/test/HarvestingUploadTests.cs` (US5-1, FR-021, FR-022): a masked Harvesting document from a `Stream` with default options → Stem blobs under `stem/year=…/month=…/day=…/contract=…/` and Log blobs under `log/…`, named `{MachineUserID}-{created}-{first StemKey}.jsonl.gz` (created: `CreationDate` in UTC as `yyyyMMddTHHmmssZ`), metadata first and last stem keys; the date is the document's `CreationDate` in UTC; every stem and log of the document is in one blob (compared with deserializing the document directly) (2026-12-03: written, over every committed sample)
+- [x] T034 [P] [US5] PipeReader in `HarvestingUploadTests.cs` (US5-2): the same document as a `PipeReader` → the same blobs (2026-12-03: written)
+- [x] T035 [P] [US5] Adjusting in `HarvestingUploadTests.cs` (US5-3): `AddHarvesting(o => o.TargetSize = …)` → the adjusted size used (several blobs per partition), the blob definition and options otherwise the preset's; without `AddHarvesting` the default preset is used (2026-12-03: written, and an upload starting in the middle of another (R7))
+- [x] T036 [P] [US5] Cached paths in `HarvestingUploadTests.cs` (R9): `HarvestingBlobDefinition` over a document of one contract returns the same partition instance for every stem and builds the path once (an internal counter visible to the tests); over two contracts, twice; a header or other telemetry → null (2026-12-03: written; the path is checked to be the same string instead of counting; for the gate: characters a blob name cannot hold become `-` in the machine part of the name)
+- [x] T037 [P] [US5] References in `HarvestingUploadTests.cs` (US5-4, FR-023, A1): the bridge assembly's referenced assemblies are Forestry.ADX's, Forestry.StanForD's and what they bring, nothing else (2026-12-03: written)
 
 ### Review gate
 
-- [ ] T038 [US5] **Test review gate**: the developer reviews T033-T037 before T039 (C5)
+- [x] T038 [US5] **Test review gate**: the developer reviews T033-T037 before T039 (C5) (2026-12-03: passed; machine names keep their letters, other characters become `-`)
 
 ### Implementation for User Story 5
 
-- [ ] T039 [US5] `Forestry.ADX.StanForD/src/HarvestingBlobDefinition.cs` (R9): Stem and Log; the previous partition per type when the contract matches; else a dictionary by contract; one interpolation per miss from `HarvestingCreationTime` (UTC) and the contract; names `{MachineUserID}-{created}-{StemKey}`, the part before the stem key built once per partition; XML docs say what each part of the name is for and that the name alone is not safe against duplicates (R9); sequence `StemKey`
-- [ ] T040 [US5] `Forestry.ADX.StanForD/src/HarvestingUpload.cs` (R10, contract): `Name`, `CreateOptions()`, `AddHarvesting`, both `UploadHarvestingAsync` overloads (extension methods); XML docs
-- [ ] T041 [US5] Run `dotnet test Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx`: T033-T037 pass, 0 build warnings
+- [x] T039 [US5] `Forestry.ADX.StanForD/src/HarvestingBlobDefinition.cs` (R9): Stem and Log; the previous partition per type when the contract matches; else a dictionary by contract; one interpolation per miss from `HarvestingCreationTime` (UTC) and the contract; names `{MachineUserID}-{created}-{StemKey}`, the part before the stem key built once per partition; XML docs say what each part of the name is for and that the name alone is not safe against duplicates (R9); sequence `StemKey` (2026-12-03: done)
+- [x] T040 [US5] `Forestry.ADX.StanForD/src/HarvestingUpload.cs` (R10, contract): `Name`, `CreateOptions()`, `AddHarvesting`, both `UploadHarvestingAsync` overloads (extension methods); XML docs (2026-12-03: done)
+- [x] T041 [US5] Run `dotnet test Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx`: T033-T037 pass, 0 build warnings (2026-12-03: 25 tests pass, 0 warnings)
 
 **Checkpoint**: a user uploads Harvesting documents with the client and one call.
 

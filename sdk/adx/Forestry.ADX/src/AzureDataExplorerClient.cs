@@ -26,7 +26,7 @@ namespace Forestry.ADX
         protected AzureDataExplorerClient()
         {
             Container = null!;
-            Options = null!;
+            Options = new AzureDataExplorerClientOptions();
             _operations = null!;
         }
 
