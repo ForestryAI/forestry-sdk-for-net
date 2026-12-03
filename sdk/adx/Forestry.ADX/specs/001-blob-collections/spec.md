@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft (clarified 2026-12-02)
+**Status**: Implemented (2026-12-03); the manual check against a real ADX cluster (SC-003, tasks T062) is still to be done
 
 **Input**: User description: "The ADX client: the first client using observers to create partitioned collections that can be ingested. Shaped like `new AzureDataExplorerClient(options, new DefaultAzureCredential())`, with a Blob Storage URL. The client only interacts with Azure Blob Storage; ADX acts on the blobs as external storage (developer, 2026-12-02, to confirm later). Later the same day: \"Very simple: `var client = new AzureDataExplorerClient(...); ClientResult<Ingestion> response = await client.IngestAsync(?)` where ? is from a file, directory of files, stream, etc. and the result explains what was ingested. Options can be set but we might have custom setups like AddHarvesting(), AddForwarding(), AddQuality() that have preset partitions, block sizes, etc. So what the user has to do should be super simple.\" Then: presets in a bridging package; `UploadHarvestingAsync` in the bridge so there is no confusion about which files are picked up or which telemetries are created; upload rather than ingest. Then: \"if multiple files are needed the user builds that enumeration logic, leaving UploadHarvestingAsync([file, stream, pipereader]) to only work on individual files, streams and pipereaders, i.e. a single document.\" Then: \"Uploading even from a file is just a stream. Let's ignore the file name totally. That is the user's problem. Maybe an option later on to check file extensions but at the moment treat it like any other stream.\""
 

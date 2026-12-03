@@ -237,7 +237,7 @@ the first's blobs unchanged.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T062 Validate `quickstart.md`: the automated part locally; the manual part (SC-003: an external table over a test container reads the blobs, partitions prune, a resend is `AlreadyUploaded`; R17: an identity without Storage Blob Data Contributor gets the 403 with a readable message and nothing committed) by the developer against a real ADX cluster, with `AZURE_TOKEN_CREDENTIALS` set in that shell to the one source the developer has; tick `checklists/requirements.md`; spec status Implemented
+- [ ] T062 Validate `quickstart.md`: the automated part locally; the manual part (SC-003: an external table over a test container reads the blobs, partitions prune, a resend is `AlreadyUploaded`; R17: an identity without Storage Blob Data Contributor gets the 403 with a readable message and nothing committed) by the developer against a real ADX cluster, with `AZURE_TOKEN_CREDENTIALS` set in that shell to the one source the developer has; tick `checklists/requirements.md`; spec status Implemented (2026-12-03: the automated part passes, performance tests included; checklist ticked; spec status set; the manual part is still to be done, with `samples/stanford/upload`)
 - [ ] T063 Pull request to `main` (the developer merges); delete `adx-setup` after the merge
 
 ---
