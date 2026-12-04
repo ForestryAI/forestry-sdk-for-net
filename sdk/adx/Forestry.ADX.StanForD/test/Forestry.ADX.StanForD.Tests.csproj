@@ -43,6 +43,7 @@
     <None Include="..\README.md" Link="Readme\README.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Forestry.ADX\README.md" Link="Readme\Forestry.ADX.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="ReadmeTests.cs" Link="Readme\ReadmeTests.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\kusto\Harvesting.kql" Link="Kusto\Harvesting.kql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Source package references -->
