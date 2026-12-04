@@ -179,8 +179,6 @@ library plugs itself in with defaults that can be adjusted:
 
 - `Forestry.StanForD.Harvesting` adds Harvesting deserialization policies, and pipeline policies where a
   call needs them.
-- `Forestry.Biometria` builds on it with its own Harvesting: Stem and Log telemetries extended with
-  Biometria's members, and its own deserialization policies, such as Extensions from Sender.
 
 So every StanForD client shares common options (deserialization policies, format, common pipeline policies)
 and adds its resource's options, including how it takes in documents and how it collects, seals and
@@ -200,7 +198,7 @@ Querying the files happens outside this SDK.
 - **Next**: the uploaded blobs read in a real ADX cluster; the single local client that turns
   StanForD documents into JSON Lines files in partition folders.
 - **Later**: `Forestry.StanForD.Harvesting` split out;
-  `Forestry.Biometria` with Extensions from Sender; clients for other remote resources; a
+  `Forestry.PapiNet.Measuring`, identifying machines as papiNet does; clients for other remote resources; a
   UTF-8 Parquet writer (`Forestry.Parquet`); performance testing against real documents.
 
 ## Packages
@@ -214,7 +212,6 @@ In the order of the path from a StanForD document to big data files:
 | [Forestry.Serialization.Xml](sdk/serialization/Forestry.Serialization.Xml/README.md) | `sdk/serialization` | XML format for Forestry.Serialization, built on Forestry.Xml. | In development |
 | [Forestry.StanForD](sdk/stanford/Forestry.StanForD/README.md) | `sdk/stanford` | [StanForD](https://www.skogforsk.se/) Harvesting documents as Stem and Log telemetries. | In development, specs 001 and 002 done |
 | [Forestry.StanForD.Harvesting](sdk/stanford/Forestry.StanForD.Harvesting/README.md) | `sdk/stanford` | Harvesting-specific logic: deserialization policies and pipeline policies. | Planned |
-| [Forestry.Biometria](sdk/biometria/README.md) | `sdk/biometria` | [Biometria](https://www.biometria.se/)'s Harvesting on top: Stem and Log telemetries extended with Sender's Extension, the production planner above all. | Planned |
 | [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. Formerly Forestry.Turn. | In development |
 | [Forestry.Parquet](sdk/parquet/Forestry.Parquet/README.md) | `sdk/parquet` | Forward-only UTF-8 Parquet writer for flat telemetries. | Planned, later |
 | [Forestry.ADX](sdk/adx/Forestry.ADX/README.md) | `sdk/adx` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: observes deserializations into partitioned collections of telemetries and sends them to Azure Blob Storage for ADX. | In development |
@@ -225,7 +222,7 @@ Outside that path:
 | Package | Path | Purpose | Status |
 |---|---|---|---|
 | [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | 1.0.0-rc.1 on nuget.org; 1.0.0 next (#161) |
-| [Forestry.PapiNet](sdk/papinet/README.md) | `sdk/papinet` | Helper types for [PapiNet](https://www.papinet.org) business agreement documents. | Early scaffolding |
+| [Forestry.PapiNet](sdk/papinet/README.md) | `sdk/papinet` | Types for [papiNet](https://www.papinet.org), the forest supply chain's open message standard; identifying measuring machines (Forestry.PapiNet.Measuring) is planned. | Early scaffolding |
 ### Installing
 
 Packages are published by the pipeline only, to two feeds ([doc/dev/Pipelines.md](doc/dev/Pipelines.md#releasing-a-package)):

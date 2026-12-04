@@ -115,6 +115,9 @@ external_table("Stems")
 | summarize arg_max(HarvestingCreationTime, *) by Id
 ```
 
+For Harvesting, [Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md#counting-each-stem-and-log-once) has functions
+doing this.
+
 How unique a name is depends on the machine user id. StanForD's identifiers are globally unique only in theory: a machine
 user id might be unique within a contract, a stem key is unique per machine, and a log key per stem. Give each
 organisation a container of its own.

@@ -65,18 +65,13 @@ the client decide where diagnostics go, partly through pipeline policies (System
 `MessageLoggingPolicy` is one already). Until then, this
 package writes basic console output.
 
-## Biometria builds on it
+## Extensions
 
-Anything particular to Biometria goes in Forestry.Biometria, not here. That includes the `Extension`
-elements written by Sender, the program the Swedish forest industry uses to move documents from the
-machine to Biometria. Forestry.Biometria will have its own `AddHarvesting`: Stem and Log telemetries that
-extend these with Biometria's members, plus its own deserialization policies, such as checking
-production planners.
+`Extension` elements hold whatever the program that wrote them wants. They are not read here.
 
 ## What it will not do
 
 - **No client, resource or output format.** Those belong to the clients that use this package.
-- **Nothing Biometria.** That is Forestry.Biometria's, built on this package.
 - **No other messages.** Only Harvesting (`HarvestedProduction`). Harvesting quality control (`.hqc`),
   which only checks volumes, and the other production messages are out of scope.
 - **No removal of duplicates.** Each Harvesting document repeats the previous document's last stem,

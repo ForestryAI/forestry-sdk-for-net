@@ -173,8 +173,8 @@ So `Id` = `{operational contract number}-{machine user id}-{stem key}[-{log key}
 parts together, which is never global: two organisations can give their machines the same user id. A
 part holding a dash can also make two identifiers the same text, since the parts are not escaped.
 Ingesting into one big-data store needs a scope of its own around `Id` (for example the sender or the
-organisation). Registers that do identify machines, such as the one behind Sender's `var2990_t2`
-extension at Biometria, are outside StanForD and outside this package.
+organisation). Registers that do identify machines are outside StanForD and outside this package; papiNet
+messages refer to them (`MeasuringUnitIdentifier`).
 
 ## Known problems
 
@@ -184,8 +184,7 @@ extension at Biometria, are outside StanForD and outside this package.
   one contract, six documents hold thousands of stems whose `SubObjectKey` only an earlier document of
   the contract defines. Why the machine leaves the definition out is **not known yet**. Until it is, such
   a stem keeps its `SubObjectKey`, its `SubObjectName` and `SubObjectUserID` stay empty (on its logs
-  too), and deserialization does not fail; the industry's own reporting reads these documents the same
-  way. A stem whose object is not defined still fails. See `DimensionTests` and #155.
+  too), and deserialization does not fail. A stem whose object is not defined still fails. See `DimensionTests` and #155.
 
 ## Scope
 
@@ -197,7 +196,7 @@ extension at Biometria, are outside StanForD and outside this package.
 - **XML only.** StanForD's older, non-XML format is out of scope.
 - **Production, not monitoring.** Work time, fuel and machine effectiveness are in StanForD's
   operational monitoring (MOM) documents; the commercial chain (agreements, production plans, actor
-  perspectives) is Biometria's. Neither is read here.
+  perspectives) is papiNet's. Neither is read here.
 
 ## Status
 

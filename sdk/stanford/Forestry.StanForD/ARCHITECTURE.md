@@ -38,7 +38,7 @@ and Parquet stores a document's repeated values as ranges.
 few predefined perspectives (coordinator, receiver, contractor). Which members a telemetry carries follows
 from those queries, collected and grouped in `specs/001-harvesting-telemetries/queries.md` (#97), not from
 what the schema happens to offer. Only what the Harvesting document holds is in scope; the commercial
-chain is Biometria's, work time and fuel are StanForD's operational monitoring (MOM).
+chain is papiNet's, work time and fuel are StanForD's operational monitoring (MOM).
 
 **Every telemetry is identified, but never globally.** StanForD has no global identifier for a stem or a
 log (README, "Identification"):
@@ -76,8 +76,7 @@ definitions, never stems or logs (measuring it is a later specification).
   schema version, V4p1; the document's version is not checked (the real documents tested are 3.5).
 - **Out**: the other StanForD document families (Forwarding, Quality, Production Instructions);
   StanForD's older, non-XML format; writing telemetries to storage (the Azure Blob sink is later work);
-  extension elements, which belong to the sending program (an add-on such as a Forestry.Biometria
-  package may read them).
+  extension elements, which belong to the program that wrote them.
 
 ## 4. Module Boundaries
 

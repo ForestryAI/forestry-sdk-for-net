@@ -1,0 +1,123 @@
+// Harvesting in Azure Data Explorer (ADX): the uploaded stems and logs as external tables, and functions giving each
+// stem and log once. Replace the container's URL in both tables, then run each command by itself.
+//
+// Documents repeat stems of earlier documents, and every copy is stored. Count with UniqueStems() and UniqueLogs(),
+// not with the tables.
+
+.create-or-alter external table Stems (
+    Id:string,
+    StemKey:int,
+    OperationalContractNumber:string,
+    MachineUserID:string,
+    ProcessingCategory:string,
+    BaseMachineLatitude:real,
+    BaseMachineLongitude:real,
+    BaseMachineAltitude:real,
+    CoordinateReferenceSystem:string,
+    BoomAngleFelling:int,
+    BoomAngleLastLogCut:int,
+    BoomExtensionFelling:int,
+    BoomExtensionLastLogCut:int,
+    DBH:int,
+    HarvestingCreationTime:datetime,
+    StemNumber:int,
+    ObjectKey:int,
+    ObjectName:string,
+    ObjectUserID:string,
+    SubObjectKey:int,
+    SubObjectName:string,
+    SubObjectUserID:string,
+    SpeciesGroupKey:int,
+    SpeciesGroupName:string,
+    SpeciesGroupInfo:string,
+    SpeciesGroupUserID:string,
+    SpeciesGroupVersion:string,
+    OperatorKey:int,
+    OperatorBusinessName:string,
+    OperatorUserID:string,
+    LoggingContractorBusinessID:string
+)
+kind=storage
+partition by (Day:datetime, Contract:string)
+pathformat=("stem/" datetime_pattern("'year='yyyy'/month='MM'/day='dd", Day) "/contract=" Contract)
+dataformat=json
+(
+    h@'https://account.blob.core.windows.net/telemetries;impersonate'
+)
+with (fileExtension=".jsonl.gz")
+
+.create-or-alter external table Logs (
+    Id:string,
+    LogKey:int,
+    StemKey:int,
+    OperationalContractNumber:string,
+    MachineUserID:string,
+    MachineVolumeOverBark:real,
+    MachineVolumeUnderBark:real,
+    MachineVolumePrice:real,
+    MachineVolumeOverBarkEstimated:real,
+    MachineVolumeUnderBarkEstimated:real,
+    MachineVolumePriceEstimated:real,
+    MachineLength:int,
+    MachineDiameterButtOverBark:int,
+    MachineDiameterButtUnderBark:int,
+    MachineDiameterMidOverBark:int,
+    MachineDiameterMidUnderBark:int,
+    MachineDiameterMidHKSOverBark:int,
+    MachineDiameterMidHKSUnderBark:int,
+    MachineDiameterTopOverBark:int,
+    MachineDiameterTopUnderBark:int,
+    HarvestingCreationTime:datetime,
+    DiameterUnit:string,
+    LengthUnit:string,
+    VolumeUnit:string,
+    StemNumber:int,
+    ObjectKey:int,
+    ObjectName:string,
+    ObjectUserID:string,
+    SubObjectKey:int,
+    SubObjectName:string,
+    SubObjectUserID:string,
+    SpeciesGroupKey:int,
+    SpeciesGroupName:string,
+    SpeciesGroupInfo:string,
+    SpeciesGroupUserID:string,
+    SpeciesGroupVersion:string,
+    OperatorKey:int,
+    OperatorBusinessName:string,
+    OperatorUserID:string,
+    LoggingContractorBusinessID:string,
+    ProductKey:int,
+    ProductName:string,
+    ProductInfo:string,
+    ProductVersion:string,
+    ProductUserID:string,
+    ProductDestinationBusinessName:string,
+    ProductDestinationBusinessID:string,
+    CuttingReason:string,
+    TopSawing:bool,
+    FindButtEndFunction:bool
+)
+kind=storage
+partition by (Day:datetime, Contract:string)
+pathformat=("log/" datetime_pattern("'year='yyyy'/month='MM'/day='dd", Day) "/contract=" Contract)
+dataformat=json
+(
+    h@'https://account.blob.core.windows.net/telemetries;impersonate'
+)
+with (fileExtension=".jsonl.gz")
+
+// Id is the contract number, the machine's user id and the stem key. The copy from the latest document is kept.
+// A machine whose computer was wiped can use a stem key again: only the later stem is then kept.
+.create-or-alter function with (folder="Harvesting", docstring="Each stem once, from the latest document")
+UniqueStems() {
+    external_table("Stems")
+    | summarize arg_max(HarvestingCreationTime, *) by Contract, Id
+}
+
+// A log's Id is its stem's, with the log key
+.create-or-alter function with (folder="Harvesting", docstring="Each log once, from the latest document")
+UniqueLogs() {
+    external_table("Logs")
+    | summarize arg_max(HarvestingCreationTime, *) by Contract, Id
+}

@@ -43,6 +43,24 @@ in [Forestry.ADX's README](../Forestry.ADX/README.md).
 [Blob names](../Forestry.ADX/README.md#blob-names) says what each part of a name is for, and why a name is not safe against
 duplicates.
 
+## Counting each stem and log once
+
+Harvesters send the same stems again in later documents, and every copy is stored. The script
+[`kusto/Harvesting.kql`](kusto/Harvesting.kql) creates external tables over the uploaded blobs, with all their columns, and
+two functions that keep only the copy from the latest document:
+
+```kusto
+UniqueStems()
+| where Contract == "03700739"
+| summarize Stems = count() by SpeciesGroupName
+```
+
+`UniqueLogs()` does the same for logs. Two copies are the same stem when their contract number, machine user id and stem
+key are equal. A machine whose computer was wiped can use a stem key again, and then only the later stem is kept; telling
+them apart by position is planned ([#189](https://github.com/ForestryAI/forestry-sdk-for-net/issues/189)).
+
+The script has not been run against a real cluster yet.
+
 ## Adjusting the preset
 
 ```csharp
