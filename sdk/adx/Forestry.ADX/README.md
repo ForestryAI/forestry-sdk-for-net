@@ -91,8 +91,8 @@ external_table("Stems")
 
 Columns have the names of the telemetry's members; list the ones you need. With `impersonate`, ADX reads the blobs as the
 person asking, who needs the role Storage Blob Data Reader. The command follows Microsoft's
-[documentation](https://learn.microsoft.com/en-us/kusto/management/external-tables-azure-storage); it has not been run
-against a real cluster yet.
+[documentation](https://learn.microsoft.com/en-us/kusto/management/external-tables-azure-storage), and the same
+declaration with all columns was run against a real cluster on 2026-12-07.
 
 ## Blob names
 

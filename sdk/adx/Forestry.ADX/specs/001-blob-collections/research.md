@@ -38,13 +38,13 @@ planning (2026-12-02). The developer agreed the plan, including R3, R7 and R11 a
     `<BlockList><Latest>{id}</Latest>…</BlockList>`, and the headers `If-None-Match: *` (never overwrite,
     FR-016), `x-ms-blob-content-type: application/x-ndjson`, and the metadata `x-ms-meta-first`,
     `x-ms-meta-last` and `x-ms-meta-count` (FR-015).
-  - No other call in this spec (no listing: the manifest, R18, is spec 002's).
+  - No other call in this spec (no listing: the manifest, R18, is #191's).
 - **Decision**: a Put Block List refused because the blob exists (409 `BlobAlreadyExists`, or 412
   `ConditionNotMet`; both are taken as "exists") is the outcome **already uploaded**, not an error. Neither
   status is retried by System.ClientModel's classifier.
 - **Decision**: no `Content-Encoding: gzip` on the blob: the `.gz` extension says it is compressed (R5), and
   a content encoding would make some downloaders decompress it silently. **Agreed** (developer,
-  2026-12-02); still checked against a real ADX external table before the spec is Implemented (SC-003).
+  2026-12-02); checked against a real ADX external table (SC-003, T062, 2026-12-07): the blobs are read in full.
 - **Rationale**: FR-003 (REST only), FR-015, FR-016.
 - **Alternatives considered**: Put Blob for small collections (a second path to test; blocks work for
   any size); Put Block From URL (not needed without staging; spec clarification, option A).
@@ -226,7 +226,7 @@ planning (2026-12-02). The developer agreed the plan, including R3, R7 and R11 a
 - **Considered for the overlap check**, superseded by R18's manifest: store machine and packed stem keys in the blob's metadata;
   when a collection opens, list the machine's blobs for that contract over the previous days and leave out
   stems already stored. Before the commit is too late to drop single stems: they are already in blocks.
-- **Open for spec 002: machine identifier** (proposed): `MachineUserID` in names, as StanForD advises; compare
+- **Open for #191: machine identifier** (proposed): `MachineUserID` in names, as StanForD advises; compare
   keys only when `MachineKey` matches too, or a reset key would drop new stems. `MachineKey` is not read by
   Forestry.StanForD today.
 
@@ -323,7 +323,7 @@ planning (2026-12-02). The developer agreed the plan, including R3, R7 and R11 a
 - **What it depends on**:
   - **Duplicates (open)**: a resent document is caught today because its blob name exists (FR-016); once a
     blob holds several documents, a resend of a later one has a name of its own and would be appended
-    again. The manifest (R18, spec 002) is the likely answer.
+    again. The manifest (R18, #191) is the likely answer.
   - **Finding the blob to append to**: the manifest (R18) can say which.
   - **Partitions limit the size**: a day and contract partition rarely gets more than a few documents from
     a machine (Log about 1.5 MB per document), so day partitions do not reach 100 MB even appended;
@@ -382,7 +382,7 @@ planning (2026-12-02). The developer agreed the plan, including R3, R7 and R11 a
   every developer without the Azure CLI would edit code); Azurite (no RBAC, A3); an automated test against
   real Azure (needs secrets in CI and a storage account; later, if at all).
 
-## R18 - A manifest with a lease (out of scope, for spec 002)
+## R18 - A manifest with a lease (out of scope, for #191)
 
 - **Developer** (2026-12-03): a manifest on the side; an upload acquires a lease on it before writing, reads
   it, and decides what may be written. When the lease is taken, deserialization is delayed up to a point.
