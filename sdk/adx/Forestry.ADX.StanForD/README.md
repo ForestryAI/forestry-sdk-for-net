@@ -55,11 +55,26 @@ UniqueStems()
 | summarize Stems = count() by SpeciesGroupName
 ```
 
-`UniqueLogs()` does the same for logs. Two copies are the same stem when their contract number, machine user id and stem
-key are equal. A machine whose computer was wiped can use a stem key again, and then only the later stem is kept; telling
-them apart by position is planned ([#189](https://github.com/ForestryAI/forestry-sdk-for-net/issues/189)).
+`UniqueLogs()` does the same for logs. Two copies are the same when these are equal:
 
-The script was run against a real cluster on 2026-12-07, with the masked documents of the
+| | Same stem | Same log |
+|---|---|---|
+| Identity | contract number, machine user id, stem key | the stem's, and the log key |
+| Check | stem number, diameter (`DBH`), species group | stem number, length, butt and top diameter over bark |
+
+A machine whose computer was wiped can start its stem keys again. The check then tells two stems with the same key apart,
+because copies of a stem never differ in those values, while different stems rarely match in all of them. Position and
+volumes are left out on purpose: they differ slightly between copies of the same stem, from rounding.
+
+Limits:
+
+- Two different stems with the same key, stem number, diameter and species group count as one, and only the later is
+  kept. In a simulated wipe of the masked samples (half of each machine's stems given the other half's keys and stem
+  numbers), 0.22% of the stems and none of the logs were lost this way.
+- A stem corrected in a later document, such as given another species group, is counted twice.
+- No sample is known to come from a wiped computer, so the check rests on the simulation.
+
+The external tables were run against a real cluster on 2026-12-07, with the masked documents of the
 [samples](../../../samples/stanford/README.md#running-the-upload-sample): the counts and partition pruning were as expected.
 
 ## Adjusting the preset
