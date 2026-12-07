@@ -59,7 +59,8 @@ UniqueStems()
 key are equal. A machine whose computer was wiped can use a stem key again, and then only the later stem is kept; telling
 them apart by position is planned ([#189](https://github.com/ForestryAI/forestry-sdk-for-net/issues/189)).
 
-The script has not been run against a real cluster yet.
+The script was run against a real cluster on 2026-12-07, with the masked documents of the
+[samples](../../../samples/stanford/README.md#running-the-upload-sample): the counts and partition pruning were as expected.
 
 ## Adjusting the preset
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Implemented (2026-12-03); the manual check against a real ADX cluster (SC-003, tasks T062) is still to be done
+**Status**: Implemented (2026-12-03); the manual check against a real ADX cluster (SC-003, tasks T062) passed 2026-12-07
 
 **Input**: User description: "The ADX client: the first client using observers to create partitioned collections that can be ingested. Shaped like `new AzureDataExplorerClient(options, new DefaultAzureCredential())`, with a Blob Storage URL. The client only interacts with Azure Blob Storage; ADX acts on the blobs as external storage (developer, 2026-12-02, to confirm later). Later the same day: \"Very simple: `var client = new AzureDataExplorerClient(...); ClientResult<Ingestion> response = await client.IngestAsync(?)` where ? is from a file, directory of files, stream, etc. and the result explains what was ingested. Options can be set but we might have custom setups like AddHarvesting(), AddForwarding(), AddQuality() that have preset partitions, block sizes, etc. So what the user has to do should be super simple.\" Then: presets in a bridging package; `UploadHarvestingAsync` in the bridge so there is no confusion about which files are picked up or which telemetries are created; upload rather than ingest. Then: \"if multiple files are needed the user builds that enumeration logic, leaving UploadHarvestingAsync([file, stream, pipereader]) to only work on individual files, streams and pipereaders, i.e. a single document.\" Then: \"Uploading even from a file is just a stream. Let's ignore the file name totally. That is the user's problem. Maybe an option later on to check file extensions but at the moment treat it like any other stream.\""
 
@@ -26,7 +26,7 @@
 - **Resent, partial and concatenated documents** (developer, 2026-12-02): machines resend documents, and
   users sometimes load partial or concatenated documents. A name carrying the source, the document's creation
   time and the first sequence value identifies a collection; a resent document cannot overwrite its blobs,
-  and telemetries repeated in other documents are for spec 002's manifest (research R18).
+  and telemetries repeated in other documents are for #191's manifest (research R18).
 - **Identity is only as global as StanForD's** (developer, 2026-12-02): StanForD (Skogforsk) supports
   globally unique identifiers only in theory; a machine user id might be unique within a contract. Names
   are built from it anyway, and the README says plainly what that does and does not guarantee.
@@ -120,7 +120,7 @@ Found while specifying (code read 2026-12-02):
 - Q: Documents from one machine can start with the same stem and hold more each time; how are their blobs told
   apart? → A: By the document's creation time in the name: `{source}-{created}-{first}` (developer,
   2026-12-03). Supersedes `{source}-{first}`, which lost stems in the samples (research R9). Repeated
-  telemetries are stored again until the manifest of spec 002 (research R18).
+  telemetries are stored again until the manifest of #191 (research R18).
 - Q: What are the result's types called? → A: `UploadResult`, listing `UploadedBlob`s (developer, 2026-12-03; were
   `Upload` and `UploadedCollection`). Not "operation", which in the Azure SDK is long-running and polled; not
   "block", since a blob is made of many. A collection is the telemetries gathered before they are a blob.
@@ -244,7 +244,7 @@ sequence: `{machine user id}-{created}-{first}`; the first and last values read 
 A machine resending a document gives the same names, and since a commit never overwrites a committed blob, the resent
 collections are reported as already uploaded rather than duplicated. A later document repeating some of the
 telemetries has another creation time, so it is stored in full: nothing is lost, and the repeated ones are
-stored again until the manifest (spec 002). The README explains how far such a name identifies a collection:
+stored again until the manifest (#191). The README explains how far such a name identifies a collection:
 StanForD's identifiers are globally unique only in theory, and a machine user id might be unique within a
 contract.
 
@@ -488,7 +488,7 @@ it has no value before Stories 1 and 2.
   memory in this spec.
 - Uploading is asynchronous only; the container exists, and the client does not create it.
 - What names do not catch (partial and concatenated documents, the same telemetries under other names) is
-  combed out by pre-washing before ADX's tables, until the manifest (spec 002).
+  combed out by pre-washing before ADX's tables, until the manifest (#191).
 - Forestry.Core 1.0.0-rc.1, Forestry.Serialization and Forestry.Serialization.JsonLines are referenced as
   projects; the client is not released in this spec. The bridge Forestry.ADX.StanForD is set up in this
   spec, beside Forestry.ADX in `sdk/adx/`.
@@ -501,7 +501,7 @@ it has no value before Stories 1 and 2.
 - A SAS URL or shared key instead of a token credential.
 - Several documents in one call (a directory, a list): the caller enumerates and uploads each.
 - Leaving out telemetries already stored by other documents (resent in part, cumulative or concatenated):
-  spec 002, with a manifest per machine and a lease on it (developer, 2026-12-03; research R18). It replaces
+  #191, with a manifest per machine and a lease on it (developer, 2026-12-03; research R18). It replaces
   the opt-in overlap check clarified above.
 - Appending blocks to committed blobs up to a size ADX prefers, rather than finishing a blob with its
   single document (developer, 2026-12-03): likely soon, with getting the ADX settings right in

@@ -42,7 +42,7 @@ US4 refine US1's blocks and commits; US6 documents everything.
 
 ## Not in this slice
 
-- Calling ADX; SAS or shared key credentials; the manifest leaving out telemetries already stored (spec 002, R18); several documents per
+- Calling ADX; SAS or shared key credentials; the manifest leaving out telemetries already stored (#191, R18); several documents per
   call; Parquet; diagnostics; releasing either package.
 - Forwarding and Quality presets (once Forestry.StanForD reads them).
 
@@ -229,7 +229,7 @@ the first's blobs unchanged.
 
 ### Implementation for User Story 6
 
-- [x] T059 [US6] `Forestry.ADX/README.md` and `Forestry.ADX.StanForD/README.md` written to the outlines, with the external table example (`.create external table … partition by … pathformat = …`, `dataformat = json`), an "Access" section (R17: writing needs a data role such as Storage Blob Data Contributor, subscription Owner or Contributor is not enough, a 403 `AuthorizationPermissionMismatch` means the role is missing), and a "Blob names" section (R9: each part of the name and why, and why the name alone is not safe against duplicates, hence the manifest; StanForD's ids globally unique only in theory; a machine user id might be unique within a contract; stem keys unique per machine, log keys per stem; an exact resend is reported as already uploaded, while telemetries repeated in a later document are stored again until the manifest), and a "Planned" section (R16): blobs are small for now (one document's collection each, typically tens of KB gzipped, far below the 100 MB-1 GB ADX's external tables prefer); appending blocks to committed blobs up to a limit is planned with the ADX settings in Forestry.ADX.StanForD, and leaving out repeated telemetries with a manifest (spec 002, R18) (2026-12-03: done; the external table uses `impersonate` and has `stem/` in its path format, to be run in T062)
+- [x] T059 [US6] `Forestry.ADX/README.md` and `Forestry.ADX.StanForD/README.md` written to the outlines, with the external table example (`.create external table … partition by … pathformat = …`, `dataformat = json`), an "Access" section (R17: writing needs a data role such as Storage Blob Data Contributor, subscription Owner or Contributor is not enough, a 403 `AuthorizationPermissionMismatch` means the role is missing), and a "Blob names" section (R9: each part of the name and why, and why the name alone is not safe against duplicates, hence the manifest; StanForD's ids globally unique only in theory; a machine user id might be unique within a contract; stem keys unique per machine, log keys per stem; an exact resend is reported as already uploaded, while telemetries repeated in a later document are stored again until the manifest), and a "Planned" section (R16): blobs are small for now (one document's collection each, typically tens of KB gzipped, far below the 100 MB-1 GB ADX's external tables prefer); appending blocks to committed blobs up to a limit is planned with the ADX settings in Forestry.ADX.StanForD, and leaving out repeated telemetries with a manifest (#191, R18) (2026-12-03: done; the external table uses `impersonate` and has `stem/` in its path format, to be run in T062)
 - [x] T060 [P] [US6] CHANGELOGs: `1.0.0-beta.1 (Unreleased)` Features Added in both; the SDK `README.md`: Forestry.ADX and Forestry.ADX.StanForD rows (In development), "Where the POC stands" updated (2026-12-03: done)
 - [x] T061 [US6] Run both solutions: everything passes, README tests included, 0 warnings (2026-12-03: 75 and 29 tests pass, 0 warnings)
 
@@ -237,7 +237,7 @@ the first's blobs unchanged.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T062 Validate `quickstart.md`: the automated part locally; the manual part (SC-003: an external table over a test container reads the blobs, partitions prune, a resend is `AlreadyUploaded`; R17: an identity without Storage Blob Data Contributor gets the 403 with a readable message and nothing committed) by the developer against a real ADX cluster, with `AZURE_TOKEN_CREDENTIALS` set in that shell to the one source the developer has; tick `checklists/requirements.md`; spec status Implemented (2026-12-03: the automated part passes, performance tests included; checklist ticked; spec status set; the manual part is still to be done, with `samples/stanford/upload`)
+- [x] T062 Validate `quickstart.md`: the automated part locally; the manual part (SC-003: an external table over a test container reads the blobs, partitions prune, a resend is `AlreadyUploaded`; R17: an identity without Storage Blob Data Contributor gets the 403 with a readable message and nothing committed) by the developer against a real ADX cluster, with `AZURE_TOKEN_CREDENTIALS` set in that shell to the one source the developer has; tick `checklists/requirements.md`; spec status Implemented (2026-12-03: the automated part passes, performance tests included; checklist ticked; spec status set; the manual part is still to be done, with `samples/stanford/upload`) (2026-12-07: the manual part done on a Dev cluster in Sweden Central, `Dev(No SLA)_Standard_D11_v2`, the only Dev SKU there, deleted the same day: `Harvesting.kql`'s four commands accepted as written; 20 documents of 03687424 give 54,684 stems, 6,024 unique, 164,800 logs, 16,659 unique, as in the quickstart, so the `.jsonl.gz` blobs are read in full without a content encoding; `UniqueStems() | where Contract == "03700739" | count` gives 108 and downloads 1 blob; a resend is `AlreadyUploaded` with the blob's ETag unchanged; without Storage Blob Data Contributor, Owner only, the upload throws `403 AuthorizationPermissionMismatch` with the role hint and no blob, committed or uncommitted, is left)
 - [ ] T063 Pull request to `main` (the developer merges); delete `adx-setup` after the merge
 
 ---
@@ -284,4 +284,4 @@ story ends green, with its gate closed by the developer.
 - `tasks.md` is the truth (G0).
 - Design changes found while implementing go back to research.md and the spec first (C6, G0).
 - If a real ADX external table does not read `.jsonl.gz` blobs without a content encoding (T062), R3 is
-  amended before the spec is Implemented.
+  amended before the spec is Implemented. (2026-12-07: they are read; R3 stands.)
