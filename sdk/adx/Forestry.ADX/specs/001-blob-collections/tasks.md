@@ -238,7 +238,7 @@ the first's blobs unchanged.
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [x] T062 Validate `quickstart.md`: the automated part locally; the manual part (SC-003: an external table over a test container reads the blobs, partitions prune, a resend is `AlreadyUploaded`; R17: an identity without Storage Blob Data Contributor gets the 403 with a readable message and nothing committed) by the developer against a real ADX cluster, with `AZURE_TOKEN_CREDENTIALS` set in that shell to the one source the developer has; tick `checklists/requirements.md`; spec status Implemented (2026-12-03: the automated part passes, performance tests included; checklist ticked; spec status set; the manual part is still to be done, with `samples/stanford/upload`) (2026-12-07: the manual part done on a Dev cluster in Sweden Central, `Dev(No SLA)_Standard_D11_v2`, the only Dev SKU there, deleted the same day: `Harvesting.kql`'s four commands accepted as written; 20 documents of 03687424 give 54,684 stems, 6,024 unique, 164,800 logs, 16,659 unique, as in the quickstart, so the `.jsonl.gz` blobs are read in full without a content encoding; `UniqueStems() | where Contract == "03700739" | count` gives 108 and downloads 1 blob; a resend is `AlreadyUploaded` with the blob's ETag unchanged; without Storage Blob Data Contributor, Owner only, the upload throws `403 AuthorizationPermissionMismatch` with the role hint and no blob, committed or uncommitted, is left)
-- [ ] T063 Pull request to `main` (the developer merges); delete `adx-setup` after the merge
+- [x] T063 Pull request to `main` (the developer merges); delete `adx-setup` after the merge (2026-12-03: merged via #187, branch deleted; 2026-12-07: T062's result through `adx-001-real-cluster`)
 
 ---
 
