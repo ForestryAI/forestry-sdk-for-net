@@ -107,17 +107,19 @@ dataformat=json
 )
 with (fileExtension=".jsonl.gz")
 
-// Id is the contract number, the machine's user id and the stem key. The copy from the latest document is kept.
-// A machine whose computer was wiped can use a stem key again: only the later stem is then kept.
+// Id is the contract number, the machine's user id and the stem key. Copies of a stem also have the same stem number,
+// diameter and species group; a machine whose computer was wiped can use a stem key again, and those values then tell
+// the two stems apart. The copy from the latest document is kept.
 .create-or-alter function with (folder="Harvesting", docstring="Each stem once, from the latest document")
 UniqueStems() {
     external_table("Stems")
-    | summarize arg_max(HarvestingCreationTime, *) by Contract, Id
+    | summarize arg_max(HarvestingCreationTime, *) by Contract, Id, StemNumber, DBH, SpeciesGroupKey
 }
 
-// A log's Id is its stem's, with the log key
+// A log's Id is its stem's, with the log key. Copies of a log also have the same stem number, length, and butt and
+// top diameters over bark.
 .create-or-alter function with (folder="Harvesting", docstring="Each log once, from the latest document")
 UniqueLogs() {
     external_table("Logs")
-    | summarize arg_max(HarvestingCreationTime, *) by Contract, Id
+    | summarize arg_max(HarvestingCreationTime, *) by Contract, Id, StemNumber, MachineLength, MachineDiameterButtOverBark, MachineDiameterTopOverBark
 }
