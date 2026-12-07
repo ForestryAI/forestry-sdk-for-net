@@ -8,9 +8,9 @@ defined under Definitions. 1.0.0 agreed by the developer (2026-12-02), drafted b
 Explorer client, which observes deserializations into partitioned collections of telemetries and
 sends the sealed collections to Azure Blob Storage, where ADX reads them as external tables. And the
 bridge package `Forestry.ADX.StanForD` in `sdk/adx/Forestry.ADX.StanForD/` and its tests: presets and
-upload methods for StanForD documents (e.g. `AddHarvesting`, `UploadHarvestingAsync`). Out of
-scope: querying (NL→KQL lives in Chat); defining ADX's external tables (kept outside this SDK);
-calling ADX itself; reading documents into telemetries (Forestry.Serialization and the format and
+upload methods for StanForD documents (e.g. `AddHarvesting`, `UploadHarvestingAsync`), and scripts
+defining ADX's external tables and functions over the uploaded blobs, which the user runs. Out of
+scope: querying (NL→KQL lives in Chat); calling ADX itself; reading documents into telemetries (Forestry.Serialization and the format and
 standard packages); replaying documents already sent; SDK engineering (governed by `eng/`).
 
 ## Core Principles
@@ -143,6 +143,11 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 
 ## Amendments
 
+- **1.2.0** (2026-12-04, agreed by the developer, takes effect on merge to `main`). Reason: the README
+  can tell a user to count each stem once only if there is a function to do it with, and that needs the
+  external tables (#189, `Harvesting.kql`). MINOR: Scope adds the scripts the user runs; the packages
+  still never call ADX (C1).
+
 - **1.1.0** (2026-12-02, agreed by the developer, takes effect on merge to `main`). Reason: a user should
   only create the client and upload, with StanForD presets (partitions, block sizes, telemetries) set up
   by a bridge package rather than by hand (developer, 2026-12-02). MINOR: Scope adds the bridge
@@ -151,4 +156,4 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 - **1.0.0** (2026-12-02, agreed by the developer as drafted, takes effect on merge to `main`). First
   version, drafted by Claude.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Version**: 1.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-04
