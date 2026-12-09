@@ -110,7 +110,7 @@ standard packages); replaying documents already sent; SDK engineering (governed 
   Lines writer, Forestry.Core) and System.ClientModel, nothing else: no Azure.Core, no Azure.Identity,
   no Azure.Storage.Blobs, no Kusto library, no third-party NuGet package. Forestry.ADX knows no
   standard (e.g. StanForD); the bridge Forestry.ADX.StanForD references Forestry.ADX and
-  Forestry.StanForD (and what they bring) and nothing else.
+  Forestry.StanForD.Harvesting (and what they bring, Forestry.StanForD included) and nothing else.
 - **A2** (Workflow): Builds follow the SDK's shared engineering (`Directory.Build.props`, `eng/`,
   `doc/dev/`), referenced, not copied.
 - **A3** (Code quality): Every test labels its steps `// Arrange`, `// Act`, `// Assert`, and no test
@@ -143,6 +143,11 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 
 ## Amendments
 
+- **1.2.1** (2026-12-09, agreed by the developer, takes effect on merge to `main`). Reason: StanForD's
+  Harvesting moved into a package of its own, Forestry.StanForD.Harvesting, built on Forestry.StanForD
+  (StanForD spec 003, #188). PATCH: A1 names the package the bridge references; what it bridges is
+  unchanged.
+
 - **1.2.0** (2026-12-04, agreed by the developer, takes effect on merge to `main`). Reason: the README
   can tell a user to count each stem once only if there is a function to do it with, and that needs the
   external tables (#189, `Harvesting.kql`). MINOR: Scope adds the scripts the user runs; the packages
@@ -156,4 +161,4 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 - **1.0.0** (2026-12-02, agreed by the developer as drafted, takes effect on merge to `main`). First
   version, drafted by Claude.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-04
+**Version**: 1.2.1 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-09

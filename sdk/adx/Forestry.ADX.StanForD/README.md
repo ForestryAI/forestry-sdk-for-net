@@ -2,8 +2,8 @@
 
 Uploads StanForD documents to Azure Blob Storage for Azure Data Explorer (ADX) in one call. It joins
 [Forestry.ADX](../Forestry.ADX/README.md), which uploads, and
-[Forestry.StanForD](../../stanford/Forestry.StanForD/README.md), which reads the documents. Harvesting documents come
-first.
+[Forestry.StanForD.Harvesting](../../stanford/Forestry.StanForD.Harvesting/README.md), which reads the documents.
+Harvesting documents come first.
 
 Free under the MIT license. Not on nuget.org yet.
 
@@ -98,7 +98,7 @@ A contract number with such characters fails the upload instead, because queries
 
 ## Later
 
-Forwarding and Quality documents, once Forestry.StanForD reads them.
+Forwarding and Quality documents, once StanForD packages of their own read them.
 
 ## Tests
 

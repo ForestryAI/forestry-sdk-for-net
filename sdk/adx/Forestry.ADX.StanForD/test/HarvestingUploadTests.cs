@@ -296,7 +296,7 @@ namespace Forestry.ADX.StanForD.Tests
         }
 
         /// <summary>
-        /// T037, US5-4, FR-023, A1: the bridge brings nothing but Forestry.ADX, Forestry.StanForD and what those bring
+        /// T037, US5-4, FR-023, A1: the bridge brings nothing but Forestry.ADX, Forestry.StanForD.Harvesting and what those bring
         /// </summary>
         [Fact]
         public void Bridge_ItShould_ReferenceOnlyWhatItBridges()
@@ -304,7 +304,7 @@ namespace Forestry.ADX.StanForD.Tests
             // Arrange
             string[] allowed =
             [
-                "Forestry.ADX", "Forestry.StanForD",
+                "Forestry.ADX", "Forestry.StanForD.Harvesting", "Forestry.StanForD",
                 "Forestry.Serialization", "Forestry.Serialization.JsonLines", "Forestry.Serialization.Xml", "System.ClientModel"
             ];
 
