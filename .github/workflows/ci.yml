@@ -37,6 +37,8 @@ jobs:
             slnx: sdk/serialization/Forestry.Serialization.JsonLines/Forestry.Serialization.JsonLines.slnx
           - package: Forestry.StanForD
             slnx: sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
+          - package: Forestry.StanForD.Harvesting
+            slnx: sdk/stanford/Forestry.StanForD.Harvesting/Forestry.StanForD.Harvesting.slnx
           - package: Forestry.Raindrop
             slnx: sdk/raindrop/Forestry.Raindrop/Forestry.Raindrop.slnx
           - package: Forestry.Samples.StanForD

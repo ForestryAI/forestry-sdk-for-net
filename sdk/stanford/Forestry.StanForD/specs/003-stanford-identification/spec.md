@@ -332,7 +332,7 @@ stems, 16,659 unique logs) are unchanged.
   identification abstraction (US1).
 - **FR-012**: Every user of the moved types (Forestry.ADX.StanForD, the Harvesting sample, the masking tests) MUST
   reference Forestry.StanForD.Harvesting; the new package MUST build, test and pack in CI like Forestry.StanForD.
-- **FR-013**: The constitution's scope and A1 MUST cover Forestry.StanForD.Harvesting (MINOR amendment, 1.2.0, with
+- **FR-013**: The constitution's scope and A1 MUST cover Forestry.StanForD.Harvesting (MAJOR amendment, 2.0.0, with
   FR-011's wording and C1's).
 - **FR-011**: The constitution's Definitions MUST say the machine key is meant as a GUID, not that it is one.
 - **FR-014**: Forestry.StanForD MUST offer one abstraction that constructs an identification from a machine reference

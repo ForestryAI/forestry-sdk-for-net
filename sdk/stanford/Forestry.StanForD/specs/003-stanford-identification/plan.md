@@ -14,7 +14,7 @@ fail/warn/ignore setting (machine key a GUID, object with a contract number) who
 Forestry.StanForD.Harvesting moves the stems, logs, header, their policies and `AddHarvesting`, constructs
 `{MachineKey}_{StemKey}` and `{MachineKey}_{StemKey}_{LogKey}`, and copies `MachineKey` and `MachineOwnerID` onto both.
 Definitions lose `Id`. Forestry.ADX.StanForD groups by named columns and requires a contract made of digits, so nothing
-in a path is encoded. The READMEs highlight where StanForD's documentation falls short. Constitution 1.2.0
+in a path is encoded. The READMEs highlight where StanForD's documentation falls short. Constitution 2.0.0
 ([research](research.md) R23-R36).
 
 ## Technical Context
@@ -44,7 +44,7 @@ Forestry.StanForD
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.* Constitution 1.1.0, amended to 1.2.0 by
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.* Constitution 1.1.0, amended to 2.0.0 by
 this spec (R33).
 
 | Rule | How this plan meets it | Pre | Post |
@@ -66,7 +66,7 @@ this spec (R33).
 | A3 Shared engineering | New package imports the shared props; CI entry in `build-test` (R34) | Pass | Pass |
 | A4 Tests | Fragments; masked samples for end-to-end; performance gate (R36) | Pass | Pass |
 
-"Amend" is the spec's own MINOR amendment (FR-013, FR-015), agreed in the spec, not a violation.
+"Amend" is the spec's own MAJOR amendment (FR-013, FR-015; C1 redefined), agreed in the spec, not a violation.
 
 ## Project Structure
 
@@ -120,7 +120,7 @@ the other packages of the SDK; the silo's spec-kit setup stays in Forestry.StanF
 
 ## Order of work (for tasks)
 
-1. Constitution 1.2.0 (R33).
+1. Constitution 2.0.0 (R33).
 2. US1: create the package and move the files with no behaviour change; every test green through the new package;
    users switched (FR-010, FR-012).
 3. Forestry.StanForD's tools: `Metric`, `Identification.Create`, `StanForDContext`, `AddStanForD`, `PolicyReaction`,

@@ -1,12 +1,15 @@
 # Forestry StanForD Constitution
 
-Rules no design decision may override, for the StanForD silo (Forestry.StanForD) only. Each rule
+Rules no design decision may override, for the StanForD silo (Forestry.StanForD and Forestry.StanForD.Harvesting)
+only. Each rule
 names the spec-kit area it covers (Architecture, Code quality, Security, Documentation, Workflow).
 Terms are defined under Definitions. Agreed by the developer in #90 (2026-11-11).
 
-**Scope**: the package `Forestry.StanForD` in `sdk/stanford/Forestry.StanForD/` and its tests:
-Harvesting telemetry types and the policies interpreting StanForD Harvesting (`hpr`) XML; and the
-StanForD samples in `samples/stanford/`: masked documents, the masking tool and the Harvesting sample.
+**Scope**: the packages `Forestry.StanForD` and `Forestry.StanForD.Harvesting` in `sdk/stanford/` and their
+tests: Forestry.StanForD holds what StanForD's production messages share (the machine, the common definitions, their
+policies) and the tools message packages build on (`Metric`, the identification abstraction, the shared checks);
+Forestry.StanForD.Harvesting holds the Harvesting telemetry types and the policies interpreting StanForD Harvesting
+(`hpr`) XML; and the StanForD samples in `samples/stanford/`: masked documents, the masking tool and the Harvesting sample.
 Masked documents of other messages (Forwarding, Harvesting quality control) are committed as samples;
 reading them is out of scope. Also out of scope: reading XML and building telemetries (governed by the
 reader and deserialization constitutions); StanForD's non-XML format; writing telemetries to storage;
@@ -26,14 +29,15 @@ SDK engineering (governed by `eng/`).
   an application) is the user's.
 - **Checked by**: A test over every telemetry type's members.
 
-### C1. Every telemetry identified
+### C1. Every metric identified
 
 - **Covers**: Architecture
-- **Rule**: Every telemetry type MUST carry a global identification: machine key plus the keys making the
-  telemetry unique (stem; stem and log; definition).
-- **Rationale**: Telemetries from many machines are joined, deduplicated and counted; keys are only unique
-  per machine.
-- **Checked by**: Tests per telemetry type over documents from two machines with equal keys.
+- **Rule**: Every metric MUST carry an identification: its machine key plus the keys making it unique within the
+  machine (stem; stem and log), constructed by its message package with Forestry.StanForD's identification
+  abstraction. Context-only telemetries carry none.
+- **Rationale**: Metrics from many machines are joined, deduplicated and counted; keys are only unique per machine.
+  Context-only telemetries are never written out, so nothing joins or counts them.
+- **Checked by**: Tests per metric over documents from two machines with equal keys.
 
 ### C2. Every telemetry timestamped
 
@@ -121,8 +125,9 @@ SDK engineering (governed by `eng/`).
 
 - **A0** (Code quality): Targets the SDK's supported target frameworks, as defined in the engineering
   constitution (`eng/.specify/memory/constitution.md`, Definitions).
-- **A1** (Architecture): The package references only `Forestry.Serialization` and
-  `Forestry.Serialization.Xml` among SDK packages; no third-party NuGet dependencies. Samples may
+- **A1** (Architecture): Forestry.StanForD references only `Forestry.Serialization` and
+  `Forestry.Serialization.Xml` among SDK packages; Forestry.StanForD.Harvesting references Forestry.StanForD (and
+  through it the same); no third-party NuGet dependencies. Samples may
   reference any SDK package (e.g. Forestry.Raindrop for masking, Forestry.Serialization.JsonLines for the
   Harvesting sample).
 - **A2** (Architecture): Telemetries and policies follow Skogforsk's published schemas in `schemas/`; a type
@@ -138,14 +143,21 @@ SDK engineering (governed by `eng/`).
 ## Definitions
 
 - **Harvesting document**: A StanForD 2010 Harvesting (`hpr`) XML document.
-- **Telemetry type**: A class extending `Forestry.Serialization.Telemetry`, flat like a record, enumerated by
-  deserialization.
+- **Telemetry type**: A class extending `Forestry.Serialization.Telemetry`, flat like a record. The term is
+  mechanical: deserialization materialises only telemetries, so an entity read only to give dimensions to others
+  extends `Telemetry` too.
+- **Metric**: A telemetry type enumerated by deserialization and written to big data (stem, log); it extends
+  Forestry.StanForD's `Metric` and carries an `Id`.
+- **Context-only telemetry**: A telemetry type extending `Telemetry` directly (the machine, the common definitions
+  and their parts), materialised only so policies can copy its values onto metrics as dimensions; never enumerated.
 - **Common definition**: An external entity loaded into the machine (contract/object, species group,
   product, operator, ...).
 - **User Id**: A common definition's external reference.
 - **Key**: A running number created by the machine for a stem, log or common definition; the machine
-  key is a GUID.
-- **Identification**: The members making a telemetry globally unique: machine key plus the telemetry's keys.
+  key is meant as a GUID, but machines of some control systems write other forms.
+- **Identification**: StanForD's intent, expressed by Forestry.StanForD: a metric is identified by its machine key
+  plus the keys making it unique within the machine; each message package constructs its metrics' `Id` with the
+  identification abstraction.
 - **Timestamp**: A creation or modification time carried to a telemetry from what it references.
 - **Conditional mapping**: Setting a member from an element's content when the element's own
   attribute values meet a condition.
@@ -168,6 +180,13 @@ SDK engineering (governed by `eng/`).
 
 ## Amendments
 
+- **2.0.0** (2026-12-09, agreed by the developer in #188, takes effect on merge to `main`). Reason:
+  Forestry.StanForD.Harvesting split out, and identification made StanForD's (StanForD spec 003). MAJOR, since C1 is
+  redefined (G1); a major change is acceptable for every package until its first publish to NuGet (developer,
+  2026-12-09): the Scope and A1 cover Forestry.StanForD.Harvesting; C1 covers metrics, not every telemetry;
+  Definitions: *Telemetry type* is mechanical, *Metric* and *Context-only telemetry* added, the machine key meant as a
+  GUID, *Identification* StanForD's intent.
+
 - **1.1.0** (2026-11-29, agreed by the developer in #155, takes effect on merge to `main`). Reason:
   masked StanForD samples (#155). MINOR: S1 added (no identifying data committed); the Scope extended
   to `samples/stanford/`; A1 lets samples reference any SDK package; A4's real-document tests read the
@@ -185,4 +204,4 @@ SDK engineering (governed by `eng/`).
 - **1.0.0** (2026-11-11, agreed by the developer in #90, takes effect on merge to `main`). First
   version, from the assertion table in #90.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-11-29
+**Version**: 2.0.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-12-09

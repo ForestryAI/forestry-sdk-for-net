@@ -66,4 +66,4 @@ dotnet-trace collect --providers Forestry-StanForD -- dotnet run --project sampl
 - Forestry.StanForD.Harvesting's README: what it holds, how it constructs `Id`, why the defaults are `Ignore` and
   `Warn`, the goals no longer contradicting the samples or the schema (FR-018, FR-020 to FR-022).
 - Doc comments of `Identification`, `Metric`, `Stem`, `Log`, `Machine` and the definitions match (FR-008, FR-017).
-- Constitution 1.2.0 (R33).
+- Constitution 2.0.0 (R33).

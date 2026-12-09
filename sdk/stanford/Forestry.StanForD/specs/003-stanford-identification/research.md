@@ -257,9 +257,10 @@ user id); after, only on keys the machine sets.
   column would then differ from the contract for some values; hashing, rejected: unreadable partitions.
 - **Confirmed** by the developer (2026-12-09).
 
-## R33 - The constitution, 1.2.0
+## R33 - The constitution, 2.0.0
 
-- **Decision**: One MINOR amendment (FR-011, FR-013, FR-015, FR-017):
+- **Decision**: One MAJOR amendment (FR-011, FR-013, FR-015, FR-017), since C1 is redefined (G1); a major change is
+  acceptable for every package until its first publish to NuGet (developer, 2026-12-09):
   - **Scope**: the packages `Forestry.StanForD` and `Forestry.StanForD.Harvesting` in `sdk/stanford/`.
   - **C1**: "Every metric identified": every type extending `Metric` carries an identification, its machine key plus
     the keys making it unique within the machine; context-only telemetries carry none.
@@ -312,6 +313,15 @@ user id); after, only on keys the machine sets.
   member copies; no state grows with stems (C5).
 - **Checked**: Forestry.StanForD's own tests have no `Category=Performance` test today, and CI has no performance
   entry for it.
+- **Finding** (T003, 2026-12-09): Forestry.ADX.StanForD's `PerformanceTests` measures memory per upload (ten times the
+  stems take less than one more block), not time, so it checks C5 but cannot show SC-005. Time per stem is measured
+  instead by `baseline.cs` in this folder (a .NET file-based app): every local masked Harvesting document is read into
+  memory, deserialized twice to warm up, then five times timed.
+- **Baseline** (T003, 2026-12-09, before anything moved; Release, this developer machine): 246 documents, 90,374 stems
+  (35,605 distinct), 246,544 logs; deserialization 294-310 µs per stem over five runs, median 301 µs (an earlier run
+  the same day: 263-359 µs, median 297 µs). Runs vary by about 5-20 %, so SC-005's margin is read as the median
+  after the change within 10 % of 301 µs, measured on the same machine. Committed samples' counts:
+  `Forestry.StanForD.Harvesting/test/Fixtures/SampleCounts.cs`.
 - **Alternatives**: adding a performance test to Forestry.StanForD.Harvesting, possible in tasks if the developer
   wants the gate inside the silo (A4 says slow tests gate each user story).
 - **Confirmed** by the developer (2026-12-09).
