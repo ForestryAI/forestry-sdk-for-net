@@ -12,10 +12,11 @@ parts) and gains the tools a message package builds on: an abstract `Metric` wit
 `Identification.Create` joining a machine reference and its keys with `_`, public context lookups, and two checks with a
 fail/warn/ignore setting (machine key a GUID, object with a contract number) whose warnings are `EventSource` events.
 Forestry.StanForD.Harvesting moves the stems, logs, header, their policies and `AddHarvesting`, constructs
-`{MachineKey}_{StemKey}` and `{MachineKey}_{StemKey}_{LogKey}`, and copies `MachineKey` and `MachineOwnerID` onto both.
+`{MachineKey}_{StemKey}` and `{MachineKey}_{StemKey}_{LogKey}`, and copies `MachineKey` and `MachineOwnerID` onto both,
+and gives the stem the tree's position when felled (the attachment center's coordinates, R37).
 Definitions lose `Id`. Forestry.ADX.StanForD groups by named columns and requires a contract made of digits, so nothing
 in a path is encoded. The READMEs highlight where StanForD's documentation falls short. Constitution 2.0.0
-([research](research.md) R23-R36).
+([research](research.md) R23-R37).
 
 ## Technical Context
 
@@ -75,7 +76,7 @@ this spec (R33).
 ```text
 specs/003-stanford-identification/
 ├── plan.md              # This file
-├── research.md          # R23-R36
+├── research.md          # R23-R37
 ├── data-model.md        # members added, removed, moved
 ├── quickstart.md        # validation scenarios
 ├── contracts/

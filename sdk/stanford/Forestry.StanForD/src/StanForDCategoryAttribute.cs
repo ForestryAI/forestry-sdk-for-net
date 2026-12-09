@@ -3,9 +3,10 @@ using System.Reflection;
 namespace Forestry.StanForD
 {
     /// <summary>
-    /// The StanForD element a <see cref="Stem"/> or <see cref="Log"/> member's value comes from, and the values of
-    /// the attribute that select it: <c>[StanForDCategory("LogVolume", "logVolumeCategory", "m3sob")]</c> on
-    /// <see cref="Log.MachineVolumeOverBark"/> takes each log's <c>&lt;LogVolume logVolumeCategory="m3sob"&gt;</c>
+    /// The StanForD element a metric member's value comes from (e.g. of Forestry.StanForD.Harvesting's <c>Stem</c> or
+    /// <c>Log</c>), and the values of the attribute that select it:
+    /// <c>[StanForDCategory("LogVolume", "logVolumeCategory", "m3sob")]</c> on <c>Log.MachineVolumeOverBark</c> takes
+    /// each log's <c>&lt;LogVolume logVolumeCategory="m3sob"&gt;</c>
     /// </summary>
     /// <remarks>
     /// <para>
@@ -17,7 +18,7 @@ namespace Forestry.StanForD
     /// <para>
     /// A log's members are the machine's measurements (<c>logMeasurementCategory</c> "Machine") on top of this;
     /// operator measurements are ignored. A value whose attribute matches no member fails by default
-    /// (<see cref="HarvestingOptions.Unmatched"/>), except a stem's coordinates of another receiver position,
+    /// (Forestry.StanForD.Harvesting's <c>HarvestingOptions.Unmatched</c>), except a stem's coordinates of another receiver position,
     /// which are ignored: a stem takes the base machine's.
     /// </para>
     /// </remarks>
@@ -59,9 +60,13 @@ namespace Forestry.StanForD
 
         /// <summary>
         /// The members of <typeparamref name="TTelemetry"/> taking <paramref name="element"/>, by the attribute's
-        /// value: a value naming two members fails
+        /// value: a value naming two members fails. A message package's conditional mapping policies read it
         /// </summary>
-        internal static IReadOnlyDictionary<string, string> Members<TTelemetry>(string element)
+        /// <typeparam name="TTelemetry">The telemetry type whose members carry the attribute</typeparam>
+        /// <param name="element">The StanForD element, e.g. <c>LogVolume</c></param>
+        /// <returns>Each attribute value with the member taking it</returns>
+        /// <exception cref="InvalidOperationException">Two members take one value</exception>
+        public static IReadOnlyDictionary<string, string> Members<TTelemetry>(string element)
         {
             Dictionary<string, string> members = new(StringComparer.Ordinal);
 

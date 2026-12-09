@@ -11,7 +11,7 @@
   <!-- Nothing else (constitution A1) -->
   <ItemGroup>
     <ProjectReference Include="$(MSBuildThisFileDirectory)\..\..\Forestry.ADX\src\Forestry.ADX.csproj" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)\..\..\..\stanford\Forestry.StanForD\src\Forestry.StanForD.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)\..\..\..\stanford\Forestry.StanForD.Harvesting\src\Forestry.StanForD.Harvesting.csproj" />
   </ItemGroup>
 
   <ItemGroup>

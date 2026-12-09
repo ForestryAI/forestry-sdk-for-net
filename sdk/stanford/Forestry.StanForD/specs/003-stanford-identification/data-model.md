@@ -51,6 +51,7 @@ The machine reference is `MachineKey` for StanForD's `Id` (Harvesting), `Machine
 | `MachineKey` | `string` | `Machine/MachineKey` | **new** dimension (FR-001) |
 | `MachineOwnerID` | `string` | `Machine/MachineOwnerID` | **new** dimension (FR-001) |
 | `OperationalContractNumber` | `string` | `ObjectDefinition/ContractNumber` of the stem's object | may now be empty (FR-022) |
+| `AttachmentCenterLatitude`, `AttachmentCenterLongitude`, `AttachmentCenterAltitude` | `decimal` | `StemCoordinates/Latitude`, `Longitude`, `Altitude` with `receiverPosition` "Attachment center" (V4) or "Crane tip position when felling the tree" (version 3) | **new** dimensions (FR-025, R37); signed by category as `BaseMachine*` |
 | `MachineUserID`, `ObjectKey`, `StemKey`, `StemNumber`, `DBH`, `SpeciesGroupKey`, `HarvestingCreationTime`, … | | | unchanged |
 
 ### `Log` : `Metric`

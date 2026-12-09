@@ -44,7 +44,8 @@ public sealed class Machine : Telemetry            // + MachineKey, MachineOwner
 public sealed class ObjectDefinition : Telemetry   // - Id (and the other three definitions)
 ```
 
-Unchanged and public: `StanForDCategoryAttribute`, the enum converter, the definition parts.
+Unchanged and public: `StanForDCategoryAttribute`, the definition parts. Made public, since the moved Harvesting code
+uses them (R24): `Converters.StanForDEnumConverter<TEnum>` and `StanForDCategoryAttribute.Members<TTelemetry>(string element)`.
 
 ## Forestry.StanForD.Harvesting (namespace `Forestry.StanForD.Harvesting`)
 

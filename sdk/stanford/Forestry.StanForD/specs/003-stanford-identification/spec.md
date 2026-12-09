@@ -138,6 +138,18 @@ Forestry.StanForD.Harvesting, constructs its own metrics' `Id`s with it; only me
   Forestry.StanForD.Harvesting keep it a string, as StanForD defines it (FR-021). StanForD's documentation says
   nothing of the contract number's form, which the READMEs point out (FR-024).
 
+### Session 2026-12-09
+
+- Q: Can the stem carry the crane tip's position, a value apart from identification? → A: Yes (developer, 2026-12-09).
+  A stem's `StemCoordinates` come per receiver position; today only the base machine's are kept and the others
+  ignored. The tree's own position, where the crane tip (the attachment) held it when felling, becomes
+  `AttachmentCenterLatitude`, `AttachmentCenterLongitude` and `AttachmentCenterAltitude` (FR-025): a dimension that
+  every interpretation may use to check that two copies are the same stem, and a candidate for the Identity
+  Observer's interpretations; StanForD's `Id` stays the keys. The names follow the V4p1 schema's "Attachment center";
+  the samples, StanForD 2010 versions 3.1-3.5, write "Crane tip position when felling the tree", so both values map to
+  the members. In the local masked samples 89,491 crane-tip coordinate sets sit beside 99,964 of the base machine, for
+  90,374 stems.
+
 ## What exists today
 
 - **`Identification`** formats `Id`: a stem `{operational contract number}-{machine user id}-{stem key}`, a log adds
@@ -239,6 +251,10 @@ log it identifies, set from the document.
    stem's `StemKey`, its `LogKey`, `OperationalContractNumber`, the document's creation time and the values its own
    copies are checked by (stem number, length, butt and top diameter over bark).
 3. **Given** the `Machine` telemetry, **When** deserialized, **Then** it carries `MachineKey` and `MachineOwnerID`.
+4. **Given** a stem with coordinates of the crane tip when felling (`receiverPosition` "Crane tip position when
+   felling the tree", or V4's "Attachment center"), **When** deserialized, **Then** it carries them as
+   `AttachmentCenterLatitude`, `AttachmentCenterLongitude` and `AttachmentCenterAltitude`, beside the base machine's;
+   a stem without them leaves them at their default, as for the base machine's, and nothing fails (FR-025).
 
 ---
 
@@ -383,6 +399,12 @@ stems, 16,659 unique logs) are unchanged.
   (`LogKey` `positiveInteger`, unbounded) without grounds, while the package holds them as `int`, since 2.1 billion
   stems is beyond a machine's lifetime.
   Forestry.ADX.StanForD's README MUST say why it holds the contract to digits.
+- **FR-025**: `Stem` MUST carry the position of the tree where the crane tip held it when felling, as
+  `AttachmentCenterLatitude`, `AttachmentCenterLongitude` and `AttachmentCenterAltitude`, from `StemCoordinates` with
+  `receiverPosition` "Attachment center" (V4) or "Crane tip position when felling the tree" (StanForD 2010 version 3),
+  signed by their category as the base machine's are; they are dimensions, written out with the stem
+  (Forestry.ADX.StanForD's `Stems` gains the three columns), never part of `Id`. A stem without them leaves them at
+  their default, as the base machine's are left. Other receiver positions ("Product position", "Other") stay ignored.
 
 ### Key Entities
 

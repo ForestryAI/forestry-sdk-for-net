@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Forestry.Serialization;
 using Forestry.StanForD;
+using Forestry.StanForD.Harvesting;
 
 namespace Forestry.ADX.StanForD
 {

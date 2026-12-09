@@ -70,6 +70,9 @@ user id); after, only on keys the machine sets.
     the machine around a telemetry, its `MachineKey` (failing when missing, FR-006), its `MachineUserID`, the kept
     object a key refers to, and `RequireDefinition<TDefinition>`.
   - `Metric`, `Identification`, `StanForDOptions`, `PolicyReaction`.
+  - Made public (found writing T007, 2026-12-09): `StanForDEnumConverter<TEnum>`, which Harvesting's
+    `AddHarvesting<TOptions>` registers for its enums, and `StanForDCategoryAttribute.Members<TTelemetry>`, which its
+    conditional mapping and stem metric policies read; both are generic StanForD tools Forwarding will need too.
 - **Checked**: `Policies/Harvesting.cs` holds `MachineUserID`, `Contract`, `Stem`, `StemTelemetry`,
   `HarvestingCreationTime`, `Object` and `RequireDefinition`, all `internal`; Harvesting needs them from another
   assembly, and `InternalsVisibleTo` between shipping packages is not used anywhere in the SDK.
@@ -298,7 +301,8 @@ user id); after, only on keys the machine sets.
 - **Decision**: Tests follow their subject. Moving to `Forestry.StanForD.Harvesting.Tests`: `ConditionalMappingTests`,
   `DimensionTests`, `DocumentTests`, `EndToEndTests`, `IdentificationTests` (rewritten), `MaskedSamplesTests`,
   `ObservingSamplesTests`, `RealDocuments*`, `RoundTripTests`, `StemMetricTests`, `TelemetryShapeTests`, with the
-  fixtures and Harvesting fragments. Staying in `Forestry.StanForD.Tests`: `StanForDEnumTests`, and new tests for
+  `StanForDEnumTests` (found writing T007: it tests Harvesting's enums through `AddHarvesting`), with the fixtures and
+  Harvesting fragments. Staying in `Forestry.StanForD.Tests`: new tests for
   `Identification.Create`, `Metric`, the machine key policy (three reactions), the contract number policy (three
   reactions) and the event source (an `EventListener` sees the events and their payloads). A Forestry.StanForD test
   reads a minimal machine-and-object fragment with `AddStanForD` alone.
@@ -324,4 +328,27 @@ user id); after, only on keys the machine sets.
   `Forestry.StanForD.Harvesting/test/Fixtures/SampleCounts.cs`.
 - **Alternatives**: adding a performance test to Forestry.StanForD.Harvesting, possible in tasks if the developer
   wants the gate inside the silo (A4 says slow tests gate each user story).
+- **Confirmed** by the developer (2026-12-09).
+
+## R37 - The attachment center's coordinates on the stem
+
+- **Decision**: `Stem` gains `AttachmentCenterLatitude`, `AttachmentCenterLongitude` and `AttachmentCenterAltitude`
+  (`decimal`), each with `[StanForDCategory("StemCoordinates/…", "receiverPosition", "Crane tip position when felling
+  the tree", "Attachment center")]`; the existing `StemCoordinates`, `Latitude` and `Longitude` policies set them, signed
+  by category as the base machine's, since they read their members from the attribute (`StanForDCategoryAttribute.
+  Members<Stem>`). Forestry.ADX.StanForD's `Stems` gains the three columns as `real`, as `BaseMachine*` are (FR-025).
+- **Naming**: after V4p1's `ReceiverPositionType` value "Attachment center": "central position of attachment which
+  represents the center of the object held by attachment (e.g. radial mid point of standing tree)", the tree's own
+  position. "Crane tip" is the older wording of the same position.
+- **Checked** (2026-12-09): the local masked samples are StanForD 2010 versions 3.1-3.5 and write `receiverPosition`
+  "Base machine position" (99,964 coordinate sets) and "Crane tip position when felling the tree" (89,491), for 90,374
+  stems; V4p1's `ReceiverPositionType` holds "Base machine", "Attachment center", "Product position" and "Other". The
+  repository has no version 3 schema, so the version 3 value is checked against the samples, not a schema (A2). The
+  masking moves every `StemCoordinates`, whatever its receiver position (`samples/stanford/masking/src/rules.json`), so
+  the samples' crane-tip positions are masked like the base machine's (S1).
+- **Rationale**: FR-025; the tree's position is a strong value for telling copies of one stem from other stems (beside
+  stem number, DBH and species group), for the Identity Observer's interpretations (#191), and a dimension of its own
+  (where on the object a tree stood). StanForD's `Id` stays the keys.
+- **Alternatives**: `CraneTip*`, rejected: V4's name is the schema's (A2), and the older value maps to it; "Product
+  position" and "Other", left out: a log's or an unstandardised position, not the tree's.
 - **Confirmed** by the developer (2026-12-09).

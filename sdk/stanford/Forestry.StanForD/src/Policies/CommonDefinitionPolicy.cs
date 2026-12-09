@@ -19,7 +19,7 @@ namespace Forestry.StanForD.Policies {
         /// before it</exception>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
-            string machineUserId = Harvesting.MachineUserID(telemetry, context, typeof(TDefinition).Name);
+            string machineUserId = StanForDContext.MachineUserID(telemetry, context, typeof(TDefinition).Name);
 
             if (!telemetry.IsSet(keyMember))
             {

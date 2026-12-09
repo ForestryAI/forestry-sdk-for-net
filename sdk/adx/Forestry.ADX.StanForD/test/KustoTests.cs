@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Forestry.ADX.Tests.Fixtures;
 using Forestry.ADX.StanForD.Tests.Fixtures;
 using Forestry.StanForD;
+using Forestry.StanForD.Harvesting;
 using Xunit;
 
 namespace Forestry.ADX.StanForD.Tests

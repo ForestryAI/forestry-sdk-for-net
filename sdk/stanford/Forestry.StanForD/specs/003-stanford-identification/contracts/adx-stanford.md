@@ -12,6 +12,14 @@ functions change together.
     MachineOwnerID:string,
 ```
 
+`Stems` also gains the tree's position when felled (FR-025, R37), beside `BaseMachineLatitude` and the others:
+
+```kusto
+    AttachmentCenterLatitude:real,
+    AttachmentCenterLongitude:real,
+    AttachmentCenterAltitude:real,
+```
+
 Partitions unchanged: `partition by (Day:datetime, Contract:string)`, `pathformat=(... "/contract=" Contract)`.
 
 ## Functions

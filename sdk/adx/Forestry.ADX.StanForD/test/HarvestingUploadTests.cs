@@ -7,6 +7,7 @@ using Forestry.ADX.Tests.Fixtures;
 using Forestry.Serialization;
 using Forestry.Serialization.Xml;
 using Forestry.StanForD;
+using Forestry.StanForD.Harvesting;
 using Xunit;
 
 namespace Forestry.ADX.StanForD.Tests

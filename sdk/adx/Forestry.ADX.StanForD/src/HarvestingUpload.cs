@@ -3,6 +3,7 @@ using System.IO.Pipelines;
 using Forestry.Serialization.JsonLines;
 using Forestry.Serialization.Xml;
 using Forestry.StanForD;
+using Forestry.StanForD.Harvesting;
 
 namespace Forestry.ADX.StanForD
 {
