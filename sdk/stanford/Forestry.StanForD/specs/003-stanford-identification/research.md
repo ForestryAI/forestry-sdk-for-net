@@ -214,8 +214,11 @@ user id); after, only on keys the machine sets.
   added (A1). Names follow the Azure SDK's `Company-Product` form. These are the StanForD packages' first
   diagnostics: the source is in Forestry.StanForD, so Harvesting and Forwarding write to one source.
 - **Name confirmed** by the developer (2026-12-08): `Forestry-StanForD`.
-- **To confirm while implementing**: System.ClientModel's own event source name and whether its logging options
-  offer a pattern worth following (Forestry.Core builds on it); this changes names, not the mechanism.
+- **Checked while implementing** (2026-12-09, T026): System.ClientModel 1.17.0 writes to `ClientModelEventSource`,
+  named `System.ClientModel` after its assembly, and its `ClientLoggingOptions` (`EnableLogging`,
+  `EnableMessageLogging`, `EnableMessageContentLogging`) govern the pipeline's HTTP message logging, a client
+  pipeline concern rather than a parsing one. Neither changes the mechanism; the name stays `Forestry-StanForD`, as
+  confirmed, in the Azure SDK's `Company-Product` form rather than System.ClientModel's assembly name.
 - **Alternatives**: `ILogger` from `Microsoft.Extensions.Logging.Abstractions`, rejected: a third-party dependency
   (A1) and a logging framework in a parsing library; `DiagnosticSource`/`ActivitySource`, rejected: for tracing
   operations, not warnings; a callback in the options, rejected: not discoverable by standard tools.

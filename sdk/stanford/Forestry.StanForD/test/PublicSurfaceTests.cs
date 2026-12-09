@@ -9,8 +9,8 @@ namespace Forestry.StanForD.Tests
     /// </summary>
     /// <remarks>
     /// Test shell written before the review gate (C6). It fails until US1's move (T011-T013): today the package still
-    /// holds the stems, logs and <c>AddHarvesting</c>. <see cref="Shared"/> gains <c>Metric</c> and
-    /// <c>PolicyReaction</c> in T026, when the tools exist (<c>Identification</c> is public already). The enum
+    /// holds the stems, logs and <c>AddHarvesting</c>. <see cref="Shared"/> holds <c>Metric</c> and
+    /// <c>PolicyReaction</c> since the tools' shells declared them (T019-T022; planned for T026). The enum
     /// converter and <c>StanForDCategoryAttribute.Members</c> become public in the move, since the moved Harvesting
     /// code uses them from another assembly (R24, proposed at this gate).
     /// </remarks>
@@ -41,6 +41,8 @@ namespace Forestry.StanForD.Tests
             "Forestry.StanForD.StanForDCategoryAttribute",
             "Forestry.StanForD.Converters.StanForDEnumConverter`1",
             "Forestry.StanForD.Identification",
+            "Forestry.StanForD.Metric",
+            "Forestry.StanForD.PolicyReaction",
             "Forestry.StanForD.StanForDContext",
             "Forestry.StanForD.StanForDOptions",
             "Forestry.StanForD.StanForDOptionsExtensions",
