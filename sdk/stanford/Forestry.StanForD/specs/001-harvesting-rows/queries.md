@@ -25,7 +25,7 @@ Not every report can be answered from Harvesting documents. Each group below nam
 | Source | What it holds | In the POC |
 |---|---|---|
 | **hpr** | StanForD Harvesting documents: the machine, the common definitions (object, species groups, products, operator), stems and logs with their measurements; time only as the document's creation time | **Yes**: Stem and Log members come from here |
-| **Biometria** | The commercial chain: initial agreements and later transactions, production plans, the actors' rights and perspectives (coordinator, receiver, contractor). Only by subscribing to entity events, not free, no REST interface | No: a later add-on (e.g. Forestry.Biometria) enriching rows |
+| **papiNet** | The commercial chain: initial agreements and later transactions, production plans, the actors' rights and perspectives (coordinator, receiver, contractor). Only by subscribing to entity events, not free, no REST interface | No: a later add-on (e.g. Forestry.PapiNet) enriching rows |
 | **MOM** | StanForD operational monitoring: work time, fuel, machine effectiveness, when things happened | No: another StanForD document family |
 
 StanForD keeps production (hpr) apart from operational monitoring (MOM): stems and logs carry no
@@ -33,7 +33,7 @@ felling or cutting time, so time in the hpr groups is the document's creation ti
 (`HarvestingCreationTime`, findings-us5.md).
 
 **Joining later**: the common definitions' **User Ids** are StanForD's external references
-(`ObjectUserID`, `ProductUserID`, `SpeciesGroupUserID`, `MachineUserID`), the keys a Biometria
+(`ObjectUserID`, `ProductUserID`, `SpeciesGroupUserID`, `MachineUserID`), the keys a papiNet
 add-on would join its entities on. Carrying them on the rows costs a few strings read from the
 document and keeps that door open; without them only `ContractNumber` links rows to the commercial
 chain.
@@ -50,14 +50,14 @@ Each query: plain language, who asks, filters (F), groupings (G), summaries (S).
 | How much has been harvested on this contract this month, per product? | Contract coordinator | `OperationalContractNumber`, `HarvestingCreationTime` | `ProductName` | sum of `MachineVolumePrice`, `MachineVolumeUnderBark` | hpr |
 | Same, per object and sub-object | Contract coordinator | as above | `ObjectName`, *`SubObjectName`* | sum of volumes | hpr |
 | Same, per species group | Contract coordinator | as above | *species group on Log* (`SpeciesGroupName` is on Stem) | sum of volumes | hpr |
-| Volumes against the production plan | Contract coordinator | contract | product | planned vs harvested | Biometria |
+| Volumes against the production plan | Contract coordinator | contract | product | planned vs harvested | papiNet |
 
 ### G2. Harvested volumes per receiver (receiver's perspective)
 
 | Query | Who asks | F | G | S | Source |
 |---|---|---|---|---|---|
-| What is coming to my site from this contract? | Receiving actor (e.g. sawmill) | contract, time | *product destination* | sum of volumes | hpr (destination from the product definition), rights from Biometria |
-| Everything coming to me, across contracts | Receiving actor | receiving actor, time | contract, product | sum of volumes | Biometria |
+| What is coming to my site from this contract? | Receiving actor (e.g. sawmill) | contract, time | *product destination* | sum of volumes | hpr (destination from the product definition), rights from papiNet |
+| Everything coming to me, across contracts | Receiving actor | receiving actor, time | contract, product | sum of volumes | papiNet |
 
 ### G3. Harvested volumes per contractor (harvesting contractor's perspective)
 
@@ -65,7 +65,7 @@ Each query: plain language, who asks, filters (F), groupings (G), summaries (S).
 |---|---|---|---|---|---|
 | What has each machine produced this week? | Harvesting contractor | time | `MachineUserID` | sum of volumes, count of stems | hpr |
 | What has each operator produced? | Harvesting contractor | time | `OperatorKey`, `OperatorBusinessName` (on Stem; *on Log*) | sum of volumes | hpr |
-| Production per contractor across contracts | Harvesting contractor | contractor, time | contract | sum of volumes | hpr (*logging contractor*), rights from Biometria |
+| Production per contractor across contracts | Harvesting contractor | contractor, time | contract | sum of volumes | hpr (*logging contractor*), rights from papiNet |
 | How effective is each machine, and its fuel use? | Harvesting contractor | machine, time | machine | productive time, fuel | MOM |
 
 ### G4. Individual logs and stems (detail)
@@ -98,7 +98,7 @@ Each query: plain language, who asks, filters (F), groupings (G), summaries (S).
 |---|---|---|---|---|---|
 | Latest version of every stem and log (documents repeat the previous last stem) | Any actor | `Id` | — | latest by `HarvestingCreationTime` | hpr |
 | Results under an earlier product definition | Coordinator | `ProductVersion` | product | sum of volumes | hpr |
-| Revised results after price or plan changes | Coordinator | contract | — | — | Biometria |
+| Revised results after price or plan changes | Coordinator | contract | — | — | papiNet |
 
 ## Members the hpr groups need
 
@@ -117,7 +117,7 @@ needed (FR-023). The full list is in data-model.md, "Dimensions (US7)".
 | Member | Rows | From StanForD | Groups |
 |---|---|---|---|
 | `StemNumber` | Stem, Log | `Stem/StemNumber`, a sequence per object | G4, completeness |
-| `ObjectKey`, `ObjectUserID` | Stem, Log | `ObjectDefinition` | G1, joining Biometria later |
+| `ObjectKey`, `ObjectUserID` | Stem, Log | `ObjectDefinition` | G1, joining papiNet later |
 | `SubObjectKey`, `SubObjectName`, `SubObjectUserID` | Stem, Log | `Stem/SubObjectKey`, `ObjectDefinition/SubObject` | G1 |
 | species group: `SpeciesGroupKey`, `Name`, `Info`, `UserID`, `Version` | Stem, Log | `SpeciesGroupDefinition` | G1, G5, G6 |
 | operator: `OperatorKey`, `OperatorBusinessName`, `OperatorUserID` | Stem, Log | `OperatorDefinition` | G3 |

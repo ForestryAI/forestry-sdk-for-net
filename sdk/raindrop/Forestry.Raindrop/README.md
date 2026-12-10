@@ -214,9 +214,8 @@ set too low for the load.
 
 ## History
 
-The prefix is a remainder of Raindrop's first use, with Biometria (Sweden's timber measurement
-association), where a short prefix named the kind of identity; it keeps its rule of up to 5 digits or
-letters. The time, node and counter come from Snowflake, the alphabet from Crockford.
+The prefix is a remainder of Raindrop's first use, in the forest industry, where a short prefix named
+the kind of identity; it keeps its rule of up to 5 digits or letters. The time, node and counter come from Snowflake, the alphabet from Crockford.
 
 ## Dependencies
 

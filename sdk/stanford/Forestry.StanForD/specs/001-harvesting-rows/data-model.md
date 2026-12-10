@@ -56,7 +56,7 @@ member that exists today (some still empty until US7 sets them).
 | Product | `ProductKey` ✓, `ProductName` ✓, `ProductInfo` ✓, `ProductUserID`, `ProductVersion` ✓ | Log | `ClassifiedProductDefinition` |
 | Destination | `ProductDestinationBusinessName`, `ProductDestinationBusinessID` | Log | `ClassifiedProductDefinition/ProductDestination` |
 
-User Ids are StanForD's external references, the keys a Biometria add-on would join on; their
+User Ids are StanForD's external references, the keys a papiNet add-on would join on; their
 `agency` attribute is left out for now. Stem metrics in wrapper elements (coordinates, altitude,
 coordinate reference system, boom positions, DBH) are User Story 8 (built 2026-11-14).
 

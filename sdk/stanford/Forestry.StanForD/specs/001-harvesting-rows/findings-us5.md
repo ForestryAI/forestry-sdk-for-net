@@ -61,7 +61,7 @@ From the V4p1 schemas (by element name) and the real documents:
 - **Decision (developer, 2026-11-13)**: Stem and Log rows are partitioned by
   `HarvestingCreationTime` (header `CreationDate`, in UTC) then `ContractNumber`. Documents are
   incremental, so the creation time is as close to the cut time as the document allows. Most
-  reporting (e.g. in Biometria) filters by time, then contract.
+  reporting (e.g. the industry's) filters by time, then contract.
 - Constitution C2 (a timestamp traced to the document) is met by the header `CreationDate`.
 
 ## 4. Schema version (T011)

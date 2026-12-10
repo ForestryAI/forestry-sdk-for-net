@@ -110,7 +110,7 @@ eng/packaging/Directory.Packages.props # + System.ClientModel 1.17.0, Microsoft.
 .github/workflows/release.yml          # + Forestry.Core (preview feed only) (R12)
 README.md                              # Big data clients and the package table reworded (R10)
 sdk/stanford/Forestry.StanForD.Harvesting/README.md, sdk/parquet/Forestry.Parquet/README.md,
-sdk/biometria/README.md                # "directive" -> "pipeline policy" (R10)
+sdk/papinet/README.md                  # "directive" -> "pipeline policy" (R10)
 ```
 
 **Structure Decision**: the existing package folder; the source shrinks to three files and the tests are

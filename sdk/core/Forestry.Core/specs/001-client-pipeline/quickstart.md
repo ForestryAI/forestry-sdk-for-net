@@ -39,7 +39,7 @@ Expected: the source shrinks from about 2,000 lines to a few hundred (SC-001).
 Read `sdk/core/Forestry.Core/README.md` against R11: why System.ClientModel, a quick start, what
 Forestry adds with Java and Python counterparts, pipeline policies per position and per call, the gaps.
 `ReadmeTests` runs each code block (FR-008, SC-005). The SDK README and the StanForD Harvesting,
-Parquet and Biometria READMEs say "pipeline policy", not "directive" (R10).
+Parquet and PapiNet READMEs say "pipeline policy", not "directive" (R10).
 
 ## 5. Release dry run
 
