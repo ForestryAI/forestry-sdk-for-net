@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft
+**Status**: Implemented (2026-12-10; the real cluster's counts, T062, still to run)
 
 **Issue**: #188 is this spec's feature.
 
@@ -111,10 +111,10 @@ Forestry.StanForD.Harvesting, constructs its own metrics' `Id`s with it; only me
   introduction to StanForD 2010 says; as far as Skogforsk knows, manufacturers implement it well, and all followed it in
   its Virkesvärdestest 2025; a key that is not a GUID might come from a database replacing it with a running number. The
   samples were taken directly from the machines, so that does not explain them: in the committed samples every machine
-  running Komatsu's MaxiXT or MaxiXplorer writes 18 digits, while Rottne's and Ponsse's write GUIDs. StanForD and
+  running one manufacturer's control systems writes 18 digits, while other manufacturers' write GUIDs. StanForD and
   Skogforsk place the key with the machine manufacturer ("hard coded by the manufacturer"), but the samples point to the
-  control system instead: Komatsu machines write 18 digits under MaxiXT and MaxiXplorer, and a Komatsu forwarder under
-  another application 7 characters. Skogforsk has been sent links to the masked samples. The spec keeps StanForD's rule
+  control system instead: one manufacturer's machines write 18 digits under two of its control systems, and a
+  forwarder of the same manufacturer under another application 7 characters. Skogforsk has been sent links to the masked samples. The spec keeps StanForD's rule
   (fail by default) and Harvesting's default (ignore) (FR-018).
 - Q: Is the machine user id checked to be a number? → A: No. User ids are set by the user of the data and StanForD
   gives them no form; `MachineUserID` and the other user ids stay strings on the metrics, unchecked (FR-020).
@@ -161,9 +161,9 @@ Forestry.StanForD.Harvesting, constructs its own metrics' `Id`s with it; only me
 - **The masked samples** (all Harvesting documents of 8 contracts, local; the smallest per contract committed): 246
   documents, 8 machines, each with one `MachineKey` in all its documents: one GUID (36 characters), seven of 18 digits.
   The documents were taken directly from the machines; the masking keeps a key's form (a GUID becomes another GUID,
-  digits other digits). In the committed samples, the 18-digit keys come from Komatsu's MaxiXT and MaxiXplorer control
-  systems, the GUID from Rottne's; of the forwarders, Ponsse's writes a GUID, one Komatsu forwarder under MaxiXplorer 18
-  digits, another Komatsu forwarder under another application 7 characters, and others 7 or 39 characters. So the key's
+  digits other digits). In the committed samples, the 18-digit keys come from two control systems of one manufacturer,
+  the GUID from another manufacturer's; of the forwarders, a third manufacturer's writes a GUID, one forwarder of the
+  first manufacturer 18 digits, another of it under another application 7 characters, and others 7 or 39 characters. So the key's
   form follows the control system, not the manufacturer, as StanForD's "hard coded by the manufacturer" would suggest; a
   few machines only, so a finding of these samples, not of the market. `MachineKey` + `StemKey` gives 35,605 stems, and
   no such pair appears under two objects or contracts, the same count as contract + `MachineUserID` + `StemKey`. The

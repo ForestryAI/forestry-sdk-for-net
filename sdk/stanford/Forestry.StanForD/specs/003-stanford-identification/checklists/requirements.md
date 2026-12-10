@@ -45,7 +45,7 @@
 - Added 2026-12-08: no creation time limits, creation date stays required (FR-021); contract number a string, optional
   in Forestry.StanForD.Harvesting, required by Forestry.ADX.StanForD (FR-022).
 - Added 2026-12-08: Skogforsk's answer (GUID expected, manufacturers believed to follow it) beside the samples
-  (Komatsu's control systems write 18 digits); defaults unchanged.
+  (one manufacturer's control systems write 18 digits); defaults unchanged.
 - Added 2026-12-08: the key's form follows the control system, not the manufacturer StanForD names; contract number
   policy (fail, warn, ignore; warn by default) in FR-022. Forestry.ADX.StanForD keeps the contract
   as a required partition (option (a)), digits only, nothing encoded (FR-023, 2026-12-08); READMEs highlight where
@@ -59,3 +59,5 @@
   the reason is documented, FR-024, as no policy sees a value that fails conversion). The schema allows `_` in user
   ids and puts no limit on `MachineKey`; a Clarification and an edge case explain why `_` stays safe for StanForD's
   `Id`. A converter per member, which could fail with the reason, is a backlog item for Forestry.Serialization (#197).
+- 2026-12-10: implemented (T001-T066); `quickstart.md` validated (T067): scenarios 1-10 and 12-13 by the tests and
+  R36, scenario 11 by `KustoTests` with the real cluster pending (T062); the documentation check passed.
