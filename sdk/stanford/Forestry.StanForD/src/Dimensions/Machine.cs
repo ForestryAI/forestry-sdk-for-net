@@ -23,6 +23,12 @@ namespace Forestry.StanForD {
         public string MachineUserID { get; set; } = string.Empty;
 
         /// <summary>
+        /// The machine's owner, from StanForD <c>Machine/MachineOwnerID</c>, as written; empty when the document has
+        /// none. Set by the owner, like the user id, and given no form by StanForD
+        /// </summary>
+        public string MachineOwnerID { get; set; } = string.Empty;
+
+        /// <summary>
         /// The logging contractor's business identity, from StanForD
         /// <c>Machine/LoggingContractor/BusinessID</c>; set by a policy from a <see cref="LoggingContractor"/>
         /// </summary>

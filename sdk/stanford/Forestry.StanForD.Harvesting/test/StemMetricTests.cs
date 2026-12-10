@@ -45,38 +45,89 @@ namespace Forestry.StanForD.Harvesting.Tests
         }
 
         /// <summary>
-        /// StanForD spec 002 (#155, found by the masked samples): a stem may hold a second position, the crane
-        /// tip's (version 3) or the attachment center's (version 4), before or after the base machine's; the
-        /// stem takes the base machine's only
+        /// The first stem's fragment with another <c>StemCoordinates</c> before or after the base machine's (South and
+        /// West, so the signs show)
+        /// </summary>
+        private static string WithAnotherPosition(string receiverPosition, bool after)
+        {
+            const string BaseMachine = "      <StemCoordinates receiverPosition=\"Base machine position\" coordinateReferenceSystem=\"WGS84\">";
+            const string End = "      </StemCoordinates>\n";
+            string other =
+                $"      <StemCoordinates receiverPosition=\"{receiverPosition}\" coordinateReferenceSystem=\"WGS84\">\n" +
+                "        <Latitude latitudeCategory=\"South\">12.3456789</Latitude>\n" +
+                "        <Longitude longitudeCategory=\"West\">98.7654321</Longitude>\n" +
+                "        <Altitude>7</Altitude>\n" +
+                End;
+            string xml = Fragment.Read(Fragment.MinimalHarvesting);
+            int at = after
+                ? xml.IndexOf(End, xml.IndexOf(BaseMachine, StringComparison.Ordinal), StringComparison.Ordinal) + End.Length
+                : xml.IndexOf(BaseMachine, StringComparison.Ordinal);
+
+            return xml.Insert(at, other);
+        }
+
+        /// <summary>
+        /// StanForD spec 003 (#200, FR-025, R37): the crane tip's position (version 3) or the attachment center's
+        /// (version 4), before or after the base machine's, is the tree's position when felled: the stem carries it as
+        /// the attachment center's, signed by category, and keeps the base machine's
         /// </summary>
         [Theory]
         [InlineData("Crane tip position when felling the tree", true)]
         [InlineData("Crane tip position when felling the tree", false)]
         [InlineData("Attachment center", true)]
         [InlineData("Attachment center", false)]
-        public void AnotherReceiverPosition_ItShould_BeIgnored(string receiverPosition, bool after)
+        public void AttachmentCenterPosition_ItShould_BeTheTreesPosition(string receiverPosition, bool after)
         {
             // Arrange
-            const string BaseMachine = "      <StemCoordinates receiverPosition=\"Base machine position\" coordinateReferenceSystem=\"WGS84\">";
-            string other =
-                $"      <StemCoordinates receiverPosition=\"{receiverPosition}\" coordinateReferenceSystem=\"WGS84\">\n" +
-                "        <Latitude latitudeCategory=\"South\">12.3456789</Latitude>\n" +
-                "        <Longitude longitudeCategory=\"West\">98.7654321</Longitude>\n" +
-                "        <Altitude>7</Altitude>\n" +
-                "      </StemCoordinates>\n";
-            string xml = Fragment.Read(Fragment.MinimalHarvesting);
-            xml = after
-                ? xml.Replace("      </StemCoordinates>\n", "      </StemCoordinates>\n" + other, StringComparison.Ordinal)
-                : xml.Replace(BaseMachine, other + BaseMachine, StringComparison.Ordinal);
+            string xml = WithAnotherPosition(receiverPosition, after);
 
             // Act
             Stem stem = FirstStem(Read(xml));
 
             // Assert
-            Assert.Contains(receiverPosition, xml, StringComparison.Ordinal);
+            Assert.Equal(-12.3456789m, stem.AttachmentCenterLatitude);
+            Assert.Equal(-98.7654321m, stem.AttachmentCenterLongitude);
+            Assert.Equal(7m, stem.AttachmentCenterAltitude);
             Assert.Equal(56.6349311m, stem.BaseMachineLatitude);
             Assert.Equal(15.1924476m, stem.BaseMachineLongitude);
             Assert.Equal(139m, stem.BaseMachineAltitude);
+        }
+
+        /// <summary>
+        /// StanForD spec 003 (#200, FR-025): a log's or an unstandardised position is not the tree's, so it stays
+        /// ignored
+        /// </summary>
+        [Theory]
+        [InlineData("Product position")]
+        [InlineData("Other")]
+        public void OtherReceiverPosition_ItShould_BeIgnored(string receiverPosition)
+        {
+            // Arrange
+            string xml = WithAnotherPosition(receiverPosition, after: true);
+
+            // Act
+            Stem stem = FirstStem(Read(xml));
+
+            // Assert
+            Assert.Equal(0m, stem.AttachmentCenterLatitude);
+            Assert.Equal(0m, stem.AttachmentCenterLongitude);
+            Assert.Equal(56.6349311m, stem.BaseMachineLatitude);
+        }
+
+        /// <summary>
+        /// StanForD spec 003 (#200, FR-025): in the fragment, stem 619255 has the crane tip's position and stem 619254
+        /// none, which leaves the members at their default
+        /// </summary>
+        [Fact]
+        public void Fragment_ItShould_GiveTheCraneTipsPositionOnlyWhereWritten()
+        {
+            // Arrange, Act
+            List<Stem> stems = [.. Read(Fragment.Read(Fragment.MinimalHarvesting)).OfType<Stem>()];
+
+            // Assert
+            Assert.Equal((0m, 0m, 0m), (stems[0].AttachmentCenterLatitude, stems[0].AttachmentCenterLongitude, stems[0].AttachmentCenterAltitude));
+            Assert.Equal((56.6350102m, 15.1925034m, 141m), (stems[1].AttachmentCenterLatitude, stems[1].AttachmentCenterLongitude, stems[1].AttachmentCenterAltitude));
+            Assert.Equal(56.6349453m, stems[1].BaseMachineLatitude);
         }
 
         /// <summary>

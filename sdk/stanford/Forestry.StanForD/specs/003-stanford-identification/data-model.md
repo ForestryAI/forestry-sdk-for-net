@@ -31,7 +31,8 @@ StanForD V4p1 element paths.
 
 `Create(machineReference, params ReadOnlySpan<int> keys)` → `"{machineReference}_{key1}_{key2}…"`; `Delimiter = '_'`.
 Keys are `int`, as the key members; StanForD's `KeyType` is `unsignedLong`, and why `int` suffices is documented (R25).
-The machine reference is `MachineKey` for StanForD's `Id` (Harvesting), `MachineUserID` for papiNet's interpretation.
+The machine reference is `MachineKey` for StanForD's `Id` (Harvesting) and papiNet's interpretation, `MachineUserID`
+for Forestry AI's.
 
 ### Options and settings (R31)
 
@@ -76,7 +77,7 @@ The machine reference is `MachineKey` for StanForD's `Id` (Harvesting), `Machine
 | Interpretation | Stem | Log |
 |---|---|---|
 | StanForD | `Id` (= `MachineKey`, `StemKey`) | `Id` (+ `LogKey`) |
-| papiNet use case 05 | `MachineKey` + `HarvestingCreationTime` (document), `StemKey`; machine by `MachineUserID`, `MachineOwnerID` | `StemKey` + `LogKey` |
+| papiNet use case 05 | keys only: `MachineKey` + `ObjectKey` + `StemKey` (developer, 2026-12-10; the creation time identifies the document, never a stem) | + `LogKey` |
 | Forestry AI | `OperationalContractNumber` + `MachineUserID` + `StemKey`, checked by `StemNumber`, `DBH`, `SpeciesGroupKey` | + `LogKey`, checked by `StemNumber`, `MachineLength`, butt and top diameter over bark |
 
 ## Policy reactions

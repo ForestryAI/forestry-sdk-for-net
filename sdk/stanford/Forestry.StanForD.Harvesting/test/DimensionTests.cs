@@ -171,5 +171,73 @@ namespace Forestry.StanForD.Harvesting.Tests
                 Assert.Equal("99001", log.LoggingContractorBusinessID);
             });
         }
+
+        /// <summary>
+        /// StanForD spec 003, User Story 3 (#200, T049, US3-1, FR-001): a stem carries every value an interpretation of
+        /// its identity names, set from the document
+        /// </summary>
+        [Fact]
+        public void Stem_ItShould_CarryEveryInterpretationsValues()
+        {
+            // Arrange, Act
+            Stem stem = Read().OfType<Stem>().First();
+
+            // Assert
+            Assert.Equal(Fragment.MachineKey.ToString("D"), stem.MachineKey);
+            Assert.Equal("EX-OWNER", stem.MachineOwnerID);
+            Assert.Equal("EX-H01", stem.MachineUserID);
+            Assert.Equal(619254, stem.StemKey);
+            Assert.Equal(283, stem.ObjectKey);
+            Assert.Equal("10000001", stem.OperationalContractNumber);
+            Assert.NotEqual(default, stem.HarvestingCreationTime);
+            Assert.NotEqual(0, stem.StemNumber);
+            Assert.NotEqual(0, stem.DBH);
+            Assert.Equal(221, stem.SpeciesGroupKey);
+        }
+
+        /// <summary>
+        /// StanForD spec 003, User Story 3 (#200, T049, US3-2, FR-001): a log carries every value an interpretation of
+        /// its identity names, its stem's included
+        /// </summary>
+        [Fact]
+        public void Log_ItShould_CarryEveryInterpretationsValues()
+        {
+            // Arrange, Act
+            Log log = Read().OfType<Log>().First();
+
+            // Assert
+            Assert.Equal(Fragment.MachineKey.ToString("D"), log.MachineKey);
+            Assert.Equal("EX-OWNER", log.MachineOwnerID);
+            Assert.Equal("EX-H01", log.MachineUserID);
+            Assert.Equal(619254, log.StemKey);
+            Assert.Equal(1, log.LogKey);
+            Assert.Equal("10000001", log.OperationalContractNumber);
+            Assert.NotEqual(default, log.HarvestingCreationTime);
+            Assert.NotEqual(0, log.StemNumber);
+            Assert.NotEqual(0, log.MachineLength);
+            Assert.NotEqual(0, log.MachineDiameterButtOverBark);
+            Assert.NotEqual(0, log.MachineDiameterTopOverBark);
+        }
+
+        /// <summary>
+        /// StanForD spec 003, User Story 3 (#200, T049, US3-3): a machine without an owner id gives empty members, and
+        /// nothing fails
+        /// </summary>
+        [Fact]
+        public void MachineWithoutOwnerId_ItShould_GiveEmptyMembers()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalHarvesting)
+                .Replace("    <MachineOwnerID agency=\"Other\">EX-OWNER</MachineOwnerID>\n", string.Empty, StringComparison.Ordinal);
+
+            // Act
+            List<Telemetry> telemetries = [.. TelemetrySerialization.Deserialize(xml, new DeserializeXmlOptions().AddHarvesting())];
+
+            // Assert
+            Assert.DoesNotContain("MachineOwnerID", xml, StringComparison.Ordinal);
+            Assert.All(telemetries.OfType<Stem>(), stem => Assert.Equal(string.Empty, stem.MachineOwnerID));
+            Assert.All(telemetries.OfType<Log>(), log => Assert.Equal(string.Empty, log.MachineOwnerID));
+            Assert.All(telemetries.OfType<Stem>(), stem => Assert.Equal(Fragment.MachineKey.ToString("D"), stem.MachineKey));
+        }
     }
 }

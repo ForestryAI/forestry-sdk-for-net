@@ -83,6 +83,8 @@ namespace Forestry.StanForD.Harvesting.Policies {
             {
                 Machine value = machine.Telemetry.AsType<Machine>();
                 target.Set(nameof(Stem.LoggingContractorBusinessID), value.LoggingContractorBusinessID);
+                target.Set(nameof(Stem.MachineKey), value.MachineKey);
+                target.Set(nameof(Stem.MachineOwnerID), value.MachineOwnerID);
             }
         }
 

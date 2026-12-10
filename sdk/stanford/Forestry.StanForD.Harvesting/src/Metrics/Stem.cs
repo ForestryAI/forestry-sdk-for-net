@@ -26,11 +26,22 @@ namespace Forestry.StanForD.Harvesting {
 
         /// <summary>
         /// The machine as its user names it, from StanForD <c>Machine/MachineUserID</c>: set by a person or
-        /// business (likely the logging organisation), so unique within that organisation at best. StanForD
-        /// tells users of the data to identify a machine by it rather than by the machine's own
-        /// <c>MachineKey</c>, which is not read
+        /// business (likely the logging organisation), so unique within that organisation at best; a
+        /// dimension, not part of <c>Id</c>
         /// </summary>
         public string MachineUserID { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written: the start of <c>Id</c>
+        /// (<see cref="Identification"/>). Meant as a GUID; machines of some control systems write other forms
+        /// </summary>
+        public string MachineKey { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The machine's owner, from StanForD <c>Machine/MachineOwnerID</c>, as written; empty when the document has
+        /// none. A dimension, never part of <c>Id</c>
+        /// </summary>
+        public string MachineOwnerID { get; set; } = string.Empty;
         #endregion
 
         #region metrics
@@ -70,6 +81,42 @@ namespace Forestry.StanForD.Harvesting {
         /// </summary>
         [StanForDCategory("StemCoordinates/Altitude", "receiverPosition", "Base machine position", "Base machine")]
         public decimal BaseMachineAltitude { get; set; }
+
+        /// <summary>
+        /// Latitude in decimal degrees, signed as <see cref="BaseMachineLatitude"/> of the tree when felled: where the crane tip (the attachment) held it. From StanForD
+        /// <c>StemCoordinates/Latitude</c> with <c>receiverPosition</c> "Crane tip position when felling the tree"
+        /// (StanForD 2010 version 3) or "Attachment center" (V4); 0 when the stem has none
+        /// </summary>
+        /// <remarks>
+        /// A dimension, never part of <c>Id</c>: with the stem number, DBH and species group, a strong value for
+        /// telling copies of one stem from other stems (spec 003, R37)
+        /// </remarks>
+        [StanForDCategory("StemCoordinates/Latitude", "receiverPosition", "Crane tip position when felling the tree", "Attachment center")]
+        public decimal AttachmentCenterLatitude { get; set; }
+
+        /// <summary>
+        /// Longitude in decimal degrees, signed as <see cref="BaseMachineLongitude"/> of the tree when felled: where the crane tip (the attachment) held it. From StanForD
+        /// <c>StemCoordinates/Longitude</c> with <c>receiverPosition</c> "Crane tip position when felling the tree"
+        /// (StanForD 2010 version 3) or "Attachment center" (V4); 0 when the stem has none
+        /// </summary>
+        /// <remarks>
+        /// A dimension, never part of <c>Id</c>: with the stem number, DBH and species group, a strong value for
+        /// telling copies of one stem from other stems (spec 003, R37)
+        /// </remarks>
+        [StanForDCategory("StemCoordinates/Longitude", "receiverPosition", "Crane tip position when felling the tree", "Attachment center")]
+        public decimal AttachmentCenterLongitude { get; set; }
+
+        /// <summary>
+        /// Height above sea level of the tree when felled: where the crane tip (the attachment) held it. From StanForD
+        /// <c>StemCoordinates/Altitude</c> with <c>receiverPosition</c> "Crane tip position when felling the tree"
+        /// (StanForD 2010 version 3) or "Attachment center" (V4); 0 when the stem has none
+        /// </summary>
+        /// <remarks>
+        /// A dimension, never part of <c>Id</c>: with the stem number, DBH and species group, a strong value for
+        /// telling copies of one stem from other stems (spec 003, R37)
+        /// </remarks>
+        [StanForDCategory("StemCoordinates/Altitude", "receiverPosition", "Crane tip position when felling the tree", "Attachment center")]
+        public decimal AttachmentCenterAltitude { get; set; }
 
         /// <summary>
         /// Coordinate reference system used for the location data, from StanForD

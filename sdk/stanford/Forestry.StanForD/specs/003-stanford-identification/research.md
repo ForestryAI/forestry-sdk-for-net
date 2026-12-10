@@ -96,13 +96,13 @@ user id); after, only on keys the machine sets.
   `Create` appends the keys to the machine reference with `_`, in order, invariant culture, in one allocation
   (`string.Create`); an empty machine reference fails (`ArgumentException`). It holds no message's keys (FR-014).
   The machine reference is the value an interpretation identifies the machine by: Harvesting passes `MachineKey`
-  (StanForD's `Id`); papiNet's interpretation will pass `MachineUserID` (developer, 2026-12-08).
+  (StanForD's `Id`), as will papiNet's, which is keys only: machine, object and stem, a log adding its own (developer,
+  2026-12-10, correcting 2026-12-08's `MachineUserID`); Forestry AI's passes `MachineUserID`.
 - **Naming**: *machine reference* rather than *machine key*, since the value need not be StanForD's `MachineKey`;
   *Delimiter* rather than *Separator* (developer, 2026-12-08). .NET's own APIs say separator (`string.Join`,
   `string.Split`); delimiter is the term of CSV and of data formats, which is where an `Id` ends up. *Keys*, as
   StanForD names them: it identifies a metric by keys, which are numbers (developer, 2026-12-09, reverting a brief
-  rename to *suffixes*). An interpretation appending other values, such as papiNet's user ids (#190), adds its own
-  overload in its own spec.
+  rename to *suffixes*). An interpretation appending other values adds its own overload in its own spec.
 - **Type of the keys**: `int`, as the key members (`StemKey`, `LogKey`, `ObjectKey`, …), so nothing is converted
   between the document and the identification (developer, 2026-12-09). StanForD's `KeyType` is `xsd:unsignedLong`
   (`LogKey` is `xsd:positiveInteger`, unbounded), with no grounds given; a machine would have to pass 2.1 billion
@@ -125,8 +125,8 @@ user id); after, only on keys the machine sets.
   no harm here: the keys are digits and each kind of `Id` has a fixed count of them (a stem's one, a log's two), so
   reading from the right always finds them; a stem's `Id` and a log's can read alike (`M_1_2`), but they are never
   compared. Taking an excluded character as the delimiter instead would bring back the encoding `_` avoids, as they
-  are excluded for paths and URLs. Collisions come only with appended values that may hold `_`, papiNet's concern
-  (#190).
+  are excluded for paths and URLs. Collisions come only with appended values that may hold `_`, the concern of the
+  interpretation appending them.
 - **Rationale**: FR-014, FR-002; `params ReadOnlySpan<int>` (C# 13) costs no array per stem (C5, SC-005).
 - **Alternatives**: one overload per arity (today's shape), rejected: the arities are Harvesting's, and Forwarding's
   partial loads add another; a generic `params object[]`, rejected: an allocation and boxing per stem.
@@ -355,3 +355,25 @@ user id); after, only on keys the machine sets.
 - **Alternatives**: `CraneTip*`, rejected: V4's name is the schema's (A2), and the older value maps to it; "Product
   position" and "Other", left out: a log's or an unstandardised position, not the tree's.
 - **Confirmed** by the developer (2026-12-09).
+
+## R38 - How copies of stems are removed in practice
+
+- **Finding** (developer, 2026-12-10): the industry's reporting removes copies before anything else reads a stem, by
+  keys only, in four steps:
+  1. A document whose file name the sender has sent before is a copy as a whole.
+  2. So is a document reporting work already reported in the other StanForD schema (classic against 2010).
+  3. The stems are grouped by `MachineKey` + `ObjectKey`, and each group merged into a saved index for that pair: the
+     stem keys, each with the document it first came in. A key already in the index is not added again, so the first
+     document wins.
+  4. The document is then cut to the stems the index gives it; a stem's logs go with it, and logs are not indexed.
+- **Keys as written**: the keys are compared as text and never parsed, so a `MachineKey` that is not a GUID
+  identifies as well as one that is (supports `MachineKeyNotGuid = Ignore`, R31). The document's creation time plays
+  no part: it identifies a document, never a stem (corrects papiNet's row in `data-model.md`, 2026-12-10).
+- **`ObjectKey` in the key**: StanForD makes a stem key unique within its machine, so its `Id` (`MachineKey_StemKey`)
+  leaves the object out. The practice keeps it, so a stem key reused in another object (after a control system is
+  reset, say) stays two stems there, while it would collide in `Id`. Not changed: `Id` expresses StanForD (S0); an
+  interpretation needing the object appends it.
+- **First seen wins**: a later copy is dropped without comparing its measurements, unlike Forestry AI's
+  interpretation, which checks copies by stem number and measurements (US3).
+- **For the Identity Observer** (#191, Forestry.ADX): an interpretation like this keeps its manifest the same way,
+  one entry per machine and object holding the stem keys and the document each first came in.

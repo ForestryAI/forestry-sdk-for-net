@@ -18,15 +18,15 @@ definition sit next to the key that refers to it. Set by: *name* = read directly
 
 | Region | Members | Set by |
 |---|---|---|
-| identification | `Id` (`string`, `{operational contract number}-{machine user id}-{stem key}`, never global), `StemKey` (`int`), `OperationalContractNumber`, `MachineUserID` (`string`) | `StemKey` name; others policy |
-| metrics | `ProcessingCategory`, `BaseMachineLatitude`, `BaseMachineLongitude` (signed `decimal` degrees, the base machine's position only), `BaseMachineAltitude`, `CoordinateReferenceSystem`, `BoomAngleFelling`, `BoomAngleLastLogCut`, `BoomExtensionFelling`, `BoomExtensionLastLogCut` (`int`; 65535 is the schema's default value), `DBH` (`int`) | policy (US8): from the `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning` and `SingleTreeProcessedStem` rows; `ProcessingCategory` by name |
+| identification | `Id` (`string`, `{MachineKey}_{StemKey}`, StanForD's, inherited from `Metric` since StanForD spec 003), `StemKey` (`int`), `OperationalContractNumber`, `MachineUserID` (`string`) | `StemKey` name; others policy |
+| metrics | `ProcessingCategory`, `BaseMachineLatitude`, `BaseMachineLongitude` (signed `decimal` degrees, the base machine's position only), `BaseMachineAltitude`, `CoordinateReferenceSystem`, `BoomAngleFelling`, `BoomAngleLastLogCut`, `BoomExtensionFelling`, `BoomExtensionLastLogCut` (`int`; 65535 is the schema's default value), `DBH` (`int`), `AttachmentCenterLatitude`, `AttachmentCenterLongitude`, `AttachmentCenterAltitude` (signed `decimal`, the crane tip's position when felling, StanForD spec 003 FR-025) | policy (US8): from the `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning` and `SingleTreeProcessedStem` rows; `ProcessingCategory` by name |
 | dimensions | `ObjectKey`, `ObjectName`, `SpeciesGroupKey`, `SpeciesGroupName`, `OperatorKey`, `OperatorBusinessName` | keys by name; names by policy from the definitions |
 
 ### Log (`src/Metrics/Log.cs`)
 
 | Region | Members | Set by |
 |---|---|---|
-| identification | `Id` (`string`, `{operational contract number}-{machine user id}-{stem key}-{log key}`, never global), `LogKey`, `StemKey` (`int`), `OperationalContractNumber`, `MachineUserID` (`string`) | `LogKey` name; others policy |
+| identification | `Id` (`string`, `{MachineKey}_{StemKey}_{LogKey}`, StanForD's, inherited from `Metric` since StanForD spec 003), `LogKey`, `StemKey` (`int`), `OperationalContractNumber`, `MachineUserID` (`string`) | `LogKey` name; others policy |
 | metrics | `MachineVolumeOverBark`, `MachineVolumeUnderBark`, `MachineVolumePrice` (`decimal`); their estimates `MachineVolumeOverBarkEstimated`, `MachineVolumeUnderBarkEstimated`, `MachineVolumePriceEstimated` (`decimal`, StanForD "m3sobEstimated", "m3subEstimated", "m3 (price) Estimated"; a log has measured or estimated volumes, #155); `MachineLength` and the eight diameters `MachineDiameterButtOverBark`, `MachineDiameterButtUnderBark`, `MachineDiameterMidOverBark`, `MachineDiameterMidUnderBark`, `MachineDiameterMidHKSOverBark`, `MachineDiameterMidHKSUnderBark`, `MachineDiameterTopOverBark`, `MachineDiameterTopUnderBark` (`int`, 0 when not measured) | conditional mapping |
 | dimensions | `DiameterUnit`, `LengthUnit`, `VolumeUnit` (root attributes, not converted); the stem's dimensions (see "Dimensions (US7)"); `ProductKey`, `ProductName`, `ProductInfo`, `ProductUserID`, `ProductVersion`, `ProductDestinationBusinessName`, `ProductDestinationBusinessID`; `CuttingReason`; `TopSawing`; `FindButtEndFunction` | `ProductKey`, `TopSawing`, `FindButtEndFunction` by name; others policy |
 
@@ -52,7 +52,7 @@ member that exists today (some still empty until US7 sets them).
 | Sub-object | `SubObjectKey`, `SubObjectName`, `SubObjectUserID` | Stem, Log | `Stem/SubObjectKey`, `ObjectDefinition/SubObject`; a sub-object the document does not define leaves the name and user id empty, the key kept (StanForD spec 002, #155) |
 | Species group | `SpeciesGroupKey` ✓ (Stem), `SpeciesGroupName` ✓, `SpeciesGroupInfo`, `SpeciesGroupUserID`, `SpeciesGroupVersion` | Stem, Log | `SpeciesGroupDefinition` |
 | Operator | `OperatorKey` ✓ (Stem), `OperatorBusinessName` ✓, `OperatorUserID` | Stem, Log | `OperatorDefinition` (business name from `ContactInformation`) |
-| Machine | `MachineUserID`, `LoggingContractorBusinessID` | Stem, Log | `Machine/MachineUserID`, `Machine/LoggingContractor/BusinessID` |
+| Machine | `MachineUserID`, `LoggingContractorBusinessID`, `MachineKey`, `MachineOwnerID` (StanForD spec 003) | Stem, Log | `Machine/MachineUserID`, `Machine/LoggingContractor/BusinessID`, `Machine/MachineKey`, `Machine/MachineOwnerID` |
 | Product | `ProductKey` ✓, `ProductName` ✓, `ProductInfo` ✓, `ProductUserID`, `ProductVersion` ✓ | Log | `ClassifiedProductDefinition` |
 | Destination | `ProductDestinationBusinessName`, `ProductDestinationBusinessID` | Log | `ClassifiedProductDefinition/ProductDestination` |
 
@@ -64,11 +64,11 @@ coordinate reference system, boom positions, DBH) are User Story 8 (built 2026-1
 
 | Row | Identification | Members the rows copy |
 |---|---|---|
-| `Machine` | `MachineUserID` | — |
-| `ObjectDefinition` | `Id` (`{machine user id}-{object key}`), `ObjectKey` | `ObjectName`, `ContractNumber` |
-| `SpeciesGroupDefinition` | `Id`, `SpeciesGroupKey` | `SpeciesGroupName` |
-| `OperatorDefinition` | `Id`, `OperatorKey` | `OperatorBusinessName` (from `ContactInformation`, by policy; never personal details) |
-| `ProductDefinition` | `Id`, `ProductKey` | `ProductName`, `ProductInfo`, `ProductVersion` (from `ClassifiedProductDefinition`, by policy) |
+| `Machine` | `MachineKey`, `MachineUserID`, `MachineOwnerID` (StanForD spec 003) | — |
+| `ObjectDefinition` | `ObjectKey` (no `Id` since StanForD spec 003) | `ObjectName`, `ContractNumber` |
+| `SpeciesGroupDefinition` | `SpeciesGroupKey` | `SpeciesGroupName` |
+| `OperatorDefinition` | `OperatorKey` | `OperatorBusinessName` (from `ContactInformation`, by policy; never personal details) |
+| `ProductDefinition` | `ProductKey` | `ProductName`, `ProductInfo`, `ProductVersion` (from `ClassifiedProductDefinition`, by policy) |
 
 Traces to query groups (C3) are added at US7, after US6.
 
@@ -81,7 +81,7 @@ the list to grow (research R2).
 |---|---|---|
 | `HarvestedProduction` (root) | `DiameterUnit`, `LengthUnit`, `VolumeUnit` (attributes); `Version` only after the POC | unit dimensions on Log |
 | `HarvestedProductionHeader` | `CreationDate` | `HarvestingCreationTime` (UTC), a dimension |
-| `Machine` | `MachineUserID` (`MachineKey` is not read, #155) | Identification |
+| `Machine` | `MachineKey`, `MachineUserID`, `MachineOwnerID` (StanForD spec 003; `MachineKey` was not read under spec 002) | Identification, dimensions |
 | `ObjectDefinition` | `ObjectKey`, `ObjectName`, `ContractNumber` | Identification (defined keys, the contract) |
 | `SpeciesGroupDefinition` | `SpeciesGroupKey`, `SpeciesGroupName` | Identification, dimensions |
 | `ProductDefinition` | `ProductKey`; names via `ClassifiedProductDefinition` | Identification, dimensions |

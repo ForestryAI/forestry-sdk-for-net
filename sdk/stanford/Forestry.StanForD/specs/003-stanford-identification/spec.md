@@ -33,7 +33,7 @@ configured with one of three interpretations:
 | Interpretation | Identifies a stem by | Where it is implemented |
 |---|---|---|
 | StanForD (Skogforsk) | `MachineKey` + `StemKey` | this spec: `Id` |
-| papiNet (use case 05, StanForD → papiNet) | `MachineKey` + the document's creation date as document id, `StemKey` as stem id, `StemKey_LogKey` as log id; the machine by `MeasuringUnitIdentifier`, which may be its owner's id for it | later, Forestry.ADX.StanForD |
+| papiNet (use case 05, StanForD → papiNet) | keys only: `MachineKey` + `ObjectKey` + `StemKey`; a log adds `LogKey` (developer, 2026-12-10). The document's creation date identifies the document, never a stem | later, Forestry.ADX.StanForD |
 | Forestry AI | contract number + `MachineUserID` + `StemKey`, checked by stem number, DBH and species group | later, Forestry.ADX.StanForD (today's `UniqueStems()`) |
 
 **Actors in this spec**:
@@ -74,7 +74,8 @@ Forestry.StanForD.Harvesting, constructs its own metrics' `Id`s with it; only me
 - Q: Where is the construction itself? → A: An abstraction in Forestry.StanForD constructs an identification from a
   machine reference and the keys appended to it (FR-014); every message package uses it, so all `Id`s are built
   alike. The machine reference is whatever value an interpretation identifies the machine by: `MachineKey` in
-  StanForD's, `MachineUserID` in papiNet's (developer, 2026-12-08). The parameter is named *keys*, as StanForD
+  StanForD's and papiNet's, `MachineUserID` in Forestry AI's (developer, 2026-12-08; papiNet's corrected 2026-12-10:
+  only keys). The parameter is named *keys*, as StanForD
   identifies a metric by keys, which are numbers. The keys are `int`, as the key members are (developer,
   2026-12-09).
 - Q: StanForD's `KeyType` is `xsd:unsignedLong` (`LogKey` is even `xsd:positiveInteger`, with no upper bound); why
@@ -89,7 +90,7 @@ Forestry.StanForD.Harvesting, constructs its own metrics' `Id`s with it; only me
   restriction at all. A machine reference holding `_` still cannot make two `Id`s of one kind collide, since the keys
   after it are digits and each kind of `Id` has a fixed number of them (one for a stem, two for a log). The excluded
   characters are no way out either: they are excluded because paths and URLs need them encoded, which `_` avoids.
-  An interpretation appending values other than keys, which may hold `_` (papiNet, #190), must settle its collisions
+  An interpretation appending values other than keys, which may hold `_`, must settle its collisions
   in its own spec (developer, 2026-12-09).
 - Q: Do the common definitions (object, species group, product, operator) keep an `Id`? → A: No. They are dimensions
   from instructions, not metrics; the packages of Forestry AI write only metrics to big data, so only metrics are
@@ -352,8 +353,8 @@ stems, 16,659 unique logs) are unchanged.
   FR-011's wording and C1's).
 - **FR-011**: The constitution's Definitions MUST say the machine key is meant as a GUID, not that it is one.
 - **FR-014**: Forestry.StanForD MUST offer one abstraction that constructs an identification from a machine reference
-  (the value an interpretation identifies the machine by: `MachineKey` for StanForD's `Id`, `MachineUserID` for
-  papiNet's) and the keys making a metric unique (`int`, as the key members), appended to it in order, joined by the
+  (the value an interpretation identifies the machine by: `MachineKey` for StanForD's `Id` and papiNet's,
+  `MachineUserID` for Forestry AI's) and the keys making a metric unique (`int`, as the key members), appended to it in order, joined by the
   delimiter `_`; it MUST be public, so every message package (Harvesting now, Forwarding later) constructs its `Id`s
   alike, and it MUST hold no message's keys of its own.
 - **FR-015**: Constitution C1 MUST cover metrics, not every telemetry: every type extending `Metric` carries an
@@ -419,8 +420,8 @@ stems, 16,659 unique logs) are unchanged.
   machine's `MachineKey` plus the keys making it unique within that machine; a sub-key within its parent.
 - **Identification abstraction**: Forestry.StanForD's construction of that rule, used by every message package
   (FR-014): a machine reference and its keys (`int`), joined by the delimiter `_`.
-- **Machine reference**: the value an interpretation identifies a machine by: `MachineKey` (StanForD), `MachineUserID`
-  (papiNet's `MeasuringUnitIdentifier`), or another of the machine's ids.
+- **Machine reference**: the value an interpretation identifies a machine by: `MachineKey` (StanForD, papiNet),
+  `MachineUserID` (Forestry AI), or another of the machine's ids.
 - **`Id`**: a metric's identification as constructed by its message package (a stem, a log): its keys joined by `_`;
   never a global identifier on its own. Dimensions have none.
 - **`Metric`**: Forestry.StanForD's abstract base class for the telemetries enumerated and written to big data (stem,
