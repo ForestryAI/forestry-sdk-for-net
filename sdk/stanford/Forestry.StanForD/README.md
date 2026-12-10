@@ -28,18 +28,25 @@ loads), but every production message is read against the same machine and common
 here, in namespace `Forestry.StanForD`:
 
 - **`Dimensions`**: the `Machine` and the object, species group, operator and product definitions, read so
-  their names and identifiers can be copied onto a message's metrics. They never come out themselves.
+  their names and identifiers can be copied onto a message's metrics. They never come out themselves. They
+  extend `Telemetry` for a mechanical reason: deserialization materialises only telemetries, so a context-only
+  entity is one too. What a message measures, and writes out, extends `Metric`.
 - **`Parts`**: the telemetries that carry a definition's values one level down (`SubObject`,
   `ContactInformation`, `ClassifiedProductDefinition`, `ProductDestination`, `LoggingContractor`), whose
   policies copy them onto their definition or the machine.
-- **`Policies`**: keeping the machine and the definitions in the deserialization context, and failing a
-  definition read before any machine user id.
+- **`Policies`**: keeping the machine and the definitions in the deserialization context, failing a definition
+  without its key, and the two settings below: a machine key that is not a GUID, and an object without a contract
+  number.
 - **Tools for message packages**:
   - `AddStanForD()` registers the shared telemetries and their policies; a message package's own options call
     it first (`AddHarvesting()` does).
-  - `StanForDContext` finds the machine, its user id, an object or a definition in the deserialization
+  - `Metric`, the base of what a message measures, with its required `Id`.
+  - `Identification.Create` builds an `Id` from a machine reference and keys (see "Identification").
+  - `StanForDContext` finds the machine, its key or user id, an object or a definition in the deserialization
     context for a metric, failing with an `InvalidDataException` that names what is missing.
-  - `Identification` formats the parts of an `Id`.
+  - `StanForDOptions`, given to `AddStanForD()`: `MachineKeyNotGuid` (fail by default) and `ContractNumberMissing`
+    (warn by default), each a `PolicyReaction` (`Fail`, `Warn`, `Ignore`). A warning is an event of the event
+    source `Forestry-StanForD`.
   - `[StanForDCategory]` names the StanForD element and attribute values a member takes, and
     `StanForDCategoryAttribute.Members<T>()` reads them for a policy.
   - `StanForDEnumConverter<TEnum>` reads and writes StanForD texts with spaces (e.g. "Other manual").
@@ -89,6 +96,19 @@ where it is read, naming the member (#197).
 Other interpretations of a stem's identity, such as papiNet's, are built from the metric's members elsewhere; the
 contract number, the machine user id and the definitions' keys are dimensions of their own.
 
+## Where StanForD's documentation falls short
+
+StanForD's schemas and its introduction leave some things unsaid. Each point, with what the packages do about it:
+
+| StanForD | What the packages do |
+|---|---|
+| The operational contract number has no form or length; it is a string, and optional | Kept a string, used as written. A missing one warns by default (`StanForDOptions.ContractNumberMissing`); a consumer needing a form holds it to one, as [Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#contract-numbers) does to digits |
+| The machine key must be a GUID, yet some control systems write other forms (some 18 digits) | Used as written, never reformatted. Whether another form fails, warns or is ignored is `StanForDOptions.MachineKeyNotGuid` |
+| What is required shows only in the schema's structure (`minOccurs`), not in the descriptions | The packages fail on what they cannot do without (a machine key, a definition's key, the header's creation date), naming what is missing |
+| The 2010 introduction, the only description of how keys relate, is a draft (2020-08-20) | Its rules are cited where used, and checked against the masked samples (Identification above) |
+| Which keys are unique within what is spread over each key's description | Gathered in the table under Identification |
+| Keys are typed `unsignedLong` (`LogKey` `positiveInteger`, unbounded) without saying why | Held as `int`: 2.1 billion stems is beyond a machine's lifetime. A wider key fails where it is read, naming the member (#197) |
+
 ## Scope
 
 - **Harvesting (`hpr`) is the only message package so far.** Harvesting holds the most valuable metrics (the
@@ -126,6 +146,7 @@ documentation.
 dotnet test sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
 ```
 
-The tests check the public surface. The machine and the definitions are tested through Harvesting documents,
-in [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md#tests), until spec 003's tools have
-tests of their own here.
+The tests check the public surface, `Identification.Create`, `Metric`, the settings and their events, and the
+machine key and contract number policies over a handwritten fragment (`test/Fragments/`). How the machine and the
+definitions reach stems and logs is tested in
+[Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md#tests).

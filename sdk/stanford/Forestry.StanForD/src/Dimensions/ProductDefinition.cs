@@ -5,6 +5,10 @@ namespace Forestry.StanForD {
     /// A product definition loaded into the machine, from StanForD <c>ProductDefinition</c>;
     /// referenced by logs through their product key
     /// </summary>
+    /// <remarks>
+    /// Context-only: it extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only
+    /// telemetries, and it gives dimensions to the metrics; it is never written out (<see cref="Metric"/>)
+    /// </remarks>
     public sealed class ProductDefinition : Telemetry
     {
         #region identification

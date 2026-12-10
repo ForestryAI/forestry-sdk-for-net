@@ -8,6 +8,10 @@ namespace Forestry.StanForD {
     /// <remarks>
     /// The species group key comes last in the definition, after its grades, so the definition
     /// is only complete at its end
+    /// <para>
+    /// Context-only: it extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only
+    /// telemetries, and it gives dimensions to the metrics; it is never written out (<see cref="Metric"/>)
+    /// </para>
     /// </remarks>
     public sealed class SpeciesGroupDefinition : Telemetry
     {

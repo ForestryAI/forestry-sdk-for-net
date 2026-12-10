@@ -18,7 +18,9 @@ Forestry.StanForD, and each message gets its own package, starting with this one
 
 ## What it holds
 
-- **Metrics**: `Stem` and `Log`, the only telemetries that come out.
+- **Metrics**: `Stem` and `Log`, the only telemetries that come out. They extend Forestry.StanForD's `Metric`; the
+  header and the parts extend `Telemetry` for a mechanical reason (deserialization materialises only telemetries),
+  giving the metrics their values without being written out.
 - **The header**: `HarvestedProductionHeader`, whose creation date every stem and log carries.
 - **Parts**: the telemetries that carry a stem's or a log's values one level down (`StemCoordinates`,
   `BoomPositioning`, `LogVolume`, `LogDiameter`, …), whose policies copy them onto their stem or log.
@@ -90,10 +92,12 @@ So that each telemetry is self-contained, every Stem and Log has three kinds of 
 
 - **Identification**: `Id` is StanForD's, the machine's `MachineKey` and the stem's `StemKey`, `{MachineKey}_{StemKey}`
   on a stem, with `_{LogKey}` added on a log (see "Identification" below). The keys are there on their own too
-  (`StemKey`, `LogKey`), and so are the contract and the machine user id (`OperationalContractNumber`,
-  `MachineUserID`), as dimensions.
+  (`StemKey`, `LogKey`), and so are the machine key, the contract and the machine's user and owner ids
+  (`MachineKey`, `OperationalContractNumber`, `MachineUserID`, `MachineOwnerID`), as dimensions.
 - **Metrics**: on a log, the machine's three volumes, eight diameters and length, told apart by their StanForD
-  categories; on a stem, the base machine's signed coordinates and altitude, boom positions and DBH. A
+  categories; on a stem, the base machine's signed coordinates and altitude, the tree's when felled (the crane
+  tip's, `AttachmentCenterLatitude`, `AttachmentCenterLongitude`, `AttachmentCenterAltitude`; 0 when not written),
+  boom positions and DBH. A
   measurement a log does not have stays 0, "not measured". Units are the document's (`DiameterUnit`,
   `LengthUnit`, `VolumeUnit`), not converted.
 - **Dimensions**: `HarvestingCreationTime`, when the machine created the document, in UTC (documents are
@@ -116,8 +120,23 @@ This is StanForD's identification: why, its sources and its limits are in Forest
 [Identification](../Forestry.StanForD/README.md#identification). The machine key is used as written, whatever its
 form. A stem or log whose machine has no `MachineKey` fails: it cannot be identified.
 
-Other interpretations of which stems are the same, such as papiNet's (the measuring unit and the stem) or Forestry
-AI's, are configurations elsewhere (Forestry.ADX's Identity Observer), built from a stem's or log's members alone.
+Other interpretations of which stems are the same, such as papiNet's (the machine, object and stem keys) or Forestry
+AI's (the contract, the machine user id and the stem key), are configurations elsewhere (Forestry.ADX's Identity
+Observer), built from a stem's or log's members alone.
+
+### Where StanForD falls short here
+
+Forestry.StanForD's [list](../Forestry.StanForD/README.md#where-stanfords-documentation-falls-short) applies. For
+Harvesting:
+
+- **The contract number** has no form and is optional: read as written, and a missing one warns by default
+  (`HarvestingOptions.ContractNumberMissing`, see "Choices").
+- **The machine key** need not be a GUID in practice: used as written, and another form is ignored by default
+  (`HarvestingOptions.MachineKeyNotGuid`).
+- **Required elements** show only in the schema: a stem or log fails when its machine key or the header's creation
+  date is missing, naming it (see "Failing fast").
+- **Keys** are typed wider than any machine needs: `StemKey`, `LogKey`, `ObjectKey` and `SubObjectKey` are `int`, and a
+  wider key fails where it is read.
 
 ## Choices
 

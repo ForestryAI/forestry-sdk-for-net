@@ -329,6 +329,13 @@ user id); after, only on keys the machine sets.
   the same day: 263-359 µs, median 297 µs). Runs vary by about 5-20 %, so SC-005's margin is read as the median
   after the change within 10 % of 301 µs, measured on the same machine. Committed samples' counts:
   `Forestry.StanForD.Harvesting/test/Fixtures/SampleCounts.cs`.
+- **After** (T066, 2026-12-10, every story in; Release, the same machine, `baseline.cs` now on
+  Forestry.StanForD.Harvesting): the same 246 documents, 90,374 stems (35,605 distinct `Id`s, as before the change),
+  246,544 logs, and the committed samples' counts unchanged; 184-244 µs per stem over five runs, median 196 µs, about
+  a third below the baseline's 301 µs and well inside SC-005's 10 %. Not read as a gain the change made: one
+  `string.Create` instead of three interpolations is small, and the machine's load differs between days. The
+  file-based app warns of `Microsoft.DotNet.ILCompiler` 10.0.7 (NU1903, a known vulnerability), which the SDK update
+  to 10.0.404 will replace; nothing shipped uses it.
 - **Alternatives**: adding a performance test to Forestry.StanForD.Harvesting, possible in tasks if the developer
   wants the gate inside the silo (A4 says slow tests gate each user story).
 - **Confirmed** by the developer (2026-12-09).

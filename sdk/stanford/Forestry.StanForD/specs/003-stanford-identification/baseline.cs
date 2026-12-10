@@ -1,13 +1,14 @@
-#:project ../../src/Forestry.StanForD.csproj
+#:project ../../../Forestry.StanForD.Harvesting/src/Forestry.StanForD.Harvesting.csproj
 #:property TargetFramework=net10.0
 // Spec 003 baselines (T003, T066; research R36): stem and log counts per committed masked sample, local totals, and
 // deserialization time per stem. Run from this folder: dotnet run baseline.cs -c Release -- <samples/stanford/documents>
-// After the move (US1), point #:project at Forestry.StanForD.Harvesting and add `using Forestry.StanForD.Harvesting;`.
+// Since the move (US1), #:project points at Forestry.StanForD.Harvesting (T066).
 using System.Diagnostics;
 using System.IO.Compression;
 using Forestry.Serialization;
 using Forestry.Serialization.Xml;
 using Forestry.StanForD;
+using Forestry.StanForD.Harvesting;
 
 string root = args[0];
 var files = Directory.GetDirectories(root).SelectMany(c => Directory.GetFiles(Path.Combine(c, "harvesting"))).OrderBy(f => f).ToList();

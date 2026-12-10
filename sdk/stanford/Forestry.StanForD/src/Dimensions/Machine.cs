@@ -6,6 +6,10 @@ namespace Forestry.StanForD {
     /// metric's identification (<see cref="Identification.Create"/>). It never comes out: a context-only telemetry,
     /// read so its values can be copied onto the metrics as dimensions
     /// </summary>
+    /// <remarks>
+    /// It extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only telemetries;
+    /// what is written out extends <see cref="Metric"/>
+    /// </remarks>
     public sealed class Machine : Telemetry
     {
         /// <summary>

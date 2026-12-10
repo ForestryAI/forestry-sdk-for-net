@@ -8,6 +8,10 @@ namespace Forestry.StanForD {
     /// <remarks>
     /// StanForD's operator contact information holds personal data (first and last name, e-mail).
     /// Only the business name is read; personal details are never carried onto telemetries.
+    /// <para>
+    /// Context-only: it extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only
+    /// telemetries, and it gives dimensions to the metrics; it is never written out (<see cref="Metric"/>)
+    /// </para>
     /// </remarks>
     public sealed class OperatorDefinition : Telemetry
     {
