@@ -35,7 +35,7 @@ in [Forestry.ADX's README](../Forestry.ADX/README.md).
 | Telemetries | stems and logs |
 | Folder | `stem` or `log`, then `year=…/month=…/day=…/contract=…` |
 | Date | the document's creation date, in UTC |
-| Contract | the operational contract number |
+| Contract | the operational contract number, digits only ([Contract numbers](#contract-numbers)) |
 | Blob name | `{machine user id}-{document's creation time}-{first stem key}.jsonl.gz` |
 | Block size | 4 MiB |
 | Target size | 100 MiB |
@@ -55,12 +55,17 @@ UniqueStems()
 | summarize Stems = count() by SpeciesGroupName
 ```
 
-`UniqueLogs()` does the same for logs. Two copies are the same when these are equal:
+`UniqueLogs()` does the same for logs. Two copies are the same when these named columns are equal:
 
 | | Same stem | Same log |
 |---|---|---|
 | Identity | contract number, machine user id, stem key | the stem's, and the log key |
 | Check | stem number, diameter (`DBH`), species group | stem number, length, butt and top diameter over bark |
+
+This is the Forestry AI interpretation of a stem's identity, not StanForD's `Id` (the machine key and the stem key): the
+functions group by named columns, never by `Id`, so what `Id` is made of does not change the counts. The tables also hold
+`MachineKey` and `MachineOwnerID`, and on stems the tree's position when felled (`AttachmentCenterLatitude`,
+`AttachmentCenterLongitude`, `AttachmentCenterAltitude`), for other interpretations and queries.
 
 A machine whose computer was wiped can start its stem keys again. The check then tells two stems with the same key apart,
 because copies of a stem never differ in those values, while different stems rarely match in all of them. Position and
@@ -94,7 +99,22 @@ A person names the machine, so its name can hold characters a blob name cannot. 
 marks and other characters become `-`: `Skördare 7/B` becomes `Skordare-7-B`. The uploaded stems and logs keep the real
 name.
 
-A contract number with such characters fails the upload instead, because queries filter on it.
+A contract number is not changed this way: it must be digits ([Contract numbers](#contract-numbers)).
+
+## Contract numbers
+
+Every stem and log needs an operational contract number made of digits (0-9), or the upload fails with
+`InvalidDataException` naming the stem or log:
+
+- **Why a contract**: the blobs are partitioned by contract, and the Forestry AI interpretation above counts stems
+  within one.
+- **Why digits**: StanForD gives the contract number no form or length; it is a string, and optional. This package
+  serves the Swedish market, where the operational contract is a number. Digits need no encoding, so the folder's
+  `contract=` segment, the `Contract` partition column and each stem's `OperationalContractNumber` are always equal,
+  leading zeros included, and a query filtering on one finds the others.
+
+A document from outside that market, with letters or no contract, is read as written by
+[Forestry.StanForD.Harvesting](../../stanford/Forestry.StanForD.Harvesting/README.md); only uploading it here fails.
 
 ## Later
 

@@ -8,10 +8,15 @@
     StemKey:int,
     OperationalContractNumber:string,
     MachineUserID:string,
+    MachineKey:string,
+    MachineOwnerID:string,
     ProcessingCategory:string,
     BaseMachineLatitude:real,
     BaseMachineLongitude:real,
     BaseMachineAltitude:real,
+    AttachmentCenterLatitude:real,
+    AttachmentCenterLongitude:real,
+    AttachmentCenterAltitude:real,
     CoordinateReferenceSystem:string,
     BoomAngleFelling:int,
     BoomAngleLastLogCut:int,
@@ -51,6 +56,8 @@ with (fileExtension=".jsonl.gz")
     StemKey:int,
     OperationalContractNumber:string,
     MachineUserID:string,
+    MachineKey:string,
+    MachineOwnerID:string,
     MachineVolumeOverBark:real,
     MachineVolumeUnderBark:real,
     MachineVolumePrice:real,
@@ -107,19 +114,20 @@ dataformat=json
 )
 with (fileExtension=".jsonl.gz")
 
-// Id is the contract number, the machine's user id and the stem key. Copies of a stem also have the same stem number,
-// diameter and species group; a machine whose computer was wiped can use a stem key again, and those values then tell
-// the two stems apart. The copy from the latest document is kept.
+// The Forestry AI interpretation, not StanForD's Id: the contract, the machine's user id and the stem key. Copies of a
+// stem also have the same stem number, diameter and species group; a machine whose computer was wiped can use a stem
+// key again, and those values then tell the two stems apart. The copy from the latest document is kept. Grouping by
+// named columns keeps the counts whatever Id is made of (StanForD spec 003, R32).
 .create-or-alter function with (folder="Harvesting", docstring="Each stem once, from the latest document")
 UniqueStems() {
     external_table("Stems")
-    | summarize arg_max(HarvestingCreationTime, *) by Contract, Id, StemNumber, DBH, SpeciesGroupKey
+    | summarize arg_max(HarvestingCreationTime, *) by Contract, MachineUserID, StemKey, StemNumber, DBH, SpeciesGroupKey
 }
 
-// A log's Id is its stem's, with the log key. Copies of a log also have the same stem number, length, and butt and
-// top diameters over bark.
+// The same interpretation for a log: its stem's columns with the log key. Copies of a log also have the same stem
+// number, length, and butt and top diameters over bark.
 .create-or-alter function with (folder="Harvesting", docstring="Each log once, from the latest document")
 UniqueLogs() {
     external_table("Logs")
-    | summarize arg_max(HarvestingCreationTime, *) by Contract, Id, StemNumber, MachineLength, MachineDiameterButtOverBark, MachineDiameterTopOverBark
+    | summarize arg_max(HarvestingCreationTime, *) by Contract, MachineUserID, StemKey, LogKey, StemNumber, MachineLength, MachineDiameterButtOverBark, MachineDiameterTopOverBark
 }

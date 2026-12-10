@@ -37,6 +37,61 @@ namespace Forestry.ADX.StanForD.Tests
                 Column().Matches(columns).Select(column => column.Value));
         }
 
+        // T055 - US4-1, FR-025: the members StanForD spec 003 adds are columns, typed as uploaded
+        [Theory]
+        [InlineData("Stems", "MachineKey:string")]
+        [InlineData("Stems", "MachineOwnerID:string")]
+        [InlineData("Stems", "AttachmentCenterLatitude:real")]
+        [InlineData("Stems", "AttachmentCenterLongitude:real")]
+        [InlineData("Stems", "AttachmentCenterAltitude:real")]
+        [InlineData("Logs", "MachineKey:string")]
+        [InlineData("Logs", "MachineOwnerID:string")]
+        public void ExternalTable_ItShould_DeclareStanForDSpec003sColumns(string table, string column)
+        {
+            // Act
+            string columns = Regex.Match(Script, $@"external table {table} \((.*?)\)", RegexOptions.Singleline).Groups[1].Value;
+
+            // Assert
+            Assert.Contains(column, Column().Matches(columns).Select(match => match.Value));
+        }
+
+        // T055 - US4-1, FR-009, R32: the functions group by named columns, the Forestry AI interpretation, never by Id,
+        // so what Id is made of does not change the counts
+        [Theory]
+        [InlineData("UniqueStems", "Contract, MachineUserID, StemKey, StemNumber, DBH, SpeciesGroupKey")]
+        [InlineData("UniqueLogs", "Contract, MachineUserID, StemKey, LogKey, StemNumber, MachineLength, MachineDiameterButtOverBark, MachineDiameterTopOverBark")]
+        public void Function_ItShould_GroupByNamedColumns(string function, string columns)
+        {
+            // Act
+            string by = By(function);
+
+            // Assert
+            Assert.Equal(columns, by);
+            Assert.DoesNotContain("Id", by.Split(", "));
+        }
+
+        // T055 - US4-1, SC-004: over the committed samples, the functions count each stem and log once, as many as
+        // StanForD's distinct Ids (the quickstart's counts for contract 03687424 need the cluster, T062)
+        [Theory]
+        [InlineData("UniqueStems", "stem/")]
+        [InlineData("UniqueLogs", "log/")]
+        public async Task Function_ItShould_CountAsManyAsTheDistinctIds(string function, string folder)
+        {
+            // Arrange
+            List<JsonObject> telemetries = [];
+
+            foreach (string document in MaskedSamples.Harvesting)
+            {
+                telemetries.AddRange(await UploadAsync(document, folder));
+            }
+
+            // Act
+            int unique = telemetries.DistinctBy(telemetry => Key(function, telemetry)).Count();
+
+            // Assert
+            Assert.Equal(telemetries.Select(telemetry => (string)telemetry["Id"]!).Distinct(StringComparer.Ordinal).Count(), unique);
+        }
+
         [Theory]
         [InlineData("UniqueStems", "stem/", "BaseMachineLatitude")]
         [InlineData("UniqueLogs", "log/", "MachineVolumeOverBark")]
@@ -79,7 +134,8 @@ namespace Forestry.ADX.StanForD.Tests
 
         /// <summary>
         /// After a wipe a machine starts its stem keys and stem numbers again: here the second half of each document's
-        /// stems takes the first half's
+        /// stems takes the first half's (StanForD spec 003, T055: the keys and Ids rewritten as members, since the
+        /// functions group by <c>StemKey</c>, not <c>Id</c>)
         /// </summary>
         [Fact]
         public async Task WipedComputer_ItShould_KeepNearlyAll()
@@ -91,18 +147,17 @@ namespace Forestry.ADX.StanForD.Tests
             {
                 List<JsonObject> felled = await UploadAsync(document, "stem/");
                 int half = felled.Count / 2;
-                Dictionary<string, (string Id, int Number)> reused = Enumerable.Range(0, half).ToDictionary(
-                    i => (string)felled[half + i]["Id"]!,
-                    i => ((string)felled[i]["Id"]!, (int)felled[i]["StemNumber"]!));
+                Dictionary<int, (int Key, int Number)> reused = Enumerable.Range(0, half).ToDictionary(
+                    i => (int)felled[half + i]["StemKey"]!,
+                    i => ((int)felled[i]["StemKey"]!, (int)felled[i]["StemNumber"]!));
 
                 foreach (JsonObject log in await UploadAsync(document, "log/"))
                 {
-                    string stem = ((string)log["Id"]!)[..^$"-{log["LogKey"]}".Length];
-
-                    if (reused.TryGetValue(stem, out (string Id, int Number) to))
+                    if (reused.TryGetValue((int)log["StemKey"]!, out (int Key, int Number) to))
                     {
-                        log["Id"] = $"{to.Id}-{log["LogKey"]}";
+                        log["StemKey"] = to.Key;
                         log["StemNumber"] = to.Number;
+                        log["Id"] = Identification.Create((string)log["MachineKey"]!, to.Key, (int)log["LogKey"]!);
                     }
 
                     logs.Add(log);
@@ -110,10 +165,11 @@ namespace Forestry.ADX.StanForD.Tests
 
                 foreach (JsonObject stem in felled)
                 {
-                    if (reused.TryGetValue((string)stem["Id"]!, out (string Id, int Number) to))
+                    if (reused.TryGetValue((int)stem["StemKey"]!, out (int Key, int Number) to))
                     {
-                        stem["Id"] = to.Id;
+                        stem["StemKey"] = to.Key;
                         stem["StemNumber"] = to.Number;
+                        stem["Id"] = Identification.Create((string)stem["MachineKey"]!, to.Key);
                     }
 
                     stems.Add(stem);
@@ -136,11 +192,17 @@ namespace Forestry.ADX.StanForD.Tests
         /// </summary>
         private static string Key(string function, JsonObject telemetry)
         {
-            string columns = Regex.Match(Script, $@"{function}\(\) \{{.*? by ([^\r\n]+)", RegexOptions.Singleline).Groups[1].Value;
+            string columns = By(function);
 
             // Contract is the partition's column, not in the blob
             return string.Join('|', columns.Split(", ").Select(column => telemetry[column is "Contract" ? "OperationalContractNumber" : column]!.ToJsonString()));
         }
+
+        /// <summary>
+        /// The columns a function groups by, as the script writes them
+        /// </summary>
+        private static string By(string function) =>
+            Regex.Match(Script, $@"{function}\(\) \{{.*? by ([^\r\n]+)", RegexOptions.Singleline).Groups[1].Value.Trim();
 
         private static async Task<List<JsonObject>> UploadAsync(string path, string folder)
         {

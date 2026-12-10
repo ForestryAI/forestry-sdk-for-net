@@ -2,6 +2,8 @@ using System.ClientModel;
 using System.Globalization;
 using System.IO.Pipelines;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Forestry.ADX.StanForD.Tests.Fixtures;
 using Forestry.ADX.Tests.Fixtures;
 using Forestry.Serialization;
@@ -193,17 +195,17 @@ namespace Forestry.ADX.StanForD.Tests
             HarvestingBlobDefinition definition = new();
 
             // Act
-            BlobPartition first = definition.GetPartition(CreateStem("A", 1))!;
-            BlobPartition other = definition.GetPartition(CreateStem("B", 2))!;
-            BlobPartition again = definition.GetPartition(CreateStem("A", 3))!;
-            BlobPartition log = definition.GetPartition(new Log { Id = "M_1_1", OperationalContractNumber = "A", MachineUserID = "7", HarvestingCreationTime = Created })!;
+            BlobPartition first = definition.GetPartition(CreateStem("1001", 1))!;
+            BlobPartition other = definition.GetPartition(CreateStem("1002", 2))!;
+            BlobPartition again = definition.GetPartition(CreateStem("1001", 3))!;
+            BlobPartition log = definition.GetPartition(CreateLog("1001"))!;
 
             // Assert
             Assert.Same(first, again);
             Assert.Same(first.Path, again.Path);
-            Assert.Equal("stem/year=2026/month=12/day=02/contract=A", first.Path);
-            Assert.Equal("stem/year=2026/month=12/day=02/contract=B", other.Path);
-            Assert.Equal("log/year=2026/month=12/day=02/contract=A", log.Path);
+            Assert.Equal("stem/year=2026/month=12/day=02/contract=1001", first.Path);
+            Assert.Equal("stem/year=2026/month=12/day=02/contract=1002", other.Path);
+            Assert.Equal("log/year=2026/month=12/day=02/contract=1001", log.Path);
         }
 
         /// <summary>
@@ -213,15 +215,88 @@ namespace Forestry.ADX.StanForD.Tests
         public void GetPartition_WhenTheDateDiffersInUtc_ItShould_UseUtc()
         {
             // Arrange
-            Stem stem = CreateStem("A", 1);
+            Stem stem = CreateStem("1001", 1);
             stem.HarvestingCreationTime = new DateTimeOffset(2026, 12, 3, 0, 30, 0, TimeSpan.FromHours(1));
 
             // Act
             BlobPartition partition = new HarvestingBlobDefinition().GetPartition(stem)!;
 
             // Assert
-            Assert.Equal("stem/year=2026/month=12/day=02/contract=A", partition.Path);
+            Assert.Equal("stem/year=2026/month=12/day=02/contract=1001", partition.Path);
             Assert.Equal("7-20261202T233000Z-1", partition.GetBlobName(stem));
+        }
+
+        /// <summary>
+        /// StanForD spec 003, T056 (FR-022, quickstart 9): a stem or log without a contract fails, naming it and saying
+        /// why a contract is needed
+        /// </summary>
+        [Fact]
+        public void GetPartition_WhenTheContractIsEmpty_ItShould_Fail()
+        {
+            // Arrange
+            HarvestingBlobDefinition definition = new();
+
+            // Act
+            InvalidDataException stem = Assert.Throws<InvalidDataException>(() => definition.GetPartition(CreateStem(string.Empty, 619254)));
+            InvalidDataException log = Assert.Throws<InvalidDataException>(() => definition.GetPartition(CreateLog(string.Empty)));
+
+            // Assert
+            Assert.All([stem.Message, log.Message], message =>
+            {
+                Assert.Contains("has no contract", message, StringComparison.Ordinal);
+                Assert.Contains("partitions blobs by contract", message, StringComparison.Ordinal);
+                Assert.Contains("the Forestry AI interpretation needs one", message, StringComparison.Ordinal);
+            });
+            Assert.Contains("619254", stem.Message, StringComparison.Ordinal);
+            Assert.StartsWith("Stem", stem.Message, StringComparison.Ordinal);
+            Assert.StartsWith("Log", log.Message, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// StanForD spec 003, T056 (FR-023, quickstart 10): a contract holding anything but digits fails, naming the stem
+        /// and the contract, so no path segment ever needs encoding
+        /// </summary>
+        [Theory]
+        [InlineData("A/B")]
+        [InlineData("03-687")]
+        [InlineData("1001 ")]
+        [InlineData("１００１")]
+        public void GetPartition_WhenTheContractIsNotDigits_ItShould_Fail(string contract)
+        {
+            // Act
+            InvalidDataException exception = Assert.Throws<InvalidDataException>(() => new HarvestingBlobDefinition().GetPartition(CreateStem(contract, 619254)));
+
+            // Assert
+            Assert.Contains("619254", exception.Message, StringComparison.Ordinal);
+            Assert.Contains($"has contract \"{contract}\"", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("needs a contract made of digits", exception.Message, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// StanForD spec 003, T056 (FR-023): a contract of digits is the path's segment as written, leading zeros kept,
+        /// and the uploaded <c>OperationalContractNumber</c> equals it, so the <c>Contract</c> column does too
+        /// </summary>
+        [Fact]
+        public async Task UploadHarvestingAsync_WhenTheContractIsDigits_ItShould_KeepItAsWritten()
+        {
+            // Arrange
+            FakeBlobStorage storage = new();
+            AzureDataExplorerClient client = new(FakeBlobStorage.Container, new FakeTokenProvider(), storage.CreateOptions());
+
+            // Act
+            using (FileStream document = File.OpenRead(Sample))
+            {
+                await client.UploadHarvestingAsync(document);
+            }
+
+            // Assert
+            Assert.All(storage.Blobs, blob =>
+            {
+                string contract = Regex.Match(blob.Key, "/contract=([^/]+)/").Groups[1].Value;
+                Assert.Matches("^[0-9]+$", contract);
+                Assert.All(blob.Value.ReadLines(), line => Assert.Equal(contract, (string?)JsonNode.Parse(line)!["OperationalContractNumber"]));
+            });
+            Assert.StartsWith("0", Regex.Match(storage.Blobs.First().Key, "/contract=([^/]+)/").Groups[1].Value, StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -251,7 +326,7 @@ namespace Forestry.ADX.StanForD.Tests
         public void GetBlobName_WhenTheMachineNameHasOtherCharacters_ItShould_ReplaceThem(string machine, string expected)
         {
             // Arrange
-            Stem stem = CreateStem("A", 1);
+            Stem stem = CreateStem("1001", 1);
             stem.MachineUserID = machine;
 
             // Act
@@ -269,7 +344,7 @@ namespace Forestry.ADX.StanForD.Tests
         public void GetBlobName_ItShould_KeepTheLetterOfEveryMarkedOne()
         {
             // Arrange
-            Stem stem = CreateStem("A", 1);
+            Stem stem = CreateStem("1001", 1);
             stem.MachineUserID = "ÁÀÂÃÓÒÔÕØÉÈÊËÜÚÙÛÍÌÎÏÇÑÝáàâãóòôõøéèêëüúùûíìîïçñýÿ";
 
             // Act
@@ -317,6 +392,9 @@ namespace Forestry.ADX.StanForD.Tests
         }
 
         private static readonly DateTimeOffset Created = new(2026, 12, 2, 10, 15, 0, TimeSpan.Zero);
+
+        private static Log CreateLog(string contract) =>
+            new() { Id = "M_1_1", OperationalContractNumber = contract, StemKey = 1, LogKey = 1, MachineUserID = "7", HarvestingCreationTime = Created };
 
         private static Stem CreateStem(string contract, int key) =>
             new() { Id = $"M_{key}", OperationalContractNumber = contract, StemKey = key, MachineUserID = "7", HarvestingCreationTime = Created };

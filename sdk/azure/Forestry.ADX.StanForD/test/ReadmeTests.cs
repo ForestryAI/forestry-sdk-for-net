@@ -1,4 +1,5 @@
 using System.ClientModel;
+using System.Text.RegularExpressions;
 using Azure.Identity;
 using Forestry.ADX.StanForD.Tests.Fixtures;
 using Forestry.ADX.Tests.Fixtures;
@@ -79,6 +80,24 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Equal(["adjust", "client", "upload"], examples.Keys.Order(StringComparer.Ordinal));
             Assert.All(examples, example => Assert.Contains(example.Value, ReadmeExamples.ReadText("README.md"), StringComparison.Ordinal));
             Assert.All(["client", "upload"], name => Assert.Contains(examples[name], ReadmeExamples.ReadText("Forestry.ADX.md"), StringComparison.Ordinal));
+        }
+
+        // StanForD spec 003, T057 - FR-024: the README says why the contract is held to digits: StanForD gives it no
+        // form, the Swedish market writes digits, and path, partition column and telemetry stay equal
+        [Fact]
+        public void Readme_ItShould_SayWhyTheContractIsDigits()
+        {
+            // Arrange
+            string readme = ReadmeExamples.ReadText("README.md");
+
+            // Act
+            string section = Regex.Match(readme, @"^## Contract numbers\r?\n(.*?)(?=^## )", RegexOptions.Singleline | RegexOptions.Multiline).Groups[1].Value;
+
+            // Assert
+            Assert.NotEmpty(section);
+            Assert.All(
+                ["StanForD", "digits", "Swedish", "partition", "encod"],
+                said => Assert.Contains(said, section, StringComparison.OrdinalIgnoreCase));
         }
     }
 }

@@ -8,7 +8,7 @@ namespace Forestry.ADX.StanForD
 {
     /// <summary>
     /// Places the stems and logs of a Harvesting document by the document's date and by contract, e.g.
-    /// <c>stem/year=2026/month=12/day=02/contract=A/7-20261202T101500Z-101.jsonl.gz</c>. Other telemetries are left out
+    /// <c>stem/year=2026/month=12/day=02/contract=10000001/7-20261202T101500Z-101.jsonl.gz</c>. Other telemetries are left out
     /// </summary>
     /// <remarks>
     /// <para>
@@ -23,6 +23,12 @@ namespace Forestry.ADX.StanForD
     /// <item><description><b>first stem key</b>: which of the document's blobs.</description></item>
     /// </list>
     /// <para>
+    /// The contract must be digits (0-9), as the Swedish market writes it: StanForD gives the contract number no form,
+    /// and digits need no encoding, so the path's segment, the <c>Contract</c> partition column and the telemetries'
+    /// <c>OperationalContractNumber</c> stay equal. A stem or log without a contract, or with anything else in it, fails
+    /// with <see cref="InvalidDataException"/> (StanForD spec 003, FR-022, FR-023).
+    /// </para>
+    /// <para>
     /// The name alone is not safe against duplicates: stems repeated in a later document are stored again, and two
     /// organisations may name their machines alike.
     /// </para>
@@ -35,9 +41,37 @@ namespace Forestry.ADX.StanForD
         /// <inheritdoc/>
         public override BlobPartition? GetPartition(Telemetry telemetry) => telemetry switch
         {
-            Stem stem => _stems.Get(stem.OperationalContractNumber, stem.MachineUserID, stem.HarvestingCreationTime),
-            Log log => _logs.Get(log.OperationalContractNumber, log.MachineUserID, log.HarvestingCreationTime),
+            Stem stem => _stems.Get(stem.OperationalContractNumber, stem.MachineUserID, stem.HarvestingCreationTime, stem),
+            Log log => _logs.Get(log.OperationalContractNumber, log.MachineUserID, log.HarvestingCreationTime, log),
             _ => null
+        };
+
+        /// <summary>
+        /// Fails a contract that is empty or holds anything but the digits 0-9
+        /// </summary>
+        private static void CheckContract(string contract, Telemetry telemetry)
+        {
+            if (contract.Length == 0)
+            {
+                throw new InvalidDataException(
+                    $"{Name(telemetry)} has no contract: Forestry.ADX.StanForD partitions blobs by contract, and the Forestry AI interpretation needs one.");
+            }
+
+            foreach (char character in contract)
+            {
+                if (!char.IsAsciiDigit(character))
+                {
+                    throw new InvalidDataException(
+                        $"{Name(telemetry)} has contract \"{contract}\", but Forestry.ADX.StanForD needs a contract made of digits.");
+                }
+            }
+        }
+
+        private static string Name(Telemetry telemetry) => telemetry switch
+        {
+            Stem stem => string.Create(CultureInfo.InvariantCulture, $"Stem {stem.StemKey}"),
+            Log log => string.Create(CultureInfo.InvariantCulture, $"Log {log.LogKey} of stem {log.StemKey}"),
+            _ => telemetry.GetType().Name
         };
 
         /// <summary>
@@ -49,7 +83,7 @@ namespace Forestry.ADX.StanForD
             private readonly Dictionary<string, ContractPartition> _partitions = new(StringComparer.Ordinal);
             private ContractPartition? _previous;
 
-            public ContractPartition Get(string contract, string machine, DateTimeOffset created)
+            public ContractPartition Get(string contract, string machine, DateTimeOffset created, Telemetry telemetry)
             {
                 if (_previous?.Contract == contract)
                 {
@@ -58,6 +92,9 @@ namespace Forestry.ADX.StanForD
 
                 if (!_partitions.TryGetValue(contract, out ContractPartition? partition))
                 {
+                    // checked once per contract: only a checked contract gets a partition
+                    CheckContract(contract, telemetry);
+
                     // the machine and the creation time are the same for the whole document
                     DateTime utc = created.UtcDateTime;
                     partition = new ContractPartition(
