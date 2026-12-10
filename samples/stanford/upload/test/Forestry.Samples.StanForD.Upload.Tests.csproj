@@ -30,7 +30,7 @@
 
   <!-- Blob Storage and the credential in memory, shared with Forestry.ADX's tests -->
   <ItemGroup>
-    <Compile Include="..\..\..\..\sdk\adx\Forestry.ADX\test\Fixtures\FakeBlobStorage.cs" Link="Fixtures\FakeBlobStorage.cs" />
-    <Compile Include="..\..\..\..\sdk\adx\Forestry.ADX\test\Fixtures\FakeTokenProvider.cs" Link="Fixtures\FakeTokenProvider.cs" />
+    <Compile Include="..\..\..\..\sdk\azure\Forestry.ADX\test\Fixtures\FakeBlobStorage.cs" Link="Fixtures\FakeBlobStorage.cs" />
+    <Compile Include="..\..\..\..\sdk\azure\Forestry.ADX\test\Fixtures\FakeTokenProvider.cs" Link="Fixtures\FakeTokenProvider.cs" />
   </ItemGroup>
 </Project>

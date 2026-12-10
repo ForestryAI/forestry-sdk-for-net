@@ -162,8 +162,8 @@ assumed.
   `var2990_t17`, where `var2990_t2` (`sdcgpx2036`) is what the machine is known by in Sweden,
   overriding `MachineUserID`.
 - **Decision (developer, 2026-11-11)**: extensions are earmarked for the sending program, and
-  their meaning comes from places like Biometria. Forestry.StanForD does not interpret them. They
-  are an add-on when deserializing: a Forestry.Biometria package (`sdk/biometria/`, not started)
+  their meaning comes from the industry's reporting. Forestry.StanForD does not interpret them. They
+  are an add-on when deserializing: a Forestry.PapiNet package (`sdk/papinet/`)
   adds its own `Extension` context row and override policy to the same options.
 - **Consequence for this spec**: out of scope. The package only has to leave room for an add-on:
   rows and options must accept extra context rows and policies from another package.

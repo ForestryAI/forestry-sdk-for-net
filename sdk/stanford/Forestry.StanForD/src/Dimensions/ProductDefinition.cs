@@ -5,15 +5,13 @@ namespace Forestry.StanForD {
     /// A product definition loaded into the machine, from StanForD <c>ProductDefinition</c>;
     /// referenced by logs through their product key
     /// </summary>
+    /// <remarks>
+    /// Context-only: it extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only
+    /// telemetries, and it gives dimensions to the metrics; it is never written out (<see cref="Metric"/>)
+    /// </remarks>
     public sealed class ProductDefinition : Telemetry
     {
         #region identification
-        /// <summary>
-        /// "{machine user id}-{product key}", e.g. "H9-3350"; not a global identifier
-        /// (<see cref="Identification"/>)
-        /// </summary>
-        public string Id { get; set; } = string.Empty;
-
         /// <summary>
         /// Product identifier, from StanForD <c>ProductDefinition/ProductKey</c>; a running number
         /// created by the machine

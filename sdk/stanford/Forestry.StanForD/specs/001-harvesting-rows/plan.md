@@ -57,7 +57,7 @@ nested rows of several types (D1), and attributes and a row's own content as mem
 
 **Post-design re-check**: no violations. Answered by the developer (2026-11-11): an `Id` string
 member (R3), `LogMeasurement` as a one-member context row (R5), a window of the two latest schema
-versions (R6), extensions as a Forestry.Biometria add-on, out of scope (R7). Still to confirm in
+versions (R6), extensions as a Forestry.PapiNet add-on, out of scope (R7). Still to confirm in
 US5: which Harvesting versions are the two latest, since the real documents are 3.5.
 
 ## Project Structure

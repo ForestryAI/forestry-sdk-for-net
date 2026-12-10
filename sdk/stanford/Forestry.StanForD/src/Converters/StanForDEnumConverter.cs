@@ -12,7 +12,7 @@ namespace Forestry.StanForD.Converters {
     /// written as their StanForD texts, whatever a format's enum attribute says.
     /// </remarks>
     /// <typeparam name="TEnum"></typeparam>
-    internal sealed class StanForDEnumConverter<TEnum> : EnumConverter<TEnum> where TEnum : struct, Enum
+    public sealed class StanForDEnumConverter<TEnum> : EnumConverter<TEnum> where TEnum : struct, Enum
     {
         /// <summary>
         /// The members by C# name, ignoring case, for texts written without their spaces

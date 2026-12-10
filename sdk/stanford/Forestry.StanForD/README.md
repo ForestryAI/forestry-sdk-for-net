@@ -1,6 +1,7 @@
 # Forestry StanForD
 
-This library flattens [StanForD](https://www.skogforsk.se/) documents into telemetries for big data analysis
+This library holds what [StanForD](https://www.skogforsk.se/)'s production messages share, for flattening their
+documents into telemetries for big data analysis
 ([what a telemetry is](../../../README.md#telemetry-monitoring-and-observability)).
 StanForD is the XML standard published by Skogforsk for exchanging forest machine data; the SDK's
 [README](../../../README.md#scandinavian-stanford) explains why it is where the SDK starts.
@@ -16,181 +17,103 @@ format package, and is also an example of how to flatten a standard with them: e
 StanForD-specific lives in this package's telemetry types and policies, nothing in the deserialization core.
 For how it is put together, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Flattening a document
+Each message has a package of its own, built on this one. The first is
+[Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md), for Harvesting documents (`hpr`):
+**to flatten a Harvesting document into stems and logs, start there.**
 
-One call sets up the options; then deserialize as with any Forestry.Serialization format. `Stem` and
-`Log` are the only metrics, and the only telemetries that come out, in completion order (a stem's logs before
-the stem):
+## What it holds
 
-```csharp
-using Forestry.Serialization;
-using Forestry.Serialization.Xml;
-using Forestry.StanForD;
+What a document measures depends on its message (a Harvesting document stems and logs, a Forwarding document
+loads), but every production message is read against the same machine and common definitions. Those stay
+here, in namespace `Forestry.StanForD`:
 
-DeserializeXmlOptions options = new DeserializeXmlOptions().AddHarvesting();
-
-await using FileStream file = File.OpenRead("harvest.hpr");
-
-await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(file, options, cancellationToken))
-{
-    if (telemetry.Is<Stem>())
-    {
-        Stem stem = telemetry.AsType<Stem>();
-        // identification: stem.Id, stem.OperationalContractNumber, stem.MachineUserID
-        // metrics:        stem.DBH, stem.BaseMachineLatitude
-        // dimensions:     stem.HarvestingCreationTime, stem.SpeciesGroupName
-    }
-}
-```
-
-`TelemetrySerialization.Deserialize(xml, options)` reads a `string` or UTF-8 bytes synchronously. Use one
-options instance per concurrent deserialization (Forestry.Serialization's policies serve one enumeration
-at a time).
-
-## Writing stems and logs
-
-`AddHarvesting()` also sets up any format's serialize options: it adds `Stem` and `Log` and the
-StanForD enum converters, so enums are written as their StanForD texts (e.g. `"Top break"`) whatever
-the format's own enum form. With
-[Forestry.Serialization.JsonLines](../../serialization/Forestry.Serialization.JsonLines/README.md),
-one line per telemetry, a file per telemetry type:
-
-```csharp
-SerializeJsonLinesOptions writing = new SerializeJsonLinesOptions().AddHarvesting();
-
-using FileStream stems = File.Create("stems.jsonl");
-using FileStream logs = File.Create("logs.jsonl");
-
-foreach (Telemetry telemetry in TelemetrySerialization.Deserialize(xml, options))
-{
-    TelemetrySerialization.Serialize(telemetry, telemetry.Is<Stem>() ? stems : logs, writing);
-}
-```
-
-Reading StanForD texts is tolerant: a text with or without its spaces, in any case, reads to the
-member (`"TopBreak"`, `"top break"`). The tests make the round trip, HPR XML → stems and logs → JSON
-Lines → parsed and compared member by member, on a fragment and on real documents.
-
-## What a telemetry gives you
-
-Stem and Log show what a machine's metrics expose. So that each telemetry is self-contained, every Stem and
-Log telemetry has three kinds of members:
-
-- **Identification**: `Id` is `{operational contract number}-{machine user id}-{stem key}` on a stem, with
-  `-{log key}` added on a log; the parts are there on their own too (`OperationalContractNumber`,
-  `MachineUserID`, `StemKey`, `LogKey`). **It is not a global identifier**; see "Identification" below.
-- **Metrics**: on a log, the machine's three volumes, eight diameters and length, told apart by their
-  StanForD categories; on a stem, signed coordinates, altitude, boom positions and DBH. A measurement a
-  log does not have stays 0, "not measured". Units are the document's (`DiameterUnit`, `LengthUnit`,
-  `VolumeUnit`), not converted.
-- **Dimensions**: `HarvestingCreationTime`, when the machine created the document, in UTC (documents
-  are incremental, so this is as close to the cut time as the document allows); the object, sub-object, species group, operator, machine and (on a log) product and
-  destination, with their names and StanForD identifiers. They are copied onto every telemetry, a stem's onto
-  its logs too, so no query needs a join.
-
-Every member is a single value.
-
-## How the code is organized
-
-The source is grouped by the same terms, in folders under `src/`; the namespace is `Forestry.StanForD`
-throughout:
-
-- **`Metrics`**: `Stem` and `Log`, the telemetries that come out.
-- **`Dimensions`**: the object, species group, product and operator definitions and the machine, read
-  so their names and identifiers can be copied onto every metric telemetry. They never come out themselves.
-- **`Parts`**: telemetries that only carry values one level down, such as a log's volumes and diameters or a
-  stem's coordinates, whose policies copy them onto their parent.
-- **`Policies`**: identification, the document's creation time and object, conditional mapping and dimensions, per telemetry type.
-
-The split also shows what stays shared once Harvesting moves to
-[Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md). Metrics depend on the
-message: Stem and Log are harvesting metrics, while forwarding has loads. So the metrics, the
-Harvesting header and their policies move. Dimensions and parts are shared by StanForD's production
-messages, so they stay here.
-
-## Choices
-
-```csharp
-DeserializeXmlOptions options = new DeserializeXmlOptions()
-    .AddHarvesting(harvesting => harvesting.Unmatched = UnmatchedOccurrence.Ignore);
-```
-
-- **Unmatched categories**: a volume, diameter, boom position or coordinate whose StanForD category
-  matches no member fails by default (`UnmatchedOccurrence.Fail`), naming the element and its
-  categories, so nothing is silently dropped. `Ignore` skips it instead.
-- **Operator measurements** (M2, beside the machine's M1) are ignored deliberately for now (#109).
-
-## Failing fast
-
-Deserialization throws an `InvalidDataException`, naming the stem or log and what is missing, when:
-
-- a stem or log has no machine user id before it, or a log is not inside a stem;
-- a stem or log refers to an object, species group, operator or product the document has not defined
-  before it (a sub-object is the exception, see "Known problems");
-- the header has no creation date, a stem has no object key, or its object has no contract number (the
-  stem cannot be identified; real documents have such objects);
-- a measurement matches no member (by default), or two occurrences set the same member;
-- a product has more than one destination.
-
-## Samples
-
-[`samples/stanford/`](../../../samples/stanford/README.md) holds real-shaped Harvesting, Forwarding and
-quality-control documents, masked so that no device, actor, contract or place can be identified, and a
-runnable sample that turns the Harvesting ones into stems and logs as JSON Lines, up to a cap:
-
-```powershell
-dotnet run --project samples/stanford/harvesting/src -- --cap 100
-```
-
-A stem and one of its logs, as it writes them (shortened; the values are masked):
-
-```json
-{"Id":"03686400-3261-618729","StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","ProcessingCategory":"SingleTreeProcessing","BaseMachineLatitude":51.228613492196,"BaseMachineLongitude":-24.1432407935713,"DBH":577,"HarvestingCreationTime":"2026-01-12T12:59:20.6622558+00:00","ObjectName":"Object 1", …}
-{"Id":"03686400-3261-618729-1","LogKey":1,"StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","MachineVolumeOverBark":1.3707590,"MachineVolumeUnderBark":1.2354840,"MachineVolumePrice":1.2354840,"MachineLength":551,"MachineDiameterButtOverBark":707, …}
-```
-
-The coordinates are on open water in the North Atlantic: masking moves every forest object there.
-
-## Duplicates across documents
-
-A Harvesting document repeats the previous document's last stem. Both copies carry the same `Id`, with
-different creation times; remove duplicates downstream by `Id` (e.g. the latest by
-`HarvestingCreationTime`).
+- **`Dimensions`**: the `Machine` and the object, species group, operator and product definitions, read so
+  their names and identifiers can be copied onto a message's metrics. They never come out themselves. They
+  extend `Telemetry` for a mechanical reason: deserialization materialises only telemetries, so a context-only
+  entity is one too. What a message measures, and writes out, extends `Metric`.
+- **`Parts`**: the telemetries that carry a definition's values one level down (`SubObject`,
+  `ContactInformation`, `ClassifiedProductDefinition`, `ProductDestination`, `LoggingContractor`), whose
+  policies copy them onto their definition or the machine.
+- **`Policies`**: keeping the machine and the definitions in the deserialization context, failing a definition
+  without its key, and the two settings below: a machine key that is not a GUID, and an object without a contract
+  number.
+- **Tools for message packages**:
+  - `AddStanForD()` registers the shared telemetries and their policies; a message package's own options call
+    it first (`AddHarvesting()` does).
+  - `Metric`, the base of what a message measures, with its required `Id`.
+  - `Identification.Create` builds an `Id` from a machine reference and keys (see "Identification").
+  - `StanForDContext` finds the machine, its key or user id, an object or a definition in the deserialization
+    context for a metric, failing with an `InvalidDataException` that names what is missing.
+  - `StanForDOptions`, given to `AddStanForD()`: `MachineKeyNotGuid` (fail by default) and `ContractNumberMissing`
+    (warn by default), each a `PolicyReaction` (`Fail`, `Warn`, `Ignore`). A warning is an event of the event
+    source `Forestry-StanForD`.
+  - `[StanForDCategory]` names the StanForD element and attribute values a member takes, and
+    `StanForDCategoryAttribute.Members<T>()` reads them for a policy.
+  - `StanForDEnumConverter<TEnum>` reads and writes StanForD texts with spaces (e.g. "Other manual").
 
 ## Identification
 
-**StanForD has no global identifier for a stem or a log.** Every key it gives is unique only within a
-scope of its own:
+**A metric is identified the way StanForD intends: its machine's `MachineKey`, then the keys that make it unique
+within the machine.** A stem is `{MachineKey}_{StemKey}`, a log `{MachineKey}_{StemKey}_{LogKey}`, built by each
+message package with `Identification.Create`. The same stem read from two documents gets the same `Id`, so a copy can
+be recognised and counted once downstream.
 
-| Part | Set by | Unique within |
+The sources are Skogforsk's StanForD 2010 schemas (V4p1, in `schemas/`) and *Introduction to StanForD 2010:
+structural descriptions and implementation recommendations* (Skogforsk and Metsäteho, a draft of 2020-08-20, page 7,
+"Key"):
+
+| Key | Set by | Unique within |
 |---|---|---|
-| `StemKey`, `LogKey` | the machine | the machine's own `MachineKey` (a stem key resets when that changes); a log key within its stem |
-| `MachineKey` | the machine | meant as a GUID, but machines write other values (most real ones are 18 digits) and nothing registers it; StanForD itself tells users of the data to identify a machine by its `MachineUserID` instead. **Not read.** |
-| `MachineUserID` | a person or business, likely the logging organisation | that organisation, at best |
-| `OperationalContractNumber` | the forest industry | likely the Swedish forest industry, not globally |
+| `MachineKey` | the machine; a GUID, hard coded by the manufacturer, changed when the computer's memory units are replaced | every machine |
+| `StemKey` | the machine, never reset | its `MachineKey` |
+| `LogKey` | the machine, reset for each stem | its stem |
 
-So `Id` = `{operational contract number}-{machine user id}-{stem key}[-{log key}]` is as unique as these
-parts together, which is never global: two organisations can give their machines the same user id. A
-part holding a dash can also make two identifiers the same text, since the parts are not escaped.
-Ingesting into one big-data store needs a scope of its own around `Id` (for example the sender or the
-organisation). Registers that do identify machines are outside StanForD and outside this package; papiNet
-messages refer to them (`MeasuringUnitIdentifier`).
+So machine × stem × log is always unique, **as far as machine keys are**. Skogforsk, asked in December 2026, expects
+GUIDs and, as far as it knows, manufacturers implement them well; all did in its
+[Virkesvärdestest 2025](https://www.skogforsk.se/kunskapsbanken/kunskapsartiklar/2026/virkesvardestest-2025-annu-hogre-precision-men-tecken-pa-avmattning/).
+The masked samples, taken directly from the machines, show otherwise:
 
-## Known problems
+- **The key's form follows the control system, not the manufacturer.** Machines running one manufacturer's control
+  systems write 18 digits; other manufacturers' write GUIDs. A key that is not a GUID is used as written; whether it
+  fails, warns or is ignored is `StanForDOptions.MachineKeyNotGuid` (fail by default here, ignore in
+  [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md)).
+- **Nothing registers machine keys**, so two machines could share one; and a key hard coded by one manufacturer means
+  nothing to another.
+- **Keys are reused against StanForD**: the same `Id` can come back with another stem number, diameter or species
+  group. [Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md)'s `UniqueStems()` tells such stems apart.
 
-- **No global identifier.** `Id` is unique only within the scopes of its parts; see "Identification".
+A document without a `MachineKey`, or with an empty one, fails: its metrics cannot be identified.
 
-- **A stem refers to a sub-object its document does not define.** Seen in real Harvesting documents: in
-  one contract, six documents hold thousands of stems whose `SubObjectKey` only an earlier document of
-  the contract defines. Why the machine leaves the definition out is **not known yet**. Until it is, such
-  a stem keeps its `SubObjectKey`, its `SubObjectName` and `SubObjectUserID` stay empty (on its logs
-  too), and deserialization does not fail. A stem whose object is not defined still fails. See `DimensionTests` and #155.
+**Why `_`**: it needs no encoding in URLs, blob paths, KQL, JSON, CSV or file names, and papiNet's use case 05 writes
+a log id as `StemKey_LogKey`. The schema does not exclude `_` from a `MachineKey` (nor from user ids), yet it cannot
+make two `Id`s equal: keys are digits, and each kind of metric has a fixed number of them, so the last parts of an
+`Id` are always its keys.
+
+**Why keys are `int`**: the schema types keys as `unsignedLong` (`LogKey` `positiveInteger`, unbounded) without
+saying why. 2.1 billion stems is beyond a machine's lifetime, so the packages hold keys as `int`; a wider key fails
+where it is read, naming the member (#197).
+
+Other interpretations of a stem's identity, such as papiNet's, are built from the metric's members elsewhere; the
+contract number, the machine user id and the definitions' keys are dimensions of their own.
+
+## Where StanForD's documentation falls short
+
+StanForD's schemas and its introduction leave some things unsaid. Each point, with what the packages do about it:
+
+| StanForD | What the packages do |
+|---|---|
+| The operational contract number has no form or length; it is a string, and optional | Kept a string, used as written. A missing one warns by default (`StanForDOptions.ContractNumberMissing`); a consumer needing a form holds it to one, as [Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#contract-numbers) does to digits |
+| The machine key must be a GUID, yet some control systems write other forms (some 18 digits) | Used as written, never reformatted. Whether another form fails, warns or is ignored is `StanForDOptions.MachineKeyNotGuid` |
+| What is required shows only in the schema's structure (`minOccurs`), not in the descriptions | The packages fail on what they cannot do without (a machine key, a definition's key, the header's creation date), naming what is missing |
+| The 2010 introduction, the only description of how keys relate, is a draft (2020-08-20) | Its rules are cited where used, and checked against the masked samples (Identification above) |
+| Which keys are unique within what is spread over each key's description | Gathered in the table under Identification |
+| Keys are typed `unsignedLong` (`LogKey` `positiveInteger`, unbounded) without saying why | Held as `int`: 2.1 billion stems is beyond a machine's lifetime. A wider key fails where it is read, naming the member (#197) |
 
 ## Scope
 
-- **Harvesting (`hpr`) only.** Harvesting holds the most valuable metrics (the value of cut products,
-  how much of a contract has been cut over time) and the widest range of questions. Forwarding, Quality
-  and Production Instructions documents are out of scope for now.
+- **Harvesting (`hpr`) is the only message package so far.** Harvesting holds the most valuable metrics (the
+  value of cut products, how much of a contract has been cut over time) and the widest range of questions.
+  Forwarding, Quality and Production Instructions packages are out of scope for now.
 - **The latest schema version only**, V4p1, for the POC; the document's version is not checked. The
   real documents tested against are version 3.5.
 - **XML only.** StanForD's older, non-XML format is out of scope.
@@ -209,6 +132,10 @@ spec 005 added writing them (StanForD enum texts) and the round trip to JSON Lin
 example, fragile in places: see #110 (element names shared by a telemetry type and a member, and telemetries matched
 anywhere in the document) and #109 (operator measurements). Performance is a later specification.
 
+StanForD spec 003 ([#188](https://github.com/ForestryAI/forestry-sdk-for-net/issues/188)) is under way: it moved
+Harvesting into [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md), leaving here what the
+production messages share, and rewrites identification as StanForD's keys.
+
 `schemas/` holds Skogforsk's StanForD 2010 schemas at V4p1: every message (Harvesting's
 `HarvestedProduction` included), the common definitions and the envelope, each also without
 documentation.
@@ -216,11 +143,10 @@ documentation.
 ## Tests
 
 ```bash
-dotnet test sdk/stanford/Forestry.StanForD/test/Forestry.StanForD.Tests.csproj
+dotnet test sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
 ```
 
-The tests read small handwritten Harvesting fragments (`test/Fragments/`). The real-document tests (end
-to end, the round trip to JSON Lines) read the masked samples, `samples/stanford/documents/*/harvesting/`,
-so they run in CI too (StanForD spec 002, #155). With `STANFORD_HPR_FOLDER` naming a local folder of real
-documents (`*.hpr`, `*.hpr.xml`, `*.hpr.gz`) they read that folder instead, and a further test compares
-each masked sample with its original; real documents hold personal data and are never committed.
+The tests check the public surface, `Identification.Create`, `Metric`, the settings and their events, and the
+machine key and contract number policies over a handwritten fragment (`test/Fragments/`). How the machine and the
+definitions reach stems and logs is tested in
+[Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md#tests).

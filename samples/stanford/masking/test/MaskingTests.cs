@@ -3,6 +3,7 @@ using System.Xml.Linq;
 using Forestry.Serialization;
 using Forestry.Serialization.Xml;
 using Forestry.StanForD;
+using Forestry.StanForD.Harvesting;
 using Xunit;
 
 namespace Forestry.Samples.StanForD.Masking.Tests

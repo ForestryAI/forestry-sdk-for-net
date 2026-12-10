@@ -146,7 +146,7 @@ Dependabot.
   extra MSBuild SDK.
 - **Revised in the plan review** (developer, 2026-11-07): (c). The packages are building blocks:
   some are integrated (`Forestry.Xml` → `Forestry.Deserialize.Xml`, later StanForD), others stand
-  alone (Raindrop, Turn, Biometria later). One solution would tie them together: a failure in one
+  alone (Raindrop, Turn, PapiNet later). One solution would tie them together: a failure in one
   would turn every pull request red, against C1 and the purpose of `eng/` (`eng/README.md`).
   Instead `ci.yml` runs a matrix with one job per package, each on the package's own `.slnx`, the
   same command the developer runs locally (C3). Adding a package is one matrix line (FR-015). An

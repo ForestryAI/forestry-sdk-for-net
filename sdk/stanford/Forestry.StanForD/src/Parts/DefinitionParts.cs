@@ -16,6 +16,10 @@ namespace Forestry.StanForD {
         /// <summary>
         /// Sub-object identifier within its object, from StanForD <c>SubObject/SubObjectKey</c>
         /// </summary>
+        /// <remarks>
+        /// An <c>int</c>: StanForD types keys as <c>unsignedLong</c> without saying why, and 2.1 billion is beyond what a
+        /// machine numbers in its lifetime. A wider key fails where it is read, naming the member (#197)
+        /// </remarks>
         public int SubObjectKey { get; set; }
 
         /// <summary>

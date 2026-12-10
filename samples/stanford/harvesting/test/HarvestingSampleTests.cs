@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Forestry.StanForD;
 using Xunit;
 
 namespace Forestry.Samples.StanForD.Harvesting.Tests
@@ -71,13 +72,13 @@ namespace Forestry.Samples.StanForD.Harvesting.Tests
 
             // Assert
             HashSet<string> stemIds = [.. stems.Select(stem => Member(stem, "Id"))];
-            Assert.All(logs, log => Assert.Contains(Member(log, "Id")[..Member(log, "Id").LastIndexOf('-')], stemIds));
+            Assert.All(logs, log => Assert.Contains(Member(log, "Id")[..Member(log, "Id").LastIndexOf(Identification.Delimiter)], stemIds));
 
             foreach (string stemId in stemIds)
             {
                 Assert.Equal(
-                    allLogs.Count(log => Member(log, "Id").StartsWith(stemId + "-", StringComparison.Ordinal)),
-                    logs.Count(log => Member(log, "Id").StartsWith(stemId + "-", StringComparison.Ordinal)));
+                    allLogs.Count(log => Member(log, "Id").StartsWith(stemId + Identification.Delimiter, StringComparison.Ordinal)),
+                    logs.Count(log => Member(log, "Id").StartsWith(stemId + Identification.Delimiter, StringComparison.Ordinal)));
             }
         }
 

@@ -157,7 +157,7 @@ packs Forestry.Core (quickstart 4-5).
 - [x] T040 [P] [US3] `CHANGELOG.md`: a `1.0.0-beta.2 (Unreleased)` entry; Breaking Changes: every removed type with its System.ClientModel replacement (data model's table); Features Added: `ForestryClientPipeline`, `ForestryRetryPolicy`, `ActionPipelinePolicy`; the date set at release (R12, FR-013) (2026-11-30: done; the earlier `1.0.0-beta.1` heading, never released, left as it was)
 - [x] T041 [P] [US3] Shipping (R12, FR-014): `Directory.Build.props` sets `<IsShippingLibrary>true</IsShippingLibrary>` as Raindrop's does; `.github/workflows/ci.yml`: Forestry.Core added to the `pack` matrix, and the build matrix's comment "Checked but not released (spec 001)" replaced; `.github/workflows/release.yml`: `Forestry.Core` in the package choices and `Forestry.Core) folder=sdk/core/Forestry.Core ;;` in the folder case; `NUGET_ORG_PACKAGES` unchanged (2026-11-30: done)
 - [x] T042 [P] [US3] SDK README `README.md` (repository root) (R10): "Big data clients" says "pipeline policies" (System.ClientModel's) where it says "directives", and "deserialization policies" where both could be meant; the package table's Forestry.Core row: "Forestry-specific pieces on top of System.ClientModel's client pipeline"; "chunk" left as it is (#141) (2026-11-30: "Big data clients" now has collecting per chunk before the pipeline (#141, #147) and the pipeline per call, rather than only swapping the word, since #171's Architecture puts collecting before the pipeline)
-- [x] T043 [P] [US3] Other READMEs (R10): `sdk/stanford/Forestry.StanForD.Harvesting/README.md`, `sdk/parquet/Forestry.Parquet/README.md` and `sdk/biometria/README.md` replace "directive" with "pipeline policy" and name deserialization policies as such where both could be meant (2026-11-30: Harvesting's "Pipeline directives" section is "In the client, per chunk or input"; Parquet's "Writing is a pipeline directive" is "Writing happens before the pipeline"; Biometria's policies named as deserialization policies; no "directive" left except Core's line on its earlier pipeline)
+- [x] T043 [P] [US3] Other READMEs (R10): `sdk/stanford/Forestry.StanForD.Harvesting/README.md`, `sdk/parquet/Forestry.Parquet/README.md` and `sdk/papinet/README.md` replace "directive" with "pipeline policy" and name deserialization policies as such where both could be meant (2026-11-30: Harvesting's "Pipeline directives" section is "In the client, per chunk or input"; Parquet's "Writing is a pipeline directive" is "Writing happens before the pipeline"; PapiNet's policies named as deserialization policies; no "directive" left except Core's line on its earlier pipeline)
 - [x] T044 [US3] Run `dotnet test Forestry.Core.slnx` (T036-T037 pass with the README) and `dotnet pack src/Forestry.Core.csproj -c Release -p:Release=true` fails only on the CHANGELOG's missing release date (FSDK00003), as expected before a release (2026-11-30: 44 tests pass, 0 warnings; the release pack fails only on FSDK00003, and a preview pack gives `Forestry.Core.1.0.0-beta.2.nupkg` with the README, XML docs and one dependency, System.ClientModel 1.17.0)
 
 **Checkpoint**: Forestry.Core explains itself and can be released to the preview feed.
@@ -201,7 +201,7 @@ T039 README.md
 T040 CHANGELOG.md
 T041 Directory.Build.props, .github/workflows/ci.yml, .github/workflows/release.yml
 T042 README.md (repository root)
-T043 the StanForD Harvesting, Parquet and Biometria READMEs
+T043 the StanForD Harvesting, Parquet and PapiNet READMEs
 ```
 
 ## Implementation Strategy

@@ -2,8 +2,9 @@
 
 ## 1. Purpose
 
-**Forestry.StanForD** turns StanForD Harvesting documents (`hpr`) into flat telemetries ready for big data
-analysis. StanForD is the XML standard published by [Skogforsk](https://www.skogforsk.se/) for
+**Forestry.StanForD** holds what StanForD's production messages share, so that each message's own package
+(the first is **Forestry.StanForD.Harvesting**, for Harvesting documents, `hpr`) turns its documents into flat
+telemetries ready for big data analysis. StanForD is the XML standard published by [Skogforsk](https://www.skogforsk.se/) for
 exchanging forest machine data.
 
 Production StanForD is big data: every working machine produces documents every day, and documents
@@ -80,14 +81,17 @@ definitions, never stems or logs (measuring it is a later specification).
 
 ## 4. Module Boundaries
 
-- **`Forestry.StanForD`**: this package. Harvesting telemetry types, the telemetries read for them, converters for
-  StanForD texts, and the policies interpreting StanForD; set up with `AddHarvesting()`.
+- **`Forestry.StanForD`**: this package. What the production messages share: the machine, the common
+  definitions and their parts and policies, set up with `AddStanForD()`; and the tools a message package builds
+  on (`StanForDContext`, `Identification`, `[StanForDCategory]`, `StanForDEnumConverter<TEnum>`).
+- **`Forestry.StanForD.Harvesting`**: Harvesting's metrics (`Stem`, `Log`), its header, their parts, enums and
+  policies, set up with `AddHarvesting()`, which calls `AddStanForD()` first. It references this package
+  (constitution A1, StanForD spec 003).
 - **`Forestry.Serialization` / `Forestry.Serialization.Xml`**: the deserialization package and its XML
   media package (spec 002, the deserialization context). They read the document, build telemetries, keep telemetries
   in the deserialization context and call the policies (`Construct`, `Set`, `Complete`, `Clear`).
   Forestry.StanForD references `Forestry.Serialization.Xml`.
-- **Later**: a Forestry.StanForD.Harvesting package with Harvesting-specific validation and
-  documentation, leaving here what StanForD document types share.
+- **Later**: a package per further message (Forwarding's loads), built on this one the same way.
 
 **Stability:** POC, a working example; fragile in places (section 7).
 
@@ -95,20 +99,22 @@ definitions, never stems or logs (measuring it is a later specification).
 
 ### 5.1 Telemetries
 
-| Kind | Telemetries | Comes out |
-|---|---|---|
-| Enumerated | `Stem`, `Log` | yes |
-| Header and machine | `HarvestedProductionHeader` (kept until the end), `Machine` (open around every stem) | no |
-| Common definitions | `ObjectDefinition`, `SpeciesGroupDefinition`, `OperatorDefinition`, `ProductDefinition`, `SubObject` (kept until the end) | no |
-| Parts of definitions | `ContactInformation`, `ClassifiedProductDefinition`, `ProductDestination`, `LoggingContractor` (copied onto their definition or machine) | no |
-| Log measurements | `LogVolume`, `LogMeasurement`, `LogDiameter` (copied onto the open log) | no |
-| Stem metrics | `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning`, `SingleTreeProcessedStem` (copied onto the open stem) | no |
+| Package | Kind | Telemetries | Comes out |
+|---|---|---|---|
+| Harvesting | Enumerated | `Stem`, `Log` | yes |
+| Harvesting | Header | `HarvestedProductionHeader` (kept until the end) | no |
+| StanForD | Machine | `Machine` (open around every metric) | no |
+| StanForD | Common definitions | `ObjectDefinition`, `SpeciesGroupDefinition`, `OperatorDefinition`, `ProductDefinition`, `SubObject` (kept until the end) | no |
+| StanForD | Parts of definitions | `ContactInformation`, `ClassifiedProductDefinition`, `ProductDestination`, `LoggingContractor` (copied onto their definition or machine) | no |
+| Harvesting | Log measurements | `LogVolume`, `LogMeasurement`, `LogDiameter` (copied onto the open log) | no |
+| Harvesting | Stem metrics | `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning`, `SingleTreeProcessedStem` (copied onto the open stem) | no |
 
 Members and their StanForD sources: `specs/001-harvesting-telemetries/data-model.md`.
 
 ### 5.2 Policies
 
-All act when a telemetry completes (`Complete`), in `src/Policies/`:
+All act when a telemetry completes (`Complete`), in each package's `src/Policies/`. `MachinePolicy`,
+`CommonDefinitionPolicy<T>` and the definition part policies are this package's; the others are Harvesting's.
 
 | Policies | Story | What they do |
 |---|---|---|
@@ -120,8 +126,10 @@ All act when a telemetry completes (`Complete`), in `src/Policies/`:
 
 ### 5.3 Options
 
-`AddHarvesting(Action<HarvestingOptions>? configure)` adds every telemetry type, the StanForD enum converter
-(`StanForDEnumConverter<TEnum>`, for texts such as "Other manual") and the policies.
+`AddStanForD(Action<StanForDOptions>? configure)` adds the machine, the definitions, their parts and their
+policies; `StanForDOptions` holds no setting yet. Harvesting's `AddHarvesting(Action<HarvestingOptions>?
+configure)` calls it, then adds its own telemetry types, the StanForD enum converter
+(`StanForDEnumConverter<TEnum>`, for texts such as "Other manual") and its policies.
 `HarvestingOptions.Unmatched` decides what happens to a category matching no member: `Fail` (default)
 or `Ignore`.
 
@@ -142,6 +150,8 @@ often 65535, the schema's default value; a `Latitude` also appears in species gr
 ## 7. Status / POC Debt
 
 - Spec 001 (#90) is implemented and passes against real Harvesting documents.
+- Spec 003 (#188) is under way: Harvesting moved into Forestry.StanForD.Harvesting (US1); identification by
+  StanForD's keys follows.
 - **#110**: a telemetry type and a member sharing an element name are not rejected (Forestry StanForD relies
   on it for `Latitude` and `Longitude`), and telemetry types match their element name anywhere in the
   document (handled for coordinates by ignoring those outside `StemCoordinates`).

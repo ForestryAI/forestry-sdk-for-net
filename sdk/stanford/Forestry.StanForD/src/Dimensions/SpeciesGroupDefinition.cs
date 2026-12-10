@@ -8,16 +8,14 @@ namespace Forestry.StanForD {
     /// <remarks>
     /// The species group key comes last in the definition, after its grades, so the definition
     /// is only complete at its end
+    /// <para>
+    /// Context-only: it extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only
+    /// telemetries, and it gives dimensions to the metrics; it is never written out (<see cref="Metric"/>)
+    /// </para>
     /// </remarks>
     public sealed class SpeciesGroupDefinition : Telemetry
     {
         #region identification
-        /// <summary>
-        /// "{machine user id}-{species group key}", e.g. "H9-221"; not a global identifier
-        /// (<see cref="Identification"/>)
-        /// </summary>
-        public string Id { get; set; } = string.Empty;
-
         /// <summary>
         /// Species group identifier, from StanForD <c>SpeciesGroupDefinition/SpeciesGroupKey</c>;
         /// a running number created by the machine

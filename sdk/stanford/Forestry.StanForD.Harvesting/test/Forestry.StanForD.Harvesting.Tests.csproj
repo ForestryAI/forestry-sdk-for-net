@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
+    <IsTestProject>true</IsTestProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <AssemblyName>Forestry.StanForD.Harvesting.Tests</AssemblyName>
+    <!-- Leaves out performance tests; Performance.runsettings runs only them -->
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)Forestry.StanForD.Harvesting.Tests.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <!-- Test package references -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Source package references -->
+  <ItemGroup>
+    <ProjectReference Include="..\src\Forestry.StanForD.Harvesting.csproj" />
+    <!-- The round trip HPR XML -> telemetries -> JSON Lines (serialization spec 005 US5, C6); the package itself does not reference it -->
+    <ProjectReference Include="..\..\..\serialization\Forestry.Serialization.JsonLines\src\Forestry.Serialization.JsonLines.csproj" />
+  </ItemGroup>
+
+  <!-- Handwritten Harvesting fragments the tests read (A4) -->
+  <ItemGroup>
+    <None Include="Fragments\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- StanForD spec 001's data model, which every Stem and Log member must be named in (C3, TelemetryShapeTests) -->
+  <ItemGroup>
+    <None Include="..\..\Forestry.StanForD\specs\001-harvesting-rows\data-model.md" Link="data-model.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

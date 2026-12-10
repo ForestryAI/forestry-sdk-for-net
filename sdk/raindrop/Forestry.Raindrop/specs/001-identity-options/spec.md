@@ -52,7 +52,7 @@ Found while specifying (code read 2026-11-29), and what this spec changes:
   "letters"; Crockford base 32 is its own, direct choice, both against visual mistakes and for packing
   into fewer bits to save space (the primary reason when Raindrop was developed).
 - Q: Which characters may a prefix use? → A: Today's rule: 0 to 5 base-36 characters (digits and
-  A-Z), whatever the suffix's alphabet (the prefix came from Biometria when Raindrop was designed).
+  A-Z), whatever the suffix's alphabet (the prefix came from Raindrop's first use, in the forest industry).
   Because the options lock, a reader always knows the prefix and separator, so text without a
   separator still reads back. The prefix and separator come first out of an identity's size, and the
   documentation and refusal messages must say so plainly, e.g. "the prefix is 3 characters plus a
@@ -313,7 +313,7 @@ identities; every example compiles and gives what the README shows.
   symbol is left for a later spec.
 - **Letters only** means all 26 capital letters (clarified 2026-11-29).
 - **Prefix** keeps today's rules (up to 5 base-36 characters, upper-cased; clarified 2026-11-29) and
-  may now be empty; its history (Biometria) is told in the README.
+  may now be empty; its history is told in the README.
 - **Node ids** stay a number per running node; resolving them from a host stays an example, not part of
   the package.
 - **Not here**: storing or registering identities; identities longer than 128 bits; publishing the

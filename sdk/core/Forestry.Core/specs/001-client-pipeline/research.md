@@ -150,7 +150,7 @@ System.ClientModel's source (Azure/azure-sdk-for-net, `sdk/core/System.ClientMod
   the pipeline's steps from them. With System.ClientModel, the pipeline's steps are policies too.
 - **Decision**: write **pipeline policies** (System.ClientModel's) and **deserialization policies**
   (Forestry.Serialization's) wherever both could be meant. The SDK README's "Big data clients",
-  Forestry.StanForD.Harvesting's, Forestry.Parquet's and Forestry.Biometria's READMEs replace
+  Forestry.StanForD.Harvesting's, Forestry.Parquet's and Forestry.PapiNet's READMEs replace
   "directive" with "pipeline policy" and "chunk" stays as each README has it (#141 renames chunks to
   collections). No type is renamed.
 - **Rationale**: D0; a reader must not confuse a per-value rule with a per-call step.

@@ -5,19 +5,21 @@ namespace Forestry.StanForD {
     /// A harvesting object loaded into the machine, from StanForD <c>ObjectDefinition</c>; an
     /// object belongs to a contract, and stems reference it through their object key
     /// </summary>
+    /// <remarks>
+    /// Context-only: it extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only
+    /// telemetries, and it gives dimensions to the metrics; it is never written out (<see cref="Metric"/>)
+    /// </remarks>
     public sealed class ObjectDefinition : Telemetry
     {
         #region identification
         /// <summary>
-        /// "{machine user id}-{object key}", e.g. "H9-283"; not a global identifier
-        /// (<see cref="Identification"/>)
-        /// </summary>
-        public string Id { get; set; } = string.Empty;
-
-        /// <summary>
         /// Object identifier, from StanForD <c>ObjectDefinition/ObjectKey</c>; a running number
         /// created by the machine
         /// </summary>
+        /// <remarks>
+        /// An <c>int</c>: StanForD types keys as <c>unsignedLong</c> without saying why, and 2.1 billion is beyond what a
+        /// machine numbers in its lifetime. A wider key fails where it is read, naming the member (#197)
+        /// </remarks>
         public int ObjectKey { get; set; }
 
         /// <summary>

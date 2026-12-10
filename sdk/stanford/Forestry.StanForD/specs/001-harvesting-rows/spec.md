@@ -39,7 +39,7 @@ of the user's choice.
 - Q: Whose attributes may a condition use? → A: The element's or its enclosing element's, e.g. a
   log measurement's category for its diameters (FR-010).
 - Q: Are extensions interpreted? → A: No; they belong to the sending program and are an add-on
-  from packages like Biometria (FR-020).
+  from packages like Forestry.PapiNet (FR-020).
 - Q: Copy dimensions onto every row or join? → A: Copy, onto Stem and Log alike, even at an extra
   cost when deserializing: Kusto avoids joins and Parquet stores repeated values as ranges (FR-021,
   2026-11-14).
@@ -340,7 +340,7 @@ coordinate reference system, both boom positions and DBH.
   the two latest versions, counted in versions since Skogforsk sets no upgrade time) and a policy
   checking it are left for after the POC.
 - **FR-020**: Extension elements (earmarked for the sending program) are not interpreted by this
-  package; another package (e.g. for Biometria) can add its own rules for them to the same
+  package; another package (e.g. for papiNet) can add its own rules for them to the same
   deserialization.
 
 ### Key Entities

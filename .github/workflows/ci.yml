@@ -37,6 +37,8 @@ jobs:
             slnx: sdk/serialization/Forestry.Serialization.JsonLines/Forestry.Serialization.JsonLines.slnx
           - package: Forestry.StanForD
             slnx: sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
+          - package: Forestry.StanForD.Harvesting
+            slnx: sdk/stanford/Forestry.StanForD.Harvesting/Forestry.StanForD.Harvesting.slnx
           - package: Forestry.Raindrop
             slnx: sdk/raindrop/Forestry.Raindrop/Forestry.Raindrop.slnx
           - package: Forestry.Samples.StanForD
@@ -44,9 +46,9 @@ jobs:
           - package: Forestry.Core
             slnx: sdk/core/Forestry.Core/Forestry.Core.slnx
           - package: Forestry.ADX
-            slnx: sdk/adx/Forestry.ADX/Forestry.ADX.slnx
+            slnx: sdk/azure/Forestry.ADX/Forestry.ADX.slnx
           - package: Forestry.ADX.StanForD
-            slnx: sdk/adx/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
+            slnx: sdk/azure/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
     uses: ./.github/workflows/build-test.yml
     with:
       package: ${{ matrix.package }}
@@ -95,11 +97,11 @@ jobs:
             test-folder: sdk/raindrop/Forestry.Raindrop/test
             test-project: sdk/raindrop/Forestry.Raindrop/test/Forestry.Raindrop.Tests.csproj
           - package: Forestry.ADX
-            test-folder: sdk/adx/Forestry.ADX/test
-            test-project: sdk/adx/Forestry.ADX/test/Forestry.ADX.Tests.csproj
+            test-folder: sdk/azure/Forestry.ADX/test
+            test-project: sdk/azure/Forestry.ADX/test/Forestry.ADX.Tests.csproj
           - package: Forestry.ADX.StanForD
-            test-folder: sdk/adx/Forestry.ADX.StanForD/test
-            test-project: sdk/adx/Forestry.ADX.StanForD/test/Forestry.ADX.StanForD.Tests.csproj
+            test-folder: sdk/azure/Forestry.ADX.StanForD/test
+            test-project: sdk/azure/Forestry.ADX.StanForD/test/Forestry.ADX.StanForD.Tests.csproj
     uses: ./.github/workflows/performance.yml
     with:
       package: ${{ matrix.package }}

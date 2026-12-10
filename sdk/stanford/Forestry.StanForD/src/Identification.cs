@@ -1,41 +1,62 @@
+using System.Globalization;
+
 namespace Forestry.StanForD {
     /// <summary>
-    /// The identification of StanForD telemetries: the parts StanForD gives, separated by dashes. <b>Never a
-    /// global identifier</b>: StanForD has none for stems or logs (README, "Identification")
+    /// StanForD's identification of a metric: the machine's key and the keys making the metric unique within the
+    /// machine, e.g. a stem "{MachineKey}_{StemKey}", a log "{MachineKey}_{StemKey}_{LogKey}". Each message package
+    /// builds its metrics' identifications with <see cref="Create"/>, from a machine reference: the machine's key for
+    /// StanForD's, or the value another interpretation identifies the machine by
     /// </summary>
     /// <remarks>
+    /// StanForD sets every key on the machine: a stem key is unique within its machine and never reset, a log key
+    /// within its stem, so machine, stem and log together are unique (the 2010 schemas, V4p1, and <i>Introduction to
+    /// StanForD 2010</i>). Unique as far as machine keys are: StanForD asks for a GUID, but some control systems write
+    /// other forms and nothing registers them (README, "Identification").
     /// <para>
-    /// A stem is "{operational contract number}-{machine user id}-{stem key}", a log adds its log key, a
-    /// common definition is "{machine user id}-{key}". Each part is unique only within a scope of its own:
-    /// the contract number within the Swedish forest industry (likely), the machine user id within the
-    /// organisation that sets it, the stem key within the machine's own key, and the log key within its stem.
-    /// The machine's own <c>MachineKey</c> is not used: StanForD asks for a GUID, but machines write other
-    /// values, and StanForD tells users of the data to identify a machine by its <c>MachineUserID</c>.
-    /// </para>
-    /// <para>
-    /// The parts are not escaped: a part holding a dash (a machine user id may) can make two identifiers the
-    /// same text. The same stem read from two documents (a document repeats the previous one's last stem)
-    /// gets the same identifier.
+    /// <see cref="Delimiter"/> is <c>_</c>: it needs no encoding in URLs, blob paths, KQL, JSON, CSV or file names, and
+    /// papiNet's use case 05 already writes a log as <c>StemKey_LogKey</c>.
     /// </para>
     /// </remarks>
     public static class Identification
     {
         /// <summary>
-        /// "{machine user id}-{key}", e.g. a common definition
+        /// What separates the machine reference and the keys of an identification
         /// </summary>
-        public static string Format(string machineUserId, int key) =>
-            $"{machineUserId}-{key}";
+        public const char Delimiter = '_';
 
         /// <summary>
-        /// "{operational contract number}-{machine user id}-{stem key}", a stem
+        /// StanForD's identification of a metric: the machine reference and the keys making the metric unique within
+        /// the machine, joined by <see cref="Delimiter"/>, e.g. "{MachineKey}_{StemKey}_{LogKey}"
         /// </summary>
-        public static string Format(string operationalContractNumber, string machineUserId, int stemKey) =>
-            $"{operationalContractNumber}-{machineUserId}-{stemKey}";
+        /// <remarks>
+        /// The machine reference is used as written, never reformatted. A reference holding <see cref="Delimiter"/>
+        /// cannot make two identifications equal: keys are digits and each kind of metric has a fixed number of them.
+        /// Keys are written in the invariant culture.
+        /// </remarks>
+        /// <param name="machineReference">The machine reference, as written: the machine's key for StanForD's
+        /// identification, or the value another interpretation identifies the machine by</param>
+        /// <param name="keys">The keys, outermost first (e.g. the stem key, then the log key)</param>
+        /// <returns>The identification</returns>
+        /// <exception cref="ArgumentException">The machine reference is null or empty</exception>
+        public static string Create(string machineReference, params ReadOnlySpan<int> keys)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(machineReference);
 
-        /// <summary>
-        /// "{operational contract number}-{machine user id}-{stem key}-{log key}", a log within its stem
-        /// </summary>
-        public static string Format(string operationalContractNumber, string machineUserId, int stemKey, int logKey) =>
-            $"{operationalContractNumber}-{machineUserId}-{stemKey}-{logKey}";
+            // An int is at most 11 characters ("-2147483648"), so the delimiters and keys fit in a buffer sized up front
+            int most = machineReference.Length + keys.Length * 12;
+            Span<char> buffer = most <= 256 ? stackalloc char[most] : new char[most];
+
+            machineReference.AsSpan().CopyTo(buffer);
+            int written = machineReference.Length;
+
+            foreach (int key in keys)
+            {
+                buffer[written++] = Delimiter;
+                key.TryFormat(buffer[written..], out int digits, provider: CultureInfo.InvariantCulture);
+                written += digits;
+            }
+
+            return new string(buffer[..written]);
+        }
     }
 }

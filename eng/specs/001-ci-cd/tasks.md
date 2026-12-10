@@ -54,8 +54,8 @@ they are not packed or released here.
 
 nuget.org publishing (a later spec), running only changed packages (R7), a coverage threshold (R6.6),
 a performance test for `Forestry.Deserialize` (P9, deserialization silo), amending the package silos'
-A0 "Targets net9 and net10" (each silo, R8), other packages (Raindrop, Turn, StanForD, PapiNet,
-Biometria) beyond removing their `<ComptableVersion>`.
+A0 "Targets net9 and net10" (each silo, R8), other packages (Raindrop, Turn, StanForD,
+PapiNet) beyond removing their `<ComptableVersion>`.
 
 ---
 
@@ -103,7 +103,7 @@ FR-007, FR-013; R5, R6, R7; P1, P8).
 - [X] T013 [US1] Create the orchestrator `.github/workflows/ci.yml` per `contracts/ci-workflow.md`: triggers `pull_request` (branches `main`) and `push` (branches `main`); `permissions: contents: read`; `concurrency` group per ref with `cancel-in-progress: true`; a matrix of the three packages (`package`, `slnx`, `test-project`, `test-folder`, table above) with `fail-fast: false`; job `build-test` calling `./.github/workflows/build-test.yml` and job `performance` calling `./.github/workflows/performance.yml`, each with the matrix entry as inputs; runner `ubuntu-latest` in the phases (R6.1) (depends on T011, T012)
 - [X] T014 [P] [US1] Create `.github/dependabot.yml` per the research's Dependabot notes: ecosystem `nuget` with `directories: ["/sdk/*/*"]` (corrected 2026-11-09, R9: Dependabot does not search below a listed folder), weekly, groups `test-packages` (`Microsoft.NET.Test.Sdk`, `xunit*`, `coverlet.*`) and `microsoft-extensions` (`Microsoft.Extensions.*`), `open-pull-requests-limit: 5`, ignoring `Microsoft.Extensions.*` and `System.*` major versions above 10 (note 4); ecosystem `github-actions` at `/` and `/eng/actions/setup`, weekly, one group
 - [X] T015 [P] [US1] Rewrite `doc/dev/Pipelines.md`: what `ci.yml` runs and when (R5), the matrix (R7), and per step the local command from `contracts/ci-workflow.md` (C3, D0); no Azure Pipelines content
-- [X] T016 [P] [US1] Reshape `doc/dev/Building.md`: keep the MSBuild layout (props order, `artifacts/`, CPM), remove the "Biometria" wording, the Azure Pipelines section and the date-based version section (T004), link `doc/dev/Pipelines.md` and `eng/README.md` (D0)
+- [X] T016 [P] [US1] Reshape `doc/dev/Building.md`: keep the MSBuild layout (props order, `artifacts/`, CPM), remove the earlier company wording, the Azure Pipelines section and the date-based version section (T004), link `doc/dev/Pipelines.md` and `eng/README.md` (D0)
 - [X] T017 [P] [US1] Update `eng/README.md`: drop *planned* from the rows that now exist (SDK version, restore and cache, what CI builds, test and coverage, performance gate, dependency updates), and add a status badge for `ci.yml` to the root `README.md`
 - [X] T018 [US1] **Review gate**: the developer reviews the diff of T003–T017 (depends on T003–T017)
 - [X] T019 [US1] Push `eng-001-us1-checks`, open its pull request to `main`, and run quickstart.md "US1" steps 1–3 and 5 on it (a deliberately failing test and a deliberate warning in throwaway commits, reverted before merge); all jobs green at the end, under 10 minutes (SC-001) (depends on T018)
