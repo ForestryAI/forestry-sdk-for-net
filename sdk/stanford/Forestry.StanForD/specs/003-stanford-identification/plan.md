@@ -111,7 +111,7 @@ sdk/stanford/Forestry.StanForD.Harvesting/      new package (R34)
 │                                               their policies, HarvestingOptions (AddHarvesting)
 └── test/                                       moved tests, fixtures, fragments (R35)
 
-sdk/adx/Forestry.ADX.StanForD/                  references Harvesting; script, blob definition (R32)
+sdk/azure/Forestry.ADX.StanForD/                  references Harvesting; script, blob definition (R32)
 samples/stanford/{harvesting,masking}/          reference Harvesting
 .github/workflows/ci.yml                        one build-test entry (R34)
 ```

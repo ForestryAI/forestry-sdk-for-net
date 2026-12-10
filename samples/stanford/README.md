@@ -109,7 +109,7 @@ README, "Identification".
 ## Running the upload sample
 
 The upload sample sends masked Harvesting documents, oldest first, to a Blob Storage container with
-[Forestry.ADX.StanForD](../../sdk/adx/Forestry.ADX.StanForD/README.md). The container must exist, and you
+[Forestry.ADX.StanForD](../../sdk/azure/Forestry.ADX.StanForD/README.md). The container must exist, and you
 need the role Storage Blob Data Contributor on it; being its Owner is not enough. Sign in first, and name
 the sign-in to use:
 

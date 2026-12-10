@@ -21,9 +21,9 @@ foreach (UploadedBlob blob in result.Value.Blobs)
 ## Automated
 
 ```powershell
-dotnet test sdk/adx/Forestry.ADX/Forestry.ADX.slnx
-dotnet test sdk/adx/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
-dotnet test sdk/adx/Forestry.ADX/test/Forestry.ADX.Tests.csproj --filter Category=Performance
+dotnet test sdk/azure/Forestry.ADX/Forestry.ADX.slnx
+dotnet test sdk/azure/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
+dotnet test sdk/azure/Forestry.ADX/test/Forestry.ADX.Tests.csproj --filter Category=Performance
 ```
 
 No network: Blob Storage is the in-memory fake (research R13).

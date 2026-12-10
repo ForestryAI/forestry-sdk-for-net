@@ -20,7 +20,7 @@ dotnet test sdk/stanford/Forestry.StanForD.Harvesting/Forestry.StanForD.Harvesti
 ```
 
 ```powershell
-dotnet test sdk/adx/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
+dotnet test sdk/azure/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
 ```
 
 ```powershell

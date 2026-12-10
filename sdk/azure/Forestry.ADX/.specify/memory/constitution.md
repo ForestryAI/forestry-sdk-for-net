@@ -4,10 +4,10 @@ Rules no design decision may override, for the ADX silo (Forestry.ADX) only. Eac
 spec-kit area it covers (Architecture, Code quality, Security, Documentation, Workflow). Terms are
 defined under Definitions. 1.0.0 agreed by the developer (2026-12-02), drafted by Claude.
 
-**Scope**: the package `Forestry.ADX` in `sdk/adx/Forestry.ADX/` and its tests: the Azure Data
+**Scope**: the package `Forestry.ADX` in `sdk/azure/Forestry.ADX/` and its tests: the Azure Data
 Explorer client, which observes deserializations into partitioned collections of telemetries and
 sends the sealed collections to Azure Blob Storage, where ADX reads them as external tables. And the
-bridge package `Forestry.ADX.StanForD` in `sdk/adx/Forestry.ADX.StanForD/` and its tests: presets and
+bridge package `Forestry.ADX.StanForD` in `sdk/azure/Forestry.ADX.StanForD/` and its tests: presets and
 upload methods for StanForD documents (e.g. `AddHarvesting`, `UploadHarvestingAsync`), and scripts
 defining ADX's external tables and functions over the uploaded blobs, which the user runs. Out of
 scope: querying (NL→KQL lives in Chat); calling ADX itself; reading documents into telemetries (Forestry.Serialization and the format and
@@ -143,6 +143,11 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 
 ## Amendments
 
+- **1.2.2** (2026-12-10, agreed by the developer, takes effect on merge to `main`). Reason: other Azure
+  products may ingest metrics too, so the folder is named for Azure rather than for ADX (developer,
+  2026-12-10). PATCH: Scope's folders move from `sdk/adx/` to `sdk/azure/`; the packages and their names
+  are unchanged.
+
 - **1.2.1** (2026-12-09, agreed by the developer, takes effect on merge to `main`). Reason: StanForD's
   Harvesting moved into a package of its own, Forestry.StanForD.Harvesting, built on Forestry.StanForD
   (StanForD spec 003, #188). PATCH: A1 names the package the bridge references; what it bridges is
@@ -161,4 +166,4 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 - **1.0.0** (2026-12-02, agreed by the developer as drafted, takes effect on merge to `main`). First
   version, drafted by Claude.
 
-**Version**: 1.2.1 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-09
+**Version**: 1.2.2 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-10

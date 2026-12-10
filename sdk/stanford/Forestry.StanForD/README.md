@@ -73,7 +73,7 @@ The masked samples, taken directly from the machines, show otherwise:
 - **Nothing registers machine keys**, so two machines could share one; and a key hard coded by one manufacturer means
   nothing to another.
 - **Keys are reused against StanForD**: the same `Id` can come back with another stem number, diameter or species
-  group. [Forestry.ADX.StanForD](../../adx/Forestry.ADX.StanForD/README.md)'s `UniqueStems()` tells such stems apart.
+  group. [Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md)'s `UniqueStems()` tells such stems apart.
 
 A document without a `MachineKey`, or with an empty one, fails: its metrics cannot be identified.
 

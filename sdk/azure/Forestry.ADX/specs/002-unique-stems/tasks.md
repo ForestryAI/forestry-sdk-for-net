@@ -1,6 +1,6 @@
 # Tasks: Each stem and log once
 
-**Input**: [spec.md](spec.md), [plan.md](plan.md). Paths are relative to `sdk/adx/`.
+**Input**: [spec.md](spec.md), [plan.md](plan.md). Paths are relative to `sdk/azure/`.
 
 - [x] T001 Constitution 1.2.0: scripts defining external tables and functions are in scope
 - [x] T002 [US1] Test shells in `Forestry.ADX.StanForD/test/KustoTests.cs`, failing until T004

@@ -246,7 +246,7 @@ Sizes count JSON Lines before compression.
 ## Tests
 
 ```powershell
-dotnet test sdk/adx/Forestry.ADX/Forestry.ADX.slnx
+dotnet test sdk/azure/Forestry.ADX/Forestry.ADX.slnx
 ```
 
 No test uses the network: Blob Storage is in memory. Every C# example in this README is a test, which also checks that the

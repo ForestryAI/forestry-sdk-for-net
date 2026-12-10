@@ -103,7 +103,7 @@ Forwarding and Quality documents, once StanForD packages of their own read them.
 ## Tests
 
 ```powershell
-dotnet test sdk/adx/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
+dotnet test sdk/azure/Forestry.ADX.StanForD/Forestry.ADX.StanForD.slnx
 ```
 
 The tests upload the repository's masked samples to a Blob Storage in memory. Every C# example in this README is a test.

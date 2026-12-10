@@ -37,7 +37,7 @@ US4 refine US1's blocks and commits; US6 documents everything.
 
 - **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
 - **[Story]**: The user story the task belongs to (US1-US6)
-- Paths are relative to `sdk/adx/` unless they start at the repository root (`.github/`, `eng/`,
+- Paths are relative to `sdk/azure/` unless they start at the repository root (`.github/`, `eng/`,
   `README.md`, `samples/`)
 
 ## Not in this slice

@@ -16,6 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\sdk\adx\Forestry.ADX.StanForD\src\Forestry.ADX.StanForD.csproj" />
+    <ProjectReference Include="..\..\..\..\sdk\azure\Forestry.ADX.StanForD\src\Forestry.ADX.StanForD.csproj" />
   </ItemGroup>
 </Project>

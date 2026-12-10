@@ -138,7 +138,7 @@ The tradeoff is slower queries and bigger files.
 The separate libraries in this SDK come together in big data **clients**. A client communicates with
 one resource, local or remote, and carries that resource's own options: location, credentials,
 security. Clients are named after the platform that analyses their telemetries, not the storage the
-files land in: [Forestry.ADX](sdk/adx/Forestry.ADX/README.md) is the Azure Data Explorer client, though its files go
+files land in: [Forestry.ADX](sdk/azure/Forestry.ADX/README.md) is the Azure Data Explorer client, though its files go
 to Azure Blob Storage, because ADX's analysis design decides its collections and partitions. During
 the POC there is a single client, which turns local StanForD documents into local files of JSON Lines.
 
@@ -214,8 +214,8 @@ In the order of the path from a StanForD document to big data files:
 | [Forestry.StanForD.Harvesting](sdk/stanford/Forestry.StanForD.Harvesting/README.md) | `sdk/stanford` | Harvesting-specific logic: deserialization policies and pipeline policies. | Planned |
 | [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. Formerly Forestry.Turn. | In development |
 | [Forestry.Parquet](sdk/parquet/Forestry.Parquet/README.md) | `sdk/parquet` | Forward-only UTF-8 Parquet writer for flat telemetries. | Planned, later |
-| [Forestry.ADX](sdk/adx/Forestry.ADX/README.md) | `sdk/adx` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: observes deserializations into partitioned collections of telemetries and sends them to Azure Blob Storage for ADX. | In development |
-| [Forestry.ADX.StanForD](sdk/adx/Forestry.ADX.StanForD/README.md) | `sdk/adx` | Uploads StanForD documents with Forestry.ADX: presets for partitions, blob names and sizes, Harvesting first. | In development |
+| [Forestry.ADX](sdk/azure/Forestry.ADX/README.md) | `sdk/azure` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: observes deserializations into partitioned collections of telemetries and sends them to Azure Blob Storage for ADX. | In development |
+| [Forestry.ADX.StanForD](sdk/azure/Forestry.ADX.StanForD/README.md) | `sdk/azure` | Uploads StanForD documents with Forestry.ADX: presets for partitions, blob names and sizes, Harvesting first. | In development |
 
 Outside that path:
 

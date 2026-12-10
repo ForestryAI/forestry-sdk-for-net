@@ -491,7 +491,7 @@ it has no value before Stories 1 and 2.
   combed out by pre-washing before ADX's tables, until the manifest (#191).
 - Forestry.Core 1.0.0-rc.1, Forestry.Serialization and Forestry.Serialization.JsonLines are referenced as
   projects; the client is not released in this spec. The bridge Forestry.ADX.StanForD is set up in this
-  spec, beside Forestry.ADX in `sdk/adx/`.
+  spec, beside Forestry.ADX in `sdk/azure/`.
 - Forestry.ADX's own tests use telemetry types of their own; masked StanForD samples are used in the
   bridge's tests.
 

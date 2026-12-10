@@ -34,7 +34,7 @@ samples in the bridge (R13)
 
 **Target Platform**: any .NET 10 host
 
-**Project Type**: two libraries (`sdk/adx/Forestry.ADX`, `sdk/adx/Forestry.ADX.StanForD`), each with one
+**Project Type**: two libraries (`sdk/azure/Forestry.ADX`, `sdk/azure/Forestry.ADX.StanForD`), each with one
 test project
 
 **Performance Goals**: memory bounded by open collections × block size; reading waits on each block put
@@ -73,7 +73,7 @@ No violations; Complexity Tracking is empty.
 ### Documentation (this feature)
 
 ```text
-sdk/adx/Forestry.ADX/specs/001-blob-collections/
+sdk/azure/Forestry.ADX/specs/001-blob-collections/
 ├── spec.md
 ├── plan.md              # this file
 ├── research.md          # R1-R15 and R17; R16 (blob sizes) and R18 (manifest) recorded for later
@@ -89,7 +89,7 @@ sdk/adx/Forestry.ADX/specs/001-blob-collections/
 ### Source Code
 
 ```text
-sdk/adx/Forestry.ADX/
+sdk/azure/Forestry.ADX/
 ├── README.md                              # rewritten (R15)
 ├── src/
 │   ├── AzureDataExplorerClient.cs         # constructor, pipeline, UploadAsync (R2, R7)
@@ -113,7 +113,7 @@ sdk/adx/Forestry.ADX/
     ├── PerformanceTests.cs                # C3
     └── ReadmeTests.cs                     # US6
 
-sdk/adx/Forestry.ADX.StanForD/             # new (R14)
+sdk/azure/Forestry.ADX.StanForD/             # new (R14)
 ├── README.md, CHANGELOG.md, Directory.Build.props, Forestry.ADX.StanForD.slnx
 ├── src/
 │   ├── Forestry.ADX.StanForD.csproj
@@ -130,7 +130,7 @@ README.md                                  # package table: Forestry.ADX.StanFor
 ```
 
 **Structure Decision**: Forestry.ADX keeps the folder set up in `3786291`; the bridge sits beside it in
-`sdk/adx/`, so the ADX silo's spec-kit covers both (constitution 1.1.0).
+`sdk/azure/`, so the ADX silo's spec-kit covers both (constitution 1.1.0).
 
 ## Complexity Tracking
 

@@ -290,7 +290,7 @@ planning (2026-12-02). The developer agreed the plan, including R3, R7 and R11 a
 
 ## R14 - Engineering
 
-- **Decision**: new projects `sdk/adx/Forestry.ADX.StanForD/{src,test}` with its slnx, Directory.Build.props
+- **Decision**: new projects `sdk/azure/Forestry.ADX.StanForD/{src,test}` with its slnx, Directory.Build.props
   (`IsShippingLibrary`), CHANGELOG and README; a `build-test` entry in `ci.yml`. No pack or release entry
   for either package in this spec. Azure.Identity added to `eng/packaging/Directory.Packages.props`
   (tests only).
