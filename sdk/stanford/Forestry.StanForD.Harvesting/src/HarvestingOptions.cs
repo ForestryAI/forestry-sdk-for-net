@@ -30,6 +30,22 @@ namespace Forestry.StanForD.Harvesting {
         /// member; <see cref="UnmatchedOccurrence.Fail"/> by default
         /// </summary>
         public UnmatchedOccurrence Unmatched { get; set; } = UnmatchedOccurrence.Fail;
+
+        /// <summary>
+        /// What happens when a machine key is not a GUID (Forestry.StanForD's
+        /// <see cref="StanForDOptions.MachineKeyNotGuid"/>); <see cref="PolicyReaction.Ignore"/> by default:
+        /// manufacturers hard code the key, and machines of some control systems write other forms, so a client cannot
+        /// change it. The key is used as written whatever the setting
+        /// </summary>
+        public PolicyReaction MachineKeyNotGuid { get; set; } = PolicyReaction.Ignore;
+
+        /// <summary>
+        /// What happens when an object has no contract number (Forestry.StanForD's
+        /// <see cref="StanForDOptions.ContractNumberMissing"/>); <see cref="PolicyReaction.Warn"/> by default: StanForD,
+        /// a global standard, makes it optional, while the Swedish market requires it. Its stems' and logs'
+        /// <c>OperationalContractNumber</c> is then empty
+        /// </summary>
+        public PolicyReaction ContractNumberMissing { get; set; } = PolicyReaction.Warn;
     }
 
     /// <summary>
@@ -55,7 +71,11 @@ namespace Forestry.StanForD.Harvesting {
             HarvestingOptions harvesting = new();
             configure?.Invoke(harvesting);
 
-            options.AddStanForD();
+            options.AddStanForD(stanForD =>
+            {
+                stanForD.MachineKeyNotGuid = harvesting.MachineKeyNotGuid;
+                stanForD.ContractNumberMissing = harvesting.ContractNumberMissing;
+            });
 
             options.Telemetries
                 .Add<Stem>()

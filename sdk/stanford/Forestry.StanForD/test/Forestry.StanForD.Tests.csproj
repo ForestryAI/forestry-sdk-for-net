@@ -28,6 +28,11 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Handwritten fragments, copied next to the tests (R35) -->
+  <ItemGroup>
+    <None Include="Fragments\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Source package references -->
   <ItemGroup>
     <ProjectReference Include="..\src\Forestry.StanForD.csproj" />

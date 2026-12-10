@@ -13,12 +13,6 @@ namespace Forestry.StanForD {
     {
         #region identification
         /// <summary>
-        /// "{machine user id}-{operator key}", e.g. "H9-2"; not a global identifier
-        /// (<see cref="Identification"/>)
-        /// </summary>
-        public string Id { get; set; } = string.Empty;
-
-        /// <summary>
         /// Operator identifier, from StanForD <c>OperatorDefinition/OperatorKey</c>; a running
         /// number created by the machine
         /// </summary>

@@ -86,5 +86,21 @@ namespace Forestry.StanForD.Tests
             // Assert
             Assert.Empty(left);
         }
+
+        // T034 - FR-003, R27 (spec 003 US2, #199): the definitions are context-only, not metrics, so they have no Id
+        [Theory]
+        [InlineData(typeof(ObjectDefinition))]
+        [InlineData(typeof(SpeciesGroupDefinition))]
+        [InlineData(typeof(ProductDefinition))]
+        [InlineData(typeof(OperatorDefinition))]
+        public void Definition_ItShould_HaveNoId(Type definition)
+        {
+            // Arrange, Act
+            System.Reflection.PropertyInfo? id = definition.GetProperty("Id");
+
+            // Assert
+            Assert.Null(id);
+            Assert.False(definition.IsSubclassOf(typeof(Metric)), definition.Name);
+        }
     }
 }

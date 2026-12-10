@@ -196,7 +196,7 @@ namespace Forestry.ADX.StanForD.Tests
             BlobPartition first = definition.GetPartition(CreateStem("A", 1))!;
             BlobPartition other = definition.GetPartition(CreateStem("B", 2))!;
             BlobPartition again = definition.GetPartition(CreateStem("A", 3))!;
-            BlobPartition log = definition.GetPartition(new Log { OperationalContractNumber = "A", MachineUserID = "7", HarvestingCreationTime = Created })!;
+            BlobPartition log = definition.GetPartition(new Log { Id = "M_1_1", OperationalContractNumber = "A", MachineUserID = "7", HarvestingCreationTime = Created })!;
 
             // Assert
             Assert.Same(first, again);
@@ -319,7 +319,7 @@ namespace Forestry.ADX.StanForD.Tests
         private static readonly DateTimeOffset Created = new(2026, 12, 2, 10, 15, 0, TimeSpan.Zero);
 
         private static Stem CreateStem(string contract, int key) =>
-            new() { OperationalContractNumber = contract, StemKey = key, MachineUserID = "7", HarvestingCreationTime = Created };
+            new() { Id = $"M_{key}", OperationalContractNumber = contract, StemKey = key, MachineUserID = "7", HarvestingCreationTime = Created };
 
         /// <summary>
         /// Deserializes a document without the client

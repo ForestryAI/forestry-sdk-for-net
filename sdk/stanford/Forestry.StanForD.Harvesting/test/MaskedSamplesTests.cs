@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Xml.Linq;
 using Forestry.Serialization;
 using Forestry.Serialization.Xml;
+using Forestry.StanForD.Harvesting.Tests.Fixtures;
 using Xunit;
 
 namespace Forestry.StanForD.Harvesting.Tests
@@ -90,6 +91,58 @@ namespace Forestry.StanForD.Harvesting.Tests
             log.MachineDiameterMidOverBark,
             log.MachineDiameterTopOverBark,
             log.MachineDiameterTopUnderBark);
+
+        /// <summary>
+        /// Every stem of <paramref name="documents"/>: its Id, and its machine's key as the document writes it with its
+        /// stem key
+        /// </summary>
+        private static List<(string Id, (string MachineKey, int StemKey) Keys)> StemIds(IEnumerable<(string Name, string Xml)> documents)
+        {
+            List<(string, (string, int))> stems = [];
+
+            foreach ((_, string xml) in documents)
+            {
+                string machineKey = XDocument.Parse(xml).Descendants().First(element => element.Name.LocalName == "MachineKey").Value;
+                stems.AddRange(Telemetries(xml).OfType<Stem>().Select(stem => (stem.Id, (machineKey, stem.StemKey))));
+            }
+
+            return stems;
+        }
+
+        // T035 - SC-001, SC-002 (spec 003 US2, #199): over the committed samples, one Id per machine key and stem key,
+        // and every copy of a stem with its copies' Id
+        [Fact]
+        public void CommittedSamples_ItShould_GiveOneIdPerMachineKeyAndStemKey()
+        {
+            // Arrange
+            IEnumerable<(string Name, string Xml)> documents = SampleCounts.Committed.Keys
+                .Select(name => (name, File.ReadAllText(Path.Combine(RealDocuments.SamplesFolder!, name))));
+
+            // Act
+            List<(string Id, (string MachineKey, int StemKey) Keys)> stems = StemIds(documents);
+
+            // Assert
+            Assert.NotEmpty(stems);
+            Assert.All(stems.GroupBy(stem => stem.Keys), copies => Assert.Single(copies.Select(copy => copy.Id).Distinct(StringComparer.Ordinal)));
+            Assert.Equal(stems.Select(stem => stem.Keys).Distinct().Count(), stems.Select(stem => stem.Id).Distinct(StringComparer.Ordinal).Count());
+        }
+
+        // T035 - SC-001, SC-002 (spec 003 US2, #199): over every local masked sample, 35,605 distinct stems, each with one
+        // Id
+        [LocalSamplesFact]
+        public void LocalSamples_ItShould_GiveOneIdPerMachineKeyAndStemKey()
+        {
+            // Arrange
+            IEnumerable<(string Name, string Xml)> documents = RealDocuments.Read(null, RealDocuments.SamplesFolder);
+
+            // Act
+            List<(string Id, (string MachineKey, int StemKey) Keys)> stems = StemIds(documents);
+
+            // Assert
+            Assert.Equal(SampleCounts.LocalDistinctStems, stems.Select(stem => stem.Keys).Distinct().Count());
+            Assert.Equal(SampleCounts.LocalDistinctStems, stems.Select(stem => stem.Id).Distinct(StringComparer.Ordinal).Count());
+            Assert.All(stems.GroupBy(stem => stem.Keys), copies => Assert.Single(copies.Select(copy => copy.Id).Distinct(StringComparer.Ordinal)));
+        }
     }
 
     /// <summary>
@@ -105,5 +158,6 @@ namespace Forestry.StanForD.Harvesting.Tests
                 Skip = $"{RealDocuments.FolderVariable} is not set to a folder of the real originals.";
             }
         }
+
     }
 }

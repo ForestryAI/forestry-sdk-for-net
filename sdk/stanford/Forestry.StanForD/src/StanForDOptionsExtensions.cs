@@ -38,10 +38,12 @@ namespace Forestry.StanForD
 
             options.Policies
                 .Add<Machine>(new MachinePolicy())
-                .Add<ObjectDefinition>(new CommonDefinitionPolicy<ObjectDefinition>(nameof(ObjectDefinition.ObjectKey), definition => definition.ObjectKey))
-                .Add<SpeciesGroupDefinition>(new CommonDefinitionPolicy<SpeciesGroupDefinition>(nameof(SpeciesGroupDefinition.SpeciesGroupKey), definition => definition.SpeciesGroupKey))
-                .Add<OperatorDefinition>(new CommonDefinitionPolicy<OperatorDefinition>(nameof(OperatorDefinition.OperatorKey), definition => definition.OperatorKey))
-                .Add<ProductDefinition>(new CommonDefinitionPolicy<ProductDefinition>(nameof(ProductDefinition.ProductKey), definition => definition.ProductKey))
+                .Add<Machine>(new MachineKeyPolicy(stanForD.MachineKeyNotGuid))
+                .Add<ObjectDefinition>(new CommonDefinitionPolicy<ObjectDefinition>(nameof(ObjectDefinition.ObjectKey)))
+                .Add<ObjectDefinition>(new ObjectDefinitionPolicy(stanForD.ContractNumberMissing))
+                .Add<SpeciesGroupDefinition>(new CommonDefinitionPolicy<SpeciesGroupDefinition>(nameof(SpeciesGroupDefinition.SpeciesGroupKey)))
+                .Add<OperatorDefinition>(new CommonDefinitionPolicy<OperatorDefinition>(nameof(OperatorDefinition.OperatorKey)))
+                .Add<ProductDefinition>(new CommonDefinitionPolicy<ProductDefinition>(nameof(ProductDefinition.ProductKey)))
                 .Add<SubObject>(new SubObjectPolicy())
                 .Add<ContactInformation>(new ContactInformationPolicy())
                 .Add<ClassifiedProductDefinition>(new ClassifiedProductDefinitionPolicy())

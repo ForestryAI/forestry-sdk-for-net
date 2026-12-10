@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A machine and two objects, read with AddStanForD alone (spec 003, tasks.md T031-T032): object 283 has a contract
+  number, object 284 none. Values are made up; no real machine, contract or person. The machine key is a GUID;
+  the tests replace it.
+-->
+<HarvestedProduction xmlns="urn:skogforsk:stanford2010" messageType="hpr" version="3.5">
+  <Machine>
+    <MachineKey>6f1d2c3b-4a5e-4f60-8a71-92b3c4d5e6f7</MachineKey>
+    <MachineUserID agency="Other">EX-H01</MachineUserID>
+    <MachineOwnerID agency="Other">EX-OWNER</MachineOwnerID>
+    <ObjectDefinition>
+      <ObjectUserID>4200001</ObjectUserID>
+      <ObjectName>Example object</ObjectName>
+      <ContractNumber>10000001</ContractNumber>
+      <ObjectKey>283</ObjectKey>
+    </ObjectDefinition>
+    <ObjectDefinition>
+      <ObjectUserID>4200002</ObjectUserID>
+      <ObjectName>Example object without a contract</ObjectName>
+      <ObjectKey>284</ObjectKey>
+    </ObjectDefinition>
+  </Machine>
+</HarvestedProduction>

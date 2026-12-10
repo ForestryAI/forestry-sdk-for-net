@@ -37,6 +37,28 @@ namespace Forestry.StanForD
         }
 
         /// <summary>
+        /// The machine key of the <see cref="StanForD.Machine"/> open around <paramref name="telemetry"/>, as written:
+        /// the start of every metric's identification
+        /// </summary>
+        /// <param name="telemetry">The telemetry the machine is open around</param>
+        /// <param name="context"></param>
+        /// <param name="what">The telemetry, as named in an error, e.g. "Stem 619254"</param>
+        /// <exception cref="InvalidDataException">No machine key is read before the telemetry, or it is empty</exception>
+        public static string MachineKey(ContextTelemetry telemetry, DeserializeContext context, string what)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+
+            ContextTelemetry? machine = context.Ancestors(telemetry).FirstOrDefault(ancestor => ancestor.Telemetry is Machine);
+
+            if (machine is null || string.IsNullOrEmpty(machine.Telemetry.AsType<Machine>().MachineKey))
+            {
+                throw new InvalidDataException($"{what} cannot be identified: it has no {nameof(StanForD.Machine.MachineKey)}, since no Machine/{nameof(StanForD.Machine.MachineKey)} is read before it.");
+            }
+
+            return machine.Telemetry.AsType<Machine>().MachineKey;
+        }
+
+        /// <summary>
         /// The machine user id of the <see cref="StanForD.Machine"/> open around <paramref name="telemetry"/>
         /// </summary>
         /// <param name="telemetry">The telemetry the machine is open around</param>

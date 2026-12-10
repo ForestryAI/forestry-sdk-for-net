@@ -47,5 +47,18 @@ namespace Forestry.StanForD.Harvesting.Tests
             // Assert
             Assert.Equal(expected, exported);
         }
+
+        // T034 - FR-016, R26 (spec 003 US2, #199): what is written out extends Metric
+        [Theory]
+        [InlineData(typeof(Stem))]
+        [InlineData(typeof(Log))]
+        public void StemAndLog_ItShould_ExtendMetric(Type metric)
+        {
+            // Arrange, Act
+            bool extends = metric.IsSubclassOf(typeof(Metric));
+
+            // Assert
+            Assert.True(extends, metric.Name);
+        }
     }
 }

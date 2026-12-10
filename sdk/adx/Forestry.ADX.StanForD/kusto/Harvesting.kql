@@ -5,7 +5,6 @@
 // not with the tables.
 
 .create-or-alter external table Stems (
-    Id:string,
     StemKey:int,
     OperationalContractNumber:string,
     MachineUserID:string,
@@ -35,7 +34,8 @@
     OperatorKey:int,
     OperatorBusinessName:string,
     OperatorUserID:string,
-    LoggingContractorBusinessID:string
+    LoggingContractorBusinessID:string,
+    Id:string
 )
 kind=storage
 partition by (Day:datetime, Contract:string)
@@ -47,7 +47,6 @@ dataformat=json
 with (fileExtension=".jsonl.gz")
 
 .create-or-alter external table Logs (
-    Id:string,
     LogKey:int,
     StemKey:int,
     OperationalContractNumber:string,
@@ -96,7 +95,8 @@ with (fileExtension=".jsonl.gz")
     ProductDestinationBusinessID:string,
     CuttingReason:string,
     TopSawing:bool,
-    FindButtEndFunction:bool
+    FindButtEndFunction:bool,
+    Id:string
 )
 kind=storage
 partition by (Day:datetime, Contract:string)

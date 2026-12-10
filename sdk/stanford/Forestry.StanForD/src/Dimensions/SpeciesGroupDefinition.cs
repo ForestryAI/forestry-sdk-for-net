@@ -13,12 +13,6 @@ namespace Forestry.StanForD {
     {
         #region identification
         /// <summary>
-        /// "{machine user id}-{species group key}", e.g. "H9-221"; not a global identifier
-        /// (<see cref="Identification"/>)
-        /// </summary>
-        public string Id { get; set; } = string.Empty;
-
-        /// <summary>
         /// Species group identifier, from StanForD <c>SpeciesGroupDefinition/SpeciesGroupKey</c>;
         /// a running number created by the machine
         /// </summary>

@@ -16,19 +16,9 @@ namespace Forestry.StanForD.Harvesting {
     /// Members are set by policies from StanForD Harvesting (hpr) elements; each member names
     /// its source.  Measurements keep the units of the document (see the unit members).
     /// </remarks>
-    public sealed class Log : Telemetry
+    public sealed class Log : Metric
     {
         #region identification
-        /// <summary>
-        /// "{operational contract number}-{machine user id}-{stem key}-{log key}", e.g. "10000001-H9-619255-1"
-        /// </summary>
-        /// <remarks>
-        /// <b>Not a global identifier</b>: StanForD has none for stems or logs (README, "Identification").
-        /// Every part is unique only within its own scope, so two machines of two organisations can give the
-        /// same <c>Id</c>; ingesting into one store needs a scope of its own around it
-        /// </remarks>
-        public string Id { get; set; } = string.Empty;
-
         /// <summary>
         /// Sequence identifier in the stem, from StanForD <c>Log/LogKey</c>; restarts for every stem
         /// </summary>

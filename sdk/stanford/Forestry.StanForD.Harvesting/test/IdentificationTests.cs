@@ -6,161 +6,162 @@ using Xunit;
 namespace Forestry.StanForD.Harvesting.Tests
 {
     /// <summary>
-    /// Spec 001, User Story 2: identification (tasks.md T017-T024; spec FR-001 to FR-005)
+    /// StanForD spec 003, User Story 2 (#199): a stem's <c>Id</c> is its machine's <c>MachineKey</c> and its
+    /// <c>StemKey</c>, a log's adds its <c>LogKey</c> (tasks.md T029, US2-1 to US2-4, FR-002, FR-006); and what spec 001
+    /// already required of identification (missing user id, undefined definitions, only stems and logs)
     /// </summary>
     /// <remarks>
-    /// Test shells written before any code (C6), so they do not compile until the US2 implementation
-    /// declares the surface they assume. For the review gate (T025), the assumed surface, in namespace
-    /// <c>Forestry.StanForD</c>:
-    /// <list type="bullet">
-    /// <item><c>DeserializeXmlOptions AddHarvesting(this DeserializeXmlOptions options,
-    /// Action&lt;HarvestingOptions&gt;? configure = null)</c>: adds <see cref="Stem"/> and <see cref="Log"/>
-    /// (the only telemetries that come out), <see cref="Machine"/> and the common definitions (never come out),
-    /// converters for the StanForD enums the telemetries use, and the policies.</item>
-    /// <item>Identification is set when a telemetry completes: <see cref="Machine"/> is found as an ancestor,
-    /// the stem of a log as an ancestor, and the common definitions are kept in the deserialization
-    /// context until the document ends.</item>
-    /// <item><c>Id</c> is <c>{operational contract number}-{machine user id}-{stem key}</c> on a stem and
-    /// adds <c>-{log key}</c> on a log (StanForD spec 002, #155); never a global identifier.</item>
-    /// <item>A stem or log with no machine user id, or referring to a common definition the document has not
-    /// defined before it, throws <see cref="InvalidDataException"/> naming the stem and the key.</item>
-    /// </list>
+    /// Test shells rewritten before the review gate (C6); the <c>Id</c> tests fail until T042. The values are the
+    /// handwritten fragments'; the machine keys of other machines are made up.
     /// </remarks>
     public sealed class IdentificationTests
     {
         /// <summary>
-        /// The fragment's operational contract number and machine user id, the start of every Id
+        /// The fragments' machine key as written, the start of every Id
         /// </summary>
-        private const string Prefix = "10000001-EX-H01";
+        private static readonly string Key = Fragment.MachineKey.ToString("D");
 
-        private static List<Telemetry> Read(string xml) =>
-            TelemetrySerialization.Deserialize(xml, new DeserializeXmlOptions().AddHarvesting()).ToList();
+        private static List<Telemetry> Read(string xml, Action<HarvestingOptions>? configure = null) =>
+            TelemetrySerialization.Deserialize(xml, new DeserializeXmlOptions().AddHarvesting(configure)).ToList();
 
-        /// <summary>
-        /// T017, quickstart 1, US2-1, FR-001 (#155): a stem carries its contract, machine user id, stem key and
-        /// all three as its Id
-        /// </summary>
+        private static string WithMachineKey(string xml, string key) =>
+            xml.Replace($"<MachineKey>{Key}</MachineKey>", $"<MachineKey>{key}</MachineKey>", StringComparison.Ordinal);
+
+        // T029 - US2-1, FR-002: a stem is its machine key and stem key, both still members of their own
         [Fact]
-        public void Stem_ItShould_CarryContractMachineUserIdStemKeyAndId()
+        public void Stem_ItShould_BeIdentifiedByMachineKeyAndStemKey()
         {
             // Arrange
             string xml = Fragment.Read(Fragment.MinimalHarvesting);
 
             // Act
-            List<Stem> stems = Read(xml).OfType<Stem>().ToList();
+            List<Stem> stems = [.. Read(xml).OfType<Stem>()];
 
             // Assert
             Assert.Collection(
                 stems,
                 stem =>
                 {
+                    Assert.Equal(619254, stem.StemKey);
                     Assert.Equal("10000001", stem.OperationalContractNumber);
                     Assert.Equal("EX-H01", stem.MachineUserID);
-                    Assert.Equal(619254, stem.StemKey);
-                    Assert.Equal($"{Prefix}-619254", stem.Id);
+                    Assert.Equal($"{Key}_619254", stem.Id);
                 },
-                stem =>
-                {
-                    Assert.Equal(619255, stem.StemKey);
-                    Assert.Equal($"{Prefix}-619255", stem.Id);
-                });
+                stem => Assert.Equal($"{Key}_619255", stem.Id));
         }
 
-        /// <summary>
-        /// T018, quickstart 1, US2-2, FR-002 (#155): a log carries its stem's contract, machine user id and
-        /// key, its log key, and all four as its Id
-        /// </summary>
+        // T029 - US2-1, FR-002: a log adds its log key to its stem's
         [Fact]
-        public void Log_ItShould_CarryContractMachineUserIdStemKeyLogKeyAndId()
+        public void Log_ItShould_BeIdentifiedByMachineKeyStemKeyAndLogKey()
         {
             // Arrange
             string xml = Fragment.Read(Fragment.MinimalHarvesting);
 
             // Act
-            List<Log> logs = Read(xml).OfType<Log>().ToList();
+            List<Log> logs = [.. Read(xml).OfType<Log>()];
 
             // Assert
-            Assert.Collection(
-                logs,
-                log =>
-                {
-                    Assert.Equal("10000001", log.OperationalContractNumber);
-                    Assert.Equal("EX-H01", log.MachineUserID);
-                    Assert.Equal(619254, log.StemKey);
-                    Assert.Equal(1, log.LogKey);
-                    Assert.Equal($"{Prefix}-619254-1", log.Id);
-                },
-                log =>
-                {
-                    Assert.Equal(619254, log.StemKey);
-                    Assert.Equal(2, log.LogKey);
-                    Assert.Equal($"{Prefix}-619254-2", log.Id);
-                },
-                log =>
-                {
-                    Assert.Equal(619255, log.StemKey);
-                    Assert.Equal(1, log.LogKey);
-                    Assert.Equal($"{Prefix}-619255-1", log.Id);
-                });
+            Assert.Equal([$"{Key}_619254_1", $"{Key}_619254_2", $"{Key}_619255_1"], logs.Select(log => log.Id));
         }
 
-        /// <summary>
-        /// T019, quickstart 2, US2-4, SC-001 (#155): two machines with other user ids, using the same stem and
-        /// log keys, give no Id twice
-        /// </summary>
+        // T029 - US2-2: the stem the next document repeats has one Id in both, with its log
         [Fact]
-        public void TwoMachinesWithOtherUserIds_ItShould_GiveNoIdTwice()
+        public void StemRepeatedInNextDocument_ItShould_HaveOneId()
         {
             // Arrange
-            string first = Fragment.Read(Fragment.MinimalHarvesting);
-            string second = first.Replace(">EX-H01<", ">EX-H02<", StringComparison.Ordinal);
+            string xml = Fragment.Read(Fragment.MinimalHarvesting);
+            string next = Fragment.Read(Fragment.MinimalHarvestingNext);
 
             // Act
-            List<string> ids = Read(first).Concat(Read(second))
-                .Select(telemetry => telemetry switch { Stem stem => stem.Id, Log log => log.Id, _ => throw new InvalidOperationException() })
-                .ToList();
+            List<string> ids = [.. Read(xml).Select(Id)];
+            List<string> nextIds = [.. Read(next).Select(Id)];
+
+            // Assert
+            Assert.Equal([$"{Key}_619255", $"{Key}_619255_1"], ids.Intersect(nextIds, StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        }
+
+        // T029 - US2-3, C1: two machines with equal stem keys give no Id twice, even under one user id
+        [Fact]
+        public void TwoMachinesWithEqualStemKeys_ItShould_GiveNoIdTwice()
+        {
+            // Arrange: another machine key, the same user id and keys
+            string first = Fragment.Read(Fragment.MinimalHarvesting);
+            string second = WithMachineKey(first, "0a9b8c7d-6e5f-4a3b-9c2d-1e0f2a3b4c5d");
+
+            // Act
+            List<string> ids = [.. Read(first).Concat(Read(second)).Select(Id)];
 
             // Assert
             Assert.Equal(10, ids.Count);
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
         }
 
-        /// <summary>
-        /// StanForD spec 002 (#155), a known limit: the Id is not global. Two machines whose users gave them the
-        /// same user id, working the same contract with the same keys, give the same Ids
-        /// </summary>
-        [Fact]
-        public void TwoMachinesWithTheSameUserId_ItShould_GiveTheSameIds()
-        {
-            // Arrange: another machine key, the same user id
-            string first = Fragment.Read(Fragment.MinimalHarvesting);
-            string second = first.Replace(Fragment.MachineKey.ToString("D"), "0a9b8c7d-6e5f-4a3b-9c2d-1e0f2a3b4c5d", StringComparison.Ordinal);
-
-            // Act
-            List<string> ids = Read(first).Select(Id).ToList();
-            List<string> otherIds = Read(second).Select(Id).ToList();
-
-            // Assert
-            Assert.NotEqual(first, second);
-            Assert.Equal(ids, otherIds);
-        }
-
-        /// <summary>
-        /// StanForD spec 002 (#155): the machine's own key is not read, so one that is not a GUID (real machines
-        /// write 18 digits) reads as well
-        /// </summary>
-        [Fact]
-        public void MachineKeyThatIsNoGuid_ItShould_ReadAsWell()
+        // T029 - US2-4, S0, FR-018: a GUID and an 18-digit key are used as written; Harvesting rejects neither
+        [Theory]
+        [InlineData("6F1D2C3B-4A5E-4F60-8A71-92B3C4D5E6F7")]
+        [InlineData("{6f1d2c3b-4a5e-4f60-8a71-92b3c4d5e6f7}")]
+        [InlineData("123456789012345678")]
+        public void MachineKeyOfAnyForm_WithHarvestingsDefaults_ItShould_BeUsedAsWritten(string key)
         {
             // Arrange
-            string xml = Fragment.Read(Fragment.MinimalHarvesting)
-                .Replace(Fragment.MachineKey.ToString("D"), "123456789012345678", StringComparison.Ordinal);
+            string xml = WithMachineKey(Fragment.Read(Fragment.MinimalHarvesting), key);
 
             // Act
-            List<Stem> stems = Read(xml).OfType<Stem>().ToList();
+            List<Stem> stems = [.. Read(xml).OfType<Stem>()];
 
             // Assert
-            Assert.Equal($"{Prefix}-619254", stems[0].Id);
+            Assert.Equal($"{key}_619254", stems[0].Id);
+        }
+
+        // T029 - spec edge case: a machine key holding the delimiter is used as written
+        [Fact]
+        public void MachineKeyHoldingTheDelimiter_ItShould_BeUsedAsWritten()
+        {
+            // Arrange
+            string xml = WithMachineKey(Fragment.Read(Fragment.MinimalHarvesting), "M_1");
+
+            // Act
+            List<Stem> stems = [.. Read(xml).OfType<Stem>()];
+
+            // Assert
+            Assert.Equal("M_1_619254", stems[0].Id);
+        }
+
+        // T029 - FR-006: without a machine key a stem cannot be identified, whatever the machine key setting
+        [Theory]
+        [InlineData(PolicyReaction.Fail, false)]
+        [InlineData(PolicyReaction.Warn, false)]
+        [InlineData(PolicyReaction.Ignore, false)]
+        [InlineData(PolicyReaction.Fail, true)]
+        [InlineData(PolicyReaction.Warn, true)]
+        [InlineData(PolicyReaction.Ignore, true)]
+        public void StemOfAMachineWithoutMachineKey_ItShould_Throw(PolicyReaction reaction, bool empty)
+        {
+            // Arrange
+            string fragment = Fragment.Read(Fragment.MinimalHarvesting);
+            string xml = empty ? WithMachineKey(fragment, string.Empty) : Fragment.Without(fragment, "MachineKey");
+
+            // Act
+            InvalidDataException exception = Assert.Throws<InvalidDataException>(() => Read(xml, harvesting => harvesting.MachineKeyNotGuid = reaction));
+
+            // Assert
+            Assert.Contains("619254", exception.Message, StringComparison.Ordinal);
+            Assert.Contains(nameof(Machine.MachineKey), exception.Message, StringComparison.Ordinal);
+        }
+
+        // T029 - FR-022: a stem of an object without a contract number still gets its Id; its contract is empty
+        [Fact]
+        public void StemOfAnObjectWithoutContractNumber_ItShould_StillBeIdentified()
+        {
+            // Arrange
+            string xml = Fragment.Without(Fragment.Read(Fragment.MinimalHarvesting), "ContractNumber");
+
+            // Act
+            List<Stem> stems = [.. Read(xml).OfType<Stem>()];
+
+            // Assert
+            Assert.Equal($"{Key}_619254", stems[0].Id);
+            Assert.Equal(string.Empty, stems[0].OperationalContractNumber);
         }
 
         /// <summary>
@@ -190,6 +191,7 @@ namespace Forestry.StanForD.Harvesting.Tests
             string xml = """
                 <HarvestedProduction>
                   <Machine>
+                    <MachineKey>6f1d2c3b-4a5e-4f60-8a71-92b3c4d5e6f7</MachineKey>
                     <Stem>
                       <StemKey>619254</StemKey>
                     </Stem>
@@ -203,28 +205,6 @@ namespace Forestry.StanForD.Harvesting.Tests
             // Assert
             Assert.Contains("619254", exception.Message, StringComparison.Ordinal);
             Assert.Contains(nameof(Machine.MachineUserID), exception.Message, StringComparison.Ordinal);
-        }
-
-        /// <summary>
-        /// StanForD spec 002 (#155): the contract is part of the Id, so a stem of an object without a contract
-        /// number cannot be identified and fails, naming the stem and the object (real documents have such
-        /// objects)
-        /// </summary>
-        [Fact]
-        public void StemOfAnObjectWithoutContractNumber_ItShould_Throw()
-        {
-            // Arrange
-            string xml = Fragment.Read(Fragment.MinimalHarvesting)
-                .Replace("      <ContractNumber>10000001</ContractNumber>\n", string.Empty, StringComparison.Ordinal);
-
-            // Act
-            InvalidDataException exception = Assert.Throws<InvalidDataException>(() => Read(xml));
-
-            // Assert
-            Assert.DoesNotContain("<ContractNumber>", xml, StringComparison.Ordinal);
-            Assert.Contains("619254", exception.Message, StringComparison.Ordinal);
-            Assert.Contains("ContractNumber", exception.Message, StringComparison.Ordinal);
-            Assert.Contains("283", exception.Message, StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -268,27 +248,6 @@ namespace Forestry.StanForD.Harvesting.Tests
         }
 
         /// <summary>
-        /// FR-004, findings-us5.md section 2: the stem a document repeats from the previous one has the same
-        /// Ids in both, so duplicates can be removed downstream
-        /// </summary>
-        [Fact]
-        public void StemRepeatedInNextDocument_ItShould_HaveSameIds()
-        {
-            // Arrange
-            string xml = Fragment.Read(Fragment.MinimalHarvesting);
-            string next = Fragment.Read(Fragment.MinimalHarvestingNext);
-
-            // Act
-            List<string> ids = Read(xml).Select(Id).ToList();
-            List<string> nextIds = Read(next).Select(Id).ToList();
-
-            // Assert
-            Assert.Equal(
-                [$"{Prefix}-619255", $"{Prefix}-619255-1"],
-                ids.Intersect(nextIds, StringComparer.Ordinal).Order(StringComparer.Ordinal));
-        }
-
-        /// <summary>
         /// T024, R2: only stems and logs come out; the machine and the common definitions never do
         /// </summary>
         [Fact]
@@ -306,11 +265,6 @@ namespace Forestry.StanForD.Harvesting.Tests
             Assert.All(telemetries, telemetry => Assert.True(telemetry is Stem or Log, telemetry.GetType().Name));
         }
 
-        private static string Id(Telemetry telemetry) => telemetry switch
-        {
-            Stem stem => stem.Id,
-            Log log => log.Id,
-            _ => throw new InvalidOperationException(telemetry.GetType().Name)
-        };
+        private static string Id(Telemetry telemetry) => telemetry.AsType<Metric>().Id;
     }
 }

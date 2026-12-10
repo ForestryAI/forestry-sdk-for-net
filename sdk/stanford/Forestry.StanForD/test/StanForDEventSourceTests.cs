@@ -1,6 +1,6 @@
-using System.Collections.Concurrent;
 using System.Diagnostics.Tracing;
 using Forestry.StanForD.Diagnostics;
+using Forestry.StanForD.Tests.Fixtures;
 using Xunit;
 
 namespace Forestry.StanForD.Tests
@@ -13,32 +13,15 @@ namespace Forestry.StanForD.Tests
     /// Test shell written before the review gate (C6). The event source is declared so the shell compiles; it writes
     /// nothing until T026.
     /// </remarks>
+    [Collection(StanForDEventsCollection.Name)]
     public sealed class StanForDEventSourceTests
     {
-        /// <summary>
-        /// Listens to Forestry-StanForD at Warning, as a client would (<c>contracts/diagnostics.md</c>)
-        /// </summary>
-        private sealed class Listener : EventListener
-        {
-            public ConcurrentQueue<EventWrittenEventArgs> Written { get; } = new();
-
-            protected override void OnEventSourceCreated(EventSource source)
-            {
-                if (source.Name == "Forestry-StanForD")
-                {
-                    EnableEvents(source, EventLevel.Warning);
-                }
-            }
-
-            protected override void OnEventWritten(EventWrittenEventArgs written) => Written.Enqueue(written);
-        }
-
         // T021 - FR-019: a machine key that is not a GUID, naming the machine only
         [Fact]
         public void MachineKeyNotGuid_ItShould_WriteAWarningNamingTheMachineOnly()
         {
             // Arrange
-            using Listener listener = new();
+            using StanForDListener listener = new();
 
             // Act
             StanForDEventSource.Log.MachineKeyNotGuid("7");
@@ -56,7 +39,7 @@ namespace Forestry.StanForD.Tests
         public void ContractNumberMissing_ItShould_WriteAWarningNamingTheMachineAndTheObjectOnly()
         {
             // Arrange
-            using Listener listener = new();
+            using StanForDListener listener = new();
 
             // Act
             StanForDEventSource.Log.ContractNumberMissing("7", 12);

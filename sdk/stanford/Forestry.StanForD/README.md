@@ -46,22 +46,48 @@ here, in namespace `Forestry.StanForD`:
 
 ## Identification
 
-**StanForD has no global identifier for a stem or a log.** Every key it gives is unique only within a
-scope of its own:
+**A metric is identified the way StanForD intends: its machine's `MachineKey`, then the keys that make it unique
+within the machine.** A stem is `{MachineKey}_{StemKey}`, a log `{MachineKey}_{StemKey}_{LogKey}`, built by each
+message package with `Identification.Create`. The same stem read from two documents gets the same `Id`, so a copy can
+be recognised and counted once downstream.
 
-| Part | Set by | Unique within |
+The sources are Skogforsk's StanForD 2010 schemas (V4p1, in `schemas/`) and *Introduction to StanForD 2010:
+structural descriptions and implementation recommendations* (Skogforsk and Metsäteho, a draft of 2020-08-20, page 7,
+"Key"):
+
+| Key | Set by | Unique within |
 |---|---|---|
-| `StemKey`, `LogKey` | the machine | the machine's own `MachineKey` (a stem key resets when that changes); a log key within its stem |
-| `MachineKey` | the machine | meant as a GUID, but machines write other values (most real ones are 18 digits) and nothing registers it; StanForD itself tells users of the data to identify a machine by its `MachineUserID` instead. **Not read.** |
-| `MachineUserID` | a person or business, likely the logging organisation | that organisation, at best |
-| `OperationalContractNumber` | the forest industry | likely the Swedish forest industry, not globally |
+| `MachineKey` | the machine; a GUID, hard coded by the manufacturer, changed when the computer's memory units are replaced | every machine |
+| `StemKey` | the machine, never reset | its `MachineKey` |
+| `LogKey` | the machine, reset for each stem | its stem |
 
-So Harvesting's `Id` = `{operational contract number}-{machine user id}-{stem key}[-{log key}]` is as unique
-as these parts together, which is never global: two organisations can give their machines the same user id. A
-part holding a dash can also make two identifiers the same text, since the parts are not escaped.
-Ingesting into one big-data store needs a scope of its own around `Id` (for example the sender or the
-organisation). Registers that do identify machines are outside StanForD and outside this package; papiNet
-messages refer to them (`MeasuringUnitIdentifier`).
+So machine × stem × log is always unique, **as far as machine keys are**. Skogforsk, asked in December 2026, expects
+GUIDs and, as far as it knows, manufacturers implement them well; all did in its
+[Virkesvärdestest 2025](https://www.skogforsk.se/kunskapsbanken/kunskapsartiklar/2026/virkesvardestest-2025-annu-hogre-precision-men-tecken-pa-avmattning/).
+The masked samples, taken directly from the machines, show otherwise:
+
+- **The key's form follows the control system, not the manufacturer.** Machines running one manufacturer's control
+  systems write 18 digits; other manufacturers' write GUIDs. A key that is not a GUID is used as written; whether it
+  fails, warns or is ignored is `StanForDOptions.MachineKeyNotGuid` (fail by default here, ignore in
+  [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md)).
+- **Nothing registers machine keys**, so two machines could share one; and a key hard coded by one manufacturer means
+  nothing to another.
+- **Keys are reused against StanForD**: the same `Id` can come back with another stem number, diameter or species
+  group. [Forestry.ADX.StanForD](../../adx/Forestry.ADX.StanForD/README.md)'s `UniqueStems()` tells such stems apart.
+
+A document without a `MachineKey`, or with an empty one, fails: its metrics cannot be identified.
+
+**Why `_`**: it needs no encoding in URLs, blob paths, KQL, JSON, CSV or file names, and papiNet's use case 05 writes
+a log id as `StemKey_LogKey`. The schema does not exclude `_` from a `MachineKey` (nor from user ids), yet it cannot
+make two `Id`s equal: keys are digits, and each kind of metric has a fixed number of them, so the last parts of an
+`Id` are always its keys.
+
+**Why keys are `int`**: the schema types keys as `unsignedLong` (`LogKey` `positiveInteger`, unbounded) without
+saying why. 2.1 billion stems is beyond a machine's lifetime, so the packages hold keys as `int`; a wider key fails
+where it is read, naming the member (#197).
+
+Other interpretations of a stem's identity, such as papiNet's, are built from the metric's members elsewhere; the
+contract number, the machine user id and the definitions' keys are dimensions of their own.
 
 ## Scope
 

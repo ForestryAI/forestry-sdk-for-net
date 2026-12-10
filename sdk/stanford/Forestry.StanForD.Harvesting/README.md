@@ -88,10 +88,10 @@ compared member by member, on a fragment and on the masked samples.
 
 So that each telemetry is self-contained, every Stem and Log has three kinds of members:
 
-- **Identification**: `Id` is `{operational contract number}-{machine user id}-{stem key}` on a stem, with
-  `-{log key}` added on a log; the parts are there on their own too (`OperationalContractNumber`,
-  `MachineUserID`, `StemKey`, `LogKey`). **It is not a global identifier**; see Forestry.StanForD's
-  [Identification](../Forestry.StanForD/README.md#identification).
+- **Identification**: `Id` is StanForD's, the machine's `MachineKey` and the stem's `StemKey`, `{MachineKey}_{StemKey}`
+  on a stem, with `_{LogKey}` added on a log (see "Identification" below). The keys are there on their own too
+  (`StemKey`, `LogKey`), and so are the contract and the machine user id (`OperationalContractNumber`,
+  `MachineUserID`), as dimensions.
 - **Metrics**: on a log, the machine's three volumes, eight diameters and length, told apart by their StanForD
   categories; on a stem, the base machine's signed coordinates and altitude, boom positions and DBH. A
   measurement a log does not have stays 0, "not measured". Units are the document's (`DiameterUnit`,
@@ -103,27 +103,71 @@ So that each telemetry is self-contained, every Stem and Log has three kinds of 
 
 Every member is a single value.
 
+## Identification
+
+Stems and logs extend Forestry.StanForD's `Metric`, and their `Id` is built with `Identification.Create`:
+
+| Metric | `Id` | e.g. |
+|---|---|---|
+| `Stem` | `{MachineKey}_{StemKey}` | `57455430-a8a3-4c15-91c0-3f355fb56783_618729` |
+| `Log` | `{MachineKey}_{StemKey}_{LogKey}` | `57455430-a8a3-4c15-91c0-3f355fb56783_618729_1` |
+
+This is StanForD's identification: why, its sources and its limits are in Forestry.StanForD's
+[Identification](../Forestry.StanForD/README.md#identification). The machine key is used as written, whatever its
+form. A stem or log whose machine has no `MachineKey` fails: it cannot be identified.
+
+Other interpretations of which stems are the same, such as papiNet's (the measuring unit and the stem) or Forestry
+AI's, are configurations elsewhere (Forestry.ADX's Identity Observer), built from a stem's or log's members alone.
+
 ## Choices
 
 ```csharp
 DeserializeXmlOptions options = new DeserializeXmlOptions()
-    .AddHarvesting(harvesting => harvesting.Unmatched = UnmatchedOccurrence.Ignore);
+    .AddHarvesting(harvesting =>
+    {
+        harvesting.Unmatched = UnmatchedOccurrence.Ignore;
+        harvesting.MachineKeyNotGuid = PolicyReaction.Warn;
+    });
 ```
 
+- **A machine key that is not a GUID** (`MachineKeyNotGuid`) is **ignored by default**: StanForD asks for a GUID,
+  hard coded by the manufacturer, but machines of some control systems write other forms (18 digits in the samples),
+  and a client cannot change a machine's key. `Warn` writes an event, `Fail` stops the document.
+- **An object without a contract number** (`ContractNumberMissing`) **warns by default**: StanForD, a global standard,
+  makes the contract optional, while the Swedish market requires it. Its stems and logs are still identified, with an
+  empty `OperationalContractNumber`. `Fail` stops the document, `Ignore` says nothing.
 - **Unmatched categories**: a volume, diameter, boom position or coordinate whose StanForD category matches no
   member fails by default (`UnmatchedOccurrence.Fail`), naming the element and its categories, so nothing is
   silently dropped. `Ignore` skips it instead.
 - **Operator measurements** (M2, beside the machine's M1) are ignored deliberately for now (#109).
 
+A warning is an event of the `Forestry-StanForD` event source: `MachineKeyNotGuid` (1), naming the machine by its user
+id, and `ContractNumberMissing` (2), naming the machine and the object key; never a key, a contract or another value
+of the document. A client's logging listens with an `EventListener`, or `dotnet-trace collect --providers
+Forestry-StanForD`:
+
+```csharp
+sealed class StanForDListener : EventListener
+{
+    protected override void OnEventSourceCreated(EventSource source)
+    {
+        if (source.Name == "Forestry-StanForD") EnableEvents(source, EventLevel.Warning);
+    }
+
+    protected override void OnEventWritten(EventWrittenEventArgs e) =>
+        Console.WriteLine($"{e.EventName}: {string.Join(", ", e.Payload ?? [])}");
+}
+```
+
 ## Failing fast
 
 Deserialization throws an `InvalidDataException`, naming the stem or log and what is missing, when:
 
-- a stem or log has no machine user id before it, or a log is not inside a stem;
+- a stem or log has no machine key or no machine user id before it, or a log is not inside a stem;
 - a stem or log refers to an object, species group, operator or product the document has not defined before
   it (a sub-object is the exception, see "Known problems");
-- the header has no creation date (StanForD's schema requires it), a stem has no object key, or its object has
-  no contract number (the stem cannot be identified; real documents have such objects);
+- the header has no creation date (StanForD's schema requires it), or a stem has no object key;
+- a machine key is not a GUID, or an object has no contract number, when the setting says `Fail`;
 - a measurement matches no member (by default), or two occurrences set the same member;
 - a product has more than one destination.
 
@@ -137,11 +181,12 @@ runnable sample that turns the Harvesting ones into stems and logs as JSON Lines
 dotnet run --project samples/stanford/harvesting/src -- --cap 100
 ```
 
-A stem and one of its logs, as it writes them (shortened; the values are masked):
+A stem and one of its logs, as it writes them (shortened; the values are masked; `Id`, inherited from `Metric`, comes
+last):
 
 ```json
-{"Id":"03686400-3261-618729","StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","ProcessingCategory":"SingleTreeProcessing","BaseMachineLatitude":51.228613492196,"BaseMachineLongitude":-24.1432407935713,"DBH":577,"HarvestingCreationTime":"2026-01-12T12:59:20.6622558+00:00","ObjectName":"Object 1", …}
-{"Id":"03686400-3261-618729-1","LogKey":1,"StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","MachineVolumeOverBark":1.3707590,"MachineVolumeUnderBark":1.2354840,"MachineVolumePrice":1.2354840,"MachineLength":551,"MachineDiameterButtOverBark":707, …}
+{"StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","ProcessingCategory":"SingleTreeProcessing","BaseMachineLatitude":51.228613492196,"BaseMachineLongitude":-24.1432407935713,"DBH":577,"HarvestingCreationTime":"2026-01-12T12:59:20.6622558+00:00","ObjectName":"Object 1", …, "Id":"57455430-a8a3-4c15-91c0-3f355fb56783_618729"}
+{"LogKey":1,"StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","MachineVolumeOverBark":1.3707590,"MachineVolumeUnderBark":1.2354840,"MachineVolumePrice":1.2354840,"MachineLength":551,"MachineDiameterButtOverBark":707, …, "Id":"57455430-a8a3-4c15-91c0-3f355fb56783_618729_1"}
 ```
 
 The coordinates are on open water in the North Atlantic: masking moves every forest object there.
@@ -154,8 +199,8 @@ package does not, since a client may run on several nodes at once.
 
 ## Known problems
 
-- **No global identifier.** `Id` is unique only within the scopes of its parts; see Forestry.StanForD's
-  [Identification](../Forestry.StanForD/README.md#identification).
+- **`Id` is as unique as machine keys are.** Nothing registers them, and keys are reused against StanForD; see
+  Forestry.StanForD's [Identification](../Forestry.StanForD/README.md#identification).
 - **A stem refers to a sub-object its document does not define.** Seen in real Harvesting documents: in one
   contract, six documents hold thousands of stems whose `SubObjectKey` only an earlier document of the contract
   defines. Why the machine leaves the definition out is **not known yet**. Until it is, such a stem keeps its
@@ -170,8 +215,7 @@ Not a complete list: an idea of what is particular to Harvesting. StanForD spec 
 
 - **Validation** of what Harvesting requires, naming the stem or log it concerns:
   - the header's creation date is present (StanForD's schema requires it; done, see "Failing fast");
-  - the machine key: whether it must be a GUID is a setting, fail, warn or ignore, Forestry.StanForD's machine
-    key policy configured through `HarvestingOptions` (spec 003, FR-018);
+  - the machine key is present (done) and, if the setting says so, a GUID (done, see "Choices");
   - the product ID is not empty;
   - the product's destination exists, since without it the contract cannot be associated with other
     agreements.
@@ -196,8 +240,8 @@ Collections are the client's: Forestry.Serialization defines none.
 ### Diagnostics
 
 Rather than an answer, a Harvesting ingestion is followed through diagnostics: exceptions, metrics (documents,
-stems and logs read, collections written) and events (an unmatched category, a document that failed). Warnings
-will be diagnostic events through .NET's built-in diagnostics (spec 003, FR-019).
+stems and logs read, collections written) and events (an unmatched category, a document that failed). The first
+warnings are events of `Forestry-StanForD` (see "Choices").
 
 ## What it will not do
 

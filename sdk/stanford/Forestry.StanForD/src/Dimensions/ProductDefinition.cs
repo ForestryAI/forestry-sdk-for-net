@@ -9,12 +9,6 @@ namespace Forestry.StanForD {
     {
         #region identification
         /// <summary>
-        /// "{machine user id}-{product key}", e.g. "H9-3350"; not a global identifier
-        /// (<see cref="Identification"/>)
-        /// </summary>
-        public string Id { get; set; } = string.Empty;
-
-        /// <summary>
         /// Product identifier, from StanForD <c>ProductDefinition/ProductKey</c>; a running number
         /// created by the machine
         /// </summary>
