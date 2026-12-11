@@ -2,7 +2,7 @@
     "sdk": {
         "_see": "https://learn.microsoft.com/en-us/dotnet/core/tools/global-json",
         "_support": "net10.0 (LTS) end of support 2028-11-14; net11.0 (STS) expected November 2026, add it as a second target framework once released (eng/Directory.Build.Common.props); see https://dotnet.microsoft.com/platform/support/policy",
-        "version": "10.0.201",
+        "version": "10.0.404",
         "rollForward": "latestPatch"
     }
 }
