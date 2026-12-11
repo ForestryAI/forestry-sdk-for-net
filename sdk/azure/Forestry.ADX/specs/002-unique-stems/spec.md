@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Agreed by the developer (2026-12-04), including the check without position and constitution 1.2.0
+**Status**: Implemented (2026-12-11; agreed by the developer 2026-12-04, including the check without position and constitution 1.2.0)
 
 **Input**: The developer (2026-12-04): handle duplicates and the identification of stems and logs before joining small
 blobs and Parquet. Forestry.ADX.StanForD identifies a stem by machine user id, contract number and stem key, with

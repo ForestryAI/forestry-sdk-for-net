@@ -81,6 +81,7 @@ Limits:
 
 The external tables were run against a real cluster on 2026-12-07, with the masked documents of the
 [samples](../../../samples/stanford/README.md#running-the-upload-sample): the counts and partition pruning were as expected.
+They were run again on 2026-12-11 with the columns and grouping above, and gave the same counts.
 
 ## Adjusting the preset
 

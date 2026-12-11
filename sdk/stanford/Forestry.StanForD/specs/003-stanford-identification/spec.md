@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Implemented (2026-12-10; the real cluster's counts, T062, still to run)
+**Status**: Implemented (2026-12-10; the real cluster's counts, T062, 2026-12-11)
 
 **Issue**: #188 is this spec's feature.
 

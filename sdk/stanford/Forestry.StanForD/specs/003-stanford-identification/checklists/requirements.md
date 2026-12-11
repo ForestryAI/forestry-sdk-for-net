@@ -60,4 +60,4 @@
   ids and puts no limit on `MachineKey`; a Clarification and an edge case explain why `_` stays safe for StanForD's
   `Id`. A converter per member, which could fail with the reason, is a backlog item for Forestry.Serialization (#197).
 - 2026-12-10: implemented (T001-T066); `quickstart.md` validated (T067): scenarios 1-10 and 12-13 by the tests and
-  R36, scenario 11 by `KustoTests` with the real cluster pending (T062); the documentation check passed.
+  R36, scenario 11 by `KustoTests` and, 2026-12-11, on a real cluster (T062); the documentation check passed.
