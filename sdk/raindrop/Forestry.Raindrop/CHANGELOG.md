@@ -1,5 +1,13 @@
 # Release History
 
+## 1.0.0 (2026-12-11)
+
+The release candidate made final, with no change to the code or its behaviour (#161).
+
+### Other Changes
+- README: the history of the prefix describes its first use in the forest industry without naming an organisation.
+- Built with the .NET SDK 10.0.4xx.
+
 ## 1.0.0-rc.1 (2026-11-29)
 
 The first release of Forestry.Raindrop, and its first on nuget.org: the unreleased 1.0.0-beta.3 renamed as a release candidate, with nothing else changed (#161).
