@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Description>Structured identities unique without external resources: time, node and counter in a short, sortable text, in Crockford base 32, digits, letters or the full alphabet.</Description>
     <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
-    <Version>1.0.0-rc.1</Version>
+    <Version>1.0.0</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageTags>Forestry Raindrop identity unique-id snowflake distributed crockford base32</PackageTags>

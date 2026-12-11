@@ -215,7 +215,8 @@ set too low for the load.
 ## History
 
 The prefix is a remainder of Raindrop's first use, in the forest industry, where a short prefix named
-the kind of identity; it keeps its rule of up to 5 digits or letters. The time, node and counter come from Snowflake, the alphabet from Crockford.
+the kind of identity; it keeps its rule of up to 5 digits or letters. The time, node and counter come
+from Snowflake, the alphabet from Crockford.
 
 ## Dependencies
 
@@ -224,8 +225,8 @@ the kind of identity; it keeps its rule of up to 5 digits or letters. The time, 
 
 ## Status
 
-Spec 001 (#159): options and factories, four alphabets, time from an epoch, this README. Next: the
-first release on nuget.org (#161). The design is in [ARCHITECTURE.md](ARCHITECTURE.md).
+Spec 001 (#159): options and factories, four alphabets, time from an epoch, this README. Released as
+1.0.0 on nuget.org (#161). The design is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Tests
 

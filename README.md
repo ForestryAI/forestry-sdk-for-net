@@ -192,7 +192,7 @@ Querying the files happens outside this SDK.
   deserialization context (`Forestry.Serialization` spec 002); StanForD Harvesting documents as flat Stem
   and Log telemetries (`Forestry.StanForD` spec 001); masked, real-shaped StanForD documents and a Harvesting
   sample writing JSON Lines in [`samples/`](samples/README.md) (`Forestry.StanForD` spec 002, #155);
-  `Forestry.Raindrop` 1.0.0-rc.1 on nuget.org; telemetries written as JSON Lines
+  `Forestry.Raindrop` 1.0.0 on nuget.org; telemetries written as JSON Lines
   (`Forestry.Serialization.JsonLines`); Harvesting documents uploaded to Azure Blob Storage for ADX in one call
   (`Forestry.ADX`, `Forestry.ADX.StanForD`).
 - **Next**: the uploaded blobs read in a real ADX cluster; the single local client that turns
@@ -221,7 +221,7 @@ Outside that path:
 
 | Package | Path | Purpose | Status |
 |---|---|---|---|
-| [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | 1.0.0-rc.1 on nuget.org; 1.0.0 next (#161) |
+| [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | 1.0.0 on nuget.org |
 | [Forestry.PapiNet](sdk/papinet/README.md) | `sdk/papinet` | Types for [papiNet](https://www.papinet.org), the forest supply chain's open message standard; identifying measuring machines (Forestry.PapiNet.Measuring) is planned. | Early scaffolding |
 ### Installing
 
