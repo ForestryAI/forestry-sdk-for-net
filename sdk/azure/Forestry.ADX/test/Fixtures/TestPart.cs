@@ -1,0 +1,30 @@
+using Forestry.Serialization;
+using Forestry.Serialization.Xml;
+
+namespace Forestry.ADX.Tests.Fixtures
+{
+    /// <summary>
+    /// A part of a <see cref="TestReading"/>, read inside it, so it reaches the observers before its reading, as a log
+    /// before its stem (ADX spec 003, research R2). It carries its reading's source, contract and sequence, as a log
+    /// carries its stem's dimensions
+    /// </summary>
+    [XmlElementName("Part")]
+    public sealed class TestPart : Telemetry
+    {
+        public string Source { get; set; } = string.Empty;
+
+        public string Contract { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Its reading's sequence
+        /// </summary>
+        public long Sequence { get; set; }
+
+        /// <summary>
+        /// Its place within its reading, from 1
+        /// </summary>
+        public int Index { get; set; }
+
+        public decimal Value { get; set; }
+    }
+}
