@@ -112,7 +112,7 @@ writer                               stored or dropped as decided, one telemetry
 
   Without a fingerprint (`papinet`, `stanford`) a key holds `[]` and every repeat of it is a copy (US2 scenario 3).
 - **Size**: about 25 bytes per key with a fingerprint: 6,024 stems of 03687424 make about 150 KB. Plain JSON, readable in
-  the Azure portal when checking an upload; the version allows a compact form later.
+  the Azure portal when checking an upload; the version allows a compact form later. Read with `JsonDocument` into a dictionary, changed in memory and written whole; a forward-only `Utf8JsonReader` read, saving the parsed copy near `MaxManifestSize`, is on the board as a possible improvement (#216, 2026-12-13).
 - **How many stems a scope holds: measured on eight contracts, no statistics.** Unique stem keys per contract and
   machine user in the masked samples (measured 2026-12-13; contract from the sample folder, the document's first
   `MachineUserID`):
