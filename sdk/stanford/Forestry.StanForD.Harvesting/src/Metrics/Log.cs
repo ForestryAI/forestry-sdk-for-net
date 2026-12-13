@@ -125,8 +125,14 @@ namespace Forestry.StanForD.Harvesting {
         public decimal MachineVolumePriceEstimated { get; set; }
 
         /// <summary>
-        /// Machine calculated log length, from StanForD <c>LogMeasurement/LogLength</c>
+        /// Machine calculated log length (M1), from StanForD <c>LogMeasurement/LogLength</c> with
+        /// <c>logMeasurementCategory</c> "Machine"
         /// </summary>
+        /// <remarks>
+        /// StanForD has three measurement categories: M1 by the machine, M2 measured manually by the operator
+        /// ("Operator"), and M3 by a quality controller, a third party. Only M1 sets this member; M2 is ignored for now
+        /// (#109), and M3 is not expected in Harvesting documents.
+        /// </remarks>
         public int MachineLength { get; set; }
 
         /// <summary>
