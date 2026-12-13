@@ -14,8 +14,9 @@ namespace Forestry.ADX
     /// recorded in its manifest when its identified telemetry completes, the stem.
     /// </para>
     /// <para>
-    /// Only telemetries the blob definition stores reach the identification. A key listed with another fingerprint is
-    /// stored and its fingerprint added; User Story 2 adds the event and <see cref="UploadOptions.FingerprintMismatch"/>.
+    /// Only telemetries the blob definition stores reach the identification. A key listed with another fingerprint, a
+    /// likely wipe, writes the <see cref="AzureDataExplorerDiagnostics.FingerprintMismatchEventName"/> event, then
+    /// reacts by <see cref="UploadOptions.FingerprintMismatch"/> (R14).
     /// </para>
     /// </remarks>
     internal sealed class IdentityObserver(
@@ -30,9 +31,9 @@ namespace Forestry.ADX
         private readonly Dictionary<string, LeasedManifest> _manifests = new(StringComparer.Ordinal);
 
         /// <summary>
-        /// The keys decided but not yet completed, by manifest and key: whether each is stored
+        /// The keys decided but not yet completed, by manifest and key, with their decision
         /// </summary>
-        private readonly Dictionary<(string Manifest, string Key), bool> _open = [];
+        private readonly Dictionary<(string Manifest, string Key), Decision> _open = [];
 
         private readonly Dictionary<Type, long> _copies = [];
 
@@ -71,33 +72,37 @@ namespace Forestry.ADX
             LeasedManifest manifest = await GetManifestAsync(identity.Scope, cancellationToken).ConfigureAwait(false);
             (string, string) open = (manifest.Name, identity.Key);
 
-            if (!_open.TryGetValue(open, out bool stored))
+            if (!_open.TryGetValue(open, out Decision decision))
             {
-                stored = Decide(manifest.Manifest, identity);
+                decision = Decide(manifest, identity);
             }
 
             if (identity.IsFollower)
             {
-                _open[open] = stored;
+                _open[open] = decision;
             }
             else
             {
                 _open.Remove(open);
 
-                if (stored && manifest.Manifest.Add(identity.Key, identity.Fingerprint))
+                if (decision == Decision.Store && manifest.Manifest.Add(identity.Key, identity.Fingerprint))
                 {
                     manifest.Added++;
                 }
             }
 
-            if (stored)
+            switch (decision)
             {
-                await telemetries.WriteAsync(value, partition, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                Type telemetryType = value.GetType();
-                _copies[telemetryType] = _copies.GetValueOrDefault(telemetryType) + 1;
+                case Decision.Store:
+                    await telemetries.WriteAsync(value, partition, cancellationToken).ConfigureAwait(false);
+                    break;
+                case Decision.Copy:
+                    Type telemetryType = value.GetType();
+                    _copies[telemetryType] = _copies.GetValueOrDefault(telemetryType) + 1;
+                    break;
+                default:
+                    telemetries.Ignore(value.GetType());
+                    break;
             }
         }
 
@@ -127,23 +132,34 @@ namespace Forestry.ADX
             telemetries.OnErrorAsync(error, cancellationToken);
 
         /// <summary>
-        /// A key not listed is stored; a listed one is a copy when its fingerprint is listed too, or when the identification
-        /// gives none
+        /// A key not listed, in the manifest or earlier in the upload, is stored; a listed one is a copy when its fingerprint
+        /// is listed too, or when the identification gives none. Otherwise it is a likely wipe: the event is written, then
+        /// <see cref="UploadOptions.FingerprintMismatch"/> decides (R14)
         /// </summary>
-        private static bool Decide(Manifest manifest, TelemetryIdentity identity)
+        /// <exception cref="InvalidDataException">A likely wipe, with <see cref="IdentityReaction.Fail"/></exception>
+        private Decision Decide(LeasedManifest manifest, TelemetryIdentity identity)
         {
-            if (manifest.Find(identity.Key) is not { } fingerprints)
+            if (manifest.Manifest.Find(identity.Key) is not { } fingerprints)
             {
-                return true;
+                return Decision.Store;
             }
 
             if (identity.Fingerprint is null || fingerprints.Contains(identity.Fingerprint, StringComparer.Ordinal))
             {
-                return false;
+                return Decision.Copy;
             }
 
-            // a likely wipe: stored, as FingerprintMismatch's default Set (User Story 2 adds the event and the reactions)
-            return true;
+            IdentityReaction reaction = options.FingerprintMismatch;
+            AzureDataExplorerDiagnostics.Log.Source.Mismatch(
+                identification.Name, manifest.Name, identity.Key, identity.Fingerprint, fingerprints, reaction);
+
+            return reaction switch
+            {
+                IdentityReaction.Set => Decision.Store,
+                IdentityReaction.Ignore => Decision.Ignore,
+                _ => throw new InvalidDataException(
+                    $"Key '{identity.Key}' of manifest '{manifest.Name}' came with fingerprint '{identity.Fingerprint}', listed with '{string.Join(", ", fingerprints)}': a likely wipe, and {nameof(UploadOptions.FingerprintMismatch)} is {nameof(IdentityReaction.Fail)}. Nothing of the document was committed.")
+            };
         }
 
         private async ValueTask InvalidIdentityAsync(Telemetry value, BlobPartition partition, CancellationToken cancellationToken)
@@ -160,6 +176,27 @@ namespace Forestry.ADX
                     throw new InvalidDataException(
                         $"Identification '{identification.Name}' cannot place a telemetry of type {value.GetType().Name}. Nothing of the document was committed.");
             }
+        }
+
+        /// <summary>
+        /// What happens to every telemetry of a key, decided by the first of them to come
+        /// </summary>
+        private enum Decision
+        {
+            /// <summary>
+            /// Stored; recorded when the identified telemetry completes
+            /// </summary>
+            Store,
+
+            /// <summary>
+            /// Stored before: counted in <see cref="UploadResult.Copies"/>
+            /// </summary>
+            Copy,
+
+            /// <summary>
+            /// A likely wipe left out (<see cref="IdentityReaction.Ignore"/>): counted in <see cref="UploadResult.Ignored"/>
+            /// </summary>
+            Ignore
         }
 
         private async ValueTask<LeasedManifest> GetManifestAsync(IReadOnlyList<string> scope, CancellationToken cancellationToken)
