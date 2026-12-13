@@ -55,6 +55,18 @@ namespace Forestry.ADX.StanForD
         }
 
         /// <summary>
+        /// Sets both sides of Harvesting's identity from one choice (ADX spec 003, R15): the deserialization's
+        /// <c>MetricIdentification</c> and the upload's <see cref="UploadOptions.CreateIdentification"/>, so a stem's
+        /// <c>Id</c> and its manifest agree
+        /// </summary>
+        /// <remarks>The surface only, declared before User Story 5's shells; built in T036.</remarks>
+        /// <param name="options">Harvesting's upload options, e.g. in <see cref="AddHarvesting"/></param>
+        /// <param name="identification">The choice</param>
+        /// <returns>The options</returns>
+        public static UploadOptions UseIdentification(this UploadOptions options, HarvestingIdentification identification) =>
+            throw new NotImplementedException("ADX spec 003, T036");
+
+        /// <summary>
         /// Uploads the stems and logs of a Harvesting document
         /// </summary>
         /// <param name="client">The client</param>
