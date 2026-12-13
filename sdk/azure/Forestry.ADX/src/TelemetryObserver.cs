@@ -28,7 +28,7 @@ namespace Forestry.ADX
         /// </summary>
         private readonly Dictionary<(BlobPartition Partition, Type TelemetryType), TelemetryBlob> _open = [];
 
-        private readonly Dictionary<Type, long> _leftOut = [];
+        private readonly Dictionary<Type, long> _ignored = [];
 
         /// <summary>
         /// The compressed block being sent; one is enough, since blocks are sent one at a time
@@ -44,7 +44,7 @@ namespace Forestry.ADX
 
             if (_definition.GetPartition(value) is not { } partition)
             {
-                _leftOut[telemetryType] = _leftOut.GetValueOrDefault(telemetryType) + 1;
+                _ignored[telemetryType] = _ignored.GetValueOrDefault(telemetryType) + 1;
                 return;
             }
 
@@ -106,7 +106,7 @@ namespace Forestry.ADX
                 blobs.Add(await CommitAsync(blob).ConfigureAwait(false));
             }
 
-            return (new UploadResult(blobs, _leftOut), _response);
+            return (new UploadResult(blobs, _ignored), _response);
         }
 
         private TelemetryBlob GetBlob(BlobPartition partition, Type telemetryType, Telemetry first)

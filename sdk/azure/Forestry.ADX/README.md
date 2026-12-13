@@ -176,7 +176,7 @@ public sealed class ReadingBlobDefinition : BlobDefinition
     {
         if (telemetry is not Reading reading)
         {
-            return null;   // left out
+            return null;   // ignored
         }
 
         DateOnly date = DateOnly.FromDateTime(reading.Time.UtcDateTime);

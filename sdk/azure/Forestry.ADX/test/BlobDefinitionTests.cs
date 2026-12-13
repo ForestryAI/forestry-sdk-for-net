@@ -91,7 +91,7 @@ namespace Forestry.ADX.Tests
         /// T027, US2-3: telemetries without a partition are in no blob, and counted
         /// </summary>
         [Fact]
-        public async Task UploadAsync_WhenTelemetriesAreLeftOut_ItShould_CountThem()
+        public async Task UploadAsync_WhenTelemetriesAreIgnored_ItShould_CountThem()
         {
             // Arrange
             UploadOptions options = TestDocuments.CreateUploadOptions(() =>
@@ -107,9 +107,9 @@ namespace Forestry.ADX.Tests
 
             // Assert
             Assert.Equal(10, Assert.Single(_storage.Blobs).Value.ReadLines().Count);
-            KeyValuePair<Type, long> leftOut = Assert.Single(result.Value.LeftOut);
-            Assert.Equal(typeof(TestNote), leftOut.Key);
-            Assert.Equal(3, leftOut.Value);
+            KeyValuePair<Type, long> ignored = Assert.Single(result.Value.Ignored);
+            Assert.Equal(typeof(TestNote), ignored.Key);
+            Assert.Equal(3, ignored.Value);
         }
 
         /// <summary>

@@ -300,10 +300,10 @@ namespace Forestry.ADX.StanForD.Tests
         }
 
         /// <summary>
-        /// T036: anything but a stem or a log is left out
+        /// T036: anything but a stem or a log is ignored
         /// </summary>
         [Fact]
-        public void GetPartition_WhenItIsNeitherStemNorLog_ItShould_LeaveItOut()
+        public void GetPartition_WhenItIsNeitherStemNorLog_ItShould_IgnoreIt()
         {
             // Act
             BlobPartition? partition = new HarvestingBlobDefinition().GetPartition(new Machine());

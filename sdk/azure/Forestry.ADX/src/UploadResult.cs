@@ -5,10 +5,10 @@ namespace Forestry.ADX
     /// </summary>
     public sealed class UploadResult
     {
-        internal UploadResult(IReadOnlyList<UploadedBlob> blobs, IReadOnlyDictionary<Type, long> leftOut)
+        internal UploadResult(IReadOnlyList<UploadedBlob> blobs, IReadOnlyDictionary<Type, long> ignored)
         {
             Blobs = blobs;
-            LeftOut = leftOut;
+            Ignored = ignored;
         }
 
         /// <summary>
@@ -18,9 +18,9 @@ namespace Forestry.ADX
         public IReadOnlyList<UploadedBlob> Blobs { get; }
 
         /// <summary>
-        /// How many telemetries the blob definition left out, by type
+        /// How many telemetries were not stored by choice, by type: those the blob definition gives no partition
         /// </summary>
-        public IReadOnlyDictionary<Type, long> LeftOut { get; }
+        public IReadOnlyDictionary<Type, long> Ignored { get; }
     }
 
     /// <summary>

@@ -34,7 +34,7 @@ namespace Forestry.ADX.Tests
             {
                 if (telemetry is not Reading reading)
                 {
-                    return null;   // left out
+                    return null;   // ignored
                 }
 
                 DateOnly date = DateOnly.FromDateTime(reading.Time.UtcDateTime);
