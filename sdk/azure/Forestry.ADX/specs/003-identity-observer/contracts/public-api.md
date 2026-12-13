@@ -14,7 +14,7 @@ namespace Forestry.ADX
         /// The manifest folder under manifest/: a-z, 0-9 and -
         public abstract string Name { get; }
 
-        /// The telemetry's identity, or null when it cannot be placed (UploadOptions.Unidentified)
+        /// The telemetry's identity, or null when it cannot be placed (UploadOptions.InvalidIdentity)
         public abstract TelemetryIdentity? Identify(Telemetry telemetry);
     }
 
@@ -51,7 +51,7 @@ namespace Forestry.ADX
         public Func<TelemetryIdentification>? CreateIdentification { get; set; }
         public TimeSpan MaxManifestWait { get; set; }          // 30 s
         public long MaxManifestSize { get; set; }              // 16 MiB
-        public IdentityReaction Unidentified { get; set; }     // Fail
+        public IdentityReaction InvalidIdentity { get; set; }     // Fail
         public IdentityReaction FingerprintMismatch { get; set; }        // Set
     }
 
@@ -78,7 +78,7 @@ Failures thrown by `UploadAsync`, nothing committed:
 | Exception | When |
 |---|---|
 | `TimeoutException` | a manifest was held by another upload longer than `MaxManifestWait`; names the manifest |
-| `InvalidDataException` | a manifest of a newer version, larger than `MaxManifestSize`, or not readable; an unidentified telemetry with `Fail`; a reused key with `FingerprintMismatch = Fail`, naming the manifest and the key |
+| `InvalidDataException` | a manifest of a newer version, larger than `MaxManifestSize`, or not readable; an invalid identity with `InvalidIdentity = Fail`; a reused key with `FingerprintMismatch = Fail`, naming the manifest and the key |
 | `ClientResultException` | a lease or manifest call refused (as for blocks today) |
 
 ## Forestry.ADX.StanForD

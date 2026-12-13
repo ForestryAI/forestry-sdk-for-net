@@ -156,10 +156,22 @@ namespace Forestry.ADX
         private long _maxManifestSize = DefaultMaxManifestSize;
 
         /// <summary>
-        /// What happens to a telemetry the identification cannot place, or a follower whose identified telemetry never
-        /// comes; <see cref="IdentityReaction.Fail"/> by default (research R10)
+        /// What happens with an invalid identity; <see cref="IdentityReaction.Fail"/> by default, since a well-formed
+        /// document has none (research R10)
         /// </summary>
-        public IdentityReaction Unidentified { get; set; } = IdentityReaction.Fail;
+        /// <remarks>
+        /// An identity is invalid when:
+        /// <list type="bullet">
+        /// <item>a value its scope or key needs is missing, e.g. a stem without its machine key;</item>
+        /// <item>the blob definition stores a type the identification has no rule for;</item>
+        /// <item>followers came but their identified telemetry never did, e.g. logs without their stem.</item>
+        /// </list>
+        /// In the first two the identification returns null (<see cref="TelemetryIdentification.Identify"/>);
+        /// <see cref="IdentityReaction.Ignore"/> leaves the telemetry out, <see cref="IdentityReaction.Set"/> stores it.
+        /// In the third the followers were stored already, so with <see cref="IdentityReaction.Ignore"/> and
+        /// <see cref="IdentityReaction.Set"/> they stay stored and the key is not recorded.
+        /// </remarks>
+        public IdentityReaction InvalidIdentity { get; set; } = IdentityReaction.Fail;
 
         /// <summary>
         /// What happens when a key listed in a manifest comes with another fingerprint, a likely wipe of the machine's

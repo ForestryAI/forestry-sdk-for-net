@@ -100,7 +100,7 @@ sdk/azure/Forestry.ADX/
 │   ├── ManifestNames.cs               # internal: escaping (R5) (new)
 │   ├── ManifestOperations.cs          # internal: Put Blob, Get Blob, Lease Blob (new)
 │   ├── ManifestLeases.cs              # internal: acquire, wait, renew on a timer, release (new)
-│   ├── UploadOptions.cs               # CreateIdentification, MaxManifestWait, MaxManifestSize, Unidentified, FingerprintMismatch
+│   ├── UploadOptions.cs               # CreateIdentification, MaxManifestWait, MaxManifestSize, InvalidIdentity, FingerprintMismatch
 │   ├── AzureDataExplorerDiagnostics.cs # the Forestry-ADX event source: FingerprintMismatch event and counter (R14) (new)
 │   ├── UploadResult.cs                # Ignored (renamed from LeftOut, done 2026-12-13), Copies, Manifests, UploadedManifest
 │   └── AzureDataExplorerClient.cs     # observer chain; commit, then save, then release
@@ -145,7 +145,7 @@ its name; the new tests are named after manifests and leases to avoid confusion.
   manifest.
 - **FR-017 and US2 scenario 4** (developer, 2026-12-11): a reused key writes a `FingerprintMismatch` diagnostic event, and
   `UploadOptions.FingerprintMismatch` chooses `Set` (default), `Ignore` or `Fail`, the `IdentityReaction` also used by
-  `Unidentified` (R10, R14; states named 2026-12-13).
+  `InvalidIdentity` (R10, R14; states named 2026-12-13).
 - **Assumptions**: the number of stems per contract and machine user is stated as unknown, not as small (R4).
 - **FR-001, FR-010, FR-013, FR-015 and the edge case of a log whose stem never comes** (developer, 2026-12-13): the
   butt log decides, nothing is held, the key is recorded when its stem completes, and `Log` gains `DBH` (R2).

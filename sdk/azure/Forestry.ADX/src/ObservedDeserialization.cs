@@ -1,4 +1,5 @@
 using Forestry.Serialization;
+using Forestry.Serialization.Observing;
 
 namespace Forestry.ADX
 {
@@ -24,10 +25,11 @@ namespace Forestry.ADX
         public DeserializeOptions Options { get; }
 
         /// <summary>
-        /// The observer of the upload using the options
+        /// The observer of the upload using the options: its <see cref="TelemetryObserver"/>, or the
+        /// <see cref="IdentityObserver"/> wrapping it
         /// </summary>
-        public TelemetryObserver? Observer { get; set; }
+        public IAsyncObserver<Telemetry>? Observer { get; set; }
 
-        private TelemetryObserver? GetObserver() => Observer;
+        private IAsyncObserver<Telemetry>? GetObserver() => Observer;
     }
 }

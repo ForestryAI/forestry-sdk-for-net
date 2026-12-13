@@ -45,7 +45,7 @@ writer                               stored or dropped as decided, one telemetry
   leaves its key out of the manifest, and a later complete copy stores the stem rather than dropping it as a copy (its
   logs are then stored twice, which `UniqueLogs()` counts once): a duplicate, never a loss. A stem repeated inside one
   document is recorded by the time its second butt log comes, so it is a copy.
-- **A key still open when the document ends** (a stem that never completed): handled as unidentified (R10).
+- **A key still open when the document ends** (a stem that never completed): an invalid identity (R10).
 - **Memory**: one open decision per key whose stem has not completed: one at a time in a well-formed document (C3).
 - **Without a fingerprint** (`stanford`, `papinet`) the same: the butt log decides by its key alone.
 - **Alternatives**: holding a stem's logs until the stem completes, then deciding with the stem (this plan until
@@ -210,11 +210,16 @@ upload B             ─acquire? 409 LeaseAlreadyPresent ─ wait ─ … ─acq
 
 ## R10 - Telemetries the identification cannot place
 
-- **Decision**: `UploadOptions.Unidentified`: `Fail` (the default), `Ignore` (not stored, counted in `UploadResult.Ignored`) or `Set` (stored), the
+- **Decision**: `UploadOptions.InvalidIdentity`: `Fail` (the default), `Ignore` (not stored, counted in `UploadResult.Ignored`) or `Set` (stored), the
   `IdentityReaction` of R14. Applies to a telemetry the
   identification returns nothing for, and to a key still open when the document ends (a stem that never completed,
   R2). For an open key, `Fail` fails the upload, nothing committed; `Set` and `Ignore` cannot take back the logs
   already passed on, so they stay stored and the key is not recorded, and `Ignore` applies only to what comes after.
+- **The name: `InvalidIdentity`** (developer, 2026-12-13; `Unidentified` until then): it covers a missing key part,
+  a type the identification has no rule for (the identification and the blob definition disagree) and followers whose
+  identified telemetry never came. `InvalidIdentity`, not `InvalidIdentification`: an identification is the rule
+  (`TelemetryIdentification`, e.g. `forestry-ai`), an identity is what it gives one telemetry (`TelemetryIdentity`),
+  and it is one telemetry's identity that is invalid. The terms are listed in spec.md's Key Entities.
 - **Why `Fail`**: in Harvesting it cannot happen with a well-formed document (logs are inside stems, a stem always has a
   key), so when it does, something is wrong and nothing should be committed.
 
@@ -227,7 +232,7 @@ upload B             ─acquire? 409 LeaseAlreadyPresent ─ wait ─ … ─acq
   |---|---|---|
   | a stem | `TelemetryIdentity.Identified(scope, key, fingerprint)` | decides if its key is not open (no logs), otherwise follows; records the key and closes it |
   | a log | `TelemetryIdentity.Follows(scope, key of its stem, fingerprint)` | decides if its key is not open (the butt log), otherwise follows |
-  | neither | null: unidentified (R10) | |
+  | neither | null: an invalid identity (R10) | |
 
   A log's fingerprint is the one its stem would give, computed from the log (Forestry AI's: `StemNumber:DBH:MachineLength`);
   it is read only when the log decides, so the identification needs no state to tell the butt log from the others.
@@ -299,7 +304,7 @@ fingerprint the upload decides copies by.
   wants a person to look before anything is stored; `Ignore` for one who trusts the key alone for a time, without
   changing identification.
 - **The reactions** (developer, 2026-12-13): one enum, `IdentityReaction { Fail, Ignore, Set }`, for both `FingerprintMismatch`
-  and `Unidentified` (R10): `Fail` ends the upload with nothing committed, `Ignore` leaves the telemetry out, `Set`
+  and `InvalidIdentity` (R10): `Fail` ends the upload with nothing committed, `Ignore` leaves the telemetry out, `Set`
   stores it and sets its key or fingerprint in the manifest where it has one. Fewer words than store, leave out,
   accept or decline. `Ignore` here leaves a telemetry out, as `UnmatchedOccurrence.Ignore` drops an element in
   Forestry.StanForD.Harvesting; `PolicyReaction.Ignore` (Forestry.StanForD) keeps the value and says nothing. The

@@ -237,7 +237,7 @@ package says how stems are identified, where the manifest lives and what it cost
 ### Edge Cases
 
 - **A log whose stem never comes** (a document cut mid-stem): its butt log decided and its logs went on; the key is
-  not recorded, and the open key is handled as unidentified (FR-010). A later complete copy stores the stem.
+  not recorded, and the open key is handled as an invalid identity (FR-010). A later complete copy stores the stem.
 - **A stem without logs**: Forestry AI's fingerprint uses the stem number and DBH alone.
 - **A document with two contracts or objects** (2 of 254 samples): two scopes, two manifests, both held until the end.
 - **Two uploads taking two scopes in opposite orders**: one waits for the other until its maximum wait, then fails; no
@@ -309,11 +309,28 @@ package says how stems are identified, where the manifest lives and what it cost
 
 ### Key Entities
 
-- **Identification**: given a telemetry, its scope, key and fingerprint, and whether it is the identified telemetry or
-  follows it.
-- **Scope**: the set of keys one manifest holds (for example a contract and a machine user id).
-- **Fingerprint**: values that never differ between copies of a stem, guarding a reused key.
-- **Manifest**: one blob per scope, leased while an upload decides, saved after its commits.
+The terms, as spec 003 and the code use them (developer, 2026-12-13: "a growing number of terms makes it easy to get
+confused"). The same list is in `TelemetryIdentification`'s documentation.
+
+| Term | Means | Example (Forestry AI's identification) |
+|---|---|---|
+| **Identification** | the rule for every telemetry of an upload: `TelemetryIdentification`, chosen by name | `forestry-ai` |
+| **Identity** | what the rule gives one telemetry, `TelemetryIdentity`: scope, key, fingerprint, identified or follower | stem 619254 of contract 10000001 |
+| **Scope** | which manifest holds the key | contract `10000001`, machine user id `EX-H01` |
+| **Key** | what is unique within the scope; a listed key was stored before | stem key `619254` |
+| **Fingerprint** | values that never differ between copies of a stem | `StemNumber:DBH:ButtLogLength` |
+| **Identified telemetry** | the telemetry the key belongs to; when it completes, its key is recorded | the stem |
+| **Follower** | a telemetry of the same key, following the decision of the first one to come | its logs |
+| **Manifest** | one blob per scope listing its keys and fingerprints; leased while an upload decides, saved after its commits | `manifest/forestry-ai/10000001-EX=2DH01.json` |
+| **Copy** | a telemetry whose key (and fingerprint) are listed: not stored, counted in `UploadResult.Copies` | the stem uploaded again |
+| **Fingerprint mismatch** | a listed key with another fingerprint, a likely wipe; reacts by `UploadOptions.FingerprintMismatch` | stem key 619254 reused after a wipe |
+| **Invalid identity** | a telemetry without an identity (a missing key value, or a type the identification has no rule for), or followers whose identified telemetry never came; reacts by `UploadOptions.InvalidIdentity` | logs without their stem |
+| **Reaction** | `IdentityReaction`: `Fail` (nothing committed), `Ignore` (left out, counted in `UploadResult.Ignored`), `Set` (stored) | |
+| **Ignored** | telemetries not stored by choice: no partition from the blob definition, or an `Ignore` reaction | |
+
+**Not to be confused**: a telemetry's **`Id` column** (Forestry.StanForD.Harvesting's `MetricIdentification`) names a
+stem for queries in ADX; the **identification** here decides what an upload stores. Forestry.ADX.StanForD's
+`UseIdentification` sets both from one name (R15), so they agree.
 
 ## Success Criteria *(mandatory)*
 

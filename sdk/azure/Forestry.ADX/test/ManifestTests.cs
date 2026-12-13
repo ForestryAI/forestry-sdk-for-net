@@ -385,13 +385,13 @@ namespace Forestry.ADX.Tests
         [Theory]
         [InlineData(IdentityReaction.Set)]
         [InlineData(IdentityReaction.Ignore)]
-        public async Task UploadAsync_WhenAReadingNeverComes_ItShould_KeepItsPartsAndNotRecordItsKey(IdentityReaction unidentified)
+        public async Task UploadAsync_WhenAReadingNeverComes_ItShould_KeepItsPartsAndNotRecordItsKey(IdentityReaction invalidIdentity)
         {
             // Arrange
             byte[] document = TestDocuments.Create(2, parts: 1, orphanParts: 2);
 
             // Act
-            UploadResult result = await UploadAsync(document, configure: options => options.Unidentified = unidentified);
+            UploadResult result = await UploadAsync(document, configure: options => options.InvalidIdentity = invalidIdentity);
 
             // Assert
             Assert.Equal([1, 2, 3, 3], Sequences("part/", result));
@@ -439,18 +439,18 @@ namespace Forestry.ADX.Tests
         [Theory]
         [InlineData(IdentityReaction.Ignore, new long[] { 1, 2, 4, 5 })]
         [InlineData(IdentityReaction.Set, new long[] { 1, 2, 3, 4, 5 })]
-        public async Task UploadAsync_WhenATelemetryCannotBePlaced_ItShould_ReactAsUnidentifiedSays(IdentityReaction unidentified, long[] stored)
+        public async Task UploadAsync_WhenATelemetryCannotBePlaced_ItShould_ReactAsInvalidIdentitySays(IdentityReaction invalidIdentity, long[] stored)
         {
             // Act
             UploadResult result = await UploadAsync(
                 TestDocuments.Create(5, parts: 1),
                 identification: new UnplaceableIdentification(3),
-                configure: options => options.Unidentified = unidentified);
+                configure: options => options.InvalidIdentity = invalidIdentity);
 
             // Assert
             Assert.Equal(stored, Sequences("reading/", result));
             Assert.Equal(stored, Sequences("part/", result));
-            long expected = unidentified == IdentityReaction.Ignore ? 1 : 0;
+            long expected = invalidIdentity == IdentityReaction.Ignore ? 1 : 0;
             Assert.Equal(expected, result.Ignored.GetValueOrDefault(typeof(TestReading)));
             Assert.Equal(expected, result.Ignored.GetValueOrDefault(typeof(TestPart)));
         }
@@ -463,9 +463,15 @@ namespace Forestry.ADX.Tests
         {
             // Arrange
             TestIdentification identification = new();
+            UploadOptions options = CreateUploadOptions(identification, () =>
+            {
+                DeserializeOptions deserialize = TestDocuments.CreateDeserializeOptions();
+                deserialize.Telemetries.Add<TestNote>();
+                return deserialize;
+            });
 
             // Act
-            UploadResult result = await UploadAsync(TestDocuments.Create(4, parts: 1, notes: 3), identification);
+            UploadResult result = await UploadAsync(TestDocuments.Create(4, parts: 1, notes: 3), options);
 
             // Assert
             Assert.Equal(8, identification.Calls);

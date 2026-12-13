@@ -56,5 +56,5 @@ once. A key whose stem never completes is not recorded (R2, R10).
 | `CreateIdentification` | none (no identification) | the identification for each upload; `AddHarvesting()` sets `forestry-ai` |
 | `MaxManifestWait` | 30 s | how long to wait for a manifest another upload holds (R6) |
 | `MaxManifestSize` | 16 MiB | the largest manifest read (R8) |
-| `Unidentified` | `Fail` | `IdentityReaction`: `Fail`, `Ignore` (not stored, counted in `UploadResult.Ignored`) or `Set` (stored) (R10) |
+| `InvalidIdentity` | `Fail` | `IdentityReaction`: `Fail`, `Ignore` (not stored, counted in `UploadResult.Ignored`) or `Set` (stored) (R10) |
 | `FingerprintMismatch` | `Set` | a key listed with another fingerprint (a likely wipe): `Fail`, `Ignore` or `Set`; an event is written in each case (R14) |

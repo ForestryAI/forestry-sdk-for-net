@@ -3,6 +3,7 @@ using System.ClientModel.Primitives;
 using System.IO.Pipelines;
 using Forestry.Core;
 using Forestry.Serialization;
+using Forestry.Serialization.Observing;
 
 namespace Forestry.ADX
 {
@@ -118,20 +119,54 @@ namespace Forestry.ADX
             }
 
             TelemetryObserver observer = new(_operations, options);
-            ObservedDeserialization deserialization = options.Rent();
-            deserialization.Observer = observer;
+            ManifestLeases? leases = null;
+            IdentityObserver? identity = null;
 
-            await foreach (Telemetry _ in deserialize(deserialization.Options).ConfigureAwait(false))
+            // with an identification, the identity observer stands in front, leaving out what was stored before (spec 003, R1)
+            if (options.CreateIdentification is { } createIdentification)
             {
-                // TODO: controls affecting the reading go here, e.g. pacing; retries with backoff and jitter are the pipeline's.
-                // The observer already has the telemetry. Stop by throwing, not with break: what follows the loop commits
+                TelemetryIdentification identification = createIdentification()
+                    ?? throw new InvalidOperationException($"{nameof(UploadOptions)}.{nameof(UploadOptions.CreateIdentification)} returned null.");
+                leases = new ManifestLeases(_manifests, options, identification.Name);
+                identity = new IdentityObserver(observer, identification, leases, options);
             }
 
-            options.Return(deserialization);
+            try
+            {
+                ObservedDeserialization deserialization = options.Rent();
+                deserialization.Observer = (IAsyncObserver<Telemetry>?)identity ?? observer;
 
-            cancellationToken.ThrowIfCancellationRequested();
-            (UploadResult result, PipelineResponse? response) = await observer.CommitAsync().ConfigureAwait(false);
-            return ClientResult.FromValue(result, response ?? new EmptyPipelineResponse());
+                await foreach (Telemetry _ in deserialize(deserialization.Options).ConfigureAwait(false))
+                {
+                    // TODO: controls affecting the reading go here, e.g. pacing; retries with backoff and jitter are the pipeline's.
+                    // The observer already has the telemetry. Stop by throwing, not with break: what follows the loop commits
+                }
+
+                options.Return(deserialization);
+
+                cancellationToken.ThrowIfCancellationRequested();
+                (UploadResult result, PipelineResponse? response) = await observer.CommitAsync().ConfigureAwait(false);
+
+                if (identity is not null)
+                {
+                    // saved only when every commit succeeded; otherwise released unsaved: duplicates, never a loss (R7)
+                    if (result.Blobs.All(blob => blob.ResponseType != UploadResponseType.NotCommitted))
+                    {
+                        await leases!.SaveAsync().ConfigureAwait(false);
+                    }
+
+                    result = new UploadResult(result.Blobs, result.Ignored, identity.Copies, identity.Manifests);
+                }
+
+                return ClientResult.FromValue(result, response ?? new EmptyPipelineResponse());
+            }
+            finally
+            {
+                if (leases is not null)
+                {
+                    await leases.ReleaseAsync().ConfigureAwait(false);
+                }
+            }
         }
     }
 }
