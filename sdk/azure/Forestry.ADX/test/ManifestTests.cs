@@ -1,14 +1,33 @@
+using System.ClientModel;
 using System.Text;
 using System.Text.Json;
+using Forestry.ADX.Tests.Fixtures;
+using Forestry.Serialization;
 using Xunit;
 
 namespace Forestry.ADX.Tests
 {
     /// <summary>
-    /// ADX spec 003: manifests' names and schema (T014, T015); the identity observer's tests follow with User Story 1
+    /// ADX spec 003: manifests' names and schema (T014, T015), and User Story 1 (#210), a copy is not stored again
+    /// (T016-T018)
     /// </summary>
+    /// <remarks>
+    /// The User Story 1 tests are shells written before the review gate (T019, C6): they fail until T020-T023. They use
+    /// <see cref="TestIdentification"/>: a reading is identified by its source, contract and sequence, its parts follow
+    /// it, and the manifest of contract A is <see cref="ManifestA"/>.
+    /// </remarks>
     public class ManifestTests
     {
+        /// <summary>
+        /// The manifest of <see cref="TestDocuments"/>' readings of contract A
+        /// </summary>
+        private const string ManifestA = "manifest/test/M7-A.json";
+
+        private static readonly DateTimeOffset Later = TestDocuments.Created.AddHours(1);
+
+        private static readonly DateTimeOffset Latest = TestDocuments.Created.AddHours(2);
+
+        private readonly FakeBlobStorage _storage = new();
         /// <summary>
         /// R4's example
         /// </summary>
@@ -178,6 +197,536 @@ namespace Forestry.ADX.Tests
             // Assert
             InvalidDataException error = Assert.Throws<InvalidDataException>(Read);
             Assert.Contains("manifest/x/A.json", error.Message, StringComparison.Ordinal);
+        }
+
+        #region User Story 1, T016: copies are left out and counted
+
+        /// <summary>
+        /// T016, scenario 1: a later document repeating readings stores only its new readings and their parts; the
+        /// repeated ones are counted in <see cref="UploadResult.Copies"/> by type
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenALaterDocumentRepeatsReadings_ItShould_LeaveOutAndCountTheCopies()
+        {
+            // Arrange
+            await UploadAsync(TestDocuments.Create(10, parts: 2));
+
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(11, parts: 2, firstSequence: 5, created: Later));
+
+            // Assert
+            Assert.Equal([11, 12, 13, 14, 15], Sequences("reading/", result));
+            Assert.Equal([11, 11, 12, 12, 13, 13, 14, 14, 15, 15], Sequences("part/", result));
+            Assert.Equal(6, result.Copies[typeof(TestReading)]);
+            Assert.Equal(12, result.Copies[typeof(TestPart)]);
+        }
+
+        /// <summary>
+        /// T016, scenario 2: the same documents in any order store each reading and part once
+        /// </summary>
+        [Theory]
+        [InlineData(0, 1, 2)]
+        [InlineData(2, 1, 0)]
+        [InlineData(1, 2, 0)]
+        public async Task UploadAsync_InAnyOrder_ItShould_StoreEachReadingOnce(int first, int second, int third)
+        {
+            // Arrange
+            byte[][] documents =
+            [
+                TestDocuments.Create(10, parts: 1),
+                TestDocuments.Create(10, parts: 1, firstSequence: 6, created: Later),
+                TestDocuments.Create(10, parts: 1, firstSequence: 11, created: Latest),
+            ];
+
+            // Act
+            foreach (int index in (int[])[first, second, third])
+            {
+                await UploadAsync(documents[index]);
+            }
+
+            // Assert
+            Assert.Equal(Enumerable.Range(1, 20).Select(sequence => (long)sequence), StoredSequences("reading/").Order());
+            Assert.Equal(Enumerable.Range(1, 20).Select(sequence => (long)sequence), StoredSequences("part/").Order());
+        }
+
+        /// <summary>
+        /// T016, scenario 3: a document of copies only commits no blob, and counts every reading and part
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenADocumentHoldsOnlyCopies_ItShould_CommitNoBlob()
+        {
+            // Arrange
+            await UploadAsync(TestDocuments.Create(10, parts: 2));
+            int commits = _storage.Count(BlobCall.PutBlockList);
+
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(10, parts: 2, created: Later));
+
+            // Assert
+            Assert.Empty(result.Blobs);
+            Assert.Equal(commits, _storage.Count(BlobCall.PutBlockList));
+            Assert.Equal(10, result.Copies[typeof(TestReading)]);
+            Assert.Equal(20, result.Copies[typeof(TestPart)]);
+        }
+
+        /// <summary>
+        /// T016, scenario 4: a document uploaded twice stores nothing the second time and leaves the manifest's content
+        /// as it was
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenADocumentIsUploadedTwice_ItShould_StoreNothingAndKeepTheManifest()
+        {
+            // Arrange
+            byte[] document = TestDocuments.Create(10, parts: 2);
+            await UploadAsync(document);
+            byte[] manifest = _storage.Blobs[ManifestA].Content;
+            int commits = _storage.Count(BlobCall.PutBlockList);
+
+            // Act
+            UploadResult result = await UploadAsync(document);
+
+            // Assert
+            Assert.Empty(result.Blobs);
+            Assert.Equal(commits, _storage.Count(BlobCall.PutBlockList));
+            Assert.Equal(manifest, _storage.Blobs[ManifestA].Content);
+            Assert.Equal(0, Assert.Single(result.Manifests).Added);
+        }
+
+        /// <summary>
+        /// T016, data model: a reading repeated inside one document is stored once, with its parts once
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenADocumentRepeatsAReading_ItShould_StoreItOnce()
+        {
+            // Arrange
+            byte[] document = Concatenate(TestDocuments.Create(3, parts: 1), TestDocuments.Create(3, parts: 1));
+
+            // Act
+            UploadResult result = await UploadAsync(document);
+
+            // Assert
+            Assert.Equal([1, 2, 3], Sequences("reading/", result));
+            Assert.Equal([1, 2, 3], Sequences("part/", result));
+            Assert.Equal(3, result.Copies[typeof(TestReading)]);
+            Assert.Equal(3, result.Copies[typeof(TestPart)]);
+        }
+
+        /// <summary>
+        /// T016, R2: a reading without parts is the first of its key and decides alone
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenReadingsHaveNoParts_ItShould_DecideOnTheReading()
+        {
+            // Arrange
+            await UploadAsync(TestDocuments.Create(10));
+
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(12, created: Later));
+
+            // Assert
+            Assert.Equal([11, 12], Sequences("reading/", result));
+            Assert.Equal(10, result.Copies[typeof(TestReading)]);
+        }
+
+        /// <summary>
+        /// T016, R1: without an identification an upload is spec 001's: every telemetry stored, no manifest touched
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WithoutAnIdentification_ItShould_TouchNoManifest()
+        {
+            // Arrange
+            await UploadWithoutIdentificationAsync(TestDocuments.Create(10, parts: 1));
+
+            // Act
+            UploadResult result = await UploadWithoutIdentificationAsync(TestDocuments.Create(10, parts: 1, created: Later));
+
+            // Assert
+            Assert.Equal(10, Sequences("reading/", result).Count);
+            Assert.DoesNotContain(_storage.Calls, call => call.Blob.StartsWith(ManifestNames.Folder, StringComparison.Ordinal));
+            Assert.Empty(result.Copies);
+            Assert.Empty(result.Manifests);
+        }
+
+        #endregion
+
+        #region User Story 1, T017: the first telemetry of a key decides; nothing is held
+
+        /// <summary>
+        /// T017, R2: parts pass on as they come: a part's block is put before its reading completes
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_ItShould_PassPartsOnBeforeTheirReadingCompletes()
+        {
+            // Arrange
+            int partBlocksAtFirstReading = -1;
+            DeserializeOptions deserialize = TestDocuments.CreateDeserializeOptions();
+            deserialize.AsyncObservers.Add(() => new CallbackObserver(telemetry =>
+            {
+                if (telemetry is TestReading && partBlocksAtFirstReading < 0)
+                {
+                    partBlocksAtFirstReading = _storage.Calls.Count(call => call.Call == BlobCall.PutBlock && call.Blob.StartsWith("part/", StringComparison.Ordinal));
+                }
+            }));
+            UploadOptions options = CreateUploadOptions(new TestIdentification(), () => deserialize);
+            options.BlockSize = 1;
+
+            // Act
+            await CreateClient().UploadAsync(TestDocuments.AsStream(TestDocuments.Create(3, parts: 2)), options);
+
+            // Assert
+            Assert.True(partBlocksAtFirstReading > 0, "no part was put before its reading completed: parts were held");
+        }
+
+        /// <summary>
+        /// T017, R2, edge case: a key is recorded only when its reading completes; parts of a reading that never comes
+        /// are stored with <see cref="IdentityReaction.Set"/> and <see cref="IdentityReaction.Ignore"/> (they passed on
+        /// already), and their key is not recorded
+        /// </summary>
+        [Theory]
+        [InlineData(IdentityReaction.Set)]
+        [InlineData(IdentityReaction.Ignore)]
+        public async Task UploadAsync_WhenAReadingNeverComes_ItShould_KeepItsPartsAndNotRecordItsKey(IdentityReaction unidentified)
+        {
+            // Arrange
+            byte[] document = TestDocuments.Create(2, parts: 1, orphanParts: 2);
+
+            // Act
+            UploadResult result = await UploadAsync(document, configure: options => options.Unidentified = unidentified);
+
+            // Assert
+            Assert.Equal([1, 2, 3, 3], Sequences("part/", result));
+            using JsonDocument manifest = _storage.ReadJson(ManifestA)!;
+            Assert.Equal(["1", "2"], manifest.RootElement.GetProperty("keys").EnumerateObject().Select(key => key.Name));
+        }
+
+        /// <summary>
+        /// T017, R10: an open key at the end fails the upload by default, nothing committed and the manifest not saved
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenAReadingNeverComes_ItShould_FailByDefault()
+        {
+            // Arrange
+            byte[] document = TestDocuments.Create(2, parts: 1, orphanParts: 2);
+
+            // Act
+            Task Upload() => UploadAsync(document);
+
+            // Assert
+            await Assert.ThrowsAsync<InvalidDataException>(Upload);
+            Assert.Equal(0, _storage.Count(BlobCall.PutBlockList));
+            Assert.False(_storage.IsLeased(ManifestA));
+            Assert.Equal(0, _storage.ReadJson(ManifestA)?.RootElement.GetProperty("keys").EnumerateObject().Count() ?? 0);
+        }
+
+        /// <summary>
+        /// T017, FR-010: a telemetry the identification cannot place fails the upload by default
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenATelemetryCannotBePlaced_ItShould_FailByDefault()
+        {
+            // Act
+            Task Upload() => UploadAsync(TestDocuments.Create(5, parts: 1), identification: new UnplaceableIdentification(3));
+
+            // Assert
+            await Assert.ThrowsAsync<InvalidDataException>(Upload);
+            Assert.Equal(0, _storage.Count(BlobCall.PutBlockList));
+        }
+
+        /// <summary>
+        /// T017, FR-010: with <see cref="IdentityReaction.Ignore"/> an unplaceable telemetry is left out and counted in
+        /// <see cref="UploadResult.Ignored"/>; with <see cref="IdentityReaction.Set"/> it is stored
+        /// </summary>
+        [Theory]
+        [InlineData(IdentityReaction.Ignore, new long[] { 1, 2, 4, 5 })]
+        [InlineData(IdentityReaction.Set, new long[] { 1, 2, 3, 4, 5 })]
+        public async Task UploadAsync_WhenATelemetryCannotBePlaced_ItShould_ReactAsUnidentifiedSays(IdentityReaction unidentified, long[] stored)
+        {
+            // Act
+            UploadResult result = await UploadAsync(
+                TestDocuments.Create(5, parts: 1),
+                identification: new UnplaceableIdentification(3),
+                configure: options => options.Unidentified = unidentified);
+
+            // Assert
+            Assert.Equal(stored, Sequences("reading/", result));
+            Assert.Equal(stored, Sequences("part/", result));
+            long expected = unidentified == IdentityReaction.Ignore ? 1 : 0;
+            Assert.Equal(expected, result.Ignored.GetValueOrDefault(typeof(TestReading)));
+            Assert.Equal(expected, result.Ignored.GetValueOrDefault(typeof(TestPart)));
+        }
+
+        /// <summary>
+        /// T017, R1: a telemetry the blob definition ignores never reaches the identification
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenTheBlobDefinitionIgnoresATelemetry_ItShould_NotIdentifyIt()
+        {
+            // Arrange
+            TestIdentification identification = new();
+
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(4, parts: 1, notes: 3), identification);
+
+            // Assert
+            Assert.Equal(8, identification.Calls);
+            Assert.Equal(3, result.Ignored[typeof(TestNote)]);
+        }
+
+        #endregion
+
+        #region User Story 1, T018: the manifest's calls, its lease and the result
+
+        /// <summary>
+        /// T018: a missing manifest is created empty with <c>If-None-Match: *</c> before it is leased
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenTheManifestIsMissing_ItShould_CreateItEmptyFirst()
+        {
+            // Act
+            await UploadAsync(TestDocuments.Create(3));
+
+            // Assert
+            RecordedCall[] calls = [.. _storage.Calls.Where(call => call.Blob == ManifestA)];
+            Assert.Equal(BlobCall.PutBlob, calls[0].Call);
+            Assert.Equal("*", calls[0].Headers["If-None-Match"]);
+            Assert.Contains(calls, call => call.Call == BlobCall.Lease && call.Headers["x-ms-lease-action"] == "acquire");
+        }
+
+        /// <summary>
+        /// T018: a manifest another upload created is used as it is: the refused create (409 <c>BlobAlreadyExists</c>)
+        /// is fine
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenTheManifestExists_ItShould_AddToIt()
+        {
+            // Arrange
+            Manifest earlier = new("test", ["M7", "A"]);
+            earlier.Add("1", "0.5:0");
+            _storage.Seed(ManifestA, earlier.Write());
+
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(3));
+
+            // Assert
+            Assert.Equal([2, 3], Sequences("reading/", result));
+            using JsonDocument manifest = _storage.ReadJson(ManifestA)!;
+            Assert.Equal(["1", "2", "3"], manifest.RootElement.GetProperty("keys").EnumerateObject().Select(key => key.Name));
+        }
+
+        /// <summary>
+        /// T018, R6: one lease per scope, taken by the scope's first telemetry and held while the document is read
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_ItShould_LeaseTheManifestOnceAtItsScopesFirstTelemetry()
+        {
+            // Arrange
+            List<bool> leased = [];
+            DeserializeOptions deserialize = TestDocuments.CreateDeserializeOptions();
+            deserialize.AsyncObservers.Add(() => new CallbackObserver(_ => leased.Add(_storage.IsLeased(ManifestA))));
+            UploadOptions options = CreateUploadOptions(new TestIdentification(), () => deserialize);
+
+            // Act
+            await CreateClient().UploadAsync(TestDocuments.AsStream(TestDocuments.Create(5, parts: 1)), options);
+
+            // Assert
+            Assert.All(leased.Skip(1), Assert.True);
+            Assert.Single(_storage.Calls, call => call.Blob == ManifestA && call.Call == BlobCall.Lease && call.Headers["x-ms-lease-action"] == "acquire");
+        }
+
+        /// <summary>
+        /// T018, R7: the manifest is saved with its lease id after every commit, then released
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_ItShould_SaveTheManifestAfterEveryCommitThenReleaseIt()
+        {
+            // Act
+            await UploadAsync(TestDocuments.Create(5, parts: 1));
+
+            // Assert
+            List<RecordedCall> calls = [.. _storage.Calls];
+            int lastCommit = calls.FindLastIndex(call => call.Call == BlobCall.PutBlockList);
+            int save = calls.FindLastIndex(call => call.Blob == ManifestA && call.Call == BlobCall.PutBlob);
+            int release = calls.FindLastIndex(call => call.Blob == ManifestA && call.Call == BlobCall.Lease && call.Headers["x-ms-lease-action"] == "release");
+            Assert.True(lastCommit < save && save < release, $"commit {lastCommit}, save {save}, release {release}");
+            Assert.True(calls[save].Headers.ContainsKey("x-ms-lease-id"));
+            Assert.False(_storage.IsLeased(ManifestA));
+            using JsonDocument manifest = _storage.ReadJson(ManifestA)!;
+            Assert.Equal(5, manifest.RootElement.GetProperty("keys").EnumerateObject().Count());
+        }
+
+        /// <summary>
+        /// T018, R9: the result names each manifest with the keys added and whether it was saved
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_ItShould_ListTheManifestsInTheResult()
+        {
+            // Arrange
+            await UploadAsync(TestDocuments.Create(4));
+
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(6, created: Later));
+
+            // Assert
+            UploadedManifest manifest = Assert.Single(result.Manifests);
+            Assert.Equal((ManifestA, 2L, true), (manifest.Name, manifest.Added, manifest.Saved));
+        }
+
+        /// <summary>
+        /// T018: a document of two scopes holds both manifests to its end and saves both
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenADocumentHasTwoScopes_ItShould_HoldBothManifestsToTheEnd()
+        {
+            // Arrange
+            const string ManifestB = "manifest/test/M7-B.json";
+            (bool A, bool B) atLastTelemetry = default;
+            DeserializeOptions deserialize = TestDocuments.CreateDeserializeOptions();
+            deserialize.AsyncObservers.Add(() => new CallbackObserver(_ => atLastTelemetry = (_storage.IsLeased(ManifestA), _storage.IsLeased(ManifestB))));
+            UploadOptions options = CreateUploadOptions(new TestIdentification(), () => deserialize);
+
+            // Act
+            UploadResult result = (await CreateClient().UploadAsync(TestDocuments.AsStream(TestDocuments.Create(6, contracts: ["A", "B"])), options)).Value;
+
+            // Assert
+            Assert.Equal((true, true), atLastTelemetry);
+            Assert.Equal([ManifestA, ManifestB], result.Manifests.Select(manifest => manifest.Name));
+            Assert.All(result.Manifests, manifest => Assert.True(manifest.Saved));
+        }
+
+        /// <summary>
+        /// T018, FR-009: scopes are compared as written: contracts <c>a</c> and <c>A</c> have manifests of their own
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_ItShould_CompareScopesAsWritten()
+        {
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(4, contracts: ["A", "a"]));
+
+            // Assert
+            Assert.Equal([ManifestA, "manifest/test/M7-a.json"], result.Manifests.Select(manifest => manifest.Name));
+            Assert.Equal(4, Sequences("reading/", result).Count);
+        }
+
+        /// <summary>
+        /// T018, R8: a manifest over <see cref="UploadOptions.MaxManifestSize"/> fails the upload, naming it, nothing
+        /// committed
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenAManifestIsTooLarge_ItShould_FailNamingIt()
+        {
+            // Arrange
+            Manifest large = new("test", ["M7", "A"]);
+
+            for (int key = 1000; key < 1100; key++)
+            {
+                large.Add(key.ToString(System.Globalization.CultureInfo.InvariantCulture), "0.5:0");
+            }
+
+            _storage.Seed(ManifestA, large.Write());
+
+            // Act
+            Task Upload() => UploadAsync(TestDocuments.Create(3), configure: options => options.MaxManifestSize = 1024);
+
+            // Assert
+            InvalidDataException error = await Assert.ThrowsAsync<InvalidDataException>(Upload);
+            Assert.Contains(ManifestA, error.Message, StringComparison.Ordinal);
+            Assert.Equal(0, _storage.Count(BlobCall.PutBlockList));
+            Assert.False(_storage.IsLeased(ManifestA));
+        }
+
+        #endregion
+
+        private AzureDataExplorerClient CreateClient() =>
+            new(FakeBlobStorage.Container, new FakeTokenProvider(), _storage.CreateOptions());
+
+        private static UploadOptions CreateUploadOptions(TelemetryIdentification? identification, Func<DeserializeOptions>? createDeserializeOptions = null)
+        {
+            UploadOptions options = TestDocuments.CreateUploadOptions(createDeserializeOptions);
+            options.CreateIdentification = identification is null ? null : () => identification;
+            return options;
+        }
+
+        /// <summary>
+        /// Uploads a document with <see cref="TestIdentification"/>, unless another or none is given
+        /// </summary>
+        private Task<UploadResult> UploadAsync(byte[] document, TelemetryIdentification? identification = null, Action<UploadOptions>? configure = null)
+        {
+            UploadOptions options = CreateUploadOptions(identification ?? new TestIdentification());
+            configure?.Invoke(options);
+            return UploadAsync(document, options);
+        }
+
+        /// <summary>
+        /// Uploads a document without an identification: spec 001's upload
+        /// </summary>
+        private Task<UploadResult> UploadWithoutIdentificationAsync(byte[] document) =>
+            UploadAsync(document, CreateUploadOptions(identification: null));
+
+        private async Task<UploadResult> UploadAsync(byte[] document, UploadOptions options)
+        {
+            using Stream stream = TestDocuments.AsStream(document);
+            ClientResult<UploadResult> result = await CreateClient().UploadAsync(stream, options);
+            return result.Value;
+        }
+
+        /// <summary>
+        /// The sequences of the telemetries an upload committed under a folder, in the order stored
+        /// </summary>
+        private List<long> Sequences(string folder, UploadResult result) =>
+        [
+            .. result.Blobs
+                .Where(blob => blob.Name.StartsWith(folder, StringComparison.Ordinal) && blob.ResponseType == UploadResponseType.Committed)
+                .SelectMany(blob => _storage.Blobs[blob.Name].ReadLines())
+                .Select(ReadSequence)
+                .Order()
+        ];
+
+        /// <summary>
+        /// The sequences of every telemetry stored under a folder, by any upload
+        /// </summary>
+        private IEnumerable<long> StoredSequences(string folder) =>
+            _storage.Blobs
+                .Where(blob => blob.Key.StartsWith(folder, StringComparison.Ordinal))
+                .SelectMany(blob => blob.Value.ReadLines())
+                .Select(ReadSequence);
+
+        private static long ReadSequence(string line)
+        {
+            using JsonDocument json = JsonDocument.Parse(line);
+            return json.RootElement.GetProperty(nameof(TestReading.Sequence)).GetInt64();
+        }
+
+        /// <summary>
+        /// One document of the readings of several, in order
+        /// </summary>
+        private static byte[] Concatenate(params byte[][] documents)
+        {
+            StringBuilder xml = new("<Readings>");
+
+            foreach (byte[] document in documents)
+            {
+                string text = Encoding.UTF8.GetString(document);
+                xml.Append(text["<Readings>".Length..^"</Readings>".Length]);
+            }
+
+            return Encoding.UTF8.GetBytes(xml.Append("</Readings>").ToString());
+        }
+
+        /// <summary>
+        /// <see cref="TestIdentification"/>, except that the reading of one sequence and its parts cannot be placed
+        /// </summary>
+        private sealed class UnplaceableIdentification(long sequence) : TelemetryIdentification
+        {
+            private readonly TestIdentification _identification = new();
+
+            public override string Name => _identification.Name;
+
+            public override TelemetryIdentity? Identify(Telemetry telemetry) => telemetry switch
+            {
+                TestReading reading when reading.Sequence == sequence => null,
+                TestPart part when part.Sequence == sequence => null,
+                _ => _identification.Identify(telemetry)
+            };
         }
     }
 }
