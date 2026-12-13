@@ -13,8 +13,9 @@ constitution 3.0.0 (C1 amended 2026-12-13, #191).
 held (R2); one `UseIdentification` setting sets the metrics' `Id` and the upload's rule (R15); `IdentityReaction`
 `Fail`, `Ignore`, `Set` (R10, R14); `UploadResult.LeftOut` already renamed `Ignored` (3a3ea84).
 
-**Board**: #191 (feature). Each user story below becomes a story issue under it once these tasks are agreed; each
-story issue's Architecture carries its scope and decisions, and its checklist mirrors the story's tasks here.
+**Board**: #191 (feature), with story issues #209 (setup), #210 (US1), #211 (US2), #212 (US5), #213 (US3), #214 (US4)
+and #215 (US6), posted 2026-12-13. Each story issue's Architecture carries its scope and decisions, and its checklist
+mirrors the story's tasks here.
 
 **Tests**: Required (constitution C5). In every story phase: test shells first, one per acceptance scenario, contract
 row or edge case; then a **test review gate** (the developer reviews the shells before any code); then
@@ -260,14 +261,14 @@ US6:      T049, T050, T051, T052 together
 4. **Robust**: US3, then US4.
 5. **Explained**: US6, then the polish and the real cluster (SC-005).
 
-## Story issues for #191 (to post once these tasks are agreed)
+## Story issues under #191 (posted 2026-12-13)
 
-| Story | Title | Tasks |
-|---|---|---|
-| Foundation | Harvesting members and the identification surface | T001-T015 |
-| US1 | A copy is not stored again | T016-T024 |
-| US2 | A reused key keeps its stem (likely wipe, `KeyReused`) | T025-T030 |
-| US5 | One identification setting: `forestry-ai`, `papinet`, `stanford` | T031-T038 |
-| US3 | Uploads of one machine at the same time | T039-T042 |
-| US4 | A failure loses no stem | T043-T046 |
-| US6 | The result and the READMEs | T047-T053 |
+| Issue | Story | Title | Tasks |
+|---|---|---|---|
+| #209 | Setup | Harvesting members and the identification surface | T001-T015 |
+| #210 | US1 | A copy is not stored again | T016-T024 |
+| #211 | US2 | A reused key keeps its stem (likely wipe, `KeyReused`) | T025-T030 |
+| #212 | US5 | One identification setting: `forestry-ai`, `papinet`, `stanford` | T031-T038 |
+| #213 | US3 | Uploads of one machine at the same time | T039-T042 |
+| #214 | US4 | A failure loses no stem | T043-T046 |
+| #215 | US6 | The result and the READMEs, then the polish | T047-T058 |
