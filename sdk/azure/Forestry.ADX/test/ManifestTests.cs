@@ -8,8 +8,8 @@ using Xunit;
 namespace Forestry.ADX.Tests
 {
     /// <summary>
-    /// ADX spec 003: manifests' names and schema (T014, T015), and User Story 1 (#210), a copy is not stored again
-    /// (T016-T018)
+    /// ADX spec 003: manifests' names and schema (T014, T015), User Story 1 (#210), a copy is not stored again
+    /// (T016-T018), and User Story 2 (#211), a reused key keeps its stem (T025)
     /// </summary>
     /// <remarks>
     /// The User Story 1 tests are shells written before the review gate (T019, C6): they fail until T020-T023. They use
@@ -641,6 +641,131 @@ namespace Forestry.ADX.Tests
         }
 
         #endregion
+
+        #region User Story 2, T025: a reused key keeps its stem
+
+        /// <summary>
+        /// T025, scenario 1: a listed key with another fingerprint, a likely wipe, is stored with its parts by default
+        /// (<see cref="IdentityReaction.Set"/>), and the manifest lists both fingerprints for the key
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenAListedKeyComesWithAnotherFingerprint_ItShould_StoreItAndListBothFingerprints()
+        {
+            // Arrange
+            await UploadAsync(TestDocuments.Create(3, parts: 2));
+
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(3, parts: 2, value: 0.7m, created: Later));
+
+            // Assert
+            Assert.Equal([1, 2, 3], Sequences("reading/", result));
+            Assert.Equal([1, 1, 2, 2, 3, 3], Sequences("part/", result));
+            Assert.Empty(result.Copies);
+            Assert.Equal(0, Assert.Single(result.Manifests).Added);
+            Assert.Equal(["0.5:1", "0.7:1"], ListedFingerprints("1"));
+        }
+
+        /// <summary>
+        /// T025, data model: a key recorded earlier in the same upload counts as listed: its reuse with another fingerprint
+        /// is a likely wipe too, and stored
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenADocumentReusesItsOwnKey_ItShould_StoreBoth()
+        {
+            // Arrange
+            byte[] document = Concatenate(TestDocuments.Create(2, parts: 1), TestDocuments.Create(2, parts: 1, value: 0.7m));
+
+            // Act
+            UploadResult result = await UploadAsync(document);
+
+            // Assert
+            Assert.Equal([1, 1, 2, 2], Sequences("reading/", result));
+            Assert.Equal([1, 1, 2, 2], Sequences("part/", result));
+            Assert.Equal(["0.5:1", "0.7:1"], ListedFingerprints("1"));
+        }
+
+        /// <summary>
+        /// T025, scenario 3: without a fingerprint a listed key is a copy, whatever its values
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WithoutFingerprints_ItShould_TakeAListedKeyForACopy()
+        {
+            // Arrange
+            await UploadAsync(TestDocuments.Create(3, parts: 1), new TestIdentification { WithFingerprint = false });
+
+            // Act
+            UploadResult result = await UploadAsync(
+                TestDocuments.Create(3, parts: 1, value: 0.7m, created: Later), new TestIdentification { WithFingerprint = false });
+
+            // Assert
+            Assert.Empty(result.Blobs);
+            Assert.Equal(3, result.Copies[typeof(TestReading)]);
+            Assert.Equal(3, result.Copies[typeof(TestPart)]);
+            Assert.Empty(ListedFingerprints("1"));
+        }
+
+        /// <summary>
+        /// T025, scenario 4: with <see cref="IdentityReaction.Ignore"/> a likely wipe's reading and parts are left out
+        /// and counted in <see cref="UploadResult.Ignored"/>, not in <see cref="UploadResult.Copies"/>; the manifest keeps
+        /// its fingerprints, and new keys are still stored
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenAFingerprintMismatchIsIgnored_ItShould_LeaveItOut()
+        {
+            // Arrange
+            await UploadAsync(TestDocuments.Create(3, parts: 2));
+
+            // Act
+            UploadResult result = await UploadAsync(
+                TestDocuments.Create(4, parts: 2, value: 0.7m, created: Later),
+                configure: options => options.FingerprintMismatch = IdentityReaction.Ignore);
+
+            // Assert
+            Assert.Equal([4], Sequences("reading/", result));
+            Assert.Equal([4, 4], Sequences("part/", result));
+            Assert.Equal(3, result.Ignored[typeof(TestReading)]);
+            Assert.Equal(6, result.Ignored[typeof(TestPart)]);
+            Assert.Empty(result.Copies);
+            Assert.Equal(["0.5:1"], ListedFingerprints("1"));
+            Assert.Equal(["0.7:1"], ListedFingerprints("4"));
+        }
+
+        /// <summary>
+        /// T025, scenario 4: with <see cref="IdentityReaction.Fail"/> a likely wipe fails the upload, naming the manifest
+        /// and the key; nothing committed, the manifest as it was and released
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenAFingerprintMismatchFails_ItShould_CommitNothing()
+        {
+            // Arrange
+            await UploadAsync(TestDocuments.Create(3, parts: 2));
+            byte[] manifest = _storage.Blobs[ManifestA].Content;
+            int commits = _storage.Count(BlobCall.PutBlockList);
+
+            // Act
+            Task Upload() => UploadAsync(
+                TestDocuments.Create(3, parts: 2, firstSequence: 2, value: 0.7m, created: Later),
+                configure: options => options.FingerprintMismatch = IdentityReaction.Fail);
+
+            // Assert
+            InvalidDataException error = await Assert.ThrowsAsync<InvalidDataException>(Upload);
+            Assert.Contains(ManifestA, error.Message, StringComparison.Ordinal);
+            Assert.Contains("'2'", error.Message, StringComparison.Ordinal);
+            Assert.Equal(commits, _storage.Count(BlobCall.PutBlockList));
+            Assert.Equal(manifest, _storage.Blobs[ManifestA].Content);
+            Assert.False(_storage.IsLeased(ManifestA));
+        }
+
+        #endregion
+
+        /// <summary>
+        /// The fingerprints <see cref="ManifestA"/> lists for a key, as stored
+        /// </summary>
+        private List<string> ListedFingerprints(string key)
+        {
+            using JsonDocument manifest = _storage.ReadJson(ManifestA)!;
+            return [.. manifest.RootElement.GetProperty("keys").GetProperty(key).EnumerateArray().Select(fingerprint => fingerprint.GetString()!)];
+        }
 
         private AzureDataExplorerClient CreateClient() =>
             new(FakeBlobStorage.Container, new FakeTokenProvider(), _storage.CreateOptions());

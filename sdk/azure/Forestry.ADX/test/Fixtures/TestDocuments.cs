@@ -66,11 +66,11 @@ namespace Forestry.ADX.Tests.Fixtures
                       <Value>{(i + 1 == unreadable ? "unreadable" : value.ToString(CultureInfo.InvariantCulture))}</Value>
                       <FirstPartValue>{(parts > 0 ? 1 : 0)}</FirstPartValue>
                     """);
-                AppendParts(xml, parts, contract, sequence, value);
+                AppendParts(xml, parts, contract, sequence, value, created ?? Created);
                 xml.Append("</Reading>");
             }
 
-            AppendParts(xml, orphanParts, contracts[readings % contracts.Length], firstSequence + readings, value);
+            AppendParts(xml, orphanParts, contracts[readings % contracts.Length], firstSequence + readings, value, created ?? Created);
 
             for (int i = 0; i < notes; i++)
             {
@@ -80,7 +80,7 @@ namespace Forestry.ADX.Tests.Fixtures
             return Encoding.UTF8.GetBytes(xml.Append("</Readings>").ToString());
         }
 
-        private static void AppendParts(StringBuilder xml, int parts, string contract, long sequence, decimal readingValue)
+        private static void AppendParts(StringBuilder xml, int parts, string contract, long sequence, decimal readingValue, DateTimeOffset created)
         {
             for (int index = 1; index <= parts; index++)
             {
@@ -92,6 +92,7 @@ namespace Forestry.ADX.Tests.Fixtures
                       <Index>{index}</Index>
                       <Value>{index}</Value>
                       <ReadingValue>{readingValue}</ReadingValue>
+                      <Created>{created:O}</Created>
                     </Part>
                     """);
             }

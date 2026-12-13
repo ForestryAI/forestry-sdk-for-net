@@ -32,5 +32,11 @@ namespace Forestry.ADX.Tests.Fixtures
         /// (ADX spec 003, research R2)
         /// </summary>
         public decimal ReadingValue { get; set; }
+
+        /// <summary>
+        /// When its document was created, as its reading's: in its blob's name, so a later document's parts are stored
+        /// apart from an earlier one's
+        /// </summary>
+        public DateTimeOffset Created { get; set; }
     }
 }

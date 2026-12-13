@@ -62,7 +62,7 @@ namespace Forestry.ADX.Tests.Fixtures
             public override string GetBlobName(Telemetry first)
             {
                 TestPart part = (TestPart)first;
-                return $"{part.Source}-{part.Sequence}-{part.Index}";
+                return $"{part.Source}-{part.Created.UtcDateTime:yyyyMMdd'T'HHmmss'Z'}-{part.Sequence}-{part.Index}";
             }
 
             public override long GetSequence(Telemetry telemetry) => ((TestPart)telemetry).Sequence;
