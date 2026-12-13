@@ -3,12 +3,14 @@ using Forestry.Serialization;
 namespace Forestry.ADX.Tests.Fixtures
 {
     /// <summary>
-    /// Places <see cref="TestReading"/>s by day and contract, one partition instance for each, and leaves other
-    /// telemetries out; counts what the client asks it (ADX spec 001, research R8, R13)
+    /// Places <see cref="TestReading"/>s by day and contract, one partition instance for each, <see cref="TestPart"/>s
+    /// by contract under <c>part/</c>, and leaves other telemetries out; counts what the client asks it (ADX spec 001,
+    /// research R8, R13; ADX spec 003)
     /// </summary>
     public sealed class TestBlobDefinition : BlobDefinition
     {
         private readonly Dictionary<(DateOnly Day, string Contract), Partition> _partitions = [];
+        private readonly Dictionary<string, PartPartition> _parts = new(StringComparer.Ordinal);
 
         /// <summary>
         /// Every partition's path, instead of one by day and contract
@@ -30,6 +32,16 @@ namespace Forestry.ADX.Tests.Fixtures
         {
             PartitionCalls++;
 
+            if (telemetry is TestPart part)
+            {
+                if (!_parts.TryGetValue(part.Contract, out PartPartition? parts))
+                {
+                    _parts[part.Contract] = parts = new PartPartition(part.Contract);
+                }
+
+                return parts;
+            }
+
             if (telemetry is not TestReading reading)
             {
                 return null;
@@ -41,6 +53,19 @@ namespace Forestry.ADX.Tests.Fixtures
             }
 
             return partition;
+        }
+
+        private sealed class PartPartition(string contract) : BlobPartition
+        {
+            public override string Path => $"part/contract={contract}";
+
+            public override string GetBlobName(Telemetry first)
+            {
+                TestPart part = (TestPart)first;
+                return $"{part.Source}-{part.Sequence}-{part.Index}";
+            }
+
+            public override long GetSequence(Telemetry telemetry) => ((TestPart)telemetry).Sequence;
         }
 
         private sealed class Partition(TestBlobDefinition definition, DateOnly day, string contract) : BlobPartition

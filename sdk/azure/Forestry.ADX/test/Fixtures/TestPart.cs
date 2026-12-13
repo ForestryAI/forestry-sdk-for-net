@@ -26,5 +26,11 @@ namespace Forestry.ADX.Tests.Fixtures
         public int Index { get; set; }
 
         public decimal Value { get; set; }
+
+        /// <summary>
+        /// Its reading's value, copied as a log carries its stem's DBH, so the first part gives its reading's fingerprint
+        /// (ADX spec 003, research R2)
+        /// </summary>
+        public decimal ReadingValue { get; set; }
     }
 }
