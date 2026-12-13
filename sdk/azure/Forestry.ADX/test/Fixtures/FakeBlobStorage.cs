@@ -70,7 +70,7 @@ namespace Forestry.ADX.Tests.Fixtures
     /// research R6): a leased blob is written only with its lease id, and leases expire on <see cref="Time"/>. Anything
     /// else is a 400. Calls can be told to fail with <see cref="Fail"/>.
     /// </remarks>
-    public sealed class FakeBlobStorage(TimeProvider? time = null) : HttpMessageHandler
+    public sealed partial class FakeBlobStorage(TimeProvider? time = null) : HttpMessageHandler
     {
         /// <summary>
         /// The container tests upload to
@@ -194,12 +194,23 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <summary>
         /// Client options sending to this storage, whose retries do not wait
         /// </summary>
-        public AzureDataExplorerClientOptions CreateOptions() => new()
+        public AzureDataExplorerClientOptions CreateOptions()
         {
-            Transport = new HttpClientPipelineTransport(new HttpClient(this, disposeHandler: false)),
-            RetryPolicy = new ForestryRetryPolicy(maxDelay: TimeSpan.FromMilliseconds(1)),
-            TimeProvider = Time
-        };
+            AzureDataExplorerClientOptions options = new()
+            {
+                Transport = new HttpClientPipelineTransport(new HttpClient(this, disposeHandler: false)),
+                RetryPolicy = new ForestryRetryPolicy(maxDelay: TimeSpan.FromMilliseconds(1))
+            };
+
+            UseClock(options);
+            return options;
+        }
+
+        /// <summary>
+        /// Gives the client the fake's clock (<c>FakeBlobStorage.Clock.cs</c>), where the test project sees Forestry.ADX's
+        /// internals; projects linking only this file, such as the samples' tests, keep the system clock
+        /// </summary>
+        partial void UseClock(AzureDataExplorerClientOptions options);
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {

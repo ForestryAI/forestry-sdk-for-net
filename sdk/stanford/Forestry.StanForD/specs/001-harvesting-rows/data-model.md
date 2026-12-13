@@ -18,17 +18,17 @@ definition sit next to the key that refers to it. Set by: *name* = read directly
 
 | Region | Members | Set by |
 |---|---|---|
-| identification | `Id` (`string`, `{MachineKey}_{StemKey}`, StanForD's, inherited from `Metric` since StanForD spec 003), `StemKey` (`int`), `OperationalContractNumber`, `MachineUserID` (`string`) | `StemKey` name; others policy |
-| metrics | `ProcessingCategory`, `BaseMachineLatitude`, `BaseMachineLongitude` (signed `decimal` degrees, the base machine's position only), `BaseMachineAltitude`, `CoordinateReferenceSystem`, `BoomAngleFelling`, `BoomAngleLastLogCut`, `BoomExtensionFelling`, `BoomExtensionLastLogCut` (`int`; 65535 is the schema's default value), `DBH` (`int`), `AttachmentCenterLatitude`, `AttachmentCenterLongitude`, `AttachmentCenterAltitude` (signed `decimal`, the crane tip's position when felling, StanForD spec 003 FR-025) | policy (US8): from the `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning` and `SingleTreeProcessedStem` rows; `ProcessingCategory` by name |
-| dimensions | `ObjectKey`, `ObjectName`, `SpeciesGroupKey`, `SpeciesGroupName`, `OperatorKey`, `OperatorBusinessName` | keys by name; names by policy from the definitions |
+| identification | `Id` (`string`, `{MachineKey}_{StemKey}` by default, inherited from `Metric` since StanForD spec 003; built last from the configured `MetricIdentification`, ADX spec 003 R15), `MachineKey` (`string`), `StemKey` (`int`): StanForD's identification, nothing else (regrouped 2026-12-13) | `StemKey` name; others policy |
+| metrics | `ProcessingCategory`, `BaseMachineLatitude`, `BaseMachineLongitude` (signed `decimal` degrees, the base machine's position only), `BaseMachineAltitude`, `CoordinateReferenceSystem`, `BoomAngleFelling`, `BoomAngleLastLogCut`, `BoomExtensionFelling`, `BoomExtensionLastLogCut` (`int`; 65535 is the schema's default value), `DBH` (`int`), `ButtLogLength` (`int`, the first log's `MachineLength`, 0 without logs; set when that log completes, ADX spec 003 R3), `AttachmentCenterLatitude`, `AttachmentCenterLongitude`, `AttachmentCenterAltitude` (signed `decimal`, the crane tip's position when felling, StanForD spec 003 FR-025) | policy (US8): from the `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning` and `SingleTreeProcessedStem` rows; `ProcessingCategory` by name |
+| dimensions | `OperationalContractNumber`, `MachineUserID`, `MachineOwnerID` (`string`; in the identification region until 2026-12-13: other interpretations build their `Id` from them), `ObjectKey`, `ObjectName`, `SpeciesGroupKey`, `SpeciesGroupName`, `OperatorKey`, `OperatorBusinessName` | keys by name; names by policy from the definitions |
 
 ### Log (`src/Metrics/Log.cs`)
 
 | Region | Members | Set by |
 |---|---|---|
-| identification | `Id` (`string`, `{MachineKey}_{StemKey}_{LogKey}`, StanForD's, inherited from `Metric` since StanForD spec 003), `LogKey`, `StemKey` (`int`), `OperationalContractNumber`, `MachineUserID` (`string`) | `LogKey` name; others policy |
+| identification | `Id` (`string`, `{MachineKey}_{StemKey}_{LogKey}` by default, inherited from `Metric` since StanForD spec 003; built last from the configured `MetricIdentification`, ADX spec 003 R15), `MachineKey` (`string`), `StemKey`, `LogKey` (`int`): StanForD's identification, nothing else (regrouped 2026-12-13) | `LogKey` name; others policy |
 | metrics | `MachineVolumeOverBark`, `MachineVolumeUnderBark`, `MachineVolumePrice` (`decimal`); their estimates `MachineVolumeOverBarkEstimated`, `MachineVolumeUnderBarkEstimated`, `MachineVolumePriceEstimated` (`decimal`, StanForD "m3sobEstimated", "m3subEstimated", "m3 (price) Estimated"; a log has measured or estimated volumes, #155); `MachineLength` and the eight diameters `MachineDiameterButtOverBark`, `MachineDiameterButtUnderBark`, `MachineDiameterMidOverBark`, `MachineDiameterMidUnderBark`, `MachineDiameterMidHKSOverBark`, `MachineDiameterMidHKSUnderBark`, `MachineDiameterTopOverBark`, `MachineDiameterTopUnderBark` (`int`, 0 when not measured) | conditional mapping |
-| dimensions | `DiameterUnit`, `LengthUnit`, `VolumeUnit` (root attributes, not converted); the stem's dimensions (see "Dimensions (US7)"); `ProductKey`, `ProductName`, `ProductInfo`, `ProductUserID`, `ProductVersion`, `ProductDestinationBusinessName`, `ProductDestinationBusinessID`; `CuttingReason`; `TopSawing`; `FindButtEndFunction` | `ProductKey`, `TopSawing`, `FindButtEndFunction` by name; others policy |
+| dimensions | `OperationalContractNumber`, `MachineUserID`, `MachineOwnerID` (`string`; in the identification region until 2026-12-13); `DiameterUnit`, `LengthUnit`, `VolumeUnit` (root attributes, not converted); the stem's dimensions (see "Dimensions (US7)"); `ProductKey`, `ProductName`, `ProductInfo`, `ProductUserID`, `ProductVersion`, `ProductDestinationBusinessName`, `ProductDestinationBusinessID`; `CuttingReason`; `TopSawing`; `FindButtEndFunction` | `ProductKey`, `TopSawing`, `FindButtEndFunction` by name; others policy |
 
 ### Document and contract sources (US3, FR-006, FR-007, FR-009)
 
@@ -48,6 +48,7 @@ member that exists today (some still empty until US7 sets them).
 | Group | Members | Rows | From StanForD |
 |---|---|---|---|
 | Stem | `StemNumber` (a sequence per object; its highest value against the stems counted shows a missing document) | Stem, Log | `Stem/StemNumber` |
+| Stem | `DBH` (copied onto each log as it completes; StanForD writes it before the logs, ADX spec 003 R2) | Log | `SingleTreeProcessedStem/DBH` |
 | Object | `ObjectKey` ✓ (Stem), `ObjectName` ✓, `ObjectUserID` | Stem, Log | `ObjectDefinition` |
 | Sub-object | `SubObjectKey`, `SubObjectName`, `SubObjectUserID` | Stem, Log | `Stem/SubObjectKey`, `ObjectDefinition/SubObject`; a sub-object the document does not define leaves the name and user id empty, the key kept (StanForD spec 002, #155) |
 | Species group | `SpeciesGroupKey` ✓ (Stem), `SpeciesGroupName` ✓, `SpeciesGroupInfo`, `SpeciesGroupUserID`, `SpeciesGroupVersion` | Stem, Log | `SpeciesGroupDefinition` |

@@ -286,10 +286,10 @@ fingerprint the upload decides copies by.
   Whether a wipe also gives the machine a new `MachineKey`, which would put its stems in new scopes and avoid the loss,
   is not known. This is a limit of those interpretations, stated in the READMEs (FR-014), not something Forestry.ADX
   can repair without a fingerprint.
-- **Decision**: on a likely wipe Forestry.ADX writes a diagnostic event and reacts as `UploadOptions.KeyReused` says
+- **Decision**: on a likely wipe Forestry.ADX writes a diagnostic event and reacts as `UploadOptions.FingerprintMismatch` says
   (developer, 2026-12-11):
 
-  | `KeyReused` | The stem and its logs | The manifest |
+  | `FingerprintMismatch` | The stem and its logs | The manifest |
   |---|---|---|
   | `Set` (default) | stored as a new stem (US2) | the fingerprint is set beside the key's others |
   | `Ignore` | not stored, counted in `UploadResult.Ignored`: they are not copies, their fingerprint differs | unchanged |
@@ -298,15 +298,20 @@ fingerprint the upload decides copies by.
   `Set` is the default because losing felled timber is worse than a duplicate (US2). `Fail` is for a caller who
   wants a person to look before anything is stored; `Ignore` for one who trusts the key alone for a time, without
   changing identification.
-- **The reactions** (developer, 2026-12-13): one enum, `IdentityReaction { Fail, Ignore, Set }`, for both `KeyReused`
+- **The reactions** (developer, 2026-12-13): one enum, `IdentityReaction { Fail, Ignore, Set }`, for both `FingerprintMismatch`
   and `Unidentified` (R10): `Fail` ends the upload with nothing committed, `Ignore` leaves the telemetry out, `Set`
   stores it and sets its key or fingerprint in the manifest where it has one. Fewer words than store, leave out,
   accept or decline. `Ignore` here leaves a telemetry out, as `UnmatchedOccurrence.Ignore` drops an element in
   Forestry.StanForD.Harvesting; `PolicyReaction.Ignore` (Forestry.StanForD) keeps the value and says nothing. The
-  `KeyReused` event is written with every reaction, so an `Ignore` is never silent. The event is written with every reaction, before it. An `EventSource` named
-  `Forestry-ADX`, event `KeyReused`, with the identification's name, the manifest's name (the escaped scope, R5), the
-  key, the new fingerprint, the fingerprints already listed and the reaction; and an incrementing event counter `key-reused` for
+  `FingerprintMismatch` event is written with every reaction, so an `Ignore` is never silent. The event is written with every reaction, before it. An `EventSource` named
+  `Forestry-ADX`, event `FingerprintMismatch`, with the identification's name, the manifest's name (the escaped scope, R5), the
+  key, the new fingerprint, the fingerprints already listed and the reaction; and an incrementing event counter `fingerprint-mismatch` for
   dashboards. The same pattern as Forestry.Raindrop's `IdentityCreationRateOverflow`.
+- **The name: `FingerprintMismatch`** (developer, 2026-12-13; `KeyReused` until then, for the option, the event and the
+  counter `key-reused`): it names what is seen, a listed key with a fingerprint the manifest does not hold, not its
+  likely cause. `Wipe` would state a cause that a corrected measurement also gives; `AdditionalFingerprint` fits only
+  `Set`, while the event is written with every reaction. `KeyReused` misled: under `stanford` and `papinet` a key used
+  again is a copy and writes nothing, so the event exists only where an identification has a fingerprint.
 - **When it is not written**: a fingerprint already listed (a copy), and identifications without fingerprints (a
   repeat is always a copy; nothing can be said).
 - **Why a reaction and an event**: both readings are rare and both matter: a wipe wrongly declined loses timber, a
@@ -341,10 +346,17 @@ fingerprint the upload decides copies by.
   leaves the `Id` as it was; the README says to use `UseIdentification`.
 - **Forestry.StanForD.Harvesting gets a hook, not the rules**: an abstract `MetricIdentification` (the stem's `Id`, a
   log's `Id`), with StanForD's, `{MachineKey}_{StemKey}`, as the default and the only one it ships. Its policy is
-  renamed `MetricIdentificationPolicy`: only a metric has an `Id`. It sets the dimensions first (contract,
-  `MachineUserID`, a log's `StemKey` and `DBH`), then the `Id` from them. Forestry AI's and papiNet's
+  renamed `MetricIdentificationPolicy`: only a metric has an `Id`. It is thin and runs last, after the dimension and
+  document policies, so an identification sees every member (regrouped 2026-12-13, below). Forestry AI's and papiNet's
   `MetricIdentification` are in Forestry.ADX.StanForD, next to their upload rules; Forestry.StanForD stays a
   reflection of the standard.
+- **Regrouped: the identification region is StanForD's** (developer, 2026-12-13): `Stem` declares only `MachineKey` and
+  `StemKey` in its identification region, `Log` `MachineKey`, `StemKey` and `LogKey`, as the standard identifies them;
+  `OperationalContractNumber`, `MachineUserID` and `MachineOwnerID` are dimensions, which another interpretation may
+  build its `Id` from. The checks of definitions and the setting of the contract, user id and machine key moved from
+  the identification policy to the dimension policies; the identification policy only sets `Id`, last. Declaration
+  order is column order, so `Harvesting.kql`'s tables were reordered; ADX maps JSON by name, so tables already created
+  keep working, and redeploying the `.kql` keeps them alike.
 - **Changes StanForD spec 003**: there, `Id` is StanForD's keys and nothing else. It stays so by default; another `Id`
   is now the choice of an identification set by the bridge.
 - **Why one setting**: set apart, the two could disagree, e.g. StanForD's `Id` stored while copies are decided by

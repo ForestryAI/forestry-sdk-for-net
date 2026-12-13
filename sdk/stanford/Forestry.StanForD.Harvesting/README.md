@@ -204,8 +204,8 @@ A stem and one of its logs, as it writes them (shortened; the values are masked;
 last):
 
 ```json
-{"StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","ProcessingCategory":"SingleTreeProcessing","BaseMachineLatitude":51.228613492196,"BaseMachineLongitude":-24.1432407935713,"DBH":577,"HarvestingCreationTime":"2026-01-12T12:59:20.6622558+00:00","ObjectName":"Object 1", …, "Id":"57455430-a8a3-4c15-91c0-3f355fb56783_618729"}
-{"LogKey":1,"StemKey":618729,"OperationalContractNumber":"03686400","MachineUserID":"3261","MachineVolumeOverBark":1.3707590,"MachineVolumeUnderBark":1.2354840,"MachineVolumePrice":1.2354840,"MachineLength":551,"MachineDiameterButtOverBark":707, …, "Id":"57455430-a8a3-4c15-91c0-3f355fb56783_618729_1"}
+{"MachineKey":"57455430-a8a3-4c15-91c0-3f355fb56783","StemKey":618729,"ProcessingCategory":"SingleTreeProcessing","BaseMachineLatitude":51.228613492196,"BaseMachineLongitude":-24.1432407935713,"DBH":577,"ButtLogLength":551,"OperationalContractNumber":"03686400","MachineUserID":"3261","HarvestingCreationTime":"2026-01-12T12:59:20.6622558+00:00","ObjectName":"Object 1", …, "Id":"57455430-a8a3-4c15-91c0-3f355fb56783_618729"}
+{"MachineKey":"57455430-a8a3-4c15-91c0-3f355fb56783","StemKey":618729,"LogKey":1,"MachineVolumeOverBark":1.3707590,"MachineVolumeUnderBark":1.2354840,"MachineVolumePrice":1.2354840,"MachineLength":551,"MachineDiameterButtOverBark":707, …, "OperationalContractNumber":"03686400","MachineUserID":"3261", …, "Id":"57455430-a8a3-4c15-91c0-3f355fb56783_618729_1"}
 ```
 
 The coordinates are on open water in the North Atlantic: masking moves every forest object there.

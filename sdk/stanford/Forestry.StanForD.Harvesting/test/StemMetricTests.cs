@@ -302,5 +302,91 @@ namespace Forestry.StanForD.Harvesting.Tests
             Assert.Equal(5, telemetries.Count);
             Assert.All(telemetries, telemetry => Assert.True(telemetry is Stem or Log, telemetry.GetType().Name));
         }
+
+        /// <summary>
+        /// ADX spec 003, T008, R3: a stem's butt log length is its first log's machine length
+        /// </summary>
+        [Fact]
+        public void Stem_ItShould_TakeItsFirstLogsMachineLengthAsButtLogLength()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalHarvesting);
+
+            // Act
+            List<Stem> stems = Read(xml);
+
+            // Assert
+            Assert.Equal([491, 490], stems.Select(stem => stem.ButtLogLength));
+        }
+
+        /// <summary>
+        /// ADX spec 003, T008, R3: a stem without logs has a butt log length of 0
+        /// </summary>
+        [Fact]
+        public void StemWithoutLogs_ItShould_HaveNoButtLogLength()
+        {
+            // Arrange
+            string xml = WithoutLogs(Fragment.Read(Fragment.MinimalHarvesting));
+
+            // Act
+            List<Stem> stems = Read(xml);
+
+            // Assert
+            Assert.Equal([0, 0], stems.Select(stem => stem.ButtLogLength));
+        }
+
+        /// <summary>
+        /// ADX spec 003, T008, R2, FR-015: every log carries its stem's DBH, so the butt log gives the stem's
+        /// fingerprint before the stem completes
+        /// </summary>
+        [Fact]
+        public void Log_ItShould_CarryItsStemsDbh()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalHarvesting);
+
+            // Act
+            List<Log> logs = [.. TelemetrySerialization.Deserialize(xml, new DeserializeXmlOptions().AddHarvesting()).OfType<Log>()];
+
+            // Assert
+            Assert.Equal([399, 399, 352], logs.Select(log => log.DBH));
+        }
+
+        /// <summary>
+        /// ADX spec 003, T008, R2, R3: over every committed masked sample, each stem's butt log length is its first
+        /// log's machine length, and each log's DBH its stem's
+        /// </summary>
+        [Fact]
+        public void MaskedSamples_ItShould_GiveButtLogLengthAndLogDbhFromTheirStems()
+        {
+            // Arrange: one document in memory at a time; the local samples are about 500 MB of XML
+            int documents = 0;
+            int stems = 0;
+
+            foreach ((string name, string xml) in RealDocuments.Read(null, RealDocuments.SamplesFolder))
+            {
+                documents++;
+
+                // Act
+                List<Telemetry> telemetries = [.. TelemetrySerialization.Deserialize(xml, new DeserializeXmlOptions().AddHarvesting())];
+                ILookup<int, Log> logs = telemetries.OfType<Log>().ToLookup(log => log.StemKey);
+
+                // Assert
+                foreach (Stem stem in telemetries.OfType<Stem>())
+                {
+                    stems++;
+                    Log[] own = [.. logs[stem.StemKey]];
+                    int expected = own.Length == 0 ? 0 : own.MinBy(log => log.LogKey)!.MachineLength;
+                    Assert.True(expected == stem.ButtLogLength, $"{name}: Stem {stem.StemKey} has ButtLogLength {stem.ButtLogLength}, its first log {expected}.");
+                    Assert.All(own, log => Assert.True(log.DBH == stem.DBH, $"{name}: Log {log.LogKey} of Stem {stem.StemKey} has DBH {log.DBH}, its stem {stem.DBH}."));
+                }
+            }
+
+            Assert.True(documents > 0, "There are no masked samples.");
+            Assert.True(stems > 0, "The masked samples hold no stems.");
+        }
+
+        private static string WithoutLogs(string xml) =>
+            System.Text.RegularExpressions.Regex.Replace(xml, @"<Log>.*?</Log>", string.Empty, System.Text.RegularExpressions.RegexOptions.Singleline);
     }
 }

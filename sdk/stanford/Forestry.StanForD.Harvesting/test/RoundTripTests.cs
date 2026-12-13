@@ -68,14 +68,19 @@ namespace Forestry.StanForD.Harvesting.Tests
         [RealDocumentFact]
         public void RealDocuments_ItShould_MakeTheRoundTripWithoutADifference()
         {
-            // Arrange
-            List<(string Name, string Xml)> documents = RealDocuments.Read().ToList();
-            Assert.NotEmpty(documents);
+            // Arrange: one document in memory at a time; the local samples are about 500 MB of XML
+            int documents = 0;
+            List<string> differences = [];
 
             // Act
-            List<string> differences = [.. documents.SelectMany(document => RoundTrip.Of(document.Xml).Differences().Select(difference => $"{document.Name}: {difference}"))];
+            foreach ((string name, string xml) in RealDocuments.Read())
+            {
+                documents++;
+                differences.AddRange(RoundTrip.Of(xml).Differences().Select(difference => $"{name}: {difference}"));
+            }
 
             // Assert
+            Assert.True(documents > 0, "There are no documents.");
             Assert.Empty(differences);
         }
     }

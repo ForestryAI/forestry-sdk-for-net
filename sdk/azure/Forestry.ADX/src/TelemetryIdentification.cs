@@ -1,0 +1,125 @@
+using Forestry.Serialization;
+
+namespace Forestry.ADX
+{
+    /// <summary>
+    /// Says which manifest a telemetry belongs to, by what key, and how to tell a reused key from a copy (ADX spec 003,
+    /// research R11). Set through <see cref="UploadOptions.CreateIdentification"/>, one instance per upload
+    /// </summary>
+    /// <remarks>
+    /// An upload configured with an identification stores only telemetries whose key is new to their manifest,
+    /// <c>manifest/{Name}/{scope}.json</c> in the container; copies are counted in <see cref="UploadResult.Copies"/>.
+    /// </remarks>
+    public abstract class TelemetryIdentification
+    {
+        /// <summary>
+        /// The manifest folder under <c>manifest/</c>: lower-case letters <c>a-z</c>, digits <c>0-9</c> and <c>-</c>, e.g.
+        /// <c>forestry-ai</c>. Two identifications with one name share manifests, so give each its own
+        /// </summary>
+        public abstract string Name { get; }
+
+        /// <summary>
+        /// The telemetry's identity, or null when it cannot be placed (<see cref="UploadOptions.Unidentified"/>)
+        /// </summary>
+        /// <param name="telemetry">A telemetry the blob definition gives a partition</param>
+        public abstract TelemetryIdentity? Identify(Telemetry telemetry);
+    }
+
+    /// <summary>
+    /// Where a telemetry is kept in the manifests: its scope (the manifest), its key, and its fingerprint (ADX spec 003,
+    /// research R11). Scope and key are compared as written (FR-009)
+    /// </summary>
+    public sealed class TelemetryIdentity
+    {
+        private TelemetryIdentity(IReadOnlyList<string> scope, string key, string? fingerprint, bool isFollower)
+        {
+            ArgumentNullException.ThrowIfNull(scope);
+            ArgumentException.ThrowIfNullOrEmpty(key);
+
+            if (scope.Count == 0)
+            {
+                throw new ArgumentException("A scope has at least one part.", nameof(scope));
+            }
+
+            foreach (string part in scope)
+            {
+                if (string.IsNullOrEmpty(part))
+                {
+                    throw new ArgumentException("A scope's parts are not empty.", nameof(scope));
+                }
+            }
+
+            Scope = [.. scope];
+            Key = key;
+            Fingerprint = fingerprint;
+            IsFollower = isFollower;
+        }
+
+        /// <summary>
+        /// A telemetry kept in the manifest, e.g. a stem: recorded under its key when it completes
+        /// </summary>
+        /// <param name="scope">The manifest's parts, e.g. a contract and a machine user id; none empty</param>
+        /// <param name="key">Its key within the scope, e.g. a stem key; not empty</param>
+        /// <param name="fingerprint">What tells it from another telemetry under the same key, e.g. after the machine's
+        /// computer was wiped; null when the identification has none</param>
+        /// <exception cref="ArgumentException">The scope has no part, a part or the key is empty</exception>
+        /// <exception cref="ArgumentNullException">The scope or key is null</exception>
+        public static TelemetryIdentity Identified(IReadOnlyList<string> scope, string key, string? fingerprint = null) =>
+            new(scope, key, fingerprint, isFollower: false);
+
+        /// <summary>
+        /// A telemetry belonging to an identified telemetry, e.g. a log of a stem: stored or left out with it. Its
+        /// fingerprint is the one its identified telemetry would give, read only when it is the first of its key (the
+        /// butt log) and so decides (R2, R11)
+        /// </summary>
+        /// <param name="scope">Its identified telemetry's scope</param>
+        /// <param name="key">Its identified telemetry's key</param>
+        /// <param name="fingerprint">Its identified telemetry's fingerprint, or null</param>
+        /// <exception cref="ArgumentException">The scope has no part, a part or the key is empty</exception>
+        /// <exception cref="ArgumentNullException">The scope or key is null</exception>
+        public static TelemetryIdentity Follows(IReadOnlyList<string> scope, string key, string? fingerprint = null) =>
+            new(scope, key, fingerprint, isFollower: true);
+
+        /// <summary>
+        /// The manifest's parts, as written
+        /// </summary>
+        public IReadOnlyList<string> Scope { get; }
+
+        /// <summary>
+        /// The key within the scope, as written
+        /// </summary>
+        public string Key { get; }
+
+        /// <summary>
+        /// What tells it from another telemetry under the same key; null when the identification has none
+        /// </summary>
+        public string? Fingerprint { get; }
+
+        /// <summary>
+        /// Whether it belongs to an identified telemetry (<see cref="Follows"/>) rather than being kept itself
+        /// </summary>
+        public bool IsFollower { get; }
+    }
+
+    /// <summary>
+    /// What an upload does with a telemetry it cannot place (<see cref="UploadOptions.Unidentified"/>, research R10) or
+    /// with a likely wipe (<see cref="UploadOptions.FingerprintMismatch"/>, R14)
+    /// </summary>
+    public enum IdentityReaction
+    {
+        /// <summary>
+        /// The upload ends with an <see cref="InvalidDataException"/>, nothing committed
+        /// </summary>
+        Fail,
+
+        /// <summary>
+        /// The telemetry is left out and counted in <see cref="UploadResult.Ignored"/>
+        /// </summary>
+        Ignore,
+
+        /// <summary>
+        /// The telemetry is stored, and its key or fingerprint set in the manifest
+        /// </summary>
+        Set
+    }
+}

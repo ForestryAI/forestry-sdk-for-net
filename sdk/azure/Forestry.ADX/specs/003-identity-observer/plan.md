@@ -61,7 +61,7 @@ nothing saved before every commit (FR-008); no network in tests (A3)
 | C5 Test-first | Shells per story, reviewed before code | Pass | Pass |
 | C6 Design ownership | Every R is a proposal until the developer agrees; reviewed and agreed 2026-12-11 to 2026-12-13 | Pending | Pass |
 | D0 Public documentation | XML docs; READMEs: identification, manifest, fingerprint and why, limits; examples are tests (FR-014) | Pass | Pass |
-| S0 Credentials out of sight | Lease ids are not credentials; the `KeyReused` event holds the identification, manifest name, key and fingerprints, never a token, header or SAS (R14) | Pass | Pass |
+| S0 Credentials out of sight | Lease ids are not credentials; the `FingerprintMismatch` event holds the identification, manifest name, key and fingerprints, never a token, header or SAS (R14) | Pass | Pass |
 | A1 References | No new package; the bridge still references only Forestry.ADX and Forestry.StanForD.Harvesting | Pass | Pass |
 | A3 Tests | Fake Blob Storage, test clock, no sleeps, no network | Pass | Pass |
 | A4 Masked samples only | Tests and examples use the masked samples | Pass | Pass |
@@ -100,14 +100,14 @@ sdk/azure/Forestry.ADX/
 │   ├── ManifestNames.cs               # internal: escaping (R5) (new)
 │   ├── ManifestOperations.cs          # internal: Put Blob, Get Blob, Lease Blob (new)
 │   ├── ManifestLeases.cs              # internal: acquire, wait, renew on a timer, release (new)
-│   ├── UploadOptions.cs               # CreateIdentification, MaxManifestWait, MaxManifestSize, Unidentified, KeyReused
-│   ├── AzureDataExplorerDiagnostics.cs # the Forestry-ADX event source: KeyReused event and counter (R14) (new)
+│   ├── UploadOptions.cs               # CreateIdentification, MaxManifestWait, MaxManifestSize, Unidentified, FingerprintMismatch
+│   ├── AzureDataExplorerDiagnostics.cs # the Forestry-ADX event source: FingerprintMismatch event and counter (R14) (new)
 │   ├── UploadResult.cs                # Ignored (renamed from LeftOut, done 2026-12-13), Copies, Manifests, UploadedManifest
 │   └── AzureDataExplorerClient.cs     # observer chain; commit, then save, then release
 ├── test/
 │   ├── Fixtures/FakeBlobStorage.cs    # Put Blob, Get Blob, leases, test clock
 │   ├── Fixtures/TestIdentification.cs # a simple identification for the tests (new)
-│   ├── ManifestTests.cs               # US1, US2 (KeyReused event and reactions), US6 (new)
+│   ├── ManifestTests.cs               # US1, US2 (FingerprintMismatch event and reactions), US6 (new)
 │   ├── LeaseTests.cs                  # US3 (new)
 │   ├── ManifestFailureTests.cs        # US4 (new)
 │   └── PerformanceTests.cs            # SC-006
@@ -126,8 +126,8 @@ sdk/stanford/Forestry.StanForD.Harvesting/
 ├── src/Metrics/Log.cs                 # DBH, its stem's
 ├── src/MetricIdentification.cs        # abstract; StanForD's the default (new)
 ├── src/HarvestingOptions.cs           # MetricIdentification
-├── src/Policies/MetricIdentificationPolicy.cs # renamed from IdentificationPolicies.cs; dimensions, then Id; the log copies its stem's DBH
-├── src/Policies/DimensionPolicies.cs  # the first log sets its stem's ButtLogLength
+├── src/Policies/StemPolicies.*.cs, LogPolicies.*.cs # one policy per file since 2026-12-13 (StemPolicies.Latitude.cs, ...); helpers StemMetrics, ConditionalMapping, Dimensions
+├── src/Policies/*Policies.MetricIdentification.cs # renamed from IdentificationPolicies.cs; only Id, last; LogPolicies.Dimension.cs sets the stem's ButtLogLength, a log its stem's DBH
 ├── test/StemMetricTests.cs            # ButtLogLength; Log.DBH equals its stem's
 ├── test/IdentificationTests.cs        # MetricIdentification: StanForD's by default, a replacement used for stems and logs
 └── README.md, CHANGELOG.md
@@ -143,8 +143,8 @@ its name; the new tests are named after manifests and leases to avoid confusion.
 
 - **FR-004 and its edge case**: scope names are escaped (R5), not mapped as blob names are, so two scopes never share a
   manifest.
-- **FR-017 and US2 scenario 4** (developer, 2026-12-11): a reused key writes a `KeyReused` diagnostic event, and
-  `UploadOptions.KeyReused` chooses `Set` (default), `Ignore` or `Fail`, the `IdentityReaction` also used by
+- **FR-017 and US2 scenario 4** (developer, 2026-12-11): a reused key writes a `FingerprintMismatch` diagnostic event, and
+  `UploadOptions.FingerprintMismatch` chooses `Set` (default), `Ignore` or `Fail`, the `IdentityReaction` also used by
   `Unidentified` (R10, R14; states named 2026-12-13).
 - **Assumptions**: the number of stems per contract and machine user is stated as unknown, not as small (R4).
 - **FR-001, FR-010, FR-013, FR-015 and the edge case of a log whose stem never comes** (developer, 2026-12-13): the

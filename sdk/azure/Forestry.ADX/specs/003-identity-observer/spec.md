@@ -147,9 +147,9 @@ are stored.
    stems whose keys were reused are stored.
 3. **Given** an interpretation without a fingerprint, **When** a key in the manifest comes again, **Then** it is a copy,
    whatever its values.
-4. **Given** a key in the manifest with another fingerprint, **When** the stem is uploaded, **Then** a `KeyReused`
-   diagnostic event names the manifest, the key and both fingerprints; with `KeyReused = Ignore` the stem and its
-   logs are not stored and are counted as ignored, and with `KeyReused = Fail` the upload fails naming the key, nothing committed.
+4. **Given** a key in the manifest with another fingerprint, **When** the stem is uploaded, **Then** a `FingerprintMismatch`
+   diagnostic event names the manifest, the key and both fingerprints; with `FingerprintMismatch = Ignore` the stem and its
+   logs are not stored and are counted as ignored, and with `FingerprintMismatch = Fail` the upload fails naming the key, nothing committed.
 
 ---
 

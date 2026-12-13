@@ -46,6 +46,20 @@ namespace Forestry.StanForD.Harvesting {
         /// <c>OperationalContractNumber</c> is then empty
         /// </summary>
         public PolicyReaction ContractNumberMissing { get; set; } = PolicyReaction.Warn;
+
+        /// <summary>
+        /// How each stem's and log's <c>Id</c> is built; <see cref="MetricIdentification.StanForD"/> by default
+        /// (Forestry.StanForD constitution 3.0.0, C1). Another interpretation's is set by the package that defines it,
+        /// e.g. Forestry.ADX.StanForD's <c>UseIdentification</c>
+        /// </summary>
+        /// <exception cref="ArgumentNullException">Set to null</exception>
+        public MetricIdentification MetricIdentification
+        {
+            get => _metricIdentification;
+            set => _metricIdentification = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        private MetricIdentification _metricIdentification = MetricIdentification.StanForD;
     }
 
     /// <summary>
@@ -102,12 +116,13 @@ namespace Forestry.StanForD.Harvesting {
                 .Add<LogVolume>(new LogVolumePolicy(harvesting.Unmatched))
                 .Add<LogMeasurement>(new LogMeasurementPolicy(harvesting.Unmatched))
                 .Add<LogDiameter>(new LogDiameterPolicy(harvesting.Unmatched))
-                .Add<Stem>(new StemIdentificationPolicy())
-                .Add<Log>(new LogIdentificationPolicy())
+                .Add<Stem>(new StemDimensionPolicy())
+                .Add<Log>(new LogDimensionPolicy())
                 .Add<Stem>(new StemDocumentPolicy())
                 .Add<Log>(new LogDocumentPolicy())
-                .Add<Stem>(new StemDimensionPolicy())
-                .Add<Log>(new LogDimensionPolicy());
+                // Last: an identification sees every member set before it (ADX spec 003, R15)
+                .Add<Stem>(new StemMetricIdentificationPolicy(harvesting.MetricIdentification))
+                .Add<Log>(new LogMetricIdentificationPolicy(harvesting.MetricIdentification));
 
             return options;
         }

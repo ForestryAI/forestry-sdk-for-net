@@ -36,14 +36,13 @@ namespace Forestry.StanForD.Harvesting.Tests
         [RealDocumentFact]
         public void RealDocuments_ItShould_GiveOneTelemetryPerStemAndLog()
         {
-            // Arrange
-            List<(string Name, string Xml)> documents = RealDocuments.Read().ToList();
+            // Arrange: one document in memory at a time; the local samples are about 500 MB of XML
+            int documents = 0;
 
             // Act, Assert
-            Assert.NotEmpty(documents);
-
-            foreach ((string name, string xml) in documents)
+            foreach ((string name, string xml) in RealDocuments.Read())
             {
+                documents++;
                 List<Telemetry> telemetries = TelemetrySerialization.Deserialize(xml, new DeserializeXmlOptions().AddHarvesting()).ToList();
                 List<Stem> stems = telemetries.OfType<Stem>().ToList();
                 List<Log> logs = telemetries.OfType<Log>().ToList();
@@ -53,6 +52,8 @@ namespace Forestry.StanForD.Harvesting.Tests
                 Assert.All(stems, stem => Assert.False(string.IsNullOrEmpty(stem.Id), name));
                 Assert.All(logs, log => Assert.False(string.IsNullOrEmpty(log.Id), name));
             }
+
+            Assert.True(documents > 0, "There are no documents.");
         }
     }
 }

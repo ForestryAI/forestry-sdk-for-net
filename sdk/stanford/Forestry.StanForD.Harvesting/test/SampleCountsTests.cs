@@ -46,21 +46,22 @@ namespace Forestry.StanForD.Harvesting.Tests
         [LocalSamplesFact]
         public void LocalSamples_ThroughHarvesting_ItShould_GiveTheTotalsOfBeforeTheMove()
         {
-            // Arrange
-            List<(string Name, string Xml)> documents = [.. RealDocuments.Read(null, RealDocuments.SamplesFolder)];
+            // Arrange: one document in memory at a time; the local samples are about 500 MB of XML
+            int documents = 0;
 
             // Act
             int stems = 0, logs = 0;
 
-            foreach ((_, string xml) in documents)
+            foreach ((_, string xml) in RealDocuments.Read(null, RealDocuments.SamplesFolder))
             {
+                documents++;
                 (int documentStems, int documentLogs) = Count(xml);
                 stems += documentStems;
                 logs += documentLogs;
             }
 
             // Assert
-            Assert.Equal(SampleCounts.Local, (documents.Count, stems, logs));
+            Assert.Equal(SampleCounts.Local, (documents, stems, logs));
         }
     }
 

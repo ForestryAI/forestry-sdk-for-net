@@ -50,15 +50,15 @@ namespace Forestry.StanForD.Harvesting.Tests
         [Fact]
         public async Task MaskedSamples_ObservedByACollectingObserver_ItShould_SealOneCollectionPerTypeEqualToTheTelemetries()
         {
-            // Arrange
-            List<(string Name, string Xml)> samples = [.. RealDocuments.Read(null, RealDocuments.SamplesFolder)];
-            Assert.NotEmpty(samples);
+            // Arrange: one document in memory at a time; the local samples are about 500 MB of XML
+            int samples = 0;
             List<string> differences = [];
             int withStemsAndLogs = 0;
 
             // Act
-            foreach ((string name, string xml) in samples)
+            foreach ((string name, string xml) in RealDocuments.Read(null, RealDocuments.SamplesFolder))
             {
+                samples++;
                 (CollectingObserver observer, List<Telemetry> consumed) = await CollectAsync(Encoding.UTF8.GetBytes(xml));
                 string[] read = Names(consumed.Select(telemetry => telemetry.GetType()).Distinct());
                 string[] sealedTypes = Names(observer.Sealed.Keys);
@@ -82,6 +82,7 @@ namespace Forestry.StanForD.Harvesting.Tests
             }
 
             // Assert
+            Assert.True(samples > 0, "There are no masked samples.");
             Assert.Empty(differences);
             Assert.True(withStemsAndLogs > 0, "no masked sample gave both a stems and a logs collection");
         }
@@ -118,14 +119,14 @@ namespace Forestry.StanForD.Harvesting.Tests
         [RealDocumentFact]
         public async Task RealDocuments_ObservedByACollectingObserver_ItShould_SealAsManyLinesAsTelemetries()
         {
-            // Arrange
-            List<(string Name, string Xml)> documents = [.. RealDocuments.Read()];
-            Assert.NotEmpty(documents);
+            // Arrange: one document in memory at a time; the local samples are about 500 MB of XML
+            int documents = 0;
             List<string> mismatches = [];
 
             // Act
-            foreach ((string name, string xml) in documents)
+            foreach ((string name, string xml) in RealDocuments.Read())
             {
+                documents++;
                 (CollectingObserver observer, List<Telemetry> consumed) = await CollectAsync(Encoding.UTF8.GetBytes(xml));
 
                 if (observer.Lines<Stem>().Length != consumed.OfType<Stem>().Count() || observer.Lines<Log>().Length != consumed.OfType<Log>().Count())
@@ -135,6 +136,7 @@ namespace Forestry.StanForD.Harvesting.Tests
             }
 
             // Assert
+            Assert.True(documents > 0, "There are no documents.");
             Assert.Empty(mismatches);
         }
     }

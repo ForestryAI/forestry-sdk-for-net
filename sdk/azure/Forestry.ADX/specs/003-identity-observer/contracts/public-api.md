@@ -41,8 +41,8 @@ namespace Forestry.ADX
     public static class AzureDataExplorerDiagnostics
     {
         public const string EventSourceName = "Forestry-ADX";
-        public const string KeyReusedEventName = "KeyReused";
-        public const string KeyReusedCounterName = "key-reused";
+        public const string FingerprintMismatchEventName = "FingerprintMismatch";
+        public const string FingerprintMismatchCounterName = "fingerprint-mismatch";
     }
 
     public sealed class UploadOptions
@@ -52,7 +52,7 @@ namespace Forestry.ADX
         public TimeSpan MaxManifestWait { get; set; }          // 30 s
         public long MaxManifestSize { get; set; }              // 16 MiB
         public IdentityReaction Unidentified { get; set; }     // Fail
-        public IdentityReaction KeyReused { get; set; }        // Set
+        public IdentityReaction FingerprintMismatch { get; set; }        // Set
     }
 
     public sealed class UploadResult
@@ -78,7 +78,7 @@ Failures thrown by `UploadAsync`, nothing committed:
 | Exception | When |
 |---|---|
 | `TimeoutException` | a manifest was held by another upload longer than `MaxManifestWait`; names the manifest |
-| `InvalidDataException` | a manifest of a newer version, larger than `MaxManifestSize`, or not readable; an unidentified telemetry with `Fail`; a reused key with `KeyReused = Fail`, naming the manifest and the key |
+| `InvalidDataException` | a manifest of a newer version, larger than `MaxManifestSize`, or not readable; an unidentified telemetry with `Fail`; a reused key with `FingerprintMismatch = Fail`, naming the manifest and the key |
 | `ClientResultException` | a lease or manifest call refused (as for blocks today) |
 
 ## Forestry.ADX.StanForD
