@@ -19,6 +19,7 @@ namespace Forestry.ADX
         private const string StorageVersion = "2025-01-05";
 
         private readonly TelemetryBlockOperations _operations;
+        private readonly ManifestOperations _manifests;
 
         /// <summary>
         /// For mocking
@@ -28,6 +29,7 @@ namespace Forestry.ADX
             Container = null!;
             Options = new AzureDataExplorerClientOptions();
             _operations = null!;
+            _manifests = null!;
         }
 
         /// <summary>
@@ -60,7 +62,13 @@ namespace Forestry.ADX
                 ],
                 beforeTransportPolicies: []);
             _operations = new TelemetryBlockOperations(pipeline, container);
+            _manifests = new ManifestOperations(pipeline, container);
         }
+
+        /// <summary>
+        /// The manifests' Blob Storage calls, through the client's pipeline (ADX spec 003, research R6)
+        /// </summary>
+        internal ManifestOperations Manifests => _manifests;
 
         /// <summary>
         /// The container uploaded to
