@@ -1,0 +1,273 @@
+---
+
+description: "Task list for each stem stored once: the identity observer and its manifest (ADX spec 003)"
+---
+
+# Tasks: Each stem stored once
+
+**Input**: Design documents from `specs/003-identity-observer/` (plan.md, spec.md, research.md R1-R15,
+data-model.md, contracts/public-api.md, quickstart.md); `.specify/memory/constitution.md` 1.2.2; Forestry.StanForD's
+constitution 3.0.0 (C1 amended 2026-12-13, #191).
+
+**Prerequisites**: the plan agreed by the developer (2026-12-11 to 2026-12-13): the butt log decides and nothing is
+held (R2); one `UseIdentification` setting sets the metrics' `Id` and the upload's rule (R15); `IdentityReaction`
+`Fail`, `Ignore`, `Set` (R10, R14); `UploadResult.LeftOut` already renamed `Ignored` (3a3ea84).
+
+**Board**: #191 (feature). Each user story below becomes a story issue under it once these tasks are agreed; each
+story issue's Architecture carries its scope and decisions, and its checklist mirrors the story's tasks here.
+
+**Tests**: Required (constitution C5). In every story phase: test shells first, one per acceptance scenario, contract
+row or edge case; then a **test review gate** (the developer reviews the shells before any code); then
+implementation. A story's shells may not compile until its implementation declares the surface they call.
+
+- **Where tests live** (plan): Forestry.ADX's `test/ManifestTests.cs`, `LeaseTests.cs`, `ManifestFailureTests.cs`,
+  `PerformanceTests.cs`, `ReadmeTests.cs`; Forestry.ADX.StanForD's `test/IdentificationTests.cs`, `KustoTests.cs`,
+  `ReadmeTests.cs`; Forestry.StanForD.Harvesting's `test/StemMetricTests.cs`, `IdentificationTests.cs`,
+  `PublicSurfaceTests.cs`; shared helpers in each `test/Fixtures/`. The existing `IdentityTests.cs` (spec 001's blob
+  names) keeps its name and content.
+- **Every test** uses `// Arrange`, `// Act`, `// Assert` comments (A3) and checks one behaviour.
+- **No network, no sleeps** (A3, R13): Blob Storage is `Fixtures/FakeBlobStorage.cs`; waits and renewals run on a
+  `FakeTimeProvider`.
+- **Masked samples only** (A4): the bridge's tests read `samples/stanford/documents`; Forestry.ADX's tests use test
+  telemetries of their own.
+- **Every commit builds** except between a story's shells and its implementation.
+- **Who writes the code**: the developer reviews each gate; Claude implements (as in spec 002).
+
+**Organization**: Phases by user story: US1 and US2 (P1), then US5, US3, US4 (P2), then US6 (P3). US5 comes before
+US3 and US4 because the masked-sample counts (US1 scenarios 1-2, SC-001, SC-002) need the bridge's identifications;
+US3 and US4 refine the leases and the order of saving US1 builds; US6 documents everything.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
+- **[Story]**: The user story the task belongs to (US1-US6)
+- Paths are relative to `sdk/` unless they start at the repository root (`samples/`, `README.md`)
+
+## Not in this slice
+
+- Tracing a telemetry to its document (research, "Later"); wipe signals beyond the reused key (R14, "later").
+- Forestry.ADX.PapiNet (papiNet's own messages); Forwarding and Quality documents.
+- Removing copies already stored; `UniqueStems()` and `UniqueLogs()` stay for them.
+- Releasing any package.
+
+---
+
+## Phase 0: Confirmation and setup
+
+- [ ] T001 Developer confirms research R1-R15 and the Forestry.StanForD constitution 3.0.0 amendment (C6); any change goes into research.md, data-model.md and the contract first
+- [x] T002 [P] Spec consistency before code: in `azure/Forestry.ADX/specs/003-identity-observer/spec.md` US5's table, StanForD's scope becomes `MachineKey`, block of `StemKey / 100000` (R8, R12); in `plan.md`, Constraints say "one open decision per key" (not "one stem's logs") and the research list says R1-R15 (2026-12-13: done with the tasks)
+- [ ] T003 [P] Test clock (R13): `Microsoft.Extensions.TimeProvider.Testing` at its latest stable version, test-only, in `../eng/packaging/Directory.Support.Packages.props`, referenced by `azure/Forestry.ADX/test/Forestry.ADX.Tests.csproj`; an internal `TimeProvider` on the client (`AzureDataExplorerClientOptions`, internal setter, `TimeProvider.System` by default) that tests replace via `InternalsVisibleTo`
+- [ ] T004 [P] `azure/Forestry.ADX/test/Fixtures/FakeBlobStorage.cs` (R6, R13): Put Blob (with `If-None-Match: *` → 409 `BlobAlreadyExists` when present; with `x-ms-lease-id` → 412 `LeaseIdMismatch`/`LeaseIdMissing` unless it matches the held lease), Get Blob (404 `BlobNotFound`), Lease Blob `acquire` (15 s; 409 `LeaseAlreadyPresent` while another holds it), `renew`, `release` (409 `LeaseIdMismatchWithLeaseOperation` / `LeaseNotPresentWithLeaseOperation` as Blob Storage does); leases expire on the fake's `TimeProvider`; scriptable failures by call kind (`PutBlob`, `GetBlob`, `Lease`) and blob, as for blocks; a helper reading a manifest blob back as JSON
+- [ ] T005 [P] `azure/Forestry.ADX/test/Fixtures/TestPart.cs` and `TestDocuments.cs`: `TestPart : Telemetry` (`Source`, `Contract`, `Sequence` (its reading's), `Index`, `Value`) completed inside its `TestReading`, so parts reach observers before their reading, as logs before their stem; `TestDocuments` builds documents of readings with 0-N parts each, and a document cut inside a reading (parts without their reading)
+- [ ] T006 [P] `azure/Forestry.ADX/test/Fixtures/TestIdentification.cs` (written once T013 declares the types): `TestIdentification : TelemetryIdentification`, `Name` `test`; a reading → `Identified([Source, Contract], Sequence, "{Value}:{first part's Value or 0}")`; a part → `Follows([Source, Contract], Sequence, "{reading Value}:{Value}")`; anything else → null; a switch for "no fingerprint"; `TestBlobDefinition` also partitions `TestPart` under `part/`
+
+**Checkpoint**: fixtures build; the existing 75 Forestry.ADX tests still pass.
+
+---
+
+## Phase 1: Foundational (blocks every story)
+
+**Purpose**: the public surface of the contract, declared but not yet working, and the Harvesting members every
+identification reads.
+
+- [ ] T007 [P] Forestry.StanForD.Harvesting `stanford/Forestry.StanForD.Harvesting/src/Metrics/Stem.cs`: `ButtLogLength` (`int`, "the butt log's machine length (M1); 0 for a stem without logs", R3), and `src/Metrics/Log.cs`: `DBH` (`int`, "its stem's DBH, copied as the contract and `MachineUserID` are", R2); both flat single values (C0)
+- [ ] T008 [P] Forestry.StanForD.Harvesting tests in `stanford/Forestry.StanForD.Harvesting/test/StemMetricTests.cs`: a stem's `ButtLogLength` is its first log's `MachineLength`; `0` without logs; every log's `DBH` equals its stem's (masked samples, every document); `TelemetryShapeTests.cs` and `PublicSurfaceTests.cs` list the two members
+- [ ] T009 Forestry.StanForD.Harvesting policies: `src/Policies/DimensionPolicies.cs` sets the stem's `ButtLogLength` when its first log completes (the lowest `LogKey`, R3); the log identification policy copies the stem's `DBH` onto the log (FR-015) (depends on T007)
+- [ ] T010 [P] Forestry.StanForD.Harvesting `src/MetricIdentification.cs` (R15, FR-018): `public abstract class MetricIdentification` with `StemId(Stem)` and `LogId(Log)`, and `MetricIdentification.StanForD` building `{MachineKey}_{StemKey}` and `{MachineKey}_{StemKey}_{LogKey}` with `Identification.Create`; `HarvestingOptions.MetricIdentification` defaulting to it
+- [ ] T011 Forestry.StanForD.Harvesting: rename `src/Policies/IdentificationPolicies.cs` to `MetricIdentificationPolicy.cs` (the stem and log classes `StemMetricIdentificationPolicy`, `LogMetricIdentificationPolicy`); they set the dimensions first (contract, `MachineUserID`, a log's `StemKey` and `DBH`), then `Id` from `HarvestingOptions.MetricIdentification` (depends on T009, T010)
+- [ ] T012 [P] Forestry.StanForD.Harvesting tests in `test/IdentificationTests.cs`: StanForD's `Id` unchanged by default (existing tests stay green); a replacement `MetricIdentification` is used for every stem and log; it sees the dimensions already set
+- [ ] T013 Forestry.ADX surface (contract): `azure/Forestry.ADX/src/TelemetryIdentification.cs` with `TelemetryIdentification` (`Name`: "a-z, 0-9 and -"), `TelemetryIdentity` (`Identified`, `Follows`; "scope parts and key not empty", `ArgumentException` otherwise; `Scope`, `Key`, `Fingerprint`, `IsFollower`), `IdentityReaction { Fail, Ignore, Set }`; `src/UploadOptions.cs` gains `CreateIdentification`, `MaxManifestWait` (30 s), `MaxManifestSize` (16 MiB), `Unidentified` (`Fail`), `KeyReused` (`Set`); `src/UploadResult.cs` gains `Copies`, `Manifests` and `UploadedManifest` (`Name`, `Added`, `Saved`); `src/AzureDataExplorerDiagnostics.cs` with the three constants. Declared, empty results until the stories fill them
+- [ ] T014 [P] `azure/Forestry.ADX/src/ManifestNames.cs` (R5): internal escaping, `a-z A-Z 0-9 .` kept, every other character `=` and its UTF-8 bytes in upper-case hex, parts joined with `-`, under `manifest/{identification}/{scope}.json`; tests in `test/ManifestTests.cs` for `Skördare 7/B` → `Sk=C3=B6rdare=207=2FB`, `-` → `=2D`, `=` → `=3D`, and `Skordare-7-B` getting another name
+- [ ] T015 [P] `azure/Forestry.ADX/src/Manifest.cs` (R4): internal schema version 1 (`version`, `identification`, `scope` as written, `keys`: key → fingerprints, `[]` without fingerprints) with `System.Text.Json`, read and written; a newer `version` → `InvalidDataException` naming it; tests in `test/ManifestTests.cs` for the R4 example round-tripping
+
+**Checkpoint**: everything builds; Forestry.StanForD.Harvesting's tests pass with the new members; Forestry.ADX's
+existing tests pass with the surface declared.
+
+---
+
+## Phase 2: User Story 1 - A copy is not stored again (Priority: P1) 🎯 MVP
+
+**Goal**: an upload with an identification stores only readings (stems) new to their manifest, each with its parts
+(logs); copies are left out and counted; the manifest is leased, saved after the commits, released.
+
+**Independent Test**: two test documents of one source, the second repeating readings of the first, into the fake;
+the second's blobs hold only its new readings and their parts.
+
+### Tests for User Story 1 (shells first)
+
+- [ ] T016 [P] [US1] Shells in `azure/Forestry.ADX/test/ManifestTests.cs`: a repeated reading and its parts are left out and counted in `Copies` by type (scenario 1, with test documents); the same documents in reverse and shuffled order store the same readings (scenario 2); a document of copies only commits no blob and counts every reading and part (scenario 3); a document uploaded twice stores nothing the second time and leaves the manifest's content unchanged (scenario 4); a reading repeated inside one document is stored once (data model); a reading without parts decides on its own (R2); no identification configured → spec 001's behaviour, no manifest call (R1)
+- [ ] T017 [P] [US1] Shells in `azure/Forestry.ADX/test/ManifestTests.cs`: the first telemetry of a key decides and later parts pass at once, nothing held (a part reaches the writer before its reading completes, R2); the key is recorded only when its reading completes (R2); an open key at the end with `Unidentified = Fail` fails, nothing committed; with `Set` or `Ignore` the parts already passed stay stored, the key is not recorded (R10, edge case); a telemetry the identification returns null for: `Fail` (default) throws `InvalidDataException`, `Ignore` counts it in `Ignored`, `Set` stores it (FR-010); a telemetry the blob definition ignores never reaches the manifest (R1)
+- [ ] T018 [P] [US1] Shells in `azure/Forestry.ADX/test/ManifestTests.cs`: a missing manifest is created empty with `If-None-Match: *` (a 409 `BlobAlreadyExists` is fine); one lease per scope taken at the scope's first telemetry; the manifest saved with `x-ms-lease-id` after every commit, then released; `Manifests` names each manifest with its `Added` count and `Saved`; a document with two scopes holds two manifests to the end; keys and scopes compared as written (FR-009); a manifest over `MaxManifestSize` fails naming it (R8)
+- [ ] T019 [US1] **Test review gate**: the developer reviews T016-T018's shells; changes go into the shells, the spec or research first
+
+### Implementation for User Story 1
+
+- [ ] T020 [US1] `azure/Forestry.ADX/src/ManifestOperations.cs` (R6): internal Put Blob (`If-None-Match: *`, `x-ms-lease-id`), Get Blob (bounded by `MaxManifestSize`), Lease Blob acquire/renew/release, through Forestry.Core's pipeline as the block calls are
+- [ ] T021 [US1] `azure/Forestry.ADX/src/ManifestLeases.cs` (minimal for US1): acquire when a scope's first telemetry comes, release at the end; waiting and renewing come in US3
+- [ ] T022 [US1] `azure/Forestry.ADX/src/IdentityObserver.cs` (R1, R2, R10): internal observer wrapping the `TelemetryObserver`; asks the blob definition's partition first; per scope the leased manifest in memory; per key one open decision (stored or dropped), opened by the first telemetry of the key, followed by later followers and the identified telemetry, recorded and closed when the identified telemetry completes; copies counted by type; null identities and open keys at the end by `Unidentified`; holds no telemetry (FR-013)
+- [ ] T023 [US1] `azure/Forestry.ADX/src/AzureDataExplorerClient.cs` and `ObservedDeserialization.cs`: with `CreateIdentification` set, one identification per upload and the `IdentityObserver` in front of the `TelemetryObserver`; after every commit succeeded, the manifests saved, then released; on any failure released unsaved (R7); `UploadResult.Copies`, `Ignored` (blob definition and `Ignore` reactions together) and `Manifests` filled (R9)
+- [ ] T024 [US1] Run `azure/Forestry.ADX/test`: US1's tests and the existing ones pass
+
+**Checkpoint**: US1 works on its own with test documents: an MVP of the manifest without waiting, renewal or
+interpretations.
+
+---
+
+## Phase 3: User Story 2 - A reused key keeps its stem (Priority: P1)
+
+**Goal**: a key listed with other fingerprints is a likely wipe: a `KeyReused` event, then `KeyReused`'s reaction.
+
+**Independent Test**: upload a test document, then one whose readings reuse its keys with other values; the second's
+readings are stored and the manifest holds both fingerprints.
+
+### Tests for User Story 2 (shells first)
+
+- [ ] T025 [P] [US2] Shells in `azure/Forestry.ADX/test/ManifestTests.cs`: a listed key with another fingerprint is stored with its parts and the manifest holds both fingerprints (scenario 1); without a fingerprint a listed key is a copy whatever its values (scenario 3); `KeyReused = Ignore` leaves the reading and its parts out, counted in `Ignored`, manifest unchanged; `KeyReused = Fail` throws `InvalidDataException` naming the manifest and key, nothing committed (scenario 4)
+- [ ] T026 [P] [US2] Shells in `azure/Forestry.ADX/test/DiagnosticsTests.cs` (new): an `EventListener` on `Forestry-ADX` receives one `KeyReused` event per likely wipe with the identification's name, the manifest's name, the key, the new fingerprint, the listed fingerprints and the reaction, for each of `Set`, `Ignore` and `Fail`; none for a copy or without fingerprints; the `key-reused` counter increments; nothing written holds the fake token (S0)
+- [ ] T027 [US2] **Test review gate**: the developer reviews T025-T026's shells
+
+### Implementation for User Story 2
+
+- [ ] T028 [US2] `azure/Forestry.ADX/src/AzureDataExplorerDiagnostics.cs` (R14): internal `EventSource` `Forestry-ADX` with event `KeyReused` (identification, manifest, key, fingerprint, listed fingerprints, reaction) and an `IncrementingEventCounter` `key-reused`, as Forestry.Raindrop's `Identity.EventSource.cs`
+- [ ] T029 [US2] `azure/Forestry.ADX/src/IdentityObserver.cs`: a decision whose key is listed (or recorded earlier in the upload) without its fingerprint writes the event, then reacts by `KeyReused`: `Set` stores and adds the fingerprint when the identified telemetry completes; `Ignore` drops and counts in `Ignored`; `Fail` throws
+- [ ] T030 [US2] Run `azure/Forestry.ADX/test`: US1's and US2's tests pass
+
+**Checkpoint**: US1 and US2 work with test documents.
+
+---
+
+## Phase 4: User Story 5 - Choose the interpretation (Priority: P2)
+
+**Goal**: Forestry.ADX.StanForD's three identifications, each one setting for the metrics' `Id` and the upload's
+rule; `forestry-ai` by default. Proves US1 and US2 on the masked samples.
+
+**Independent Test**: upload the 20 masked documents of 03687424 with each identification; manifests named and filled
+as R12's table; 6,024 stems and 16,659 logs stored.
+
+### Tests for User Story 5 (shells first)
+
+- [ ] T031 [P] [US5] Shells in `azure/Forestry.ADX.StanForD/test/IdentificationTests.cs`: each identification stores 6,024 stems and 16,659 logs for 03687424 oldest first, newest first and shuffled (US5 scenario 1, US1 scenarios 1-2, SC-001); a document uploaded twice stores nothing the second time (US1 scenario 4); `papinet`: a stem key again in another object is a new stem (scenario 2); a non-GUID `MachineKey` compared as written (scenario 3); the simulated wipe (half of each machine's stems given the other half's keys and stem numbers, as `KustoTests` does (R13)) keeps at least 99.9% of the reused keys' stems with `forestry-ai` (US2 scenario 2, SC-002)
+- [ ] T032 [P] [US5] Shells in `azure/Forestry.ADX.StanForD/test/IdentificationTests.cs`: `UseIdentification` sets both sides: stems' and logs' `Id`s as R12's table (`forestry-ai` `{MachineUserID}_{contract}_{StemKey}`, `papinet` `{MachineKey}_{ObjectKey}_{StemKey}`, `stanford` `{MachineKey}_{StemKey}`, a log adding `_{LogKey}`) and manifests under `manifest/{name}/` with R12's scopes (scenario 4, FR-018); `AddHarvesting()` uses `forestry-ai` (FR-016); the butt log's fingerprint `StemNumber:DBH:MachineLength` equals the stem's `StemNumber:DBH:ButtLogLength`; a stem without logs gives `StemNumber:DBH:0`; Forestry AI's `Id` with a `MachineUserID` holding `_` and an empty contract (`H9__619254`) read from the right; `stanford`'s scope carries the block `StemKey / 100000` (R8)
+- [ ] T033 [P] [US5] Shells in `azure/Forestry.ADX.StanForD/test/KustoTests.cs`: `Stems` declares `ButtLogLength:int`, `Logs` declares `DBH:int`; `UniqueStems()` groups by `Contract, MachineUserID, StemKey, StemNumber, DBH, ButtLogLength` and still gives 6,024 for 03687424 (FR-015)
+- [ ] T034 [US5] **Test review gate**: the developer reviews T031-T033's shells
+
+### Implementation for User Story 5
+
+- [ ] T035 [US5] `azure/Forestry.ADX.StanForD/src/HarvestingIdentification.cs` (R12, R15): `ForestryAI`, `PapiNet`, `StanForD`, each with `Name`, a `MetricIdentification` (Forestry AI's and papiNet's here; StanForD's is `MetricIdentification.StanForD`) and `CreateIdentification()` returning the upload rule (a stem → `Identified`, a log → `Follows` with the fingerprint its stem would give; scopes, keys and fingerprints as R12's table); Forestry AI's `Id` joined with `Identification.Delimiter`, not `Identification.Create` (the contract keeps its leading zero)
+- [ ] T036 [US5] `azure/Forestry.ADX.StanForD/src/HarvestingUpload.cs`: `UseIdentification(this UploadOptions, HarvestingIdentification)` sets `CreateDeserializeOptions` to `new DeserializeXmlOptions().AddHarvesting(h => h.MetricIdentification = identification.MetricIdentification)` and `CreateIdentification` to the rule; `CreateOptions()` uses `ForestryAI`
+- [ ] T037 [US5] `azure/Forestry.ADX.StanForD/kusto/Harvesting.kql`: `ButtLogLength:int` on `Stems`, `DBH:int` on `Logs`, `UniqueStems()` grouping by `ButtLogLength` (FR-015)
+- [ ] T038 [US5] Run `azure/Forestry.ADX.StanForD/test` and `stanford/Forestry.StanForD.Harvesting/test`: all pass
+
+**Checkpoint**: the feature works end to end on the masked samples with each identification.
+
+---
+
+## Phase 5: User Story 3 - Uploads of one machine at the same time (Priority: P2)
+
+**Goal**: a leased manifest makes another upload wait; leases are renewed while an upload runs.
+
+**Independent Test**: two uploads against the fake, the second starting while the first holds the lease, on the
+test clock.
+
+### Tests for User Story 3 (shells first)
+
+- [ ] T039 [P] [US3] Shells in `azure/Forestry.ADX/test/LeaseTests.cs`: a second upload reaching a leased scope waits, then reads the manifest as the first saved it (scenario 1, SC-004); waiting longer than `MaxManifestWait` throws `TimeoutException` naming the manifest, nothing committed (scenario 2); retries after 250 ms doubling to 2 s (R6); an upload outliving 15 s renews every 10 s and once more before the commits and before each save (scenario 3); a renewal refused before the commits fails the upload, after them the manifest is not saved (R6); two uploads taking two scopes in opposite orders: one times out, no deadlock lasts (edge case); waiting pauses the deserialization (R6)
+- [ ] T040 [US3] **Test review gate**: the developer reviews T039's shells
+
+### Implementation for User Story 3
+
+- [ ] T041 [US3] `azure/Forestry.ADX/src/ManifestLeases.cs`: acquire with retries on 409 `LeaseAlreadyPresent` (250 ms doubling to 2 s, until `MaxManifestWait`), then `TimeoutException`; one renewal timer per upload every 10 s on the client's `TimeProvider`, and a renewal before the commits and before each save; a lost lease handled as R6; every lease released at the end
+- [ ] T042 [US3] Run `azure/Forestry.ADX/test`: all pass, none sleeps
+
+**Checkpoint**: parallel uploads of one scope store each stem once.
+
+---
+
+## Phase 6: User Story 4 - A failure loses no stem (Priority: P2)
+
+**Goal**: commit, then save, then release; any failure before the save leaves the manifest as it was.
+
+**Independent Test**: the fake fails at each step; the next upload of the same document never loses a stem.
+
+### Tests for User Story 4 (shells first)
+
+- [ ] T043 [P] [US4] Shells in `azure/Forestry.ADX/test/ManifestFailureTests.cs`, one per row of R7's table: a failure before the commits (nothing committed, manifest unchanged and released); a commit refused (some committed, manifest released unsaved, `Saved` false); a failure after the commits, before or during the save (next upload stores the stems again: duplicates, SC-003); a manifest released unsaved is read at its last saved version (scenario 3); cancellation at each step behaves as a failure; a manifest not readable throws `InvalidDataException`; a lease or manifest call refused throws `ClientResultException` (contract)
+- [ ] T044 [US4] **Test review gate**: the developer reviews T043's shells
+- [ ] T045 [US4] Implement what T043 shows missing in `azure/Forestry.ADX/src/AzureDataExplorerClient.cs`, `IdentityObserver.cs` and `ManifestLeases.cs` (R7: release unsaved on every path, `Saved` in the result)
+- [ ] T046 [US4] Run `azure/Forestry.ADX/test`: all pass
+
+**Checkpoint**: no failure at any step loses a stem.
+
+---
+
+## Phase 7: User Story 6 - The result and the README say what happened (Priority: P3)
+
+**Goal**: the result tells copies from ignored telemetries; each README explains the identification, the manifest,
+the fingerprint and the limits; every C# example is a test.
+
+- [ ] T047 [P] [US6] Shells in `azure/Forestry.ADX/test/ManifestTests.cs`: `Copies` and `Ignored` by type side by side; `Manifests` with name, `Added` and `Saved` (scenario 1)
+- [ ] T048 [US6] **Test review gate**: the developer reviews T047's shells and the README outlines of T049-T052
+- [ ] T049 [P] [US6] `azure/Forestry.ADX/README.md` (FR-014, D0): the identification abstraction, the manifest (place, schema, the R4 example read part by part, size about 25 bytes a stem, the measured range and `MaxManifestSize`), leases and waiting, the order of saving, `IdentityReaction` and the `KeyReused` event, `Copies` beside `Ignored`; examples compiled in `test/ReadmeTests.cs`
+- [ ] T050 [P] [US6] `azure/Forestry.ADX.StanForD/README.md`: the three identifications (R12's table, `Id` included), `UseIdentification`, the fingerprint and why (M1 lengths, stem number, DBH), the likely wipe and that only `forestry-ai` can show one, one machine per contract as unconfirmed, blobs uploaded before this feature; examples in `test/ReadmeTests.cs`
+- [ ] T051 [P] [US6] `stanford/Forestry.StanForD.Harvesting/README.md` and `CHANGELOG.md`: `ButtLogLength`, `Log.DBH`, `MetricIdentification` and the policy rename; `stanford/Forestry.StanForD/README.md` "Identification" rewritten for constitution 3.0.0 (StanForD's the default, others configured outside the StanForD packages)
+- [ ] T052 [P] [US6] `samples/stanford/upload/`: prints `Copies`, `Ignored` and `Manifests` (plan)
+- [ ] T053 [US6] Run every touched test project: all pass
+
+---
+
+## Phase 8: Polish and cross-cutting concerns
+
+- [ ] T054 [P] `azure/Forestry.ADX/test/PerformanceTests.cs` and `azure/Forestry.ADX.StanForD/test/PerformanceTests.cs`: with an identification configured, within the existing margin (SC-006)
+- [ ] T055 [P] CHANGELOGs of Forestry.ADX (`Ignored` rename, identification, manifest, diagnostics) and Forestry.ADX.StanForD (identifications, `UseIdentification`, `.kql` columns)
+- [ ] T056 Run quickstart.md's automated table (rows 1-19) and record each result in quickstart.md
+- [ ] T057 Developer runs quickstart.md's manual steps on a real cluster (SC-005) and records the counts
+- [ ] T058 Commit Forestry.StanForD's constitution 3.0.0 with this spec's merge (it takes effect on merge to `main`); update #191 and its story issues to what was built
+
+---
+
+## Dependencies and execution order
+
+### Phases
+
+- **Phase 0** (T001-T006): T001 first; T002-T005 in parallel; T006 after T013.
+- **Phase 1** (T007-T015): blocks every story. Harvesting (T007-T012) and Forestry.ADX (T013-T015) in parallel.
+- **US1** (T016-T024) → **US2** (T025-T030): US2 extends US1's observer.
+- **US5** (T031-T038): after US1 and US2 (the masked-sample counts and the wipe need both).
+- **US3** (T039-T042) and **US4** (T043-T046): after US1; independent of each other, but both touch
+  `ManifestLeases.cs`, so one after the other.
+- **US6** (T047-T053): after the stories it documents.
+- **Polish** (T054-T058): last.
+
+### Within each story
+
+Shells → review gate → implementation → run the tests. No code before the gate (C5).
+
+## Parallel examples
+
+```text
+Phase 0:  T002, T003, T004, T005 together
+Phase 1:  T007 + T010 (Harvesting) beside T013, T014, T015 (Forestry.ADX)
+US1:      T016, T017, T018 (one file, written together as one review)
+US5:      T031, T032 (IdentificationTests.cs) beside T033 (KustoTests.cs)
+US6:      T049, T050, T051, T052 together
+```
+
+## Implementation strategy
+
+1. **MVP**: Phase 0, Phase 1, US1. Copies are left out with test documents; validate before going on.
+2. **P1 complete**: US2: a likely wipe is stored and reported.
+3. **Real data**: US5: the masked samples, each identification, the one setting.
+4. **Robust**: US3, then US4.
+5. **Explained**: US6, then the polish and the real cluster (SC-005).
+
+## Story issues for #191 (to post once these tasks are agreed)
+
+| Story | Title | Tasks |
+|---|---|---|
+| Foundation | Harvesting members and the identification surface | T001-T015 |
+| US1 | A copy is not stored again | T016-T024 |
+| US2 | A reused key keeps its stem (likely wipe, `KeyReused`) | T025-T030 |
+| US5 | One identification setting: `forestry-ai`, `papinet`, `stanford` | T031-T038 |
+| US3 | Uploads of one machine at the same time | T039-T042 |
+| US4 | A failure loses no stem | T043-T046 |
+| US6 | The result and the READMEs | T047-T053 |

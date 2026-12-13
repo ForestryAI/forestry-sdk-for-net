@@ -208,7 +208,7 @@ the table below says.
 |---|---|---|---|---|
 | Forestry AI | `MachineUserID`, contract, `StemKey` | contract, `MachineUserID` | `StemKey` | stem number, DBH, butt log length |
 | papiNet | `MachineKey`, `ObjectKey`, `StemKey` | `MachineKey`, `ObjectKey` | `StemKey` | none |
-| StanForD | `MachineKey`, `StemKey` | `MachineKey` | `StemKey` | none |
+| StanForD | `MachineKey`, `StemKey` | `MachineKey`, block of `StemKey / 100000` | `StemKey` | none |
 
 **Acceptance Scenarios**:
 
