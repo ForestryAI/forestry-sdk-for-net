@@ -29,11 +29,16 @@ namespace Forestry.Samples.StanForD.Upload.Tests
             // Assert
             Assert.Equal(0, exitCode);
             Assert.NotEmpty(_storage.Blobs);
-            Assert.All(_storage.Blobs, blob => Assert.Contains($"Committed {blob.Key} ({blob.Value.ReadLines().Count})", printed, StringComparison.Ordinal));
+            Assert.All(_storage.Blobs.Where(blob => !blob.Key.StartsWith("manifest/", StringComparison.Ordinal)), blob =>
+                Assert.Contains($"Committed {blob.Key} ({blob.Value.ReadLines().Count})", printed, StringComparison.Ordinal));
         }
 
+        /// <summary>
+        /// Run again, every stem is a copy (ADX spec 003): nothing is committed, and no blob is tried. Printing the copies
+        /// comes with ADX spec 003, T052
+        /// </summary>
         [Fact]
-        public async Task RunAsync_WhenRunAgain_ItShould_PrintAlreadyUploaded()
+        public async Task RunAsync_WhenRunAgain_ItShould_CommitNothing()
         {
             // Arrange
             await UploadAsync();
@@ -43,14 +48,15 @@ namespace Forestry.Samples.StanForD.Upload.Tests
 
             // Assert
             Assert.Equal(0, exitCode);
-            Assert.Contains("AlreadyUploaded", printed, StringComparison.Ordinal);
-            Assert.Contains("Stem: 0 committed", printed, StringComparison.Ordinal);
+            Assert.DoesNotContain("Committed", printed, StringComparison.Ordinal);
         }
 
         [Fact]
         public async Task RunAsync_WithoutTheRole_ItShould_PrintTheRefusalAndExitWith1()
         {
             // Arrange
+            // without the role every write is refused: the manifest's, then the blocks'
+            _storage.Fail(BlobCall.PutBlob, 403, "AuthorizationPermissionMismatch");
             _storage.Fail(BlobCall.PutBlock, 403, "AuthorizationPermissionMismatch");
 
             // Act

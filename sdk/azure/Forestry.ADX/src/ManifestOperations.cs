@@ -188,7 +188,12 @@ namespace Forestry.ADX
         private static InvalidDataException TooLarge(string name, long maxSize) =>
             new($"Manifest '{name}' is larger than {nameof(UploadOptions.MaxManifestSize)} ({maxSize} bytes). Nothing of the document was committed.");
 
-        private static ClientResultException Refused(string call, string name, PipelineResponse response) =>
-            new($"{call} manifest '{name}' was refused: {response.Status} {TelemetryBlockOperations.GetErrorCode(response) ?? response.ReasonPhrase}.", response);
+        private static ClientResultException Refused(string call, string name, PipelineResponse response)
+        {
+            string? errorCode = TelemetryBlockOperations.GetErrorCode(response);
+            return new(
+                $"{call} manifest '{name}' was refused: {response.Status} {errorCode ?? response.ReasonPhrase}. Nothing of the document was committed.{TelemetryBlockOperations.GetHint(errorCode)}",
+                response);
+        }
     }
 }

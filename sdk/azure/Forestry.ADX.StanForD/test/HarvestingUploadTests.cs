@@ -290,13 +290,14 @@ namespace Forestry.ADX.StanForD.Tests
             }
 
             // Assert
-            Assert.All(storage.Blobs, blob =>
+            KeyValuePair<string, CommittedBlob>[] telemetries = [.. storage.Blobs.Where(blob => !blob.Key.StartsWith("manifest/", StringComparison.Ordinal))];
+            Assert.All(telemetries, blob =>
             {
                 string contract = Regex.Match(blob.Key, "/contract=([^/]+)/").Groups[1].Value;
                 Assert.Matches("^[0-9]+$", contract);
                 Assert.All(blob.Value.ReadLines(), line => Assert.Equal(contract, (string?)JsonNode.Parse(line)!["OperationalContractNumber"]));
             });
-            Assert.StartsWith("0", Regex.Match(storage.Blobs.First().Key, "/contract=([^/]+)/").Groups[1].Value, StringComparison.Ordinal);
+            Assert.StartsWith("0", Regex.Match(telemetries[0].Key, "/contract=([^/]+)/").Groups[1].Value, StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -407,7 +408,11 @@ namespace Forestry.ADX.StanForD.Tests
             List<Telemetry> telemetries = [];
             using Stream document = File.OpenRead(path);
 
-            await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(document, new DeserializeXmlOptions().AddHarvesting()))
+            // as the preset reads them: with Forestry AI's Id (ADX spec 003)
+            DeserializeXmlOptions options = new DeserializeXmlOptions().AddHarvesting(
+                harvesting => harvesting.MetricIdentification = HarvestingIdentification.ForestryAI.MetricIdentification);
+
+            await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(document, options))
             {
                 telemetries.Add(telemetry);
             }
@@ -426,10 +431,12 @@ namespace Forestry.ADX.StanForD.Tests
             }).Order(StringComparer.Ordinal);
 
         /// <summary>
-        /// Every blob's name and lines, in name order
+        /// Every blob's name and lines, in name order; a manifest, plain JSON, as its text
         /// </summary>
         private static IEnumerable<string> Contents(FakeBlobStorage storage) =>
-            storage.Blobs.OrderBy(blob => blob.Key, StringComparer.Ordinal).SelectMany(blob => blob.Value.ReadLines().Prepend(blob.Key));
+            storage.Blobs.OrderBy(blob => blob.Key, StringComparer.Ordinal).SelectMany(blob => blob.Key.StartsWith("manifest/", StringComparison.Ordinal)
+                ? [blob.Key, System.Text.Encoding.UTF8.GetString(blob.Value.Content)]
+                : blob.Value.ReadLines().Prepend(blob.Key));
 
         private sealed class MockClient : AzureDataExplorerClient
         {

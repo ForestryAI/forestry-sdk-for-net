@@ -53,6 +53,9 @@ namespace Forestry.ADX
             {
                 ArgumentNullException.ThrowIfNull(value);
                 _createDeserializeOptions = value;
+
+                // options read with the earlier factory are not used again
+                _idle.Clear();
             }
         }
 

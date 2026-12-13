@@ -81,12 +81,17 @@ namespace Forestry.ADX
             return message.ExtractResponse()!;
         }
 
+        /// <summary>
+        /// What to do about a refusal, for the ones a user can act on; empty otherwise
+        /// </summary>
+        public static string GetHint(string? errorCode) => errorCode == PermissionMismatch
+            ? " The identity needs a role that can write blobs, such as Storage Blob Data Contributor, on the container or its account; Owner or Contributor is not enough."
+            : string.Empty;
+
         private static ClientResultException Refused(string call, string blob, PipelineResponse response)
         {
             string? errorCode = GetErrorCode(response);
-            string hint = errorCode == PermissionMismatch
-                ? " The identity needs a role that can write blobs, such as Storage Blob Data Contributor, on the container or its account; Owner or Contributor is not enough."
-                : string.Empty;
+            string hint = GetHint(errorCode);
 
             return new ClientResultException(
                 $"{call} was refused for blob '{blob}': {response.Status} {errorCode ?? response.ReasonPhrase}. Nothing of the document was committed.{hint}",

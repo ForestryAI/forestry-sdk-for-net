@@ -63,6 +63,9 @@ namespace Forestry.ADX
                 return;
             }
 
+            // a lease lost in the background fails the upload before its commits (R6)
+            manifests.ThrowIfLost();
+
             if (identification.Identify(value) is not { } identity)
             {
                 await InvalidIdentityAsync(value, partition, cancellationToken).ConfigureAwait(false);

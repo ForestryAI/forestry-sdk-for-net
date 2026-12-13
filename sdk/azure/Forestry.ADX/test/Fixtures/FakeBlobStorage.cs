@@ -29,7 +29,8 @@ namespace Forestry.ADX.Tests.Fixtures
         string Blob,
         Uri Uri,
         IReadOnlyDictionary<string, string> Headers,
-        int BodyLength);
+        int BodyLength,
+        DateTimeOffset At = default);
 
     /// <summary>
     /// A committed blob: its blocks in the order of its block list
@@ -183,11 +184,13 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <param name="errorCode">The answer's error code</param>
         /// <param name="times">How many calls fail</param>
         /// <param name="blob">Only calls for blobs with this in their name, if given</param>
-        public void Fail(BlobCall call, int status, string errorCode, int times = int.MaxValue, string blob = "")
+        /// <param name="skip">How many matching calls pass before the failures start</param>
+        /// <param name="leaseAction">Only Lease Blob calls of this action, e.g. <c>renew</c>, if given</param>
+        public void Fail(BlobCall call, int status, string errorCode, int times = int.MaxValue, string blob = "", int skip = 0, string? leaseAction = null)
         {
             lock (_gate)
             {
-                _failures.Add(new Failure(call, status, errorCode, blob) { Remaining = times });
+                _failures.Add(new Failure(call, status, errorCode, blob, leaseAction) { Remaining = times, Skip = skip });
             }
         }
 
@@ -241,9 +244,11 @@ namespace Forestry.ADX.Tests.Fixtures
 
             lock (_gate)
             {
-                _calls.Add(new RecordedCall(call, blob, uri, headers, body.Length));
+                _calls.Add(new RecordedCall(call, blob, uri, headers, body.Length, Time.GetUtcNow()));
 
-                if (_failures.Find(failure => failure.Call == call && failure.Remaining > 0 && blob.Contains(failure.Blob, StringComparison.Ordinal)) is { } failure)
+                if (_failures.Find(failure => failure.Call == call && failure.Remaining > 0 && blob.Contains(failure.Blob, StringComparison.Ordinal)
+                        && (failure.LeaseAction is null || failure.LeaseAction == headers.GetValueOrDefault("x-ms-lease-action"))) is { } failure
+                    && failure.Skip-- <= 0)
                 {
                     failure.Remaining--;
                     return failure.Status == 0 ? throw new HttpRequestException("No answer") : Error(request, failure.Status, failure.ErrorCode);
@@ -438,8 +443,10 @@ namespace Forestry.ADX.Tests.Fixtures
         /// </summary>
         private sealed record Lease(string Id, DateTimeOffset? Expires, TimeSpan? Duration = null);
 
-        private sealed record Failure(BlobCall Call, int Status, string ErrorCode, string Blob)
+        private sealed record Failure(BlobCall Call, int Status, string ErrorCode, string Blob, string? LeaseAction)
         {
+            public int Skip { get; set; }
+
             public int Remaining { get; set; }
         }
     }

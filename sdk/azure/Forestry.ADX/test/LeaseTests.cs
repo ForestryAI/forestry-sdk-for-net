@@ -1,0 +1,226 @@
+using Forestry.ADX.Tests.Fixtures;
+using Xunit;
+using static Forestry.ADX.Tests.Fixtures.IdentifiedUploads;
+
+namespace Forestry.ADX.Tests
+{
+    /// <summary>
+    /// ADX spec 003, User Story 3 (#213), T039: uploads of one scope at the same time wait for each other's manifest, and
+    /// leases are renewed while an upload runs (research R6). Time is the test clock's: no test sleeps
+    /// </summary>
+    public class LeaseTests
+    {
+        private static readonly DateTimeOffset Later = TestDocuments.Created.AddHours(1);
+
+        private readonly IdentifiedUploads _uploads = new();
+
+        /// <summary>
+        /// T039, scenario 1, SC-004: an upload reaching a manifest another holds waits, then reads it as the other left it
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenAnotherUploadHoldsTheManifest_ItShould_WaitThenReadIt()
+        {
+            // Arrange
+            Manifest saved = new("test", ["M7", "A"]);
+            saved.Add("1", "0.5:0");
+            _uploads.Storage.Seed(ManifestA, saved.Write());
+            _uploads.Storage.Hold(ManifestA, TimeSpan.FromSeconds(15));
+
+            // Act
+            UploadResult result = await _uploads.UploadAsync(TestDocuments.Create(3, created: Later));
+
+            // Assert
+            Assert.True(_uploads.LeaseCalls("acquire") > 1, "the upload did not wait");
+            Assert.Equal([2, 3], _uploads.StoredSequences("reading/"));
+            Assert.Equal(1, result.Copies[typeof(TestReading)]);
+            Assert.Equal(["1", "2", "3"], _uploads.ListedKeys());
+        }
+
+        /// <summary>
+        /// T039, scenario 2: waiting longer than <see cref="UploadOptions.MaxManifestWait"/> fails, naming the manifest,
+        /// with nothing committed
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenTheWaitIsTooLong_ItShould_FailNamingTheManifest()
+        {
+            // Arrange
+            _uploads.Storage.Hold(ManifestA);
+            UploadOptions options = CreateOptions();
+            options.MaxManifestWait = TimeSpan.FromSeconds(5);
+
+            // Act
+            Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(3), options);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(250), upload);
+
+            // Assert
+            TimeoutException error = await Assert.ThrowsAsync<TimeoutException>(() => upload);
+            Assert.Contains(ManifestA, error.Message, StringComparison.Ordinal);
+            Assert.Equal(0, _uploads.Storage.Count(BlobCall.PutBlockList));
+        }
+
+        /// <summary>
+        /// T039, R6: the attempts come after 250 ms, doubling to 2 s
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhileWaiting_ItShould_RetryAfter250MsDoublingTo2S()
+        {
+            // Arrange
+            _uploads.Storage.Hold(ManifestA);
+            UploadOptions options = CreateOptions();
+            options.MaxManifestWait = TimeSpan.FromSeconds(8);
+
+            // Act
+            Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(1), options);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(50), upload);
+
+            // Assert
+            await Assert.ThrowsAsync<TimeoutException>(() => upload);
+            DateTimeOffset[] attempts = [.. _uploads.Storage.Calls.Where(call => call.Call == BlobCall.Lease).Select(call => call.At)];
+            double[] waits = [.. attempts.Zip(attempts.Skip(1), (first, next) => (next - first).TotalMilliseconds)];
+            double[] expected = [250, 500, 1000, 2000, 2000];
+            Assert.All(expected.Zip(waits), pair => Assert.InRange(pair.Second, pair.First, pair.First + 150));
+        }
+
+        /// <summary>
+        /// T039, scenario 3: an upload outliving its 15 s lease renews it every 10 s, and once more before the commits and
+        /// before the save
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenItOutlivesItsLease_ItShould_RenewIt()
+        {
+            // Arrange
+            using ManualResetEventSlim resume = new();
+            int observed = 0;
+            UploadOptions options = CreateOptions(_ =>
+            {
+                if (Interlocked.Increment(ref observed) == 2)
+                {
+                    resume.Wait(TimeSpan.FromSeconds(30));
+                }
+            });
+
+            // Act
+            Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(3), options);
+            Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref observed) == 2, TimeSpan.FromSeconds(10)), "the upload never paused");
+            _uploads.Time.Advance(TimeSpan.FromSeconds(10));
+            _uploads.Time.Advance(TimeSpan.FromSeconds(10));
+            bool renewedTwice = SpinWait.SpinUntil(() => _uploads.LeaseCalls("renew") == 2, TimeSpan.FromSeconds(10));
+            bool heldAfter20Seconds = _uploads.Storage.IsLeased(ManifestA);
+            resume.Set();
+            UploadResult result = await upload;
+
+            // Assert
+            Assert.True(renewedTwice, $"renewed {_uploads.LeaseCalls("renew")} times in 20 s");
+            Assert.True(heldAfter20Seconds);
+            Assert.Equal(4, _uploads.LeaseCalls("renew"));
+            Assert.True(Assert.Single(result.Manifests).Saved);
+        }
+
+        /// <summary>
+        /// T039, R6: a renewal refused before the commits fails the upload, nothing committed
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenTheLeaseIsLostBeforeTheCommits_ItShould_Fail()
+        {
+            // Arrange
+            _uploads.Storage.Fail(BlobCall.Lease, 409, "LeaseNotPresentWithLeaseOperation", leaseAction: "renew");
+
+            // Act
+            Task Upload() => _uploads.UploadAsync(TestDocuments.Create(3));
+
+            // Assert
+            System.ClientModel.ClientResultException error = await Assert.ThrowsAsync<System.ClientModel.ClientResultException>(Upload);
+            Assert.Contains(ManifestA, error.Message, StringComparison.Ordinal);
+            Assert.Equal(0, _uploads.Storage.Count(BlobCall.PutBlockList));
+            Assert.False(_uploads.Storage.IsLeased(ManifestA));
+        }
+
+        /// <summary>
+        /// T039, R6, R7: a renewal refused after the commits leaves the manifest unsaved: the blobs stay committed, and
+        /// the result says the manifest was not saved
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenTheLeaseIsLostAfterTheCommits_ItShould_NotSave()
+        {
+            // Arrange
+            _uploads.Storage.Fail(BlobCall.Lease, 409, "LeaseNotPresentWithLeaseOperation", skip: 1, leaseAction: "renew");
+
+            // Act
+            UploadResult result = await _uploads.UploadAsync(TestDocuments.Create(3));
+
+            // Assert
+            Assert.Equal([1, 2, 3], _uploads.StoredSequences("reading/"));
+            Assert.False(Assert.Single(result.Manifests).Saved);
+            Assert.Empty(_uploads.ListedKeys());
+        }
+
+        /// <summary>
+        /// T039, edge case: two uploads taking two scopes in opposite orders wait for each other; one times out and
+        /// releases what it holds, so no deadlock lasts
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenTwoUploadsTakeScopesInOppositeOrders_ItShould_NotDeadlock()
+        {
+            // Arrange
+            const string ManifestB = "manifest/test/M7-B.json";
+            UploadOptions first = CreateOptions(WaitAtSecondFor(ManifestB));
+            UploadOptions second = CreateOptions(WaitAtSecondFor(ManifestA));
+
+            // Act
+            Task<UploadResult> one = _uploads.StartAsync(TestDocuments.Create(2, contracts: ["A", "B"]), first);
+            Task<UploadResult> other = _uploads.StartAsync(TestDocuments.Create(2, contracts: ["B", "A"], created: Later), second);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(250), one, other);
+
+            // Assert
+            Assert.True(one.IsCompleted && other.IsCompleted, "the uploads are still waiting");
+            Assert.Contains(new[] { one, other }, upload => upload.Exception?.InnerException is TimeoutException);
+            Assert.False(_uploads.Storage.IsLeased(ManifestA));
+            Assert.False(_uploads.Storage.IsLeased(ManifestB));
+        }
+
+        /// <summary>
+        /// T039, R6: waiting pauses the reading: no telemetry after the waiting one is read until the manifest is free
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhileWaiting_ItShould_PauseTheReading()
+        {
+            // Arrange
+            int observed = 0;
+            _uploads.Storage.Seed(ManifestA, new Manifest("test", ["M7", "A"]).Write());
+            _uploads.Storage.Hold(ManifestA, TimeSpan.FromSeconds(15));
+            UploadOptions options = CreateOptions(_ => Interlocked.Increment(ref observed));
+
+            // Act
+            Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(5), options);
+            Assert.True(SpinWait.SpinUntil(() => _uploads.LeaseCalls("acquire") > 0, TimeSpan.FromSeconds(10)), "the upload never tried to lease");
+            for (int step = 0; step < 20; step++)
+            {
+                _uploads.Time.Advance(TimeSpan.FromMilliseconds(250));
+                await Task.Delay(5);
+            }
+
+            int whileWaiting = Volatile.Read(ref observed);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(250), upload);
+            await upload;
+
+            // Assert
+            Assert.Equal(1, whileWaiting);
+            Assert.Equal(5, observed);
+        }
+
+        /// <summary>
+        /// At the document's second telemetry, waits until another upload holds <paramref name="manifest"/>
+        /// </summary>
+        private Action<Forestry.Serialization.Telemetry> WaitAtSecondFor(string manifest)
+        {
+            int observed = 0;
+            return _ =>
+            {
+                if (Interlocked.Increment(ref observed) == 2)
+                {
+                    SpinWait.SpinUntil(() => _uploads.Storage.IsLeased(manifest), TimeSpan.FromSeconds(10));
+                }
+            };
+        }
+    }
+}

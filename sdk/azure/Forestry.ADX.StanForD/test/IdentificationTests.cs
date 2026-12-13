@@ -104,7 +104,7 @@ namespace Forestry.ADX.StanForD.Tests
             FakeBlobStorage storage = new();
             string document = File.ReadAllText(MaskedSamples.ContractSample);
             await UploadAsync(storage, name, Encoding.UTF8.GetBytes(document));
-            string otherObject = ObjectKey().Replace(document, match => $"<ObjectKey>{int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) + 1_000_000}</ObjectKey>");
+            string otherObject = Later(ObjectKey().Replace(document, match => $"<ObjectKey>{int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) + 1_000_000}</ObjectKey>"));
 
             // Act
             UploadResult result = await UploadAsync(storage, name, Encoding.UTF8.GetBytes(otherObject));
@@ -127,7 +127,7 @@ namespace Forestry.ADX.StanForD.Tests
             FakeBlobStorage storage = new();
             string document = File.ReadAllText(MaskedSamples.ContractSample);
             await UploadAsync(storage, name, Encoding.UTF8.GetBytes(document));
-            string leadingZero = document.Replace("<MachineKey>683505030108400376</MachineKey>", "<MachineKey>0683505030108400376</MachineKey>", StringComparison.Ordinal);
+            string leadingZero = Later(document.Replace("<MachineKey>683505030108400376</MachineKey>", "<MachineKey>0683505030108400376</MachineKey>", StringComparison.Ordinal));
 
             // Act
             UploadResult result = await UploadAsync(storage, name, Encoding.UTF8.GetBytes(leadingZero));
@@ -439,6 +439,13 @@ namespace Forestry.ADX.StanForD.Tests
                     ? $"<Stem><StemKey>{to.Key}</StemKey>{stem.Groups[2].Value}<StemNumber>{to.Number}</StemNumber>"
                     : stem.Value);
         }
+
+        /// <summary>
+        /// The document as created a year later, so its blobs are named apart from the original's: otherwise its stems,
+        /// though decided new, would find their blobs taken and be reported as already uploaded
+        /// </summary>
+        private static string Later(string document) =>
+            document.Replace("<CreationDate>2026", "<CreationDate>2027", StringComparison.Ordinal);
 
         [GeneratedRegex(@"<ObjectKey>(\d+)</ObjectKey>")]
         private static partial Regex ObjectKey();

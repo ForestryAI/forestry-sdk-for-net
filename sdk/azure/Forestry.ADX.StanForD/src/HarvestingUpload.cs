@@ -23,14 +23,15 @@ namespace Forestry.ADX.StanForD
         private static readonly UploadOptions Default = CreateOptions();
 
         /// <summary>
-        /// Creates the preset: stems and logs, placed by <see cref="HarvestingBlobDefinition"/>, with the default sizes
+        /// Creates the preset: stems and logs, placed by <see cref="HarvestingBlobDefinition"/>, with the default sizes,
+        /// and <see cref="HarvestingIdentification.ForestryAI"/>, so a copy of a stem is not stored again (ADX spec 003)
         /// </summary>
         /// <returns>New upload options</returns>
         public static UploadOptions CreateOptions() =>
-            new(static () => new DeserializeXmlOptions().AddHarvesting(), new SerializeJsonLinesOptions().AddHarvesting())
+            new UploadOptions(static () => new DeserializeXmlOptions().AddHarvesting(), new SerializeJsonLinesOptions().AddHarvesting())
             {
                 CreateBlobDefinition = static () => new HarvestingBlobDefinition()
-            };
+            }.UseIdentification(HarvestingIdentification.ForestryAI);
 
         /// <summary>
         /// Adds the preset to a client's options, or adjusts the one already there. Only needed to adjust it
@@ -59,12 +60,20 @@ namespace Forestry.ADX.StanForD
         /// <c>MetricIdentification</c> and the upload's <see cref="UploadOptions.CreateIdentification"/>, so a stem's
         /// <c>Id</c> and its manifest agree
         /// </summary>
-        /// <remarks>The surface only, declared before User Story 5's shells; built in T036.</remarks>
         /// <param name="options">Harvesting's upload options, e.g. in <see cref="AddHarvesting"/></param>
         /// <param name="identification">The choice</param>
         /// <returns>The options</returns>
-        public static UploadOptions UseIdentification(this UploadOptions options, HarvestingIdentification identification) =>
-            throw new NotImplementedException("ADX spec 003, T036");
+        /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="identification"/> is null</exception>
+        public static UploadOptions UseIdentification(this UploadOptions options, HarvestingIdentification identification)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+            ArgumentNullException.ThrowIfNull(identification);
+
+            MetricIdentification metricIdentification = identification.MetricIdentification;
+            options.CreateDeserializeOptions = () => new DeserializeXmlOptions().AddHarvesting(harvesting => harvesting.MetricIdentification = metricIdentification);
+            options.CreateIdentification = identification.CreateIdentification;
+            return options;
+        }
 
         /// <summary>
         /// Uploads the stems and logs of a Harvesting document

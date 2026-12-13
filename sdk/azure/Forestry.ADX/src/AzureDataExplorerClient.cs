@@ -127,7 +127,7 @@ namespace Forestry.ADX
             {
                 TelemetryIdentification identification = createIdentification()
                     ?? throw new InvalidOperationException($"{nameof(UploadOptions)}.{nameof(UploadOptions.CreateIdentification)} returned null.");
-                leases = new ManifestLeases(_manifests, options, identification.Name);
+                leases = new ManifestLeases(_manifests, options, identification.Name, Options.TimeProvider);
                 identity = new IdentityObserver(observer, identification, leases, options);
             }
 
@@ -145,6 +145,13 @@ namespace Forestry.ADX
                 options.Return(deserialization);
 
                 cancellationToken.ThrowIfCancellationRequested();
+
+                if (leases is not null)
+                {
+                    // a lease lost now fails the upload with nothing committed (R6)
+                    await leases.RenewBeforeCommitsAsync().ConfigureAwait(false);
+                }
+
                 (UploadResult result, PipelineResponse? response) = await observer.CommitAsync().ConfigureAwait(false);
 
                 if (identity is not null)
