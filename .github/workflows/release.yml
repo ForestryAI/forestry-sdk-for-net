@@ -19,6 +19,10 @@ on:
           - Forestry.Serialization
           - Forestry.Serialization.Xml
           - Forestry.Serialization.JsonLines
+          - Forestry.StanForD
+          - Forestry.StanForD.Harvesting
+          - Forestry.ADX
+          - Forestry.ADX.StanForD
           - Forestry.Raindrop
           - Forestry.Core
       dry-run:
@@ -72,6 +76,14 @@ jobs:
           PACKAGE: ${{ inputs.package || 'Forestry.Xml' }}
           DESTINATION: ${{ inputs.destination || 'preview' }}
           NUGET_ORG_PACKAGES: >-
+            Forestry.Xml
+            Forestry.Serialization
+            Forestry.Serialization.Xml
+            Forestry.Serialization.JsonLines
+            Forestry.StanForD
+            Forestry.StanForD.Harvesting
+            Forestry.ADX
+            Forestry.ADX.StanForD
             Forestry.Raindrop
             Forestry.Core
         run: |
@@ -88,6 +100,10 @@ jobs:
             Forestry.Serialization) folder=sdk/serialization/Forestry.Serialization ;;
             Forestry.Serialization.Xml) folder=sdk/serialization/Forestry.Serialization.Xml ;;
             Forestry.Serialization.JsonLines) folder=sdk/serialization/Forestry.Serialization.JsonLines ;;
+            Forestry.StanForD) folder=sdk/stanford/Forestry.StanForD ;;
+            Forestry.StanForD.Harvesting) folder=sdk/stanford/Forestry.StanForD.Harvesting ;;
+            Forestry.ADX) folder=sdk/azure/Forestry.ADX ;;
+            Forestry.ADX.StanForD) folder=sdk/azure/Forestry.ADX.StanForD ;;
             Forestry.Raindrop) folder=sdk/raindrop/Forestry.Raindrop ;;
             Forestry.Core) folder=sdk/core/Forestry.Core ;;
             *) echo "::error::Unknown package $PACKAGE"; exit 1 ;;

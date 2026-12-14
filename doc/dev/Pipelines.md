@@ -100,9 +100,12 @@ Notes:
 Packages are published to two feeds:
 
 - **The preview feed**: this repository's GitHub releases. Every release goes here.
-- **nuget.org**: only for the packages listed in `NUGET_ORG_PACKAGES` in `release.yml` (today
-  `Forestry.Raindrop`), and only after the developer approves the push (eng constitution C7). A package
-  joins the list in its own reviewed pull request, when it is ready to be public.
+- **nuget.org**: only for the packages listed in `NUGET_ORG_PACKAGES` in `release.yml` (today every
+  shipping library: Forestry.Xml, the three Forestry.Serialization packages, Forestry.StanForD and
+  Forestry.StanForD.Harvesting, Forestry.ADX and Forestry.ADX.StanForD, Forestry.Raindrop and Forestry.Core),
+  and only after the developer approves the push (eng constitution C7). A package joins the list in its own
+  reviewed pull request, when it is ready to be public. A package is released after the packages it depends
+  on: with nuget.org chosen, a dependency not there fails the release.
 
 To release:
 
