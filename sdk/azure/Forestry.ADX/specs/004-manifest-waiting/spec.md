@@ -24,7 +24,7 @@ relayed in the samples and the StanForD message READMEs, from a repeatable measu
 - **Between processes the SDK cannot queue**: Blob Storage gives no queue and the SDK builds no distributed lock. The
   pipeline serializes a scope (one consumer per scope); the SDK spreads its retries and says so.
 - **Machine transfer times are unknown in the industry**: how often a harvester or forwarder sends a document, how
-  far apart, at which hours. The masked samples hold 463 documents with their creation times kept; measured once
+  far apart, at which hours. The masked samples hold 515 documents (Harvesting, Forwarding and Harvesting quality) with their creation times kept; measured once
   (2026-12-14), they give the first answer.
 - **An upload takes 12-15 s** against Blob Storage in North Europe (T057); where that time goes is not measured.
 
@@ -44,15 +44,18 @@ Found while specifying (code and samples read 2026-12-14):
   contracts and machine user ids consistently, so documents of one machine and contract line up.
 - **Measured on the samples (2026-12-14, a one-off script)**:
 
-  | | Harvesting | Forwarding |
-  |---|---|---|
-  | Documents | 246 | 217 |
-  | Scopes (contract × machine) | 8 | 6 |
-  | Contracts with more than one machine | none | none |
-  | Time between documents of a scope, median | 60 min | 49 min |
-  | 25th / 75th / 90th percentile | 60 min / 3 h / 16 h | 9 min / 1.7 h / 8 h |
-  | Gaps under 1 minute | 3 of 238 | 52 of 211 |
-  | Per scope, median gap | 60-368 min, in multiples of 60 | 0-2,749 min |
+  | | Harvesting | Forwarding | Harvesting quality |
+  |---|---|---|---|
+  | Documents | 246 | 217 | 52 |
+  | Scopes (contract × machine) | 8 | 6 | 5 |
+  | Contracts with more than one machine | none | none | none |
+  | Time between documents of a scope, median | 60 min | 49 min | 2 h |
+  | 25th / 75th / 90th percentile | 60 min / 3 h / 16 h | 9 min / 1.7 h / 8 h | 1 min / 25 h / 72 h |
+  | Gaps under 1 minute | 3 of 238 | 52 of 211 | 13 of 47 |
+  | Per scope, median gap | 60-368 min, in multiples of 60 | 0-2,749 min | 1-1,591 min |
+
+  A machine is its `MachineUserID`, or its `MachineKey` where the document has none (210 of 217 Forwarding
+  documents); the contract is the samples' folder (36 Harvesting documents have no `ContractNumber`).
 
   Harvesting documents come mostly at 05-18 local time and Monday to Thursday. Harvesters appear to send on an
   interval set on the machine (60, 120, 240 minutes); forwarders send in bursts (seven documents within two minutes).
@@ -118,7 +121,7 @@ fails when a README's table and the measurement disagree.
 **Acceptance Scenarios**:
 
 1. **Given** the masked samples, **When** the measurement runs, **Then** it prints per message (Harvesting,
-   Forwarding): documents, scopes, contracts with more than one machine, the time between documents of a scope
+   Forwarding, Harvesting quality): documents, scopes, contracts with more than one machine, the time between documents of a scope
    (median, percentiles, gaps under 1 and 5 minutes), each scope's median, and documents by hour of day and weekday.
 2. **Given** the samples README and Forestry.StanForD.Harvesting's README, **When** a reader looks for how often
    machines send, **Then** each shows the measured table, its date, what was measured and its limits, and how to run it
@@ -198,12 +201,12 @@ within the upload's total.
 - **FR-007**: Forestry.ADX's README MUST say that uploads of one scope from several processes at once are not
   supported, and how an event-driven pipeline serializes a scope.
 - **FR-008**: The samples MUST hold a measurement of how often machines send documents, run on the masked samples,
-  per message (Harvesting, Forwarding): documents, scopes, contracts with more than one machine, the time between a
+  per message (Harvesting, Forwarding, Harvesting quality): documents, scopes, contracts with more than one machine, the time between a
   scope's documents (median, 25th, 75th, 90th percentile, under 1 and under 5 minutes), each scope's median, and
   documents by hour of day and weekday.
 - **FR-009**: The samples README and Forestry.StanForD.Harvesting's README MUST show the measured Harvesting table,
-  with its date, its limits and how to run it again; the Forwarding table MUST be in the samples README, and in
-  Forestry.StanForD's README until Forwarding has a package of its own.
+  with its date, its limits and how to run it again; the Forwarding and Harvesting quality tables MUST be in the
+  samples README, and in Forestry.StanForD's README until each message has a package of its own.
 - **FR-010**: A test MUST fail when a README's transfer-time table disagrees with the measurement.
 - **FR-011**: The upload sample MUST upload a contract's documents in creation-time order.
 - **FR-012**: An upload MUST make the time it spent per phase available: waiting for the manifest, reading it,
@@ -218,7 +221,7 @@ within the upload's total.
 - Saving only what changed in a manifest, unless User Story 5's measurement shows the save is most of an upload's time.
 - Why machines send when they do (settings on the machine, the operator): the measurement reports, it does not
   explain.
-- Documents of messages other than Harvesting and Forwarding (none in the samples).
+- Messages other than Harvesting, Forwarding and Harvesting quality (none in the samples).
 
 ### Key Entities
 
