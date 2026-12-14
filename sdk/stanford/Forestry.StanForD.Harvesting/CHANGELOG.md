@@ -1,17 +1,23 @@
 # Release History
 
-## 1.0.0-beta.1 (Unreleased)
+## 1.0.0-rc.1 (2026-12-14)
+
+The first release, on nuget.org.
 
 ### Features Added
-- `Stem.ButtLogLength`, the machine length of the stem's first log (0 without logs), and `Log.DBH`, its stem's diameter
-  at breast height: with the stem number, the values a copy of a stem always repeats (ADX spec 003, R3).
-- `HarvestingOptions.MetricIdentification` chooses how a stem's and a log's `Id` are built; `MetricIdentification.StanForD`
-  by default, as before (Forestry.StanForD constitution 3.0.0, C1). The identification policies became metric
-  identification policies that only set `Id`, after every other policy; the dimensions they set moved to the dimension
-  policies.
-- A package of its own for StanForD Harvesting (`hpr`), built on Forestry.StanForD, which keeps what StanForD's
-  production messages share (StanForD spec 003, #188). `Stem`, `Log`, `HarvestedProductionHeader`, their parts
-  and policies, `CuttingReason`, `ProcessingCategory`, `CoordinateReferenceSystem`, `HarvestingOptions` and
-  `AddHarvesting()` moved here from Forestry.StanForD unchanged, in namespace `Forestry.StanForD.Harvesting`;
-  `AddHarvesting()` calls Forestry.StanForD's `AddStanForD()` first. Their earlier history is in
-  [Forestry.StanForD's CHANGELOG](../Forestry.StanForD/CHANGELOG.md).
+- **StanForD Harvesting (`hpr`) documents flattened into `Stem` and `Log`** in one forward pass:
+  `AddHarvesting()` on `DeserializeXmlOptions`, built on Forestry.StanForD. The header, the machine and the
+  definitions are read but never handed out; their values are copied onto each stem and log, so no query needs a join.
+- **Stems**: keys, stem number, object, sub-object, species group, operator, contractor, the base machine's and the
+  tree's positions, boom positioning, `DBH` and `ButtLogLength`.
+- **Logs**: keys, product and destination, machine (M1) volumes (measured or estimated), diameters and length, set
+  from their StanForD categories, and `DBH`. A category matching no member fails, or is ignored with
+  `HarvestingOptions.Unmatched`.
+- **Identification**: `HarvestingOptions.MetricIdentification` chooses how `Id` is built, StanForD's
+  (`{MachineKey}_{StemKey}[_{LogKey}]`) by default.
+- **Writing**: `AddHarvesting()` on `SerializeOptions` writes stems and logs with their enums as StanForD texts; a
+  document makes the round trip to JSON Lines.
+
+### Known Issues
+- A stem of a sub-object its document does not define keeps its `SubObjectKey`, with the sub-object's name and user
+  id empty; the README's "Known problems" says more.

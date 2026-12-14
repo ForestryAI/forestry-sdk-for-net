@@ -9,6 +9,14 @@ It is built on [Forestry.StanForD](../Forestry.StanForD/README.md), which keeps 
 messages share: the machine, the common definitions (object, species group, operator, product) and their
 policies, and the tools a message package builds on. This package holds what is particular to Harvesting.
 
+## Install
+
+```bash
+dotnet add package Forestry.StanForD.Harvesting --prerelease
+```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.StanForD.Harvesting); `--prerelease` while the version is a release candidate.
+
 ## Why a package of its own
 
 What a document measures depends on its message: a Harvesting document measures stems and logs, while a
