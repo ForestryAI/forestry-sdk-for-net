@@ -1,5 +1,12 @@
 # Release History
 
+## 1.0.0-rc.2 (2026-12-14)
+
+### Bugs Fixed
+- Every request asked the credential for a token, about a second each with the Azure CLI's credential: an upload with an
+  identification spent about 10 s a document signing in. The client now reuses its token until shortly before it
+  expires, through Forestry.Core 1.0.0-rc.2's `ForestryBearerTokenPolicy` (#222).
+
 ## 1.0.0-rc.1 (2026-12-14)
 
 The first release, on nuget.org.

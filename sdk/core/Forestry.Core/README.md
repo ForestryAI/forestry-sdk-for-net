@@ -49,6 +49,7 @@ never changes them.
 |---|---|---|---|
 | `ForestryClientPipeline` | Its default retry policy does not wait ([#64378](https://github.com/Azure/azure-sdk-for-net/issues/64378)); Forestry sets `ForestryRetryPolicy` when the options set none, and adds System.ClientModel's `UserAgentPolicy` with the client's assembly. | A helper over `HttpPipelineBuilder` adding the retry and user-agent policies | A helper building a `PipelineClient` with `UserAgentPolicy` and `RetryPolicy` |
 | `ForestryRetryPolicy` | Its retry has no jitter, no maximum delay, and waits on the real clock. | `HttpRetryPolicy` with retry options | `RetryPolicy` (backoff factor, maximum backoff) |
+| `ForestryBearerTokenPolicy` | Its `BearerTokenPolicy` asks for a token on every request and keeps none (#222); Forestry's reuses the token until shortly before it expires. | `BearerTokenAuthenticationPolicy`, which caches | `BearerTokenCredentialPolicy`, which caches |
 | `ActionPipelinePolicy` | A policy is always a class; the OpenAI .NET SDK writes its own `GenericActionPipelinePolicy`. | A lambda implementing `HttpPipelinePolicy` | A `SansIOHTTPPolicy` with `on_request` |
 
 ## Pipeline policies
@@ -203,6 +204,7 @@ them. A workaround is removed once a fixed System.ClientModel is referenced.
 | `retry-after-ms` and `x-ms-retry-after-ms` not honoured, only `Retry-After` | [Azure/azure-sdk-for-net#64378](https://github.com/Azure/azure-sdk-for-net/issues/64378) | Listed only |
 | Every 429 is retried, even an answer waiting cannot fix (e.g. a quota used up) | | Listed only: a client decides through its own classifier or retry policy |
 | Retries stack with an `HttpClient`'s own retry handler | | Listed only (above) |
+| `BearerTokenPolicy` asks its provider for a token on every request and keeps none; with the Azure CLI's credential that is about a second a request | not filed yet | Worked around: `ForestryBearerTokenPolicy`, used by Forestry's clients. `SystemClientModelGapTests` shows the gap and fails once it is fixed, saying to remove the workaround (#222). |
 
 ## Tests
 
