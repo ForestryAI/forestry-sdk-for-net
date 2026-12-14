@@ -31,6 +31,14 @@ foreach (Log log in logs)
 {"LogKey":2,"Volume":0.187,"Reason":"Top break","Delivered":"2026-11-27"}
 ```
 
+## Install
+
+```bash
+dotnet add package Forestry.Serialization.JsonLines --prerelease
+```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.Serialization.JsonLines); `--prerelease` while the version is a release candidate.
+
 ## Why JSON Lines
 
 JSON Lines is where Forestry's writing side starts, and the format to copy when you write your own:

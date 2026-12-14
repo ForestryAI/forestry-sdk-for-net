@@ -95,16 +95,13 @@ value lives only until the next `Read()`.
 Reading is in the namespace `Forestry.Xml.Reading`. Types not specific to reading (`TokenType`,
 `XmlException`, the grammar's terminals) are in `Forestry.Xml`.
 
-## Install the preview
-
-Preview packages are attached to this repository's
-[GitHub releases](https://github.com/ForestryAI/forestry-sdk-for-net/releases), with no sign-in needed.
-Download `Forestry.Xml.<version>.nupkg` from the latest `Forestry.Xml/v…` release into a folder, then:
+## Install
 
 ```bash
-dotnet nuget add source <folder> -n forestry-preview
 dotnet add package Forestry.Xml --prerelease
 ```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.Xml); `--prerelease` while the version is a release candidate.
 
 ## Design
 

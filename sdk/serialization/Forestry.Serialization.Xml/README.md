@@ -23,16 +23,13 @@ foreach (Telemetry telemetry in TelemetrySerialization.Deserialize(xml, options)
 }
 ```
 
-## Try the preview
-
-Preview packages are attached to this repository's
-[GitHub releases](https://github.com/ForestryAI/forestry-sdk-for-net/releases), with no sign-in needed.
-Download `Forestry.Serialization.Xml.<version>.nupkg` from the latest `Forestry.Serialization.Xml/v…` release, and the same from the latest `Forestry.Xml/v…` and `Forestry.Serialization/v…` releases it depends on, into a folder, then:
+## Install
 
 ```bash
-dotnet nuget add source <folder> -n forestry-preview
 dotnet add package Forestry.Serialization.Xml --prerelease
 ```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.Serialization.Xml); `--prerelease` while the version is a release candidate.
 
 ## Dependencies
 
