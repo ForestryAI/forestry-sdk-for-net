@@ -1,0 +1,249 @@
+using System.Runtime.ExceptionServices;
+
+namespace Forestry.ADX
+{
+    /// <summary>
+    /// The manifests one upload holds: each created when missing, leased, then read, when its scope's first telemetry
+    /// comes; renewed while the upload runs; saved under its lease after every commit; released at the end, saved or not
+    /// (ADX spec 003, research R6, R7)
+    /// </summary>
+    /// <remarks>
+    /// A manifest another upload holds is waited for, retrying after 250 ms, doubling to 2 s, until
+    /// <see cref="UploadOptions.MaxManifestWait"/>. Waiting pauses the reading, since it happens while a telemetry is
+    /// observed. Leases last 15 s: one timer per upload renews them all every 10 s, and they are renewed once more before
+    /// the commits and before each save. A lease lost before the commits fails the upload; after them, its manifest is not
+    /// saved (duplicates, never a loss). Times come from the client's <see cref="TimeProvider"/>.
+    /// </remarks>
+    internal sealed class ManifestLeases(ManifestOperations operations, UploadOptions options, string identification, TimeProvider time)
+    {
+        /// <summary>
+        /// How often the held leases are renewed, well within <see cref="ManifestOperations.LeaseDuration"/>
+        /// </summary>
+        public static readonly TimeSpan RenewalInterval = TimeSpan.FromSeconds(10);
+
+        /// <summary>
+        /// The first wait for a manifest another upload holds
+        /// </summary>
+        public static readonly TimeSpan FirstRetry = TimeSpan.FromMilliseconds(250);
+
+        /// <summary>
+        /// The longest wait between two attempts
+        /// </summary>
+        public static readonly TimeSpan LongestRetry = TimeSpan.FromSeconds(2);
+
+        private readonly List<LeasedManifest> _held = [];
+        private readonly Lock _gate = new();
+        private ITimer? _renewal;
+        private Task _renewing = Task.CompletedTask;
+        private ExceptionDispatchInfo? _lost;
+
+        /// <summary>
+        /// The manifests held, in the order their scopes' first telemetries came
+        /// </summary>
+        public IReadOnlyList<LeasedManifest> Held
+        {
+            get
+            {
+                lock (_gate)
+                {
+                    return [.. _held];
+                }
+            }
+        }
+
+        /// <summary>
+        /// Creates the manifest when missing, leases it, waiting while another upload holds it, and reads it
+        /// </summary>
+        /// <param name="name">The manifest's name (<see cref="ManifestNames.Create"/>)</param>
+        /// <param name="scope">Its scope, as written</param>
+        /// <param name="cancellationToken">Cancels the waiting too</param>
+        /// <exception cref="TimeoutException">Another upload held the manifest longer than <see cref="UploadOptions.MaxManifestWait"/></exception>
+        /// <exception cref="InvalidDataException">The manifest is too large, of a newer version, or not readable</exception>
+        public async Task<LeasedManifest> AcquireAsync(string name, IReadOnlyList<string> scope, CancellationToken cancellationToken)
+        {
+            ThrowIfLost();
+            await operations.CreateAsync(name, new Manifest(identification, scope).Write(), cancellationToken).ConfigureAwait(false);
+
+            long started = time.GetTimestamp();
+            TimeSpan retry = FirstRetry;
+            string? leaseId;
+
+            while ((leaseId = await operations.AcquireLeaseAsync(name, cancellationToken).ConfigureAwait(false)) is null)
+            {
+                TimeSpan remaining = options.MaxManifestWait - time.GetElapsedTime(started);
+
+                if (remaining <= TimeSpan.Zero)
+                {
+                    throw new TimeoutException(
+                        $"Manifest '{name}' was held by another upload for longer than {nameof(UploadOptions.MaxManifestWait)} ({options.MaxManifestWait}). Nothing of the document was committed.");
+                }
+
+                await Task.Delay(retry < remaining ? retry : remaining, time, cancellationToken).ConfigureAwait(false);
+                retry = retry * 2 < LongestRetry ? retry * 2 : LongestRetry;
+            }
+
+            LeasedManifest leased = new(name, leaseId);
+
+            lock (_gate)
+            {
+                _held.Add(leased);
+                _renewal ??= time.CreateTimer(_ => RenewInBackground(), null, RenewalInterval, RenewalInterval);
+            }
+
+            byte[] content = await operations.ReadAsync(name, options.MaxManifestSize, cancellationToken).ConfigureAwait(false);
+            leased.Manifest = Manifest.Read(content, name);
+            return leased;
+        }
+
+        /// <summary>
+        /// Fails the upload when a lease was lost in the background
+        /// </summary>
+        /// <exception cref="System.ClientModel.ClientResultException">A renewal was refused</exception>
+        public void ThrowIfLost() => _lost?.Throw();
+
+        /// <summary>
+        /// Renews every lease right before the commits; a lease lost now, or earlier, fails the upload with nothing
+        /// committed
+        /// </summary>
+        /// <exception cref="System.ClientModel.ClientResultException">A renewal was refused</exception>
+        public async Task RenewBeforeCommitsAsync()
+        {
+            await WaitForRenewalAsync().ConfigureAwait(false);
+            ThrowIfLost();
+
+            foreach (LeasedManifest leased in Held)
+            {
+                await operations.RenewLeaseAsync(leased.Name, leased.LeaseId, CancellationToken.None).ConfigureAwait(false);
+            }
+        }
+
+        /// <summary>
+        /// Saves every manifest held under its lease, in order, once every commit succeeded, renewing its lease right
+        /// before. A renewal or save that fails, e.g. a lost lease, is reported in <see cref="LeasedManifest.Saved"/>, not
+        /// thrown: the blobs are committed by then, and the next upload of the document stores them again, duplicates,
+        /// never a loss (R7)
+        /// </summary>
+        public async Task SaveAsync()
+        {
+            await WaitForRenewalAsync().ConfigureAwait(false);
+
+            foreach (LeasedManifest leased in Held.Where(leased => !leased.Lost))
+            {
+                try
+                {
+                    await operations.RenewLeaseAsync(leased.Name, leased.LeaseId, CancellationToken.None).ConfigureAwait(false);
+                    await operations.SaveAsync(leased.Name, leased.LeaseId, leased.Manifest.Write(), CancellationToken.None).ConfigureAwait(false);
+                    leased.Saved = true;
+                }
+                catch (Exception)
+                {
+                    // reported as not saved
+                }
+            }
+        }
+
+        /// <summary>
+        /// Stops renewing, then releases every lease still held, saved or not. A release that fails is left to expire with
+        /// its lease (<see cref="ManifestOperations.LeaseDuration"/>): the upload's outcome does not depend on it
+        /// </summary>
+        public async Task ReleaseAsync()
+        {
+            ITimer? renewal;
+
+            lock (_gate)
+            {
+                renewal = _renewal;
+                _renewal = null;
+            }
+
+            if (renewal is not null)
+            {
+                await renewal.DisposeAsync().ConfigureAwait(false);
+            }
+
+            await WaitForRenewalAsync().ConfigureAwait(false);
+
+            foreach (LeasedManifest leased in Held.Where(leased => !leased.Released))
+            {
+                try
+                {
+                    await operations.ReleaseLeaseAsync(leased.Name, leased.LeaseId, CancellationToken.None).ConfigureAwait(false);
+                }
+                catch (Exception)
+                {
+                    // the lease expires on its own
+                }
+
+                leased.Released = true;
+            }
+        }
+
+        /// <summary>
+        /// The timer's work: renews the held leases unless the last renewal is still running
+        /// </summary>
+        private void RenewInBackground()
+        {
+            lock (_gate)
+            {
+                if (_renewal is not null && _renewing.IsCompleted)
+                {
+                    _renewing = RenewHeldAsync();
+                }
+            }
+        }
+
+        private async Task RenewHeldAsync()
+        {
+            foreach (LeasedManifest leased in Held.Where(leased => !leased.Lost))
+            {
+                try
+                {
+                    await operations.RenewLeaseAsync(leased.Name, leased.LeaseId, CancellationToken.None).ConfigureAwait(false);
+                }
+                catch (Exception exception)
+                {
+                    leased.Lost = true;
+                    _lost ??= ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+        }
+
+        private async Task WaitForRenewalAsync()
+        {
+            Task renewing;
+
+            lock (_gate)
+            {
+                renewing = _renewing;
+            }
+
+            await renewing.ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// A manifest an upload holds: its lease, its content in memory, and what the upload did with it
+    /// </summary>
+    internal sealed class LeasedManifest(string name, string leaseId)
+    {
+        public string Name { get; } = name;
+
+        public string LeaseId { get; } = leaseId;
+
+        public Manifest Manifest { get; set; } = null!;
+
+        /// <summary>
+        /// How many keys the upload added
+        /// </summary>
+        public long Added { get; set; }
+
+        /// <summary>
+        /// A renewal was refused: another upload may hold the manifest, so it is not saved
+        /// </summary>
+        public bool Lost { get; set; }
+
+        public bool Saved { get; set; }
+
+        public bool Released { get; set; }
+    }
+}

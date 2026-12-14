@@ -55,10 +55,27 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Contains(column, Column().Matches(columns).Select(match => match.Value));
         }
 
-        // T055 - US4-1, FR-009, R32: the functions group by named columns, the Forestry AI interpretation, never by Id,
-        // so what Id is made of does not change the counts
+        /// <summary>
+        /// ADX spec 003, T033, FR-015: the columns of the fingerprint: the stem's butt log length, and the stem's DBH on
+        /// its logs
+        /// </summary>
         [Theory]
-        [InlineData("UniqueStems", "Contract, MachineUserID, StemKey, StemNumber, DBH, SpeciesGroupKey")]
+        [InlineData("Stems", "ButtLogLength:int")]
+        [InlineData("Logs", "DBH:int")]
+        public void ExternalTable_ItShould_DeclareTheFingerprintsColumns(string table, string column)
+        {
+            // Act
+            string columns = Regex.Match(Script, $@"external table {table} \((.*?)\)", RegexOptions.Singleline).Groups[1].Value;
+
+            // Assert
+            Assert.Contains(column, Column().Matches(columns).Select(match => match.Value));
+        }
+
+        // T055 - US4-1, FR-009, R32: the functions group by named columns, the Forestry AI interpretation, never by Id,
+        // so what Id is made of does not change the counts. ADX spec 003, T033, FR-015: UniqueStems() groups by Forestry
+        // AI's scope, key and fingerprint, ButtLogLength in place of SpeciesGroupKey
+        [Theory]
+        [InlineData("UniqueStems", "Contract, MachineUserID, StemKey, StemNumber, DBH, ButtLogLength")]
         [InlineData("UniqueLogs", "Contract, MachineUserID, StemKey, LogKey, StemNumber, MachineLength, MachineDiameterButtOverBark, MachineDiameterTopOverBark")]
         public void Function_ItShould_GroupByNamedColumns(string function, string columns)
         {
@@ -113,7 +130,7 @@ namespace Forestry.ADX.StanForD.Tests
         [Theory]
         [InlineData("UniqueStems", "stem/", "StemNumber")]
         [InlineData("UniqueStems", "stem/", "DBH")]
-        [InlineData("UniqueStems", "stem/", "SpeciesGroupKey")]
+        [InlineData("UniqueStems", "stem/", "ButtLogLength")]
         [InlineData("UniqueLogs", "log/", "StemNumber")]
         [InlineData("UniqueLogs", "log/", "MachineLength")]
         [InlineData("UniqueLogs", "log/", "MachineDiameterButtOverBark")]
@@ -183,6 +200,41 @@ namespace Forestry.ADX.StanForD.Tests
             // Assert
             Assert.InRange((double)keptStems / stems.Count, 0.99, 1);
             Assert.InRange((double)keptLogs / logs.Count, 0.99, 1);
+        }
+
+        /// <summary>
+        /// ADX spec 003, T033, FR-015: grouped by the fingerprint, <c>UniqueStems()</c> still counts the contract's 6,024
+        /// stems over its 20 documents, every copy stored
+        /// </summary>
+        [ContractDocumentsFact]
+        public async Task UniqueStems_ItShould_CountTheContractsStems()
+        {
+            // Arrange
+            HashSet<string> unique = new(StringComparer.Ordinal);
+            int stored = 0;
+
+            // Act
+            foreach (string document in MaskedSamples.ContractDocuments)
+            {
+                FakeBlobStorage storage = new();
+                AzureDataExplorerClientOptions options = storage.CreateOptions().AddHarvesting(harvesting => harvesting.CreateIdentification = null);
+                AzureDataExplorerClient client = new(FakeBlobStorage.Container, new FakeTokenProvider(), options);
+
+                using (Stream stream = MaskedSamples.Open(document))
+                {
+                    await client.UploadHarvestingAsync(stream);
+                }
+
+                foreach (string line in storage.Blobs.Where(blob => blob.Key.StartsWith("stem/", StringComparison.Ordinal)).SelectMany(blob => blob.Value.ReadLines()))
+                {
+                    unique.Add(Key("UniqueStems", JsonNode.Parse(line)!.AsObject()));
+                    stored++;
+                }
+            }
+
+            // Assert
+            Assert.True(stored > MaskedSamples.ContractStems, $"only {stored} stems stored: the copies should be too");
+            Assert.Equal(MaskedSamples.ContractStems, unique.Count);
         }
 
         private static string Script { get; } = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Kusto", "Harvesting.kql"));

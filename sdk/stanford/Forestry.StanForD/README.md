@@ -53,10 +53,12 @@ here, in namespace `Forestry.StanForD`:
 
 ## Identification
 
-**A metric is identified the way StanForD intends: its machine's `MachineKey`, then the keys that make it unique
-within the machine.** A stem is `{MachineKey}_{StemKey}`, a log `{MachineKey}_{StemKey}_{LogKey}`, built by each
-message package with `Identification.Create`. The same stem read from two documents gets the same `Id`, so a copy can
-be recognised and counted once downstream.
+**Every metric carries an identification: an `Id` combining user ids and keys that make it unique, and, where keys
+can start again, a fingerprint guarding it.** Which user ids, keys and fingerprint is an interpretation's choice, set
+by configuration. **StanForD's is the default**: its machine's `MachineKey`, then the keys that make it unique within
+the machine. A stem is `{MachineKey}_{StemKey}`, a log `{MachineKey}_{StemKey}_{LogKey}`, built by each message package
+with `Identification.Create`. The same stem read from two documents gets the same `Id`, so a copy can be recognised and
+counted once downstream.
 
 The sources are Skogforsk's StanForD 2010 schemas (V4p1, in `schemas/`) and *Introduction to StanForD 2010:
 structural descriptions and implementation recommendations* (Skogforsk and Metsäteho, a draft of 2020-08-20, page 7,
@@ -79,8 +81,9 @@ The masked samples, taken directly from the machines, show otherwise:
   [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md)).
 - **Nothing registers machine keys**, so two machines could share one; and a key hard coded by one manufacturer means
   nothing to another.
-- **Keys are reused against StanForD**: the same `Id` can come back with another stem number, diameter or species
-  group. [Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md)'s `UniqueStems()` tells such stems apart.
+- **Keys are reused against StanForD**: after a machine's computer is wiped, the same `Id` can come back with another
+  stem number or diameter. A **fingerprint**, values a copy always repeats, tells such stems apart; StanForD's
+  identification has none.
 
 A document without a `MachineKey`, or with an empty one, fails: its metrics cannot be identified.
 
@@ -93,8 +96,11 @@ make two `Id`s equal: keys are digits, and each kind of metric has a fixed numbe
 saying why. 2.1 billion stems is beyond a machine's lifetime, so the packages hold keys as `int`; a wider key fails
 where it is read, naming the member (#197).
 
-Other interpretations of a stem's identity, such as papiNet's, are built from the metric's members elsewhere; the
-contract number, the machine user id and the definitions' keys are dimensions of their own.
+**Other interpretations are configured outside the StanForD packages.** A message package takes one as configuration,
+such as Forestry.StanForD.Harvesting's `HarvestingOptions.MetricIdentification`, built from the metric's members alone;
+the contract number, the machine user id and the definitions' keys are members of their own for that.
+[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) has papiNet's and Forestry AI's,
+whose fingerprint is the stem number, `DBH` and the butt log's length. This follows the constitution's C1 (3.0.0).
 
 ## Where StanForD's documentation falls short
 

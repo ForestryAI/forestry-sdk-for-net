@@ -84,9 +84,16 @@ namespace Forestry.StanForD.Harvesting.Tests
 
             // Assert
             Assert.NotNull(samples);
-            List<(string Name, string Xml)> documents = [.. RealDocuments.Read(null, samples)];
-            Assert.NotEmpty(documents);
-            Assert.All(documents, document => Assert.Equal("HarvestedProduction", XDocument.Parse(document.Xml).Root!.Name.LocalName));
+            int documents = 0;
+
+            // One document in memory at a time; the local samples are about 500 MB of XML
+            foreach ((string name, string xml) in RealDocuments.Read(null, samples))
+            {
+                documents++;
+                Assert.True(XDocument.Parse(xml).Root!.Name.LocalName == "HarvestedProduction", name);
+            }
+
+            Assert.True(documents > 0, "There are no samples.");
         }
 
         // T023 - R18: [RealDocumentFact] runs whenever the samples are there, the variable set or not

@@ -32,6 +32,9 @@ namespace Forestry.StanForD.Harvesting.Tests
 
             // The options
             "HarvestingOptions", "HarvestingOptionsExtensions", "UnmatchedOccurrence",
+
+            // How a metric's Id is built (ADX spec 003, R15)
+            "MetricIdentification",
         ];
 
         // T009 - US1-2, R23: the moved types, public, in namespace Forestry.StanForD.Harvesting

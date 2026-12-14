@@ -19,5 +19,9 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
       <_Parameter1>Forestry.ADX.Tests</_Parameter1>
     </AssemblyAttribute>
+    <!-- The bridge's tests share the fake Blob Storage, which hands the client its test clock (ADX spec 003, R13) -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Forestry.ADX.StanForD.Tests</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 </Project>

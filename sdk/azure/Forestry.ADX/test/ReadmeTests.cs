@@ -1,4 +1,5 @@
 using System.ClientModel;
+using System.Globalization;
 using Forestry.ADX.Tests.Fixtures;
 using Forestry.Serialization;
 using Forestry.Serialization.JsonLines;
@@ -34,7 +35,7 @@ namespace Forestry.ADX.Tests
             {
                 if (telemetry is not Reading reading)
                 {
-                    return null;   // left out
+                    return null;   // ignored
                 }
 
                 DateOnly date = DateOnly.FromDateTime(reading.Time.UtcDateTime);
@@ -56,6 +57,21 @@ namespace Forestry.ADX.Tests
 
                 public override long GetSequence(Telemetry telemetry) => ((Reading)telemetry).Number;
             }
+        }
+        // END README
+
+        // README: identification
+        public sealed class ReadingIdentification : TelemetryIdentification
+        {
+            public override string Name => "readings";   // the manifests' folder
+
+            public override TelemetryIdentity? Identify(Telemetry telemetry) => telemetry switch
+            {
+                Reading { Sensor.Length: > 0 } reading => TelemetryIdentity.Identified(
+                    [reading.Sensor],                                         // scope: a manifest per sensor
+                    reading.Number.ToString(CultureInfo.InvariantCulture)),   // key: unique within the scope
+                _ => null                                                     // no identity: see InvalidIdentity
+            };
         }
         // END README
 
@@ -134,6 +150,53 @@ namespace Forestry.ADX.Tests
                 messages);
         }
 
+        // ADX spec 003, T049 - README "Leaving out copies"
+        [Fact]
+        public async Task Readme_Identification_ItShould_LeaveOutCopies()
+        {
+            // Arrange
+            AzureDataExplorerClient client = new(FakeBlobStorage.Container, new FakeTokenProvider(), _storage.CreateOptions());
+            SerializeJsonLinesOptions serialize = new();
+            serialize.Telemetries.Add<Reading>();
+            UploadOptions readings = new(CreateDeserializeOptions, serialize) { CreateBlobDefinition = () => new ReadingBlobDefinition() };
+            byte[] earlier = "<Readings><Reading><Sensor>S1</Sensor><Number>7</Number><Time>2026-12-02T10:15:00Z</Time></Reading></Readings>"u8.ToArray();
+            await client.UploadAsync(new MemoryStream(earlier), new UploadOptions(CreateDeserializeOptions, serialize)
+            {
+                CreateBlobDefinition = () => new ReadingBlobDefinition(),
+                CreateIdentification = () => new ReadingIdentification()
+            });
+            using Stream document = new MemoryStream(
+                "<Readings><Reading><Sensor>S1</Sensor><Number>7</Number><Time>2026-12-02T10:15:00Z</Time></Reading><Reading><Sensor>S1</Sensor><Number>8</Number><Time>2026-12-02T10:16:00Z</Time></Reading></Readings>"u8.ToArray());
+            List<string> messages = [];
+
+            // Act
+            // README: identification options
+            readings.CreateIdentification = () => new ReadingIdentification();
+
+            UploadResult result = (await client.UploadAsync(document, readings)).Value;
+
+            foreach ((Type type, long count) in result.Copies)
+            {
+                messages.Add($"{type.Name}: {count} stored before");
+            }
+
+            foreach (UploadedManifest manifest in result.Manifests)
+            {
+                messages.Add($"{manifest.Name}: {manifest.Added} keys added, {(manifest.Saved ? "saved" : "not saved")}");
+            }
+            // END README
+
+            // Assert
+            Assert.Equal(["Reading: 1 stored before", "manifest/readings/S1.json: 1 keys added, saved"], messages);
+
+            static DeserializeOptions CreateDeserializeOptions()
+            {
+                DeserializeXmlOptions deserialize = new();
+                deserialize.Telemetries.Add<Reading>();
+                return deserialize;
+            }
+        }
+
         // T057 - every example above is in the README word for word
         [Fact]
         public void Readme_ItShould_ShowEveryExampleAsItIsTested()
@@ -142,7 +205,7 @@ namespace Forestry.ADX.Tests
             IReadOnlyDictionary<string, string> examples = ReadmeExamples.Read("ReadmeTests.cs");
 
             // Assert
-            Assert.Equal(3, examples.Count);
+            Assert.Equal(5, examples.Count);
             Assert.All(examples, example => Assert.Contains(example.Value, ReadmeExamples.ReadText("README.md"), StringComparison.Ordinal));
         }
     }

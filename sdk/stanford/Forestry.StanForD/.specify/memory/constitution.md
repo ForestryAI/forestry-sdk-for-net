@@ -32,10 +32,14 @@ SDK engineering (governed by `eng/`).
 ### C1. Every metric identified
 
 - **Covers**: Architecture
-- **Rule**: Every metric MUST carry an identification: its machine key plus the keys making it unique within the
-  machine (stem; stem and log), constructed by its message package with Forestry.StanForD's identification
-  abstraction. Context-only telemetries carry none.
+- **Rule**: Every metric MUST carry an identification: an `Id` combining user ids and keys that make it unique
+  (stem; stem and log), and, where keys can start again (a wiped machine), the values of a fingerprint that guards the
+  `Id`. Which user ids, keys and fingerprint is an interpretation's choice, set by configuration; StanForD's, the
+  machine key plus the keys making the metric unique within the machine, is the default and the only one the StanForD
+  packages ship. Context-only telemetries carry none.
 - **Rationale**: Metrics from many machines are joined, deduplicated and counted; keys are only unique per machine.
+  StanForD's keys alone meet practical limits: machine keys are not registered and not always GUIDs, papiNet's
+  practice adds the object key, and a wiped machine starts its keys again, which only a fingerprint can show.
   Context-only telemetries are never written out, so nothing joins or counts them.
 - **Checked by**: Tests per metric over documents from two machines with equal keys.
 
@@ -155,9 +159,12 @@ SDK engineering (governed by `eng/`).
 - **User Id**: A common definition's external reference.
 - **Key**: A running number created by the machine for a stem, log or common definition; the machine
   key is meant as a GUID, but machines of some control systems write other forms.
-- **Identification**: StanForD's intent, expressed by Forestry.StanForD: a metric is identified by its machine key
-  plus the keys making it unique within the machine; each message package constructs its metrics' `Id` with the
-  identification abstraction.
+- **Identification**: An interpretation of what makes a metric unique: user ids and keys combined into its `Id`, and
+  where keys can start again a fingerprint guarding it. StanForD's intent (the machine key plus the keys making the
+  metric unique within the machine) is the default; others (papiNet's, Forestry AI's) are set by configuration,
+  outside the StanForD packages.
+- **Fingerprint**: Values of a metric that never differ between copies of it (e.g. a stem's number, DBH and butt log
+  length), telling a copy from a different metric under a reused key.
 - **Timestamp**: A creation or modification time carried to a telemetry from what it references.
 - **Conditional mapping**: Setting a member from an element's content when the element's own
   attribute values meet a condition.
@@ -179,6 +186,12 @@ SDK engineering (governed by `eng/`).
 - **G2** (Workflow): Until a working `1.0.0-beta` exists, the developer is the only contributor.
 
 ## Amendments
+
+- **3.0.0** (2026-12-13, agreed by the developer in #191, takes effect on merge to `main`). Reason: StanForD's
+  identification hit practical limits (papiNet's practice, a wiped machine), so an `Id` combines user ids and keys as
+  an interpretation chooses, with a fingerprint where keys can start again (Forestry.ADX spec 003, R12 and R15).
+  MAJOR, since C1 is redefined (G1); acceptable before the first publish to NuGet: C1 allows a configured
+  identification with StanForD's as the default; Definitions: *Identification* redefined, *Fingerprint* added.
 
 - **2.0.0** (2026-12-09, agreed by the developer in #188, takes effect on merge to `main`). Reason:
   Forestry.StanForD.Harvesting split out, and identification made StanForD's (StanForD spec 003). MAJOR, since C1 is
@@ -204,4 +217,4 @@ SDK engineering (governed by `eng/`).
 - **1.0.0** (2026-11-11, agreed by the developer in #90, takes effect on merge to `main`). First
   version, from the assertion table in #90.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-12-09
+**Version**: 3.0.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-12-13

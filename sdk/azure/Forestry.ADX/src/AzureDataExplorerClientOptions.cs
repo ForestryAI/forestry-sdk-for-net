@@ -13,5 +13,11 @@ namespace Forestry.ADX
         /// client is used
         /// </summary>
         public IDictionary<string, UploadOptions> Uploads { get; } = new Dictionary<string, UploadOptions>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The clock of manifest leases: waiting for another upload's lease and renewing the client's own. Internal, so
+        /// tests can move it instead of sleeping (ADX spec 003, research R6, R13)
+        /// </summary>
+        internal TimeProvider TimeProvider { get; set; } = TimeProvider.System;
     }
 }

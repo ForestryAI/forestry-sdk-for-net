@@ -37,6 +37,9 @@ namespace Forestry.StanForD.Harvesting.Policies {
             if (isLog)
             {
                 CopyIfSet(stemTelemetry, target, nameof(Stem.StemNumber), stem.StemNumber);
+
+                // Set before its stem completes: StanForD writes the DBH before the logs (ADX spec 003, R2)
+                CopyIfSet(stemTelemetry, target, nameof(Stem.DBH), stem.DBH);
                 CopyIfSet(stemTelemetry, target, nameof(Stem.ObjectKey), stem.ObjectKey);
                 CopyIfSet(stemTelemetry, target, nameof(Stem.SubObjectKey), stem.SubObjectKey);
                 CopyIfSet(stemTelemetry, target, nameof(Stem.SpeciesGroupKey), stem.SpeciesGroupKey);
@@ -94,49 +97,6 @@ namespace Forestry.StanForD.Harvesting.Policies {
             {
                 to.Set(member, value);
             }
-        }
-    }
-
-    /// <summary>
-    /// A stem's dimensions, from its definitions and its machine
-    /// </summary>
-    internal sealed class StemDimensionPolicy : EnumerationPolicy
-    {
-        /// <inheritdoc/>
-        public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
-        {
-            Dimensions.FromStem(telemetry, telemetry, context, $"Stem {telemetry.Telemetry.AsType<Stem>().StemKey}");
-            next(telemetry);
-        }
-    }
-
-    /// <summary>
-    /// A log's dimensions: its stem's (copied, since the stem completes after its logs), and its
-    /// product's and destination's
-    /// </summary>
-    internal sealed class LogDimensionPolicy : EnumerationPolicy
-    {
-        /// <inheritdoc/>
-        public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
-        {
-            Log log = telemetry.Telemetry.AsType<Log>();
-            ContextTelemetry stem = HarvestingContext.StemTelemetry(telemetry, context);
-            string what = $"Log {log.LogKey} of Stem {stem.Telemetry.AsType<Stem>().StemKey}";
-
-            Dimensions.FromStem(stem, telemetry, context, what);
-
-            if (telemetry.IsSet(nameof(Log.ProductKey)))
-            {
-                ProductDefinition product = Dimensions.Definition<ProductDefinition>(context, d => d.ProductKey == log.ProductKey, what, nameof(Log.ProductKey), log.ProductKey);
-                telemetry.Set(nameof(Log.ProductName), product.ProductName);
-                telemetry.Set(nameof(Log.ProductInfo), product.ProductInfo);
-                telemetry.Set(nameof(Log.ProductVersion), product.ProductVersion);
-                telemetry.Set(nameof(Log.ProductUserID), product.ProductUserID);
-                telemetry.Set(nameof(Log.ProductDestinationBusinessName), product.ProductDestinationBusinessName);
-                telemetry.Set(nameof(Log.ProductDestinationBusinessID), product.ProductDestinationBusinessID);
-            }
-
-            next(telemetry);
         }
     }
 }

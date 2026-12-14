@@ -69,6 +69,22 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Equal(500L * 1024 * 1024, options.Uploads[HarvestingUpload.Name].TargetSize);
         }
 
+        // ADX spec 003, T050 - README "Identifications"
+        [Fact]
+        public void Readme_UseIdentification_ItShould_ChooseBothSides()
+        {
+            // Act
+            // README: identification
+            AzureDataExplorerClientOptions options = new AzureDataExplorerClientOptions().AddHarvesting(harvesting =>
+            {
+                harvesting.UseIdentification(HarvestingIdentification.PapiNet);
+            });
+            // END README
+
+            // Assert
+            Assert.Equal("papinet", options.Uploads[HarvestingUpload.Name].CreateIdentification!().Name);
+        }
+
         // T057 - every example above is in the README word for word, and the quick start in Forestry.ADX's too
         [Fact]
         public void Readme_ItShould_ShowEveryExampleAsItIsTested()
@@ -77,7 +93,7 @@ namespace Forestry.ADX.StanForD.Tests
             IReadOnlyDictionary<string, string> examples = ReadmeExamples.Read("ReadmeTests.cs");
 
             // Assert
-            Assert.Equal(["adjust", "client", "upload"], examples.Keys.Order(StringComparer.Ordinal));
+            Assert.Equal(["adjust", "client", "identification", "upload"], examples.Keys.Order(StringComparer.Ordinal));
             Assert.All(examples, example => Assert.Contains(example.Value, ReadmeExamples.ReadText("README.md"), StringComparison.Ordinal));
             Assert.All(["client", "upload"], name => Assert.Contains(examples[name], ReadmeExamples.ReadText("Forestry.ADX.md"), StringComparison.Ordinal));
         }

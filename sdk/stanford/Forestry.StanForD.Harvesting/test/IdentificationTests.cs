@@ -265,6 +265,89 @@ namespace Forestry.StanForD.Harvesting.Tests
             Assert.All(telemetries, telemetry => Assert.True(telemetry is Stem or Log, telemetry.GetType().Name));
         }
 
+        // ADX spec 003, T012, R15: a replacement metric identification builds every stem's and log's Id
+        [Fact]
+        public void ReplacedMetricIdentification_ItShould_BuildEveryId()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalHarvesting);
+
+            // Act
+            List<string> ids = [.. Read(xml, harvesting => harvesting.MetricIdentification = new UserIdIdentification()).Select(Id)];
+
+            // Assert
+            Assert.Equal(
+                ["EX-H01_10000001_619254_1", "EX-H01_10000001_619254_2", "EX-H01_10000001_619254", "EX-H01_10000001_619255_1", "EX-H01_10000001_619255"],
+                ids);
+        }
+
+        // ADX spec 003, T012, R15: the replacement sees the identification's dimensions already set
+        [Fact]
+        public void ReplacedMetricIdentification_ItShould_SeeTheDimensionsSet()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalHarvesting);
+            RecordingIdentification recording = new();
+
+            // Act
+            _ = Read(xml, harvesting => harvesting.MetricIdentification = recording);
+
+            // Assert
+            Assert.Equal(
+                [$"{Key}|10000001|EX-H01|619254|283", $"{Key}|10000001|EX-H01|619255|283"],
+                recording.Stems.Select(stem => $"{stem.MachineKey}|{stem.OperationalContractNumber}|{stem.MachineUserID}|{stem.StemKey}|{stem.ObjectKey}"));
+            Assert.Equal(
+                [$"{Key}|10000001|EX-H01|619254|1|283|399", $"{Key}|10000001|EX-H01|619254|2|283|399", $"{Key}|10000001|EX-H01|619255|1|283|352"],
+                recording.Logs.Select(log => $"{log.MachineKey}|{log.OperationalContractNumber}|{log.MachineUserID}|{log.StemKey}|{log.LogKey}|{log.ObjectKey}|{log.DBH}"));
+        }
+
+        // ADX spec 003, T012: the default is StanForD's, and null is refused
+        [Fact]
+        public void HarvestingOptions_ItShould_DefaultToStanForDsMetricIdentification()
+        {
+            // Arrange
+            HarvestingOptions options = new();
+
+            // Act
+            void SetNull() => options.MetricIdentification = null!;
+
+            // Assert
+            Assert.Same(MetricIdentification.StanForD, options.MetricIdentification);
+            Assert.Throws<ArgumentNullException>(SetNull);
+        }
+
         private static string Id(Telemetry telemetry) => telemetry.AsType<Metric>().Id;
+
+        /// <summary>
+        /// An interpretation's identification of the tests' own: user ids and keys, not the machine key
+        /// </summary>
+        private sealed class UserIdIdentification : MetricIdentification
+        {
+            public override string StemId(Stem stem) => $"{stem.MachineUserID}_{stem.OperationalContractNumber}_{stem.StemKey}";
+
+            public override string LogId(Log log) => $"{log.MachineUserID}_{log.OperationalContractNumber}_{log.StemKey}_{log.LogKey}";
+        }
+
+        /// <summary>
+        /// StanForD's identification, recording what it was given
+        /// </summary>
+        private sealed class RecordingIdentification : MetricIdentification
+        {
+            public List<Stem> Stems { get; } = [];
+
+            public List<Log> Logs { get; } = [];
+
+            public override string StemId(Stem stem)
+            {
+                Stems.Add(stem);
+                return StanForD.StemId(stem);
+            }
+
+            public override string LogId(Log log)
+            {
+                Logs.Add(log);
+                return StanForD.LogId(log);
+            }
+        }
     }
 }

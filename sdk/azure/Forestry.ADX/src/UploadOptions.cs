@@ -15,6 +15,8 @@ namespace Forestry.ADX
     {
         private const long DefaultBlockSize = 4L * 1024 * 1024;
         private const long DefaultTargetSize = 100L * 1024 * 1024;
+        private const long DefaultMaxManifestSize = 16L * 1024 * 1024;
+        private static readonly TimeSpan s_defaultMaxManifestWait = TimeSpan.FromSeconds(30);
 
         /// <summary>
         /// Deserialize options no upload is using: as many as uploads overlapped. Reused, since creating them again would
@@ -51,6 +53,9 @@ namespace Forestry.ADX
             {
                 ArgumentNullException.ThrowIfNull(value);
                 _createDeserializeOptions = value;
+
+                // options read with the earlier factory are not used again
+                _idle.Clear();
             }
         }
 
@@ -112,6 +117,72 @@ namespace Forestry.ADX
         }
 
         private long _targetSize = DefaultTargetSize;
+
+        /// <summary>
+        /// Creates the identification of an upload, or null (the default) to store every telemetry without manifests.
+        /// Called once per upload (ADX spec 003, research R1, R11)
+        /// </summary>
+        public Func<TelemetryIdentification>? CreateIdentification { get; set; }
+
+        /// <summary>
+        /// How long an upload waits for a manifest another upload holds, then fails with a
+        /// <see cref="TimeoutException"/>, nothing committed. Default 30 seconds (research R6)
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">Negative</exception>
+        public TimeSpan MaxManifestWait
+        {
+            get => _maxManifestWait;
+            set
+            {
+                ArgumentOutOfRangeException.ThrowIfLessThan(value, TimeSpan.Zero);
+                _maxManifestWait = value;
+            }
+        }
+
+        private TimeSpan _maxManifestWait = s_defaultMaxManifestWait;
+
+        /// <summary>
+        /// The largest manifest read, in bytes; a larger one fails the upload, naming it. Default 16 MiB, about 670,000
+        /// keys (research R8)
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">Not positive</exception>
+        public long MaxManifestSize
+        {
+            get => _maxManifestSize;
+            set
+            {
+                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+                _maxManifestSize = value;
+            }
+        }
+
+        private long _maxManifestSize = DefaultMaxManifestSize;
+
+        /// <summary>
+        /// What happens with an invalid identity; <see cref="IdentityReaction.Fail"/> by default, since a well-formed
+        /// document has none (research R10)
+        /// </summary>
+        /// <remarks>
+        /// An identity is invalid when:
+        /// <list type="bullet">
+        /// <item>a value its scope or key needs is missing, e.g. a stem without its machine key;</item>
+        /// <item>the blob definition stores a type the identification has no rule for;</item>
+        /// <item>followers came but their identified telemetry never did, e.g. logs without their stem.</item>
+        /// </list>
+        /// In the first two the identification returns null (<see cref="TelemetryIdentification.Identify"/>);
+        /// <see cref="IdentityReaction.Ignore"/> leaves the telemetry out, <see cref="IdentityReaction.Set"/> stores it.
+        /// In the third the followers were stored already, so with <see cref="IdentityReaction.Ignore"/> and
+        /// <see cref="IdentityReaction.Set"/> they stay stored and the key is not recorded.
+        /// </remarks>
+        public IdentityReaction InvalidIdentity { get; set; } = IdentityReaction.Fail;
+
+        /// <summary>
+        /// What happens when a key listed in a manifest comes with another fingerprint, a likely wipe of the machine's
+        /// computer; <see cref="IdentityReaction.Set"/> by default, since losing a telemetry is worse than a duplicate.
+        /// The <see cref="AzureDataExplorerDiagnostics.FingerprintMismatchEventName"/> event is written whatever the reaction
+        /// (research R14)
+        /// </summary>
+        public IdentityReaction FingerprintMismatch { get; set; } = IdentityReaction.Set;
 
         /// <summary>
         /// Deserialize options for one upload alone

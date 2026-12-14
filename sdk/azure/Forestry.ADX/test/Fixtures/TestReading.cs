@@ -23,5 +23,11 @@ namespace Forestry.ADX.Tests.Fixtures
         public DateOnly Day { get; set; }
 
         public decimal Value { get; set; }
+
+        /// <summary>
+        /// Its first part's value, 0 without parts: with <see cref="Value"/>, its fingerprint, as a stem's
+        /// <c>ButtLogLength</c> is (ADX spec 003, research R3)
+        /// </summary>
+        public decimal FirstPartValue { get; set; }
     }
 }

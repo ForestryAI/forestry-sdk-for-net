@@ -1,15 +1,13 @@
 // Harvesting in Azure Data Explorer (ADX): the uploaded stems and logs as external tables, and functions giving each
 // stem and log once. Replace the container's URL in both tables, then run each command by itself.
 //
-// Documents repeat stems of earlier documents, and every copy is stored. Count with UniqueStems() and UniqueLogs(),
-// not with the tables.
+// Documents repeat stems of earlier documents. An upload with an identification (Forestry AI's by default) stores a
+// copy only after a failure, and one without stores every copy, so count with UniqueStems() and UniqueLogs(), not with
+// the tables.
 
 .create-or-alter external table Stems (
-    StemKey:int,
-    OperationalContractNumber:string,
-    MachineUserID:string,
     MachineKey:string,
-    MachineOwnerID:string,
+    StemKey:int,
     ProcessingCategory:string,
     BaseMachineLatitude:real,
     BaseMachineLongitude:real,
@@ -23,6 +21,10 @@
     BoomExtensionFelling:int,
     BoomExtensionLastLogCut:int,
     DBH:int,
+    ButtLogLength:int,
+    OperationalContractNumber:string,
+    MachineUserID:string,
+    MachineOwnerID:string,
     HarvestingCreationTime:datetime,
     StemNumber:int,
     ObjectKey:int,
@@ -52,12 +54,9 @@ dataformat=json
 with (fileExtension=".jsonl.gz")
 
 .create-or-alter external table Logs (
-    LogKey:int,
-    StemKey:int,
-    OperationalContractNumber:string,
-    MachineUserID:string,
     MachineKey:string,
-    MachineOwnerID:string,
+    StemKey:int,
+    LogKey:int,
     MachineVolumeOverBark:real,
     MachineVolumeUnderBark:real,
     MachineVolumePrice:real,
@@ -73,11 +72,15 @@ with (fileExtension=".jsonl.gz")
     MachineDiameterMidHKSUnderBark:int,
     MachineDiameterTopOverBark:int,
     MachineDiameterTopUnderBark:int,
+    OperationalContractNumber:string,
+    MachineUserID:string,
+    MachineOwnerID:string,
     HarvestingCreationTime:datetime,
     DiameterUnit:string,
     LengthUnit:string,
     VolumeUnit:string,
     StemNumber:int,
+    DBH:int,
     ObjectKey:int,
     ObjectName:string,
     ObjectUserID:string,
@@ -115,13 +118,13 @@ dataformat=json
 with (fileExtension=".jsonl.gz")
 
 // The Forestry AI interpretation, not StanForD's Id: the contract, the machine's user id and the stem key. Copies of a
-// stem also have the same stem number, diameter and species group; a machine whose computer was wiped can use a stem
-// key again, and those values then tell the two stems apart. The copy from the latest document is kept. Grouping by
+// stem also have the same stem number, diameter and butt log length, the fingerprint the upload compares (ADX spec 003);
+// a machine whose computer was wiped can use a stem key again, and those values then tell the two stems apart. The copy from the latest document is kept. Grouping by
 // named columns keeps the counts whatever Id is made of (StanForD spec 003, R32).
 .create-or-alter function with (folder="Harvesting", docstring="Each stem once, from the latest document")
 UniqueStems() {
     external_table("Stems")
-    | summarize arg_max(HarvestingCreationTime, *) by Contract, MachineUserID, StemKey, StemNumber, DBH, SpeciesGroupKey
+    | summarize arg_max(HarvestingCreationTime, *) by Contract, MachineUserID, StemKey, StemNumber, DBH, ButtLogLength
 }
 
 // The same interpretation for a log: its stem's columns with the log key. Copies of a log also have the same stem

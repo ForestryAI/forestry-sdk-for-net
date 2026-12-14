@@ -8,7 +8,7 @@ namespace Forestry.ADX.StanForD
 {
     /// <summary>
     /// Places the stems and logs of a Harvesting document by the document's date and by contract, e.g.
-    /// <c>stem/year=2026/month=12/day=02/contract=10000001/7-20261202T101500Z-101.jsonl.gz</c>. Other telemetries are left out
+    /// <c>stem/year=2026/month=12/day=02/contract=10000001/7-20261202T101500Z-101.jsonl.gz</c>. Other telemetries are ignored
     /// </summary>
     /// <remarks>
     /// <para>

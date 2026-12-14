@@ -4,7 +4,7 @@ using Forestry.Serialization.Xml;
 namespace Forestry.ADX.Tests.Fixtures
 {
     /// <summary>
-    /// A telemetry <see cref="TestBlobDefinition"/> leaves out
+    /// A telemetry <see cref="TestBlobDefinition"/> ignores
     /// </summary>
     [XmlElementName("Note")]
     public sealed class TestNote : Telemetry

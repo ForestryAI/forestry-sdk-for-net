@@ -28,7 +28,7 @@ namespace Forestry.ADX
         /// </summary>
         private readonly Dictionary<(BlobPartition Partition, Type TelemetryType), TelemetryBlob> _open = [];
 
-        private readonly Dictionary<Type, long> _leftOut = [];
+        private readonly Dictionary<Type, long> _ignored = [];
 
         /// <summary>
         /// The compressed block being sent; one is enough, since blocks are sent one at a time
@@ -38,16 +38,35 @@ namespace Forestry.ADX
         private TelemetryBlob? _last;
         private PipelineResponse? _response;
 
-        public async ValueTask OnNextAsync(Telemetry value, CancellationToken cancellationToken)
-        {
-            Type telemetryType = value.GetType();
+        public ValueTask OnNextAsync(Telemetry value, CancellationToken cancellationToken) =>
+            GetPartition(value) is { } partition ? WriteAsync(value, partition, cancellationToken) : ValueTask.CompletedTask;
 
-            if (_definition.GetPartition(value) is not { } partition)
+        /// <summary>
+        /// The blob definition's partition of a telemetry; null when it ignores the telemetry, which is then counted in
+        /// <see cref="UploadResult.Ignored"/>
+        /// </summary>
+        public BlobPartition? GetPartition(Telemetry value)
+        {
+            if (_definition.GetPartition(value) is { } partition)
             {
-                _leftOut[telemetryType] = _leftOut.GetValueOrDefault(telemetryType) + 1;
-                return;
+                return partition;
             }
 
+            Ignore(value.GetType());
+            return null;
+        }
+
+        /// <summary>
+        /// Counts a telemetry left out by choice in <see cref="UploadResult.Ignored"/>
+        /// </summary>
+        public void Ignore(Type telemetryType) => _ignored[telemetryType] = _ignored.GetValueOrDefault(telemetryType) + 1;
+
+        /// <summary>
+        /// Writes a telemetry into its partition's blob, sending a block when one is full
+        /// </summary>
+        public async ValueTask WriteAsync(Telemetry value, BlobPartition partition, CancellationToken cancellationToken)
+        {
+            Type telemetryType = value.GetType();
             TelemetryBlob blob = GetBlob(partition, telemetryType, value);
             await blob.WriteAsync(value, options, cancellationToken).ConfigureAwait(false);
 
@@ -106,7 +125,7 @@ namespace Forestry.ADX
                 blobs.Add(await CommitAsync(blob).ConfigureAwait(false));
             }
 
-            return (new UploadResult(blobs, _leftOut), _response);
+            return (new UploadResult(blobs, _ignored), _response);
         }
 
         private TelemetryBlob GetBlob(BlobPartition partition, Type telemetryType, Telemetry first)

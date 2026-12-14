@@ -8,7 +8,8 @@ using Forestry.Serialization.Xml;
 namespace Forestry.ADX.Tests.Fixtures
 {
     /// <summary>
-    /// XML documents of <see cref="TestReading"/>s, and the options to read and upload them
+    /// XML documents of <see cref="TestReading"/>s, each with its <see cref="TestPart"/>s inside it, and the options to
+    /// read and upload them
     /// </summary>
     public static class TestDocuments
     {
@@ -30,13 +31,22 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <param name="created"><see cref="Created"/> when not given</param>
         /// <param name="unreadable">The number of a reading whose value cannot be read, if any</param>
         /// <param name="notes">How many <see cref="TestNote"/>s follow the readings</param>
+        /// <param name="parts">How many <see cref="TestPart"/>s each reading holds, valued 1, 2, …</param>
+        /// <param name="firstSequence">The first reading's sequence, e.g. to repeat the readings of another document</param>
+        /// <param name="value">Every reading's value, e.g. to reuse sequences for other readings</param>
+        /// <param name="orphanParts">How many parts follow the readings outside any reading, of a reading that never
+        /// comes (the sequence after the last): a document cut inside a reading, still well-formed</param>
         public static byte[] Create(
             int readings,
             string[]? contracts = null,
             DateOnly[]? days = null,
             DateTimeOffset? created = null,
             int? unreadable = null,
-            int notes = 0)
+            int notes = 0,
+            int parts = 0,
+            long firstSequence = 1,
+            decimal value = 0.5m,
+            int orphanParts = 0)
         {
             contracts ??= ["A"];
             days ??= [Day];
@@ -44,17 +54,23 @@ namespace Forestry.ADX.Tests.Fixtures
 
             for (int i = 0; i < readings; i++)
             {
+                long sequence = firstSequence + i;
+                string contract = contracts[i % contracts.Length];
                 xml.Append(CultureInfo.InvariantCulture, $"""
                     <Reading>
                       <Source>M7</Source>
                       <Created>{created ?? Created:O}</Created>
-                      <Sequence>{i + 1}</Sequence>
-                      <Contract>{contracts[i % contracts.Length]}</Contract>
+                      <Sequence>{sequence}</Sequence>
+                      <Contract>{contract}</Contract>
                       <Day>{days[i % days.Length]:O}</Day>
-                      <Value>{(i + 1 == unreadable ? "unreadable" : "0.5")}</Value>
-                    </Reading>
+                      <Value>{(i + 1 == unreadable ? "unreadable" : value.ToString(CultureInfo.InvariantCulture))}</Value>
+                      <FirstPartValue>{(parts > 0 ? 1 : 0)}</FirstPartValue>
                     """);
+                AppendParts(xml, parts, contract, sequence, value, created ?? Created);
+                xml.Append("</Reading>");
             }
+
+            AppendParts(xml, orphanParts, contracts[readings % contracts.Length], firstSequence + readings, value, created ?? Created);
 
             for (int i = 0; i < notes; i++)
             {
@@ -62,6 +78,24 @@ namespace Forestry.ADX.Tests.Fixtures
             }
 
             return Encoding.UTF8.GetBytes(xml.Append("</Readings>").ToString());
+        }
+
+        private static void AppendParts(StringBuilder xml, int parts, string contract, long sequence, decimal readingValue, DateTimeOffset created)
+        {
+            for (int index = 1; index <= parts; index++)
+            {
+                xml.Append(CultureInfo.InvariantCulture, $"""
+                    <Part>
+                      <Source>M7</Source>
+                      <Contract>{contract}</Contract>
+                      <Sequence>{sequence}</Sequence>
+                      <Index>{index}</Index>
+                      <Value>{index}</Value>
+                      <ReadingValue>{readingValue}</ReadingValue>
+                      <Created>{created:O}</Created>
+                    </Part>
+                    """);
+            }
         }
 
         public static Stream AsStream(byte[] document) => new MemoryStream(document, writable: false);
@@ -72,6 +106,7 @@ namespace Forestry.ADX.Tests.Fixtures
         {
             DeserializeXmlOptions options = new();
             options.Telemetries.Add<TestReading>();
+            options.Telemetries.Add<TestPart>();
             return options;
         }
 
@@ -82,6 +117,7 @@ namespace Forestry.ADX.Tests.Fixtures
         {
             SerializeJsonLinesOptions serialize = new();
             serialize.Telemetries.Add<TestReading>();
+            serialize.Telemetries.Add<TestPart>();
             return new UploadOptions(createDeserializeOptions ?? CreateDeserializeOptions, serialize)
             {
                 CreateBlobDefinition = () => new TestBlobDefinition()

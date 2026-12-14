@@ -37,15 +37,70 @@ in [Forestry.ADX's README](../Forestry.ADX/README.md).
 | Date | the document's creation date, in UTC |
 | Contract | the operational contract number, digits only ([Contract numbers](#contract-numbers)) |
 | Blob name | `{machine user id}-{document's creation time}-{first stem key}.jsonl.gz` |
+| Identification | `forestry-ai` ([Identifications](#identifications)) |
 | Block size | 4 MiB |
 | Target size | 100 MiB |
 
 [Blob names](../Forestry.ADX/README.md#blob-names) says what each part of a name is for, and why a name is not safe against
 duplicates.
 
+## Identifications
+
+Harvesters send the same stems again in later documents. The preset gives each upload an
+[identification](../Forestry.ADX/README.md#leaving-out-copies), so a stem stored before is left out with its logs and
+counted in `UploadResult.Copies`. One setting chooses both what a stem's `Id` is and what counts as a copy:
+
+| Identification | Stem `Id` | Manifest per | Fingerprint |
+|---|---|---|---|
+| `forestry-ai`, the default | `{MachineUserID}_{contract}_{StemKey}` | contract and machine user id | stem number, `DBH`, butt log length |
+| `papinet` | `{MachineKey}_{ObjectKey}_{StemKey}` | machine and object | none |
+| `stanford` | `{MachineKey}_{StemKey}` | machine and 100,000 stem keys | none |
+
+A log's `Id` adds `_{LogKey}`. The key is the stem key in all three. Choose another identification for the client:
+
+```csharp
+AzureDataExplorerClientOptions options = new AzureDataExplorerClientOptions().AddHarvesting(harvesting =>
+{
+    harvesting.UseIdentification(HarvestingIdentification.PapiNet);
+});
+```
+
+A stem or log missing a value its identification needs, such as the machine key for `papinet` and `stanford`, fails the
+upload with `InvalidDataException` ([invalid identities](../Forestry.ADX/README.md#invalid-identities)).
+
+### The fingerprint
+
+A machine whose computer was wiped can start its stem keys again. `forestry-ai` then tells a new stem from a copy by
+three values that a copy always repeats:
+
+- **Stem number**: the operator's count of the stem.
+- **`DBH`**: the diameter at breast height, in millimetres.
+- **Butt log length**: the length of the stem's first log, `ButtLogLength` on the stem, as the machine measured it
+  (StanForD's M1). Measurements by the operator or a quality controller can differ between documents, so they are left
+  out.
+
+The butt log comes before its stem, so it decides for the stem and its logs from the same three values: no log is held
+back. A listed stem key with another fingerprint is a likely wipe: the stem is stored, and the event `FingerprintMismatch`
+is written ([a key used again](../Forestry.ADX/README.md#a-key-used-again)). In a simulated wipe of the masked samples
+(half of each machine's stems given the other half's keys and stem numbers), at least 99.9% of those stems were stored.
+
+`papinet` and `stanford` have no fingerprint: a stem key seen before in their manifest is a copy, so stems felled after a
+wipe under a reused key are left out, and nothing says so. Only `forestry-ai` can show a likely wipe.
+
+### Limits
+
+- **One machine per contract** is assumed likely but not confirmed with the industry. `forestry-ai` keeps the machine
+  user id in its manifest's name, so a second machine on a contract gets its own manifest either way.
+- **Blobs uploaded before identifications** are in no manifest: a later upload stores their stems again, and they have no
+  `ButtLogLength`, so `UniqueStems()` counts such a stem twice. Upload into an empty container, or upload the old
+  documents again into a new one.
+- **A failure can still store a stem twice** ([the order of saving](../Forestry.ADX/README.md#the-order-of-saving)),
+  never lose one. The functions below remove those duplicates.
+
 ## Counting each stem and log once
 
-Harvesters send the same stems again in later documents, and every copy is stored. The script
+Copies left out at upload ([Identifications](#identifications)) are never stored, but a failure, or blobs uploaded
+before identifications, can still store a stem twice. The script
 [`kusto/Harvesting.kql`](kusto/Harvesting.kql) creates external tables over the uploaded blobs, with all their columns, and
 two functions that keep only the copy from the latest document:
 
@@ -60,10 +115,10 @@ UniqueStems()
 | | Same stem | Same log |
 |---|---|---|
 | Identity | contract number, machine user id, stem key | the stem's, and the log key |
-| Check | stem number, diameter (`DBH`), species group | stem number, length, butt and top diameter over bark |
+| Check | stem number, diameter (`DBH`), butt log length | stem number, length, butt and top diameter over bark |
 
-This is the Forestry AI interpretation of a stem's identity, not StanForD's `Id` (the machine key and the stem key): the
-functions group by named columns, never by `Id`, so what `Id` is made of does not change the counts. The tables also hold
+This is the `forestry-ai` identification's, whatever identification the upload used: the functions group by named
+columns, never by `Id`, so what `Id` is made of does not change the counts. The tables also hold
 `MachineKey` and `MachineOwnerID`, and on stems the tree's position when felled (`AttachmentCenterLatitude`,
 `AttachmentCenterLongitude`, `AttachmentCenterAltitude`), for other interpretations and queries.
 
@@ -73,15 +128,16 @@ volumes are left out on purpose: they differ slightly between copies of the same
 
 Limits:
 
-- Two different stems with the same key, stem number, diameter and species group count as one, and only the later is
-  kept. In a simulated wipe of the masked samples (half of each machine's stems given the other half's keys and stem
-  numbers), 0.22% of the stems and none of the logs were lost this way.
-- A stem corrected in a later document, such as given another species group, is counted twice.
+- Two different stems with the same key, stem number, diameter and butt log length count as one, and only the later is
+  kept.
+- A stem corrected in a later document, such as given another diameter, is counted twice.
 - No sample is known to come from a wiped computer, so the check rests on the simulation.
 
 The external tables were run against a real cluster on 2026-12-07, with the masked documents of the
 [samples](../../../samples/stanford/README.md#running-the-upload-sample): the counts and partition pruning were as expected.
-They were run again on 2026-12-11 with the columns and grouping above, and gave the same counts.
+They were run again on 2026-12-11 with the columns then, and gave the same counts. The grouping by butt log length
+instead of species group (2026-12-13) gives the same 6,024 stems for contract 03687424 in the local tests; it has not
+been run on the cluster yet.
 
 ## Adjusting the preset
 

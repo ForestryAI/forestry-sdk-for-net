@@ -108,7 +108,8 @@ The same document sent again gets the same names. Blobs are never overwritten, s
 says `AlreadyUploaded`.
 
 **A name is not safe against duplicates.** A later document often repeats stems of an earlier one, and those are stored
-again. Remove them when querying, by keeping the latest of each `Id`:
+again, unless an identification leaves out the copies ([Leaving out copies](#leaving-out-copies)). Remove them when
+querying, by keeping the latest of each `Id`:
 
 ```kusto
 external_table("Stems")
@@ -148,9 +149,140 @@ catch (ClientResultException exception)
 }
 ```
 
-Uploading the document again stores only what is missing.
+Uploading the document again stores only what is missing. With an identification, `Copies` counts the telemetries left
+out because they were stored before, beside `Ignored`, those left out by choice, both by type.
 
 A commit whose answer was lost is retried, and may then be reported as `AlreadyUploaded` although this upload stored it.
+
+## Leaving out copies
+
+A later document often repeats telemetries of an earlier one. Give the upload an **identification**, and it keeps a
+**manifest** in the container of what it stored, and leaves out what is listed there:
+
+```csharp
+public sealed class ReadingIdentification : TelemetryIdentification
+{
+    public override string Name => "readings";   // the manifests' folder
+
+    public override TelemetryIdentity? Identify(Telemetry telemetry) => telemetry switch
+    {
+        Reading { Sensor.Length: > 0 } reading => TelemetryIdentity.Identified(
+            [reading.Sensor],                                         // scope: a manifest per sensor
+            reading.Number.ToString(CultureInfo.InvariantCulture)),   // key: unique within the scope
+        _ => null                                                     // no identity: see InvalidIdentity
+    };
+}
+```
+
+```csharp
+readings.CreateIdentification = () => new ReadingIdentification();
+
+UploadResult result = (await client.UploadAsync(document, readings)).Value;
+
+foreach ((Type type, long count) in result.Copies)
+{
+    messages.Add($"{type.Name}: {count} stored before");
+}
+
+foreach (UploadedManifest manifest in result.Manifests)
+{
+    messages.Add($"{manifest.Name}: {manifest.Added} keys added, {(manifest.Saved ? "saved" : "not saved")}");
+}
+```
+
+The terms, which are easy to mix up:
+
+| Term | What it is | Harvesting example |
+|---|---|---|
+| Identification | the rule for every telemetry of an upload, with a name | `forestry-ai` |
+| Identity | what the rule gives one telemetry: scope, key, fingerprint | contract `03687424`, machine `14136`, stem `139323`, `15:322:430` |
+| Scope | which manifest holds the key | a contract and a machine user id |
+| Key | what is unique within the scope | the stem key |
+| Fingerprint | values that never differ between copies; optional | stem number, diameter, butt log length |
+| Identified telemetry, followers | the telemetry the key belongs to, and those stored or left out with it | a stem, and its logs |
+| Copy | a telemetry whose key, with its fingerprint, is listed: not stored, counted in `Copies` | the same stem in a later document |
+
+An identification is not a telemetry's `Id` column, which is what queries see. A bridge such as
+[Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md#identifications) sets both from one choice.
+
+### The manifest
+
+Each scope has one manifest, `manifest/{identification}/{scope}.json`. The scope's parts are joined with `-`, and every
+character but `a-z`, `A-Z`, `0-9` and `.` is written as its UTF-8 bytes, so two scopes never share a manifest:
+
+```text
+manifest/forestry-ai/03687424-Sk=C3=B6rdare=207=2FB.json      scope ["03687424", "Skördare 7/B"]
+```
+
+It is plain JSON, readable in the Azure portal:
+
+```json
+{"version":1,"identification":"forestry-ai","scope":["03687424","14136"],"keys":{"139323":["15:322:430"],"139324":["16:288:550"]}}
+```
+
+| Part | Example | Says |
+|---|---|---|
+| `version` | `1` | the schema; a newer one than the client knows fails the upload |
+| `identification` | `"forestry-ai"` | the rule that wrote it |
+| `scope` | `["03687424","14136"]` | the scope, as written |
+| `keys` | `"139323": ["15:322:430"]` | each key stored, with the fingerprints seen for it; `[]` without fingerprints |
+
+A key takes about 25 bytes with a fingerprint. In the masked Harvesting samples a scope held 108 to 12,619 stems, 3 KB to
+315 KB. A manifest larger than `MaxManifestSize` (16 MiB, about 670,000 keys) fails the upload, naming it.
+
+### Followers
+
+A stem's logs come before the stem. Whichever telemetry of a key comes first, identified or follower, decides for all of
+them: store them, or leave them out as copies. The key is recorded once the identified telemetry has come, so a document
+cut short before it records nothing, and the next upload stores the key again. Nothing is held back: telemetries are
+written as they come.
+
+### A key used again
+
+A machine whose computer was wiped can start its keys again. A listed key with another fingerprint is then a different
+telemetry, a **fingerprint mismatch**: by default it is stored and its fingerprint added to the key. Every mismatch writes
+the event `FingerprintMismatch` on the event source `Forestry-ADX`, naming the manifest, the key and both fingerprints,
+and increments its counter `fingerprint-mismatch`:
+
+```powershell
+dotnet-counters monitor --name <process> --counters Forestry-ADX
+```
+
+Without a fingerprint, a listed key is always a copy.
+
+### Invalid identities
+
+A telemetry gets no identity when a value its scope or key needs is missing, or the identification has no rule for its
+type while the blob definition stores it. A follower whose identified telemetry never comes has none either.
+`InvalidIdentity` says what happens:
+
+| `IdentityReaction` | Invalid identity (default `Fail`) | Fingerprint mismatch (default `Set`) |
+|---|---|---|
+| `Fail` | `InvalidDataException`, nothing committed | `InvalidDataException`, nothing committed |
+| `Ignore` | left out, counted in `Ignored` | left out, counted in `Ignored` |
+| `Set` | stored, its key not recorded | stored, its fingerprint added |
+
+### Uploads at the same time
+
+An upload leases each manifest when its scope's first telemetry comes, and holds it to the end. A lease lasts 15 seconds
+and is renewed every 10 seconds, and once more before the commits and before each save. Another upload of the same scope
+waits, trying again after 250 ms, doubling to 2 s, and stops reading the document meanwhile. After `MaxManifestWait`
+(30 s) it fails with `TimeoutException` naming the manifest, nothing committed. Two uploads taking two scopes in opposite
+orders wait for each other until one gives up.
+
+### The order of saving
+
+Blobs are committed first, then each manifest is saved, then every lease is released. So a failure can store a telemetry
+twice, never lose one:
+
+| Fails | Blobs | Manifest | Next upload of the document |
+|---|---|---|---|
+| before the commits, cancelled, a lease lost | none committed | as it was | stores everything |
+| a commit | the others committed | not saved | stores everything again: duplicates of the committed blobs |
+| the save | all committed | not saved | stores everything again: duplicates |
+| the release | all committed | saved | the lease expires in 15 seconds |
+
+`UploadResult.Manifests` says which manifests were saved. Every manifest and lease call needs the same role as the blobs.
 
 ## Documents of your own
 
@@ -176,7 +308,7 @@ public sealed class ReadingBlobDefinition : BlobDefinition
     {
         if (telemetry is not Reading reading)
         {
-            return null;   // left out
+            return null;   // ignored
         }
 
         DateOnly date = DateOnly.FromDateTime(reading.Time.UtcDateTime);
@@ -232,13 +364,19 @@ stored. To change telemetries before they are uploaded, use a
 |---|---|---|
 | `UploadOptions.BlockSize` | 4 MiB | How much is gathered before it is sent. Each open blob holds up to this much in memory |
 | `UploadOptions.TargetSize` | 100 MiB | When a blob is full and the next one starts |
+| `UploadOptions.CreateIdentification` | none | The identification of each upload; none stores every telemetry |
+| `UploadOptions.InvalidIdentity` | `Fail` | What happens to a telemetry without an identity |
+| `UploadOptions.FingerprintMismatch` | `Set` | What happens to a listed key with another fingerprint |
+| `UploadOptions.MaxManifestWait` | 30 s | How long an upload waits for a manifest another upload holds |
+| `UploadOptions.MaxManifestSize` | 16 MiB | The largest manifest read |
 | `AzureDataExplorerClientOptions.RetryPolicy` | Forestry.Core's | How calls are retried |
 
 Sizes count JSON Lines before compression.
 
 ## Planned
 
-- **Leaving out repeated telemetries**, with a manifest per machine of what is already stored.
+- **Reading manifests forward only**, keeping less of a large manifest in memory
+  ([#216](https://github.com/ForestryAI/forestry-sdk-for-net/issues/216)).
 - **Larger blobs.** Each blob holds one document's telemetries, typically tens of kilobytes compressed. ADX prefers far
   larger files, so joining them comes later.
 - **Parquet**, and JSON Lines without compression for reading blobs as they are.

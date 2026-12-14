@@ -13,7 +13,7 @@ namespace Forestry.ADX
     public abstract class BlobDefinition
     {
         /// <summary>
-        /// The partition a telemetry belongs to, or null to leave it out of the upload. Called for every telemetry, so
+        /// The partition a telemetry belongs to, or null to ignore it: it is not stored, and is counted in <see cref="UploadResult.Ignored"/>. Called for every telemetry, so
         /// return the same instance for the same partition: each instance gets blobs of its own
         /// </summary>
         /// <param name="telemetry">A telemetry of the document</param>
