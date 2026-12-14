@@ -7,6 +7,14 @@ out.
 
 Free under the MIT license. Not on nuget.org yet.
 
+## Install
+
+```bash
+dotnet add package Forestry.ADX --prerelease
+```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.ADX); `--prerelease` while the version is a release candidate.
+
 ## Quick start
 
 With [Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md), uploading a Harvesting document takes one call. Create
