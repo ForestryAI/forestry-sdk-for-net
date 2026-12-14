@@ -105,7 +105,7 @@ namespace Forestry.Samples.StanForD.Upload
                         output.WriteLine($"  Manifest {manifest.Name}: {manifest.Added} added, {(manifest.Saved ? "saved" : "not saved")}");
                     }
                 }
-                catch (Exception exception) when (exception is ClientResultException or AuthenticationFailedException or AggregateException or InvalidDataException)
+                catch (Exception exception) when (exception is ClientResultException or AuthenticationFailedException or AggregateException or InvalidDataException or TimeoutException)
                 {
                     // Stops here: what refused this document, e.g. a missing role, would refuse the next ones too
                     output.WriteLine($"  Nothing committed: {exception.Message}");

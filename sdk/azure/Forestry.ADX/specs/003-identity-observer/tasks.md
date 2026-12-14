@@ -221,7 +221,7 @@ the fingerprint and the limits; every C# example is a test.
 - [x] T054 [P] `azure/Forestry.ADX/test/PerformanceTests.cs` and `azure/Forestry.ADX.StanForD/test/PerformanceTests.cs`: with an identification configured, within the existing margin (SC-006) (2026-12-13: a manifest grows with its keys by design, bounded by `MaxManifestSize`, so "the existing margin" became the block plus the manifest's own growth, measured on its own, with 2% slack: without an identification the growth was 2 KB, with one 36.2 MB for 180,000 more keys plus about 300 KB. The bridge's document gives each repeat its own stem keys, else every repeat is a copy; its old test runs without an identification. The measuring fake now answers manifest calls)
 - [x] T055 [P] CHANGELOGs of Forestry.ADX (`Ignored` rename, identification, manifest, diagnostics) and Forestry.ADX.StanForD (identifications, `UseIdentification`, `.kql` columns) (2026-12-13)
 - [x] T056 Run quickstart.md's automated table (rows 1-19) and record each result in quickstart.md (2026-12-13: a result column; row 16's second upload is not tested on its own, as noted there)
-- [ ] T057 Developer runs quickstart.md's manual steps on a real cluster (SC-005) and records the counts
+- [x] T057 Developer runs quickstart.md's manual steps on a real cluster (SC-005) and records the counts (2026-12-14: counts exact, manifest 6,024 keys at 25.7 bytes a key; two uploads at once: one timed out, likely starvation by back-to-back re-leasing, see quickstart.md and #219)
 - [ ] T058 Commit Forestry.StanForD's constitution 3.0.0 with this spec's merge (it takes effect on merge to `main`); update #191 and its story issues to what was built
 
 ---

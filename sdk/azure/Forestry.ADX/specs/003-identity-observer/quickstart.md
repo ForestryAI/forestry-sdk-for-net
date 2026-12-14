@@ -47,3 +47,13 @@ With the setup of [spec 001's quickstart](../001-blob-collections/quickstart.md)
 3. Upload them again: no blob is committed, and the sample reports 54,684 stems and 164,800 logs as copies.
 4. In the portal, `manifest/forestry-ai/03687424-{machine user id}.json` holds 6,024 keys.
 5. Upload two documents at once from two terminals: both succeed, and the counts stay as in step 2.
+
+**Run on 2026-12-14** (a Dev cluster and a storage account in North Europe; Sweden Central had failed before):
+
+| Step | Result |
+|---|---|
+| 1 | The first upload committed 6,024 stems and 16,659 logs. An earlier run from `main`, without the identity observer, committed 54,684 and 164,800 as spec 001 does; the container was emptied and the run repeated |
+| 2 | `external_table` and `Unique…()` counts equal: 6,024 stems, 16,659 logs |
+| 3 | Nothing committed; one document's copies printed as `Log 16659, Stem 6024`; manifest `0 added, saved` |
+| 4 | `manifest/forestry-ai/03687424-96480.json`: 6,024 keys in 155,120 bytes, 25.7 bytes a key (R4 estimated about 25) |
+| 5 | **Not as expected**: run beside step 3 (container not empty), one upload finished and the other failed with `TimeoutException` naming the manifest, nothing committed. Likely starvation: the first process uploads 20 documents back to back, releasing and re-leasing the manifest within milliseconds, while the waiter retries at most every 2 s; the 20 documents took 4-5 minutes, far past `MaxManifestWait` (30 s). No stem lost or duplicated. Follow-up #219; the sample crashed on the exception instead of reporting it, fixed |
