@@ -30,16 +30,13 @@ The design is specified with spec-kit: the rules are in the
 its research.md. Some of the design is adapted from
 Microsoft's open-source .NET runtime; see [THIRD-PARTY-NOTICES.md](../../../THIRD-PARTY-NOTICES.md).
 
-## Try the preview
-
-Preview packages are attached to this repository's
-[GitHub releases](https://github.com/ForestryAI/forestry-sdk-for-net/releases), with no sign-in needed.
-Download `Forestry.Serialization.<version>.nupkg` from the latest `Forestry.Serialization/v…` release into a folder, then:
+## Install
 
 ```bash
-dotnet nuget add source <folder> -n forestry-preview
 dotnet add package Forestry.Serialization --prerelease
 ```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.Serialization); `--prerelease` while the version is a release candidate.
 
 ## Packages
 

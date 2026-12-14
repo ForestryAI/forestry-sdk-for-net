@@ -1,5 +1,11 @@
 # Release History
 
+## 1.0.0-rc.1 (2026-12-14)
+
+### Other Changes
+- The first release on nuget.org. Unchanged since 1.0.0-beta.2: a forward-only UTF-8 XML reader,
+  `Utf8XmlReader`, bounded by `ReaderOptions` (depth, name length), for documents too large to hold.
+
 ## 1.0.0-beta.2 (2026-11-10)
 
 ### Behavior Changes

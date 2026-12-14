@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Description>Forestry Serialization Xml</Description>
     <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
-    <Version>1.0.0-beta.1</Version>
+    <Version>1.0.0-rc.1</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageTags>Forestry Serialization Xml</PackageTags>
