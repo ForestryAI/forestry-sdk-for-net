@@ -126,8 +126,10 @@ dotnet run --project samples/stanford/upload/src -- --container https://<account
 | `--contract <masked contract>` | every contract | Only that masked contract's documents |
 | `--documents <folder>` | `samples/stanford/documents/` | The folder of masked contracts to read |
 
-It prints Blob Storage's response for each blob, then how many stems and logs this run committed. Run it
-again and every blob is `AlreadyUploaded`. It stops at the first document that is refused. The exit code is
+It prints Blob Storage's response for each blob, the stems and logs left out as copies of earlier documents,
+and each manifest with how many stem keys it gained, then how many stems and logs this run committed. Run it
+again and nothing is committed: every stem is a copy. Manifests are described in
+[Forestry.ADX's README](../../sdk/azure/Forestry.ADX/README.md#leaving-out-copies). It stops at the first document that is refused. The exit code is
 0, 1 when there is no document or an upload failed, or 2 for a wrong option.
 
 ## Running the masking tool

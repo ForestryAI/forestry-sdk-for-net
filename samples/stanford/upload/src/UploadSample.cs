@@ -95,6 +95,15 @@ namespace Forestry.Samples.StanForD.Upload
                         output.WriteLine($"  {blob.ResponseType} {blob.Name} ({blob.Count}){refusal}");
                         blobs.Add(blob);
                     }
+
+                    // ADX spec 003: stems stored before are left out; the manifest records what this upload stored
+                    PrintCounts(output, "Copies", result.Value.Copies);
+                    PrintCounts(output, "Ignored", result.Value.Ignored);
+
+                    foreach (UploadedManifest manifest in result.Value.Manifests)
+                    {
+                        output.WriteLine($"  Manifest {manifest.Name}: {manifest.Added} added, {(manifest.Saved ? "saved" : "not saved")}");
+                    }
                 }
                 catch (Exception exception) when (exception is ClientResultException or AuthenticationFailedException or AggregateException or InvalidDataException)
                 {
@@ -117,6 +126,17 @@ namespace Forestry.Samples.StanForD.Upload
             foreach (IGrouping<string, UploadedBlob> type in blobs.GroupBy(blob => blob.TelemetryType.Name))
             {
                 output.WriteLine($"{type.Key}: {type.Where(blob => blob.ResponseType == UploadResponseType.Committed).Sum(blob => blob.Count)} committed");
+            }
+        }
+
+        /// <summary>
+        /// Counts by type on one line, e.g. <c>Copies: Stem 12, Log 30</c>; nothing when there are none
+        /// </summary>
+        private static void PrintCounts(TextWriter output, string label, IReadOnlyDictionary<Type, long> counts)
+        {
+            if (counts.Count > 0)
+            {
+                output.WriteLine($"  {label}: {string.Join(", ", counts.Select(count => $"{count.Key.Name} {count.Value}"))}");
             }
         }
 

@@ -3,6 +3,12 @@
 ## 1.0.0-beta.1 (Unreleased)
 
 ### Features Added
+- `HarvestingIdentification` `ForestryAI`, `PapiNet` and `StanForD`, and `UseIdentification`, which sets both a stem's
+  and a log's `Id` and the upload's identification from one choice (ADX spec 003, #191). The preset uses `ForestryAI`,
+  so a stem stored before is left out with its logs: `{MachineUserID}_{contract}_{StemKey}`, a manifest per contract
+  and machine user id, and the fingerprint stem number, `DBH` and butt log length.
+- `kusto/Harvesting.kql`: `Stems` gains `ButtLogLength` and `Logs` gains `DBH`, and `UniqueStems()` groups by the
+  butt log length instead of the species group.
 - The external tables gain `MachineKey` and `MachineOwnerID`, and `Stems` the tree's position when felled
   (`AttachmentCenterLatitude`, `AttachmentCenterLongitude`, `AttachmentCenterAltitude`), as Forestry.StanForD.Harvesting
   uploads them (StanForD spec 003).

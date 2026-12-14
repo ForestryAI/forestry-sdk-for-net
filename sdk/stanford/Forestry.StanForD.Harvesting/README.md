@@ -90,15 +90,16 @@ compared member by member, on a fragment and on the masked samples.
 
 So that each telemetry is self-contained, every Stem and Log has three kinds of members:
 
-- **Identification**: `Id` is StanForD's, the machine's `MachineKey` and the stem's `StemKey`, `{MachineKey}_{StemKey}`
-  on a stem, with `_{LogKey}` added on a log (see "Identification" below). The keys are there on their own too
+- **Identification**: `Id` is StanForD's by default, the machine's `MachineKey` and the stem's `StemKey`,
+  `{MachineKey}_{StemKey}` on a stem, with `_{LogKey}` added on a log, or another configured (see "Identification"
+  below). The keys are there on their own too
   (`StemKey`, `LogKey`), and so are the machine key, the contract and the machine's user and owner ids
   (`MachineKey`, `OperationalContractNumber`, `MachineUserID`, `MachineOwnerID`), as dimensions.
 - **Metrics**: on a log, the machine's three volumes, eight diameters and length, told apart by their StanForD
   categories; on a stem, the base machine's signed coordinates and altitude, the tree's when felled (the crane
   tip's, `AttachmentCenterLatitude`, `AttachmentCenterLongitude`, `AttachmentCenterAltitude`; 0 when not written),
-  boom positions and DBH. A
-  measurement a log does not have stays 0, "not measured". Units are the document's (`DiameterUnit`,
+  boom positions, DBH, and `ButtLogLength`, the machine length of its first log (0 for a stem without logs); a log
+  carries its stem's `DBH` too. A measurement a log does not have stays 0, "not measured". Units are the document's (`DiameterUnit`,
   `LengthUnit`, `VolumeUnit`), not converted.
 - **Dimensions**: `HarvestingCreationTime`, when the machine created the document, in UTC (documents are
   incremental, so this is as close to the cut time as the document allows); the object, sub-object, species
@@ -109,7 +110,8 @@ Every member is a single value.
 
 ## Identification
 
-Stems and logs extend Forestry.StanForD's `Metric`, and their `Id` is built with `Identification.Create`:
+Stems and logs extend Forestry.StanForD's `Metric`. By default their `Id` is StanForD's, built with
+`Identification.Create`:
 
 | Metric | `Id` | e.g. |
 |---|---|---|
@@ -120,9 +122,15 @@ This is StanForD's identification: why, its sources and its limits are in Forest
 [Identification](../Forestry.StanForD/README.md#identification). The machine key is used as written, whatever its
 form. A stem or log whose machine has no `MachineKey` fails: it cannot be identified.
 
-Other interpretations of which stems are the same, such as papiNet's (the machine, object and stem keys) or Forestry
-AI's (the contract, the machine user id and the stem key), are configurations elsewhere (Forestry.ADX's Identity
-Observer), built from a stem's or log's members alone.
+Another interpretation of which stems are the same sets `HarvestingOptions.MetricIdentification`: a
+`MetricIdentification` builds a stem's and a log's `Id` once they are complete, from their members alone, after every
+other policy. This package has only StanForD's;
+[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) has papiNet's (the machine,
+object and stem keys) and Forestry AI's (the machine user id, the contract and the stem key), and sets the same one for
+the upload, which leaves out stems stored before.
+
+A wiped machine can start its stem keys again. `DBH` and `ButtLogLength`, with the stem number, are the values a copy of
+a stem always repeats, so an interpretation can tell a new stem under a used key from a copy, its **fingerprint**.
 
 ### Where StanForD falls short here
 
@@ -213,12 +221,13 @@ The coordinates are on open water in the North Atlantic: masking moves every for
 ## Duplicates across documents
 
 The same stem can come out of more than one document: the copies carry the same `Id`, with different
-creation times. Remove duplicates downstream by `Id` (e.g. the latest by `HarvestingCreationTime`); this
-package does not, since a client may run on several nodes at once.
+creation times. This package does not remove them, since a client may run on several nodes at once.
+[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) leaves them out when uploading;
+elsewhere, remove them downstream by `Id` (e.g. the latest by `HarvestingCreationTime`).
 
 ## Known problems
 
-- **`Id` is as unique as machine keys are.** Nothing registers them, and keys are reused against StanForD; see
+- **StanForD's `Id` is as unique as machine keys are.** Nothing registers them, and keys are reused against StanForD; see
   Forestry.StanForD's [Identification](../Forestry.StanForD/README.md#identification).
 - **A stem refers to a sub-object its document does not define.** Seen in real Harvesting documents: in one
   contract, six documents hold thousands of stems whose `SubObjectKey` only an earlier document of the contract

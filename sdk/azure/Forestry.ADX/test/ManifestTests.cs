@@ -578,6 +578,33 @@ namespace Forestry.ADX.Tests
         }
 
         /// <summary>
+        /// T047, User Story 6 scenario 1: copies and ignored telemetries are counted apart, by type, side by side
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_ItShould_CountCopiesBesideIgnored()
+        {
+            // Arrange
+            UploadOptions options = CreateUploadOptions(new TestIdentification(), () =>
+            {
+                DeserializeOptions deserialize = TestDocuments.CreateDeserializeOptions();
+                deserialize.Telemetries.Add<TestNote>();
+                return deserialize;
+            });
+            await UploadAsync(TestDocuments.Create(4, parts: 1, notes: 3), options);
+
+            // Act
+            UploadResult result = await UploadAsync(TestDocuments.Create(6, parts: 1, notes: 3, created: Later), options);
+
+            // Assert
+            Assert.Equal(
+                new Dictionary<Type, long> { [typeof(TestReading)] = 4, [typeof(TestPart)] = 4 },
+                result.Copies.ToDictionary());
+            Assert.Equal(new Dictionary<Type, long> { [typeof(TestNote)] = 3 }, result.Ignored.ToDictionary());
+            UploadedManifest manifest = Assert.Single(result.Manifests);
+            Assert.Equal((ManifestA, 2L, true), (manifest.Name, manifest.Added, manifest.Saved));
+        }
+
+        /// <summary>
         /// T018: a document of two scopes holds both manifests to its end and saves both
         /// </summary>
         [Fact]

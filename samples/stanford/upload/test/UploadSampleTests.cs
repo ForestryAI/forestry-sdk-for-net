@@ -31,11 +31,13 @@ namespace Forestry.Samples.StanForD.Upload.Tests
             Assert.NotEmpty(_storage.Blobs);
             Assert.All(_storage.Blobs.Where(blob => !blob.Key.StartsWith("manifest/", StringComparison.Ordinal)), blob =>
                 Assert.Contains($"Committed {blob.Key} ({blob.Value.ReadLines().Count})", printed, StringComparison.Ordinal));
+            Assert.All(_storage.Blobs.Keys.Where(blob => blob.StartsWith("manifest/forestry-ai/", StringComparison.Ordinal)), manifest =>
+                Assert.Contains($"Manifest {manifest}: ", printed, StringComparison.Ordinal));
         }
 
         /// <summary>
-        /// Run again, every stem is a copy (ADX spec 003): nothing is committed, and no blob is tried. Printing the copies
-        /// comes with ADX spec 003, T052
+        /// Run again, every stem is a copy (ADX spec 003): nothing is committed, no blob is tried, and the copies are
+        /// printed (T052)
         /// </summary>
         [Fact]
         public async Task RunAsync_WhenRunAgain_ItShould_CommitNothing()
@@ -49,6 +51,8 @@ namespace Forestry.Samples.StanForD.Upload.Tests
             // Assert
             Assert.Equal(0, exitCode);
             Assert.DoesNotContain("Committed", printed, StringComparison.Ordinal);
+            Assert.Matches(@"Copies: (Log \d+, )?Stem \d+", printed);
+            Assert.Contains(": 0 added, saved", printed, StringComparison.Ordinal);
         }
 
         [Fact]
