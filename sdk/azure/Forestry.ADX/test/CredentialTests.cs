@@ -53,10 +53,11 @@ namespace Forestry.ADX.Tests
         }
 
         /// <summary>
-        /// T013, R2: a retry asks for the token again, so one that expired in between is replaced
+        /// T013, R2, #222: a retry goes through the token policy again, which reuses a token that has not expired
+        /// (Forestry.Core's tests cover a retry after expiry)
         /// </summary>
         [Fact]
-        public async Task UploadAsync_WhenACallIsRetried_ItShould_AskForTheTokenAgain()
+        public async Task UploadAsync_WhenACallIsRetried_ItShould_ReuseTheToken()
         {
             // Arrange
             _storage.Fail(BlobCall.PutBlock, 503, "ServerBusy", times: 1);
@@ -67,7 +68,7 @@ namespace Forestry.ADX.Tests
 
             // Assert
             Assert.Equal([BlobCall.PutBlock, BlobCall.PutBlock, BlobCall.PutBlockList], _storage.Calls.Select(call => call.Call));
-            Assert.Equal(3, _credential.Scopes.Count);
+            Assert.Single(_credential.Scopes);
         }
 
         /// <summary>

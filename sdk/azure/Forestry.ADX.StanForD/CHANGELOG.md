@@ -1,5 +1,10 @@
 # Release History
 
+## 1.0.0-rc.2 (2026-12-14)
+
+### Other Changes
+- Depends on Forestry.ADX 1.0.0-rc.2, which reuses its token instead of asking the credential on every request (#222).
+
 ## 1.0.0-rc.1 (2026-12-14)
 
 The first release, on nuget.org.

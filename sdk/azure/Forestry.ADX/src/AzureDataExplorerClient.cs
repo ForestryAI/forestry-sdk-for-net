@@ -59,7 +59,7 @@ namespace Forestry.ADX
                 perTryPolicies:
                 [
                     new ActionPipelinePolicy(message => message.Request.Headers.Set("x-ms-date", DateTimeOffset.UtcNow.ToString("r"))),
-                    new BearerTokenPolicy(credential, StorageScope)
+                    new ForestryBearerTokenPolicy(credential, StorageScope, Options.TimeProvider)
                 ],
                 beforeTransportPolicies: []);
             _operations = new TelemetryBlockOperations(pipeline, container);

@@ -1,5 +1,13 @@
 # Release History
 
+## 1.0.0-rc.2 (2026-12-14)
+
+### Features Added
+- `ForestryBearerTokenPolicy` authenticates requests with a bearer token and reuses it until its refresh time, or 5
+  minutes before it expires; one request at a time asks for a token, a `401` drops it, and a token that cannot be
+  renewed is used until it expires (#222). System.ClientModel's `BearerTokenPolicy` asks for a token on every request:
+  with the Azure CLI's credential, about a second each.
+
 ## 1.0.0-rc.1 (2026-12-01)
 
 The first release of Forestry.Core, and its first on nuget.org: the unreleased 1.0.0-beta.2 renamed as a release candidate, with nothing else changed (#175).
