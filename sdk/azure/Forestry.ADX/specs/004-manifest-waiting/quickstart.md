@@ -24,9 +24,11 @@ Prerequisites as spec 003's quickstart (a container, Storage Blob Data Contribut
 
 1. Upload the T057 contract's 20 documents in parallel in one process:
    `dotnet run --project samples/stanford/upload/src -- --container <url> --contract 03687424 --count 20 --parallel 20`.
-   Expected: all succeed; 6,024 stems and 16,659 logs committed in all; no timeout.
+   Expected: all succeed; 6,024 stems and 16,659 logs committed in all; no timeout. They are one scope, so they go one
+   after the other in the client's line, in the order they reach their first stem: close to creation-time order, not
+   exactly, with up to 20 started at once.
 2. Record each document's timings from the output, and the medians, below.
 3. Upload two contracts at the same time from two terminals (`--contract 03687424` and another).
    Expected: both succeed; neither reports waiting for a manifest.
 4. Upload one contract again from two terminals at once (not supported). Record what happens; nothing is lost or
-   duplicated either way.
+   duplicated either way: a `TimeoutException` saying another process held the manifest is the expected failure.

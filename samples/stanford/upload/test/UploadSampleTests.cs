@@ -151,12 +151,34 @@ namespace Forestry.Samples.StanForD.Upload.Tests
         [Fact]
         public async Task RunAsync_WithParallel_ItShould_UploadTheSameAsOneAtATime()
         {
-            // Arrange
-            UploadSampleTests sequential = new();
-            (int sequentialExit, string sequentialPrinted) = await sequential.RunAsync("--container", FakeBlobStorage.Container.ToString(), "--count", "100");
+            // Arrange: only the committed documents, one per contract; the whole contracts' .gz documents, on the
+            // developer's machine only, would make this run take minutes
+            string documents = Path.Combine(Path.GetTempPath(), $"forestry-upload-{Guid.NewGuid():N}");
 
-            // Act
-            (int exitCode, string printed) = await RunAsync("--container", FakeBlobStorage.Container.ToString(), "--count", "100", "--parallel", "4");
+            foreach (string committed in Directory.EnumerateFiles(HarvestingDocuments.DefaultFolder, "*.hpr.xml", SearchOption.AllDirectories))
+            {
+                string copy = Path.Combine(documents, Path.GetRelativePath(HarvestingDocuments.DefaultFolder, committed));
+                Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+                File.Copy(committed, copy);
+            }
+
+            UploadSampleTests sequential = new();
+            int sequentialExit, exitCode;
+            string sequentialPrinted, printed;
+
+            try
+            {
+                (sequentialExit, sequentialPrinted) = await sequential.RunAsync(
+                    "--container", FakeBlobStorage.Container.ToString(), "--count", "100", "--documents", documents);
+
+                // Act
+                (exitCode, printed) = await RunAsync(
+                    "--container", FakeBlobStorage.Container.ToString(), "--count", "100", "--parallel", "4", "--documents", documents);
+            }
+            finally
+            {
+                Directory.Delete(documents, recursive: true);
+            }
 
             // Assert
             Assert.Equal(0, sequentialExit);

@@ -146,7 +146,8 @@ Harvesting quality (`hqc`): 52 documents of 8 contracts, January to April 2026. 
 
 ## Running the Harvesting sample
 
-The Harvesting sample reads the masked Harvesting documents with Forestry.StanForD, oldest first, and
+The Harvesting sample reads the masked Harvesting documents with Forestry.StanForD, oldest first by the creation
+time in each document, and
 writes their stems and logs as JSON Lines, one file per telemetry type, up to a cap on telemetries:
 
 ```powershell
@@ -172,7 +173,8 @@ README, "Identification".
 
 ## Running the upload sample
 
-The upload sample sends masked Harvesting documents, oldest first, to a Blob Storage container with
+The upload sample sends masked Harvesting documents, oldest first by the creation time in each document, to a Blob
+Storage container with
 [Forestry.ADX.StanForD](../../sdk/azure/Forestry.ADX.StanForD/README.md). The container must exist, and you
 need the role Storage Blob Data Contributor on it; being its Owner is not enough. Sign in first, and name
 the sign-in to use:
@@ -187,6 +189,7 @@ dotnet run --project samples/stanford/upload/src -- --container https://<account
 |---|---|---|
 | `--container <url>` | required | The container, without a SAS |
 | `--count <n>` | 5 | The most documents uploaded |
+| `--parallel <n>` | 1 | How many documents are uploaded at a time, in one client: documents of one contract and machine still go one after the other |
 | `--contract <masked contract>` | every contract | Only that masked contract's documents |
 | `--documents <folder>` | `samples/stanford/documents/` | The folder of masked contracts to read |
 

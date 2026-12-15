@@ -12,6 +12,11 @@
     <InternalsVisibleTo Include="Forestry.Samples.StanForD.Harvesting.Tests" />
   </ItemGroup>
 
+  <!-- each document's creation time, to find the documents oldest first (ADX spec 004, R7) -->
+  <ItemGroup>
+    <Compile Include="..\..\shared\DocumentScope.cs" Link="DocumentScope.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\sdk\stanford\Forestry.StanForD.Harvesting\src\Forestry.StanForD.Harvesting.csproj" />
     <ProjectReference Include="..\..\..\..\sdk\serialization\Forestry.Serialization.Xml\src\Forestry.Serialization.Xml.csproj" />
