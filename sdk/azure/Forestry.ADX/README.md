@@ -276,11 +276,49 @@ type while the blob definition stores it. A follower whose identified telemetry 
 
 ### Uploads at the same time
 
-An upload leases each manifest when its scope's first telemetry comes, and holds it to the end. A lease lasts 15 seconds
-and is renewed every 10 seconds, and once more before the commits and before each save. Another upload of the same scope
-waits, trying again after 250 ms, doubling to 2 s, and stops reading the document meanwhile. After `MaxManifestWait`
-(30 s) it fails with `TimeoutException` naming the manifest, nothing committed. Two uploads taking two scopes in opposite
-orders wait for each other until one gives up.
+A scope is the unit that waits: an upload leases a scope's manifest when the scope's first telemetry comes, and holds it
+to the end of the document. A lease lasts 15 seconds and is renewed every 10 seconds, and once more before the commits
+and before each save. Different scopes never wait for each other.
+
+**In one client**, uploads of the same scope take their turn in a line, first come, first served: in the order
+they reach the scope's first telemetry, which, for documents started together, is not always the order they were
+started in ([#230](https://github.com/ForestryAI/forestry-sdk-for-net/issues/230)), and only the upload
+whose turn it is calls Blob Storage. The line has no deadline: every upload passes its turn on when it ends, done or
+failed, so a document behind many others waits as long as they take, however many there are. Only cancellation ends
+that wait. An upload that already holds another manifest waits in the line only up to `MaxManifestWait`, so two uploads
+taking two scopes in opposite orders cannot wait for each other forever.
+
+**Between processes** there is no line. An upload whose turn has come, finding the lease held by another process, tries
+again after a pause that doubles from 250 ms to 2 s; each wait is drawn at random between half the pause and the whole
+pause, so that waiting processes do not try together. It stops reading the document meanwhile. After `MaxManifestWait` (30 s, counted
+from its turn) it fails with `TimeoutException` naming the manifest and saying another process held it, nothing
+committed.
+
+So, to upload many documents, for example to try analysis out on a new cluster, use **one client** and upload them side
+by side, one `UploadAsync` per document. The client reads each document's scope; documents of different scopes go at
+the same time, documents of one scope line up:
+
+```csharp
+string[] documents = Directory.GetFiles(folder, "*.xml");
+
+await Parallel.ForEachAsync(documents, new ParallelOptions { MaxDegreeOfParallelism = 8 },
+    async (file, ct) =>
+    {
+        await using Stream stream = File.OpenRead(file);
+        await client.UploadAsync(stream, readings, ct);   // the client sorts out scopes and lines
+    });
+```
+
+- **Several processes are safe when each owns whole scopes**, for example one process per contract when a scope is a
+  contract and a machine. Uploading one scope from several processes at once is not supported: they compete for the
+  lease and one may time out.
+- **A pipeline driven by events** (a document's blob is created, an event is queued, a handler uploads it) should hand
+  one scope to one consumer at a time, for example with a queue's sessions keyed by the scope (for StanForD documents
+  with `forestry-ai`, the contract and the machine user id). Machines send a scope's documents about an hour apart
+  ([how often machines send documents](../../../samples/stanford/README.md#how-often-machines-send-documents)), so such
+  a pipeline rarely waits at all.
+- **Loading many documents to try analysis out**, from creating the resources to deleting them, is walked through in
+  the upload sample's [setup guide](../../../samples/stanford/upload/README.md).
 
 ### The order of saving
 
@@ -295,6 +333,24 @@ twice, never lose one:
 | the release | all committed | saved | the lease expires in 15 seconds |
 
 `UploadResult.Manifests` says which manifests were saved. Every manifest and lease call needs the same role as the blobs.
+
+## Where an upload's time goes
+
+`UploadResult.Timings` gives the time an upload spent in each phase, measured on the client. The phases add up to
+`Total`, so the largest says where to look:
+
+| Phase | What it is | A large value points to |
+|---|---|---|
+| `DocumentWait` | waiting for the turn behind this client's other uploads of the same scope | documents of one scope uploaded together; nothing is slow |
+| `IdentificationContention` | waiting while another process holds the manifest | another process uploading the same scope |
+| `IdentificationLoad` | reading the manifests | large manifests, Blob Storage |
+| `MetricSerialization` | reading the document and writing telemetries: the rest | the document's size, the deserialization |
+| `MetricUploads` | sending blocks, summed | Blob Storage, the network |
+| `MetricCommit` | committing the blobs | Blob Storage |
+| `IdentificationSave` | saving the manifests; zero when none is saved | large manifests, Blob Storage |
+| `IdentificationRelease` | releasing the leases | Blob Storage |
+
+Without an identification, `DocumentWait` and the identification phases are zero.
 
 ## Documents of your own
 
@@ -379,7 +435,7 @@ stored. To change telemetries before they are uploaded, use a
 | `UploadOptions.CreateIdentification` | none | The identification of each upload; none stores every telemetry |
 | `UploadOptions.InvalidIdentity` | `Fail` | What happens to a telemetry without an identity |
 | `UploadOptions.FingerprintMismatch` | `Set` | What happens to a listed key with another fingerprint |
-| `UploadOptions.MaxManifestWait` | 30 s | How long an upload waits for a manifest another upload holds |
+| `UploadOptions.MaxManifestWait` | 30 s | How long an upload waits, from its turn, for a manifest another process holds; also the most an upload already holding a manifest waits in the client's line |
 | `UploadOptions.MaxManifestSize` | 16 MiB | The largest manifest read |
 | `AzureDataExplorerClientOptions.RetryPolicy` | Forestry.Core's | How calls are retried |
 

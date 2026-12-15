@@ -12,7 +12,7 @@ namespace Forestry.ADX
     /// <remarks>
     /// The deserialization waits for each call, so a slow Blob Storage slows reading instead of filling memory.
     /// </remarks>
-    internal sealed class TelemetryObserver(TelemetryBlockOperations operations, UploadOptions options) : IAsyncObserver<Telemetry>
+    internal sealed class TelemetryObserver(TelemetryBlockOperations operations, UploadOptions options, UploadClock clock) : IAsyncObserver<Telemetry>
     {
         private readonly Guid _upload = Guid.NewGuid();
         private readonly BlobDefinition _definition = options.CreateBlobDefinition();
@@ -170,7 +170,9 @@ namespace Forestry.ADX
             string blockId = TelemetryBlockOperations.CreateBlockId(_upload, blob.BlockIds.Count);
             ReadOnlyMemory<byte> content = _compressed.GetBuffer().AsMemory(0, (int)_compressed.Length);
 
+            long sending = clock.Start();
             Keep(await operations.PutBlockAsync(blob.Name, blockId, content, cancellationToken).ConfigureAwait(false));
+            clock.Add(UploadPhase.MetricUploads, sending);
             blob.BlockSent(blockId);
         }
 

@@ -88,6 +88,8 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <summary>
         /// The clock leases expire on; the same clock the client's options get from <see cref="CreateOptions"/>
         /// </summary>
+        private readonly List<(BlobCall Call, TimeSpan Duration, string Blob, string? LeaseAction, string? Header)> _slow = [];
+
         public TimeProvider Time { get; } = time ?? TimeProvider.System;
 
         /// <summary>
@@ -195,6 +197,24 @@ namespace Forestry.ADX.Tests.Fixtures
         }
 
         /// <summary>
+        /// Makes calls of a kind take <paramref name="duration"/> on the fake's clock before they are answered, so the
+        /// client's timings can be checked (ADX spec 004, US5)
+        /// </summary>
+        /// <param name="call">The kind of call</param>
+        /// <param name="duration">How long each takes</param>
+        /// <param name="blob">Only calls for blobs with this in their name, if given</param>
+        /// <param name="leaseAction">Only Lease Blob calls of this action, e.g. <c>release</c>, if given</param>
+        /// <param name="header">Only calls carrying this header, e.g. <c>x-ms-lease-id</c> for a manifest's save and not its
+        /// creation, if given</param>
+        public void Slow(BlobCall call, TimeSpan duration, string blob = "", string? leaseAction = null, string? header = null)
+        {
+            lock (_gate)
+            {
+                _slow.Add((call, duration, blob, leaseAction, header));
+            }
+        }
+
+        /// <summary>
         /// Client options sending to this storage, whose retries do not wait
         /// </summary>
         public AzureDataExplorerClientOptions CreateOptions()
@@ -218,7 +238,43 @@ namespace Forestry.ADX.Tests.Fixtures
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             byte[] body = request.Content is null ? [] : await request.Content.ReadAsByteArrayAsync(cancellationToken);
+            TimeSpan delay = Delay(request);
+
+            if (delay > TimeSpan.Zero)
+            {
+                await Task.Delay(delay, Time, cancellationToken);
+            }
+
             return Answer(request, body);
+        }
+
+        /// <summary>
+        /// How long a request takes before its answer (<see cref="Slow"/>)
+        /// </summary>
+        private TimeSpan Delay(HttpRequestMessage request)
+        {
+            string blob = request.RequestUri!.AbsolutePath[(Container.AbsolutePath.Length + 1)..];
+            string query = request.RequestUri.Query;
+            BlobCall call = (request.Method.Method, query) switch
+            {
+                ("PUT", _) when query.Contains("comp=blocklist", StringComparison.Ordinal) => BlobCall.PutBlockList,
+                ("PUT", _) when query.Contains("comp=block", StringComparison.Ordinal) => BlobCall.PutBlock,
+                ("PUT", _) when query.Contains("comp=lease", StringComparison.Ordinal) => BlobCall.Lease,
+                ("PUT", _) when !query.Contains("comp=", StringComparison.Ordinal) => BlobCall.PutBlob,
+                ("GET", _) when !query.Contains("comp=", StringComparison.Ordinal) => BlobCall.GetBlob,
+                _ => BlobCall.Other
+            };
+            string? action = request.Headers.TryGetValues("x-ms-lease-action", out IEnumerable<string>? values) ? values.FirstOrDefault() : null;
+
+            lock (_gate)
+            {
+                return _slow
+                    .Where(slow => slow.Call == call && blob.Contains(slow.Blob, StringComparison.Ordinal) && (slow.LeaseAction is null || slow.LeaseAction == action)
+                        && (slow.Header is null || request.Headers.Contains(slow.Header)))
+                    .Select(slow => slow.Duration)
+                    .DefaultIfEmpty(TimeSpan.Zero)
+                    .Max();
+            }
         }
 
         private HttpResponseMessage Answer(HttpRequestMessage request, byte[] body)
@@ -311,12 +367,9 @@ namespace Forestry.ADX.Tests.Fixtures
 
         private HttpResponseMessage PutBlob(HttpRequestMessage request, string blob, Dictionary<string, string> headers, byte[] body)
         {
-            if (headers.GetValueOrDefault("If-None-Match") == "*" && _blobs.ContainsKey(blob))
-            {
-                return Error(request, 409, "BlobAlreadyExists");
-            }
-
-            // A leased blob is written only with its lease id; an unleased one refuses a lease id
+            // A leased blob is written only with its lease id; an unleased one refuses a lease id. Blob Storage checks
+            // the lease before If-None-Match: a create (If-None-Match: *) of a blob another holds is 412 LeaseIdMissing,
+            // not 409 BlobAlreadyExists (ADX spec 004, found on a real account at T043)
             string? given = headers.GetValueOrDefault("x-ms-lease-id");
             string? refusal = (ActiveLease(blob), given) switch
             {
@@ -330,6 +383,11 @@ namespace Forestry.ADX.Tests.Fixtures
             if (refusal is not null)
             {
                 return Error(request, 412, refusal);
+            }
+
+            if (headers.GetValueOrDefault("If-None-Match") == "*" && _blobs.ContainsKey(blob))
+            {
+                return Error(request, 409, "BlobAlreadyExists");
             }
 
             _blobs[blob] = new CommittedBlob(

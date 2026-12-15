@@ -15,8 +15,9 @@ namespace Forestry.Samples.StanForD
 
         /// <summary>
         /// The masked Harvesting documents, <c>&lt;documents&gt;/&lt;contract&gt;/harvesting/*</c> (no deeper), oldest
-        /// first by their names (creation times); a plain document with a <c>.gz</c> twin is read once, from the
-        /// <c>.gz</c>
+        /// first by the creation time each document holds, then by name; documents without one come last (ADX spec 004,
+        /// R7: names and creation times can disagree, as <c>...-1605-2</c> and <c>...-1605</c>). A plain document with a
+        /// <c>.gz</c> twin is read once, from the <c>.gz</c>
         /// </summary>
         public static List<(string Name, string Path)> Find(string documents, string? contract)
         {
@@ -38,8 +39,12 @@ namespace Forestry.Samples.StanForD
                         .Where(IsHarvesting)
                         .Where(path => !HasGzipTwin(path))
                         .Select(path => (Name: $"{folder.Contract}/{Path.GetFileName(path)}", Path: path)))
-                    .OrderBy(file => Path.GetFileName(file.Path), StringComparer.Ordinal)
-                    .ThenBy(file => file.Name, StringComparer.Ordinal),
+                    .Select(file => (file.Name, file.Path, DocumentScope.Read(file.Path).Created))
+                    .OrderBy(file => file.Created is null)
+                    .ThenBy(file => file.Created?.UtcDateTime)
+                    .ThenBy(file => Path.GetFileName(file.Path), StringComparer.Ordinal)
+                    .ThenBy(file => file.Name, StringComparer.Ordinal)
+                    .Select(file => (file.Name, file.Path)),
             ];
         }
 

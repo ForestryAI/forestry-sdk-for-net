@@ -38,7 +38,7 @@ namespace Forestry.ADX.Tests
 
         /// <summary>
         /// T039, scenario 2: waiting longer than <see cref="UploadOptions.MaxManifestWait"/> fails, naming the manifest,
-        /// with nothing committed
+        /// with nothing committed; since ADX spec 004 (T009) the message says another process held it
         /// </summary>
         [Fact]
         public async Task UploadAsync_WhenTheWaitIsTooLong_ItShould_FailNamingTheManifest()
@@ -55,30 +55,115 @@ namespace Forestry.ADX.Tests
             // Assert
             TimeoutException error = await Assert.ThrowsAsync<TimeoutException>(() => upload);
             Assert.Contains(ManifestA, error.Message, StringComparison.Ordinal);
+            Assert.Contains("another process", error.Message, StringComparison.Ordinal);
             Assert.Equal(0, _uploads.Storage.Count(BlobCall.PutBlockList));
         }
 
         /// <summary>
-        /// T039, R6: the attempts come after 250 ms, doubling to 2 s
+        /// ADX spec 004 (#225), T009, R2, FR-002: <see cref="UploadOptions.MaxManifestWait"/> counts from the upload's
+        /// turn, not from asking: a long wait in the client's line followed by a short contention for the lease succeeds
         /// </summary>
         [Fact]
-        public async Task UploadAsync_WhileWaiting_ItShould_RetryAfter250MsDoublingTo2S()
+        public async Task UploadAsync_WhenItWaitedInTheLineFirst_ItShould_CountMaxManifestWaitFromItsTurn()
         {
             // Arrange
+            using Pause first = new();
+            UploadOptions waiting = CreateOptions();
+            waiting.MaxManifestWait = TimeSpan.FromSeconds(5);
+
+            // another process takes the lease four times after the first upload's: 250 + 500 + 1000 + 2000 ms of contention
+            _uploads.Storage.Fail(BlobCall.Lease, 409, "LeaseAlreadyPresent", times: 4, skip: 1, leaseAction: "acquire");
+
+            // Act
+            Task<UploadResult> one = _uploads.StartAsync(TestDocuments.Create(3), CreateOptions(first.Observe), client: _uploads.SharedClient);
+            first.WaitUntilReached();
+            Task<UploadResult> other = _uploads.StartAsync(TestDocuments.Create(3, firstSequence: 4, created: Later), waiting, client: _uploads.SharedClient);
+            _uploads.WaitUntilWaiting(1);
+
+            for (int second = 0; second < 20; second++)
+            {
+                _uploads.Time.Advance(TimeSpan.FromSeconds(1));
+                await Task.Delay(5);
+            }
+
+            first.Release();
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(250), one, other);
+
+            // Assert
+            Assert.True(other.IsCompletedSuccessfully, other.Exception?.Message);
+            Assert.Equal([1, 2, 3, 4, 5, 6], _uploads.StoredSequences("reading/"));
+        }
+
+        /// <summary>
+        /// T039, R6, and ADX spec 004 (#227), T022, R3: the pause still doubles from 250 ms to 2 s, and each wait is drawn
+        /// between half the pause and the pause ("equal jitter"); with a fixed random source the waits are known
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhileWaiting_ItShould_WaitBetweenHalfTheStepAndTheStep()
+        {
+            // Arrange: 0 gives half the pause, 0.999 almost the whole pause, 0.5 three quarters
+            _uploads.Random = new SequenceRandom(0, 0.999, 0.5, 0, 0.999);
             _uploads.Storage.Hold(ManifestA);
             UploadOptions options = CreateOptions();
             options.MaxManifestWait = TimeSpan.FromSeconds(8);
 
             // Act
             Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(1), options);
-            await _uploads.RunAsync(TimeSpan.FromMilliseconds(50), upload);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(10), upload);
 
             // Assert
             await Assert.ThrowsAsync<TimeoutException>(() => upload);
-            DateTimeOffset[] attempts = [.. _uploads.Storage.Calls.Where(call => call.Call == BlobCall.Lease).Select(call => call.At)];
-            double[] waits = [.. attempts.Zip(attempts.Skip(1), (first, next) => (next - first).TotalMilliseconds)];
-            double[] expected = [250, 500, 1000, 2000, 2000];
-            Assert.All(expected.Zip(waits), pair => Assert.InRange(pair.Second, pair.First, pair.First + 150));
+            double[] waits = Waits();
+            double[] expected = [125, 500, 750, 1000, 2000];
+            Assert.All(expected.Zip(waits), pair => Assert.InRange(pair.Second, pair.First - 15, pair.First + 30));
+        }
+
+        /// <summary>
+        /// ADX spec 004 (#227), T022, R3: with the default random source the waits are spread, not one fixed schedule,
+        /// and each stays within its bounds
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhileWaiting_ItShould_SpreadItsWaits()
+        {
+            // Arrange
+            _uploads.Random = new Random(219);
+            _uploads.Storage.Hold(ManifestA);
+            UploadOptions options = CreateOptions();
+            options.MaxManifestWait = TimeSpan.FromSeconds(12);
+
+            // Act
+            Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(1), options);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(10), upload);
+
+            // Assert
+            await Assert.ThrowsAsync<TimeoutException>(() => upload);
+            double[] waits = Waits();
+            double[] pauses = [250, 500, 1000, 2000, 2000, 2000, 2000];
+            Assert.All(pauses.Zip(waits), pair => Assert.InRange(pair.Second, pair.First / 2 - 15, pair.First + 30));
+            Assert.True(waits.Skip(3).Take(4).Distinct().Count() > 1, $"the 2 s waits were all equal: {string.Join(", ", waits)}");
+        }
+
+        /// <summary>
+        /// ADX spec 004 (#227), T022, scenario 1: however the waits fall, the upload gives up at
+        /// <see cref="UploadOptions.MaxManifestWait"/>, not after it
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhileWaitingWithJitter_ItShould_StayWithinMaxManifestWait()
+        {
+            // Arrange: always the whole pause, so the last wait must be cut short
+            _uploads.Random = new SequenceRandom(0.999);
+            _uploads.Storage.Hold(ManifestA);
+            UploadOptions options = CreateOptions();
+            options.MaxManifestWait = TimeSpan.FromSeconds(3);
+
+            // Act
+            Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(1), options);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(10), upload);
+
+            // Assert
+            await Assert.ThrowsAsync<TimeoutException>(() => upload);
+            DateTimeOffset[] attempts = LeaseAttempts();
+            Assert.InRange((attempts[^1] - attempts[0]).TotalMilliseconds, 0, 3000 + 30);
         }
 
         /// <summary>
@@ -206,6 +291,18 @@ namespace Forestry.ADX.Tests
             // Assert
             Assert.Equal(1, whileWaiting);
             Assert.Equal(5, observed);
+        }
+
+        private DateTimeOffset[] LeaseAttempts() =>
+            [.. _uploads.Storage.Calls.Where(call => call.Call == BlobCall.Lease && call.Headers["x-ms-lease-action"] == "acquire").Select(call => call.At)];
+
+        /// <summary>
+        /// The waits between the upload's attempts to lease, in milliseconds
+        /// </summary>
+        private double[] Waits()
+        {
+            DateTimeOffset[] attempts = LeaseAttempts();
+            return [.. attempts.Zip(attempts.Skip(1), (first, next) => (next - first).TotalMilliseconds)];
         }
 
         /// <summary>

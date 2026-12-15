@@ -80,9 +80,74 @@ small:
 Some of these are required by the StanForD schema, so **the samples are not schema-valid StanForD
 documents**; the SDK reads them all the same.
 
+## How often machines send documents
+
+How often a harvester or forwarder sends a document, and how far apart, is not information in circulation in the
+forestry industry. It decides how an ingestion pipeline is built: a scope whose documents come an hour apart never
+waits for itself, while a burst of one scope's documents lines up in the upload client
+([Forestry.ADX](../../sdk/azure/Forestry.ADX/README.md)). The tables below measure the masked contracts' documents by
+their creation times.
+
+- **A scope** is a document's contract and machine user id, as the upload client's manifests. A gap is the time
+  between two consecutive documents of one scope.
+- **Sent is not worked.** A creation time is when the machine wrote the document, not when it worked; work time is in
+  StanForD's operational monitoring (MOM) documents, not measured here.
+- **A narrow picture**: a few contracts over a few months. Production peaks around midday, rising from 08 and slowing
+  from 16, but goes on at all hours, so the tables give only morning (06-12), afternoon (12-18) and off-hours (18-06),
+  by the hour written in the document (the machine's own time).
+- **Measured, not copied**: `dotnet run --project samples/stanford/transfers/src -- --update` measures again and
+  rewrites the tables here and in the StanForD READMEs; a test fails when a table and the measurement disagree. It
+  runs where the whole contracts are (see Layout), and is skipped elsewhere.
+
+<!-- transfers:harvesting -->
+Harvesting (`hpr`): 246 documents of 9 contracts, January to April 2026. A sample of the masked documents in this repository, not an industry average. To measure again: `dotnet run --project samples/stanford/transfers/src -- --update`.
+
+| Measure | Value |
+|---|---|
+| Documents | 246 |
+| Scopes (contract × machine) | 9 |
+| Contracts with more than one machine | 0 |
+| Time between a scope's documents, median | 1.0 h |
+| 25th / 75th / 90th percentile | 1.0 h / 3.0 h / 16.1 h |
+| Under 1 minute / under 5 minutes | 3 / 5 of 237 |
+| Each scope's median | 1.0 h to 6.0 h |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 34% / 44% / 22% |
+<!-- /transfers -->
+
+<!-- transfers:forwarding -->
+Forwarding (`fpr`): 217 documents of 6 contracts, January to April 2026. A sample of the masked documents in this repository, not an industry average. To measure again: `dotnet run --project samples/stanford/transfers/src -- --update`.
+
+| Measure | Value |
+|---|---|
+| Documents | 217 |
+| Scopes (contract × machine) | 6 |
+| Contracts with more than one machine | 0 |
+| Time between a scope's documents, median | 49 min |
+| 25th / 75th / 90th percentile | 9 min / 1.7 h / 8.3 h |
+| Under 1 minute / under 5 minutes | 52 / 52 of 211 |
+| Each scope's median | 0 min to 6.0 h |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 35% / 45% / 19% |
+<!-- /transfers -->
+
+<!-- transfers:harvesting-quality -->
+Harvesting quality (`hqc`): 52 documents of 8 contracts, January to April 2026. A sample of the masked documents in this repository, not an industry average. To measure again: `dotnet run --project samples/stanford/transfers/src -- --update`.
+
+| Measure | Value |
+|---|---|
+| Documents | 52 |
+| Scopes (contract × machine) | 8 |
+| Contracts with more than one machine | 0 |
+| Time between a scope's documents, median | 1.8 h |
+| 25th / 75th / 90th percentile | 1 min / 23.6 h / 47.7 h |
+| Under 1 minute / under 5 minutes | 13 / 15 of 44 |
+| Each scope's median | 0 min to 26.5 h |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 27% / 62% / 12% |
+<!-- /transfers -->
+
 ## Running the Harvesting sample
 
-The Harvesting sample reads the masked Harvesting documents with Forestry.StanForD, oldest first, and
+The Harvesting sample reads the masked Harvesting documents with Forestry.StanForD, oldest first by the creation
+time in each document, and
 writes their stems and logs as JSON Lines, one file per telemetry type, up to a cap on telemetries:
 
 ```powershell
@@ -108,7 +173,8 @@ README, "Identification".
 
 ## Running the upload sample
 
-The upload sample sends masked Harvesting documents, oldest first, to a Blob Storage container with
+The upload sample sends masked Harvesting documents, oldest first by the creation time in each document, to a Blob
+Storage container with
 [Forestry.ADX.StanForD](../../sdk/azure/Forestry.ADX.StanForD/README.md). The container must exist, and you
 need the role Storage Blob Data Contributor on it; being its Owner is not enough. Sign in first, and name
 the sign-in to use:
@@ -123,6 +189,7 @@ dotnet run --project samples/stanford/upload/src -- --container https://<account
 |---|---|---|
 | `--container <url>` | required | The container, without a SAS |
 | `--count <n>` | 5 | The most documents uploaded |
+| `--parallel <n>` | 1 | How many documents are uploaded at a time, in one client: documents of one contract and machine still go one after the other |
 | `--contract <masked contract>` | every contract | Only that masked contract's documents |
 | `--documents <folder>` | `samples/stanford/documents/` | The folder of masked contracts to read |
 
@@ -131,6 +198,9 @@ and each manifest with how many stem keys it gained, then how many stems and log
 again and nothing is committed: every stem is a copy. Manifests are described in
 [Forestry.ADX's README](../../sdk/azure/Forestry.ADX/README.md#leaving-out-copies). It stops at the first document that is refused. The exit code is
 0, 1 when there is no document or an upload failed, or 2 for a wrong option.
+
+To load many documents to try out analysis, from creating the resources to deleting them, see
+[Loading many documents](upload/README.md).
 
 ## Running the masking tool
 

@@ -197,6 +197,65 @@ namespace Forestry.ADX.Tests
             }
         }
 
+        // ADX spec 004 (#227), T023, R4 - README "Uploads at the same time": many documents from one client, in parallel;
+        // the client lines up documents of one scope, so none waits past its turn and each reading is stored once
+        [Fact]
+        public async Task Readme_ManyDocuments_ItShould_UploadThemAllInParallel()
+        {
+            // Arrange
+            AzureDataExplorerClient client = new(FakeBlobStorage.Container, new FakeTokenProvider(), _storage.CreateOptions());
+            SerializeJsonLinesOptions serialize = new();
+            serialize.Telemetries.Add<Reading>();
+            UploadOptions readings = new(CreateDeserializeOptions, serialize)
+            {
+                CreateBlobDefinition = () => new ReadingBlobDefinition(),
+                CreateIdentification = () => new ReadingIdentification()
+            };
+            string folder = Path.Combine(Path.GetTempPath(), $"readme-{Guid.NewGuid():N}");
+            Directory.CreateDirectory(folder);
+
+            // 20 documents of two sensors (two scopes), three readings each
+            for (int document = 0; document < 20; document++)
+            {
+                string sensor = document % 2 == 0 ? "S1" : "S2";
+                string xml = string.Concat(Enumerable.Range(document * 3 + 1, 3).Select(number =>
+                    $"<Reading><Sensor>{sensor}</Sensor><Number>{number}</Number><Time>2026-12-02T10:{number % 60:00}:00Z</Time></Reading>"));
+                await File.WriteAllTextAsync(Path.Combine(folder, $"{document:00}.xml"), $"<Readings>{xml}</Readings>");
+            }
+
+            // Act
+            try
+            {
+                // README: many documents
+                string[] documents = Directory.GetFiles(folder, "*.xml");
+
+                await Parallel.ForEachAsync(documents, new ParallelOptions { MaxDegreeOfParallelism = 8 },
+                    async (file, ct) =>
+                    {
+                        await using Stream stream = File.OpenRead(file);
+                        await client.UploadAsync(stream, readings, ct);   // the client sorts out scopes and lines
+                    });
+                // END README
+            }
+            finally
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+
+            // Assert
+            int stored = _storage.Blobs.Where(blob => blob.Key.StartsWith("reading/", StringComparison.Ordinal)).Sum(blob => blob.Value.ReadLines().Count);
+            Assert.Equal(60, stored);
+            Assert.Equal(30, _storage.ReadJson("manifest/readings/S1.json")!.RootElement.GetProperty("keys").EnumerateObject().Count());
+            Assert.Equal(30, _storage.ReadJson("manifest/readings/S2.json")!.RootElement.GetProperty("keys").EnumerateObject().Count());
+
+            static DeserializeOptions CreateDeserializeOptions()
+            {
+                DeserializeXmlOptions deserialize = new();
+                deserialize.Telemetries.Add<Reading>();
+                return deserialize;
+            }
+        }
+
         // T057 - every example above is in the README word for word
         [Fact]
         public void Readme_ItShould_ShowEveryExampleAsItIsTested()
@@ -205,7 +264,7 @@ namespace Forestry.ADX.Tests
             IReadOnlyDictionary<string, string> examples = ReadmeExamples.Read("ReadmeTests.cs");
 
             // Assert
-            Assert.Equal(5, examples.Count);
+            Assert.Equal(6, examples.Count);   // ADX spec 004 added "many documents"
             Assert.All(examples, example => Assert.Contains(example.Value, ReadmeExamples.ReadText("README.md"), StringComparison.Ordinal));
         }
     }

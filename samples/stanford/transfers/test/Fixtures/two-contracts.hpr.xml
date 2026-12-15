@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A masked test document: made-up values; two objects, the first ContractNumber is the document's (ADX spec 004, T005) -->
+<HarvestedProduction messageType="hpr" version="3.5" xmlns="urn:skogforsk:stanford2010">
+  <HarvestedProductionHeader>
+    <CreationDate>2026-01-16T12:00:00+01:00</CreationDate>
+  </HarvestedProductionHeader>
+  <Machine machineCategory="Harvester">
+    <MachineKey>00000000-0000-0000-0000-000000000001</MachineKey>
+    <MachineUserID>1001</MachineUserID>
+    <ObjectDefinition>
+      <ContractNumber>00000001</ContractNumber>
+    </ObjectDefinition>
+    <ObjectDefinition>
+      <ContractNumber>00000009</ContractNumber>
+    </ObjectDefinition>
+  </Machine>
+</HarvestedProduction>

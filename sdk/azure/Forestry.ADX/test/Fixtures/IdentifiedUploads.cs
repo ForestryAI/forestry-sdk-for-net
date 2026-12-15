@@ -25,8 +25,46 @@ namespace Forestry.ADX.Tests.Fixtures
 
         public FakeBlobStorage Storage { get; }
 
-        public AzureDataExplorerClient CreateClient() =>
-            new(FakeBlobStorage.Container, new FakeTokenProvider(), Storage.CreateOptions());
+        public AzureDataExplorerClient CreateClient()
+        {
+            AzureDataExplorerClientOptions options = Storage.CreateOptions();
+
+            if (Random is not null)
+            {
+                options.Random = Random;
+            }
+
+            return new(FakeBlobStorage.Container, new FakeTokenProvider(), options);
+        }
+
+        /// <summary>
+        /// The random source of the clients' lease retries (ADX spec 004, R3); the fake storage's seeded one when null
+        /// </summary>
+        public Random? Random { get; set; }
+
+        /// <summary>
+        /// One client for uploads that share it, as one process does (ADX spec 004, US1); <see cref="StartAsync"/>
+        /// without a client gives each upload a client of its own, as separate processes
+        /// </summary>
+        public AzureDataExplorerClient SharedClient => _sharedClient ??= CreateClient();
+
+        private AzureDataExplorerClient? _sharedClient;
+
+        /// <summary>
+        /// The uploads of <see cref="SharedClient"/> waiting in the line for <paramref name="manifest"/>
+        /// </summary>
+        public int Waiting(string manifest = ManifestA) => SharedClient.Queue.Waiting(manifest);
+
+        /// <summary>
+        /// Waits until <paramref name="count"/> uploads of <see cref="SharedClient"/> wait for <paramref name="manifest"/>
+        /// </summary>
+        public void WaitUntilWaiting(int count, string manifest = ManifestA)
+        {
+            if (!SpinWait.SpinUntil(() => Waiting(manifest) == count, TimeSpan.FromSeconds(10)))
+            {
+                throw new TimeoutException($"{Waiting(manifest)} uploads wait for '{manifest}', not {count}.");
+            }
+        }
 
         /// <summary>
         /// Upload options with <see cref="TestIdentification"/>, and a caller's observer if given
@@ -46,11 +84,13 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <summary>
         /// Starts an upload on the thread pool, so an observer that blocks never blocks the test
         /// </summary>
-        public Task<UploadResult> StartAsync(byte[] document, UploadOptions options, CancellationToken cancellationToken = default) =>
+        /// <param name="client">The client to upload with; a new one, as another process, when not given</param>
+        public Task<UploadResult> StartAsync(
+            byte[] document, UploadOptions options, CancellationToken cancellationToken = default, AzureDataExplorerClient? client = null) =>
             Task.Run(async () =>
             {
                 using Stream stream = TestDocuments.AsStream(document);
-                ClientResult<UploadResult> result = await CreateClient().UploadAsync(stream, options, cancellationToken);
+                ClientResult<UploadResult> result = await (client ?? CreateClient()).UploadAsync(stream, options, cancellationToken);
                 return result.Value;
             }, CancellationToken.None);
 

@@ -19,5 +19,11 @@ namespace Forestry.ADX
         /// tests can move it instead of sleeping (ADX spec 003, research R6, R13)
         /// </summary>
         internal TimeProvider TimeProvider { get; set; } = TimeProvider.System;
+
+        /// <summary>
+        /// The random source spreading the waits for another process's manifest lease ("equal jitter"). Internal, so
+        /// tests can fix the waits (ADX spec 004, research R3); shared by the client's uploads, so it must be thread-safe
+        /// </summary>
+        internal Random Random { get; set; } = Random.Shared;
     }
 }

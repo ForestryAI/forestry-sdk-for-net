@@ -8,8 +8,8 @@ using Forestry.ADX.StanForD;
 namespace Forestry.Samples.StanForD.Upload
 {
     /// <summary>
-    /// Uploads masked Harvesting documents, oldest first, to a container ADX reads as external tables, and prints Blob
-    /// Storage's response for each blob
+    /// Uploads masked Harvesting documents, oldest first and up to <c>--parallel</c> at a time, to a container ADX reads
+    /// as external tables, and prints Blob Storage's response for each blob
     /// </summary>
     public static class UploadSample
     {
@@ -17,6 +17,11 @@ namespace Forestry.Samples.StanForD.Upload
         /// The most documents uploaded by default
         /// </summary>
         public const int DefaultCount = 5;
+
+        /// <summary>
+        /// How many documents are uploaded at a time by default: one, in creation-time order (ADX spec 004, R7)
+        /// </summary>
+        public const int DefaultParallel = 1;
 
         /// <summary>
         /// Runs the sample with command-line <paramref name="args"/>, printing to <paramref name="output"/>
@@ -27,6 +32,7 @@ namespace Forestry.Samples.StanForD.Upload
         {
             Uri? container = null;
             int count = DefaultCount;
+            int parallel = DefaultParallel;
             string? contract = null;
             string documents = HarvestingDocuments.DefaultFolder;
 
@@ -43,6 +49,10 @@ namespace Forestry.Samples.StanForD.Upload
 
                     case "--count":
                         valid = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out count) && count > 0;
+                        break;
+
+                    case "--parallel":
+                        valid = int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out parallel) && parallel > 0;
                         break;
 
                     case "--contract":
@@ -79,43 +89,88 @@ namespace Forestry.Samples.StanForD.Upload
 
             AzureDataExplorerClient client = new(container, credential, options);
             List<UploadedBlob> blobs = [];
+            Lock printing = new();
+            using CancellationTokenSource stop = new();
+            bool failed = false;
 
-            foreach ((string name, string path) in files)
+            // ADX spec 004 (R4, R7): oldest first, up to --parallel at a time in one client; the client lines up the
+            // documents of one scope (contract and machine), so only documents of different scopes go side by side.
+            // Each document's lines are gathered and printed together when it ends
+            try
             {
-                output.WriteLine(name);
-
-                try
-                {
-                    await using Stream document = HarvestingDocuments.Open(path);
-                    ClientResult<UploadResult> result = await client.UploadHarvestingAsync(document);
-
-                    foreach (UploadedBlob blob in result.Value.Blobs)
+                await Parallel.ForEachAsync(files, new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = stop.Token },
+                    async (file, cancellationToken) =>
                     {
-                        string refusal = blob.ResponseType == UploadResponseType.NotCommitted ? $" [{blob.Status} {blob.ErrorCode}]" : "";
-                        output.WriteLine($"  {blob.ResponseType} {blob.Name} ({blob.Count}){refusal}");
-                        blobs.Add(blob);
-                    }
+                        using StringWriter lines = new();
+                        List<UploadedBlob> uploaded = [];
+                        bool succeeded = await UploadAsync(client, file, lines, uploaded, cancellationToken);
 
-                    // ADX spec 003: stems stored before are left out; the manifest records what this upload stored
-                    PrintCounts(output, "Copies", result.Value.Copies);
-                    PrintCounts(output, "Ignored", result.Value.Ignored);
+                        lock (printing)
+                        {
+                            output.Write(lines.ToString());
+                            blobs.AddRange(uploaded);
+                        }
 
-                    foreach (UploadedManifest manifest in result.Value.Manifests)
-                    {
-                        output.WriteLine($"  Manifest {manifest.Name}: {manifest.Added} added, {(manifest.Saved ? "saved" : "not saved")}");
-                    }
-                }
-                catch (Exception exception) when (exception is ClientResultException or AuthenticationFailedException or AggregateException or InvalidDataException or TimeoutException)
-                {
-                    // Stops here: what refused this document, e.g. a missing role, would refuse the next ones too
-                    output.WriteLine($"  Nothing committed: {exception.Message}");
-                    PrintTotals(output, blobs);
-                    return 1;
-                }
+                        if (!succeeded)
+                        {
+                            // Stops here: what refused this document, e.g. a missing role, would refuse the next ones too
+                            failed = true;
+                            await stop.CancelAsync();
+                        }
+                    });
+            }
+            catch (OperationCanceledException) when (failed)
+            {
+                // the documents not started are left out; those under way were cancelled
             }
 
             PrintTotals(output, blobs);
-            return blobs.Exists(blob => blob.ResponseType == UploadResponseType.NotCommitted) ? 1 : 0;
+            return failed || blobs.Exists(blob => blob.ResponseType == UploadResponseType.NotCommitted) ? 1 : 0;
+        }
+
+        /// <summary>
+        /// Uploads one document, writing its name and what Blob Storage answered to <paramref name="output"/>
+        /// </summary>
+        /// <returns>False when nothing was committed because the upload failed</returns>
+        private static async Task<bool> UploadAsync(
+            AzureDataExplorerClient client, (string Name, string Path) file, TextWriter output, List<UploadedBlob> blobs, CancellationToken cancellationToken)
+        {
+            output.WriteLine(file.Name);
+
+            try
+            {
+                await using Stream document = HarvestingDocuments.Open(file.Path);
+                ClientResult<UploadResult> result = await client.UploadHarvestingAsync(document, cancellationToken: cancellationToken);
+
+                foreach (UploadedBlob blob in result.Value.Blobs)
+                {
+                    string refusal = blob.ResponseType == UploadResponseType.NotCommitted ? $" [{blob.Status} {blob.ErrorCode}]" : "";
+                    output.WriteLine($"  {blob.ResponseType} {blob.Name} ({blob.Count}){refusal}");
+                    blobs.Add(blob);
+                }
+
+                // ADX spec 003: stems stored before are left out; the manifest records what this upload stored
+                PrintCounts(output, "Copies", result.Value.Copies);
+                PrintCounts(output, "Ignored", result.Value.Ignored);
+
+                foreach (UploadedManifest manifest in result.Value.Manifests)
+                {
+                    output.WriteLine($"  Manifest {manifest.Name}: {manifest.Added} added, {(manifest.Saved ? "saved" : "not saved")}");
+                }
+
+                PrintTimings(output, result.Value.Timings);
+                return true;
+            }
+            catch (Exception exception) when (exception is ClientResultException or AuthenticationFailedException or AggregateException or InvalidDataException or TimeoutException)
+            {
+                output.WriteLine($"  Nothing committed: {exception.Message}");
+                return false;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                output.WriteLine("  Nothing committed: stopped after another document failed.");
+                return true;
+            }
         }
 
         /// <summary>
@@ -127,6 +182,21 @@ namespace Forestry.Samples.StanForD.Upload
             {
                 output.WriteLine($"{type.Key}: {type.Where(blob => blob.ResponseType == UploadResponseType.Committed).Sum(blob => blob.Count)} committed");
             }
+        }
+
+        /// <summary>
+        /// Where the upload's time went, in milliseconds (ADX spec 004, R5): the total, then each phase
+        /// </summary>
+        private static void PrintTimings(TextWriter output, UploadTimings timings)
+        {
+            static string Ms(TimeSpan time) => ((long)time.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
+
+            output.WriteLine(
+                $"  Timings: {Ms(timings.Total)} ms in all; document wait {Ms(timings.DocumentWait)}, "
+                + $"identification contention {Ms(timings.IdentificationContention)}, identification load {Ms(timings.IdentificationLoad)}, "
+                + $"metric serialization {Ms(timings.MetricSerialization)}, metric uploads {Ms(timings.MetricUploads)}, "
+                + $"metric commit {Ms(timings.MetricCommit)}, identification save {Ms(timings.IdentificationSave)}, "
+                + $"identification release {Ms(timings.IdentificationRelease)}");
         }
 
         /// <summary>
@@ -152,7 +222,7 @@ namespace Forestry.Samples.StanForD.Upload
         private static int Usage(TextWriter output, string problem)
         {
             output.WriteLine(problem);
-            output.WriteLine("Usage: --container https://<account>.blob.core.windows.net/<container> [--count <n>] [--contract <masked number>] [--documents <folder>]");
+            output.WriteLine("Usage: --container https://<account>.blob.core.windows.net/<container> [--count <n>] [--parallel <n>] [--contract <masked number>] [--documents <folder>]");
             return 2;
         }
     }

@@ -123,6 +123,44 @@ StanForD's schemas and its introduction leave some things unsaid. Each point, wi
 | Which keys are unique within what is spread over each key's description | Gathered in the table under Identification |
 | Keys are typed `unsignedLong` (`LogKey` `positiveInteger`, unbounded) without saying why | Held as `int`: 2.1 billion stems is beyond a machine's lifetime. A wider key fails where it is read, naming the member (#197) |
 
+## How often machines send documents
+
+How often forwarders send documents, and how often harvesters send quality control, is not information in circulation
+in the forestry industry. Measured on the masked samples by creation time, per scope (a contract and a machine), until
+each message has a package of its own; how it is measured, and its limits, are in the
+[samples README](../../../samples/stanford/README.md#how-often-machines-send-documents). Harvesting's table is in
+[Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md#how-often-harvesters-send-documents).
+
+<!-- transfers:forwarding -->
+Forwarding (`fpr`): 217 documents of 6 contracts, January to April 2026. A sample of the masked documents in this repository, not an industry average. To measure again: `dotnet run --project samples/stanford/transfers/src -- --update`.
+
+| Measure | Value |
+|---|---|
+| Documents | 217 |
+| Scopes (contract × machine) | 6 |
+| Contracts with more than one machine | 0 |
+| Time between a scope's documents, median | 49 min |
+| 25th / 75th / 90th percentile | 9 min / 1.7 h / 8.3 h |
+| Under 1 minute / under 5 minutes | 52 / 52 of 211 |
+| Each scope's median | 0 min to 6.0 h |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 35% / 45% / 19% |
+<!-- /transfers -->
+
+<!-- transfers:harvesting-quality -->
+Harvesting quality (`hqc`): 52 documents of 8 contracts, January to April 2026. A sample of the masked documents in this repository, not an industry average. To measure again: `dotnet run --project samples/stanford/transfers/src -- --update`.
+
+| Measure | Value |
+|---|---|
+| Documents | 52 |
+| Scopes (contract × machine) | 8 |
+| Contracts with more than one machine | 0 |
+| Time between a scope's documents, median | 1.8 h |
+| 25th / 75th / 90th percentile | 1 min / 23.6 h / 47.7 h |
+| Under 1 minute / under 5 minutes | 13 / 15 of 44 |
+| Each scope's median | 0 min to 26.5 h |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 27% / 62% / 12% |
+<!-- /transfers -->
+
 ## Scope
 
 - **Harvesting (`hpr`) is the only message package so far.** Harvesting holds the most valuable metrics (the
