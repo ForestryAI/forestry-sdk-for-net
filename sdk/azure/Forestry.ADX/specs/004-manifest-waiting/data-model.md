@@ -22,11 +22,12 @@
 
 | Member | Type | Rule |
 |---|---|---|
-| `ManifestWait` | `TimeSpan` | zero without an identification |
-| `ManifestRead` | `TimeSpan` | zero without an identification |
-| `BlockUploads` | `TimeSpan` | sum over blocks |
-| `Reading` | `TimeSpan` | the reading loop, less the three above |
-| `Commit` | `TimeSpan` | |
-| `ManifestSave` | `TimeSpan` | zero when nothing is saved |
-| `Release` | `TimeSpan` | zero without an identification |
+| `DocumentWait` | `TimeSpan` | zero without an identification; summed over the document's scopes |
+| `IdentificationContention` | `TimeSpan` | zero without an identification; summed over the document's scopes |
+| `IdentificationLoad` | `TimeSpan` | zero without an identification |
+| `MetricSerialization` | `TimeSpan` | the reading loop (deserializing the document, writing metrics), less the phases above and `MetricUploads` |
+| `MetricUploads` | `TimeSpan` | sum over blocks |
+| `MetricCommit` | `TimeSpan` | |
+| `IdentificationSave` | `TimeSpan` | zero when nothing is saved |
+| `IdentificationRelease` | `TimeSpan` | zero without an identification |
 | `Total` | `TimeSpan` | the sum of the others |

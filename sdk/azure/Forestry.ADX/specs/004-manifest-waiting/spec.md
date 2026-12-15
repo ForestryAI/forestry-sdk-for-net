@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Reviewed (2026-12-14)
+**Status**: Research agreed (2026-12-15)
 
 **Input**: #219. ADX spec 003's real-cluster check (T057, 2026-12-14): two processes uploaded one contract's 20
 documents at once; one finished, the other failed after `MaxManifestWait` (30 s) with a `TimeoutException`, nothing
@@ -26,7 +26,9 @@ relayed in the samples and the StanForD message READMEs, from a repeatable measu
 - **Machine transfer times are unknown in the industry**: how often a harvester or forwarder sends a document, how
   far apart, at which hours. The masked samples hold 515 documents (Harvesting, Forwarding and Harvesting quality) with their creation times kept; measured once
   (2026-12-14), they give the first answer.
-- **An upload takes 12-15 s** against Blob Storage in North Europe (T057); where that time goes is not measured.
+- **An upload took 12-15 s** against Blob Storage in North Europe (T057). Most of it was a new token per request
+  (about 1 s each from the Azure CLI credential); Forestry.Core rc.2 reuses tokens (#222) and the rerun was several
+  times faster, but not timed. Where the remaining time goes is not measured.
 
 ## What exists today
 
@@ -77,8 +79,8 @@ order they asked, with the right counts, and none polls the lease while another 
 
 1. **Given** one client and three uploads of one scope started together, **When** they run, **Then** they hold the
    manifest one at a time in the order they asked, and all three succeed.
-2. **Given** an upload waiting in the client's queue, **When** `MaxManifestWait` passes before its turn, **Then** it
-   fails with `TimeoutException` naming the manifest, nothing committed, and the uploads behind it keep their place.
+2. **Given** an upload waiting in the client's queue behind uploads that together take longer than `MaxManifestWait`,
+   **When** its turn comes, **Then** it proceeds and succeeds: the queue has no deadline, only the lease does.
 3. **Given** an upload waiting in the queue, **When** its cancellation token is cancelled, **Then** it leaves the queue
    at once, nothing committed, and the next upload is not delayed.
 4. **Given** uploads of two scopes in one client, **When** they run together, **Then** neither waits for the other.
@@ -122,7 +124,7 @@ fails when a README's table and the measurement disagree.
 
 1. **Given** the masked samples, **When** the measurement runs, **Then** it prints per message (Harvesting,
    Forwarding, Harvesting quality): documents, scopes, contracts with more than one machine, the time between documents of a scope
-   (median, percentiles, gaps under 1 and 5 minutes), each scope's median, and documents by hour of day and weekday.
+   (median, percentiles, gaps under 1 and 5 minutes), each scope's median, and the share of documents sent in the morning, the afternoon and off-hours.
 2. **Given** the samples README and Forestry.StanForD.Harvesting's README, **When** a reader looks for how often
    machines send, **Then** each shows the measured table, its date, what was measured and its limits, and how to run it
    again.
@@ -173,8 +175,9 @@ within the upload's total.
 
 ### Edge Cases
 
-- An upload waiting in the client's queue whose turn comes after `MaxManifestWait`: it fails; its wait counts from
-  when it asked, queue and lease together.
+- An upload waiting in the client's queue whose turn comes after `MaxManifestWait`: it proceeds; the queue cannot get
+  stuck (every holder releases, done or failed), so only the caller's cancellation token ends that wait.
+  `MaxManifestWait` starts at its turn and counts only the wait for the lease.
 - An upload ahead in the queue fails or is cancelled: the next one gets its turn at once.
 - A manifest held by another process while uploads of this client wait for it: only the first in the client's queue
   polls the lease; the others wait in the queue.
@@ -190,8 +193,9 @@ within the upload's total.
 
 - **FR-001**: Uploads of one client waiting for the same manifest MUST hold it one at a time in the order they asked
   for it.
-- **FR-002**: An upload MUST count its wait in the client's queue and its wait for the lease together against
-  `MaxManifestWait`, and fail as today (`TimeoutException`, the manifest named, nothing committed) when it passes.
+- **FR-002**: An upload's wait in the client's queue MUST have no deadline other than its cancellation token. From
+  its turn, its wait for the lease MUST count against `MaxManifestWait` and fail as today (`TimeoutException`, the
+  manifest named, nothing committed) when it passes, the message saying another process held the manifest.
 - **FR-003**: An upload whose cancellation token is cancelled while it waits MUST stop waiting at once, nothing
   committed, without delaying the uploads behind it.
 - **FR-004**: The client's waiting MUST NOT hold memory for scopes no upload is waiting for.
@@ -203,16 +207,21 @@ within the upload's total.
 - **FR-008**: The samples MUST hold a measurement of how often machines send documents, run on the masked samples,
   per message (Harvesting, Forwarding, Harvesting quality): documents, scopes, contracts with more than one machine, the time between a
   scope's documents (median, 25th, 75th, 90th percentile, under 1 and under 5 minutes), each scope's median, and
-  documents by hour of day and weekday.
+  the share of documents sent in the morning (08-12), the afternoon (12-16) and off-hours (16-08).
 - **FR-009**: The samples README and Forestry.StanForD.Harvesting's README MUST show the measured Harvesting table,
   with its date, its limits and how to run it again; the Forwarding and Harvesting quality tables MUST be in the
   samples README, and in Forestry.StanForD's README until each message has a package of its own.
 - **FR-010**: A test MUST fail when a README's transfer-time table disagrees with the measurement.
 - **FR-011**: The upload sample MUST upload a contract's documents in creation-time order.
-- **FR-012**: An upload MUST make the time it spent per phase available: waiting for the manifest, reading it,
-  uploading blocks, committing, saving.
+- **FR-012**: An upload MUST make the time it spent per phase available: waiting for its turn, contention with other
+  processes, loading the identification, serializing, uploading and committing metrics, saving and releasing the
+  identification.
 - **FR-013**: quickstart.md's step 5 MUST describe two contracts at once and one scope in parallel in one process, with
   their expected results.
+- **FR-014**: Forestry.ADX's README MUST show, briefly, how to upload many documents from one client (a bounded
+  parallel loop, one upload per document) and link to a setup guide in the samples that covers loading many documents
+  to try analysis out: creating and deleting the resources, scopes and order, parallel uploads, several processes by
+  contract, and reading the timings.
 
 ### Out of scope
 
@@ -236,7 +245,7 @@ within the upload's total.
 ### Measurable Outcomes
 
 - **SC-001**: Twenty uploads of one scope started together in one process all succeed, in order, with the default
-  `MaxManifestWait`, when each takes under 1.5 s (in memory).
+  `MaxManifestWait`, however long each takes (in memory, with the fake clock).
 - **SC-002**: The T057 contract's 20 documents uploaded in parallel in one process on the real cluster: all succeed,
   6,024 stems and 16,659 logs.
 - **SC-003**: Two contracts uploaded at the same time on the real cluster: both succeed, neither waits.

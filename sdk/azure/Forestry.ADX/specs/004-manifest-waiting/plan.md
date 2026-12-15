@@ -50,7 +50,7 @@ Forestry.StanForD and Forestry.StanForD.Harvesting
 | C3 Bounded memory | A line exists only while an upload waits or holds (FR-004); timings are eight durations | Pass | Pass |
 | C4 Portable concepts | Counterparts in the data model | Pass | Pass |
 | C5 Test-first | Shells per story, reviewed before code | Pass | Pass |
-| C6 Design ownership | R1-R8 are proposals until the developer agrees | Pending | Pending |
+| C6 Design ownership | R1-R8 agreed with the developer 2026-12-15 (R2, R5 names, R6 time of day and R7 revised) | Pass | Pass |
 | D0 Public documentation | XML docs on `UploadTimings`; README sections "Uploads at the same time" and the timings; examples are tests | Pass | Pass |
 | S0 Credentials out of sight | Timings hold durations only | Pass | Pass |
 | A1 References | No new package reference in the libraries | Pass | Pass |
