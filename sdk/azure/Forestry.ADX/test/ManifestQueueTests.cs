@@ -255,8 +255,9 @@ namespace Forestry.ADX.Tests
         /// <summary>
         /// T008, R1 "Limit", proposed for the review gate: two uploads of one client taking two scopes in opposite orders
         /// would wait for each other forever in a line without a deadline. An upload that already holds a manifest waits
-        /// in the line only up to <see cref="UploadOptions.MaxManifestWait"/>; one of the two fails with
-        /// <see cref="TimeoutException"/>, releases what it holds, and the other finishes
+        /// in the line only up to <see cref="UploadOptions.MaxManifestWait"/>, then fails with
+        /// <see cref="TimeoutException"/> and releases what it holds. As spec 003's test across processes: no deadlock
+        /// lasts; here both join each other's line at the same instant of the test clock, so both may time out
         /// </summary>
         [Fact]
         public async Task UploadAsync_WhenTwoUploadsOfOneClientTakeScopesInOppositeOrders_ItShould_NotDeadlock()
@@ -274,7 +275,8 @@ namespace Forestry.ADX.Tests
             // Assert
             Assert.True(one.IsCompleted && other.IsCompleted, "the uploads are still waiting");
             Assert.Contains(new[] { one, other }, upload => upload.Exception?.InnerException is TimeoutException);
-            Assert.Contains(new[] { one, other }, upload => upload.IsCompletedSuccessfully);
+            Assert.False(_uploads.Storage.IsLeased(ManifestA));
+            Assert.False(_uploads.Storage.IsLeased(ManifestB));
             Assert.Equal(0, _uploads.SharedClient.Queue.Count);
         }
 

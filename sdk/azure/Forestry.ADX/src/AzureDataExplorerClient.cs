@@ -72,6 +72,11 @@ namespace Forestry.ADX
         internal ManifestOperations Manifests => _manifests;
 
         /// <summary>
+        /// The line per manifest name the client's uploads wait in (ADX spec 004, research R1)
+        /// </summary>
+        internal ManifestQueue Queue { get; } = new();
+
+        /// <summary>
         /// The container uploaded to
         /// </summary>
         public Uri Container { get; }
@@ -127,7 +132,7 @@ namespace Forestry.ADX
             {
                 TelemetryIdentification identification = createIdentification()
                     ?? throw new InvalidOperationException($"{nameof(UploadOptions)}.{nameof(UploadOptions.CreateIdentification)} returned null.");
-                leases = new ManifestLeases(_manifests, options, identification.Name, Options.TimeProvider);
+                leases = new ManifestLeases(_manifests, Queue, options, identification.Name, Options.TimeProvider);
                 identity = new IdentityObserver(observer, identification, leases, options);
             }
 

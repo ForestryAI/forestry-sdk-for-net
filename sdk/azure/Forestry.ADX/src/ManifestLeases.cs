@@ -8,13 +8,17 @@ namespace Forestry.ADX
     /// (ADX spec 003, research R6, R7)
     /// </summary>
     /// <remarks>
-    /// A manifest another upload holds is waited for, retrying after 250 ms, doubling to 2 s, until
-    /// <see cref="UploadOptions.MaxManifestWait"/>. Waiting pauses the reading, since it happens while a telemetry is
-    /// observed. Leases last 15 s: one timer per upload renews them all every 10 s, and they are renewed once more before
+    /// Uploads of one client take their turn in the client's line for the manifest first (ADX spec 004, R1): without a
+    /// deadline, or up to <see cref="UploadOptions.MaxManifestWait"/> for an upload already holding another manifest, so
+    /// two uploads taking scopes in opposite orders cannot wait for each other forever. With its turn, an upload creates
+    /// the manifest when missing and leases it; a lease another process holds is waited for, retrying after 250 ms,
+    /// doubling to 2 s, until <see cref="UploadOptions.MaxManifestWait"/> counted from the turn (R2). The turns are passed
+    /// on after the leases are released, whatever the upload's outcome. Waiting pauses the reading, since it happens while
+    /// a telemetry is observed. Leases last 15 s: one timer per upload renews them all every 10 s, and they are renewed once more before
     /// the commits and before each save. A lease lost before the commits fails the upload; after them, its manifest is not
     /// saved (duplicates, never a loss). Times come from the client's <see cref="TimeProvider"/>.
     /// </remarks>
-    internal sealed class ManifestLeases(ManifestOperations operations, UploadOptions options, string identification, TimeProvider time)
+    internal sealed class ManifestLeases(ManifestOperations operations, ManifestQueue queue, UploadOptions options, string identification, TimeProvider time)
     {
         /// <summary>
         /// How often the held leases are renewed, well within <see cref="ManifestOperations.LeaseDuration"/>
@@ -32,6 +36,7 @@ namespace Forestry.ADX
         public static readonly TimeSpan LongestRetry = TimeSpan.FromSeconds(2);
 
         private readonly List<LeasedManifest> _held = [];
+        private readonly List<string> _turns = [];
         private readonly Lock _gate = new();
         private ITimer? _renewal;
         private Task _renewing = Task.CompletedTask;
@@ -52,16 +57,33 @@ namespace Forestry.ADX
         }
 
         /// <summary>
-        /// Creates the manifest when missing, leases it, waiting while another upload holds it, and reads it
+        /// Takes the manifest's turn in the client's line, creates the manifest when missing, leases it, waiting while
+        /// another process holds it, and reads it
         /// </summary>
         /// <param name="name">The manifest's name (<see cref="ManifestNames.Create"/>)</param>
         /// <param name="scope">Its scope, as written</param>
         /// <param name="cancellationToken">Cancels the waiting too</param>
-        /// <exception cref="TimeoutException">Another upload held the manifest longer than <see cref="UploadOptions.MaxManifestWait"/></exception>
+        /// <exception cref="TimeoutException">Another process held the manifest longer than <see cref="UploadOptions.MaxManifestWait"/>, or,
+        /// for an upload already holding a manifest, another upload of the client did</exception>
         /// <exception cref="InvalidDataException">The manifest is too large, of a newer version, or not readable</exception>
         public async Task<LeasedManifest> AcquireAsync(string name, IReadOnlyList<string> scope, CancellationToken cancellationToken)
         {
             ThrowIfLost();
+            bool holdsAnother;
+
+            lock (_gate)
+            {
+                holdsAnother = _turns.Count > 0;
+            }
+
+            // in the line, no deadline unless the upload holds another manifest, which could be what the others wait for (R1)
+            await queue.TakeTurnAsync(name, holdsAnother ? options.MaxManifestWait : Timeout.InfiniteTimeSpan, time, cancellationToken).ConfigureAwait(false);
+
+            lock (_gate)
+            {
+                _turns.Add(name);
+            }
+
             await operations.CreateAsync(name, new Manifest(identification, scope).Write(), cancellationToken).ConfigureAwait(false);
 
             long started = time.GetTimestamp();
@@ -75,7 +97,7 @@ namespace Forestry.ADX
                 if (remaining <= TimeSpan.Zero)
                 {
                     throw new TimeoutException(
-                        $"Manifest '{name}' was held by another upload for longer than {nameof(UploadOptions.MaxManifestWait)} ({options.MaxManifestWait}). Nothing of the document was committed.");
+                        $"Manifest '{name}' was held by another process for longer than {nameof(UploadOptions.MaxManifestWait)} ({options.MaxManifestWait}); this client's own uploads were not the cause. Nothing of the document was committed.");
                 }
 
                 await Task.Delay(retry < remaining ? retry : remaining, time, cancellationToken).ConfigureAwait(false);
@@ -143,10 +165,34 @@ namespace Forestry.ADX
         }
 
         /// <summary>
-        /// Stops renewing, then releases every lease still held, saved or not. A release that fails is left to expire with
-        /// its lease (<see cref="ManifestOperations.LeaseDuration"/>): the upload's outcome does not depend on it
+        /// Stops renewing, then releases every lease still held, saved or not, and passes on every turn taken. A release
+        /// that fails is left to expire with its lease (<see cref="ManifestOperations.LeaseDuration"/>): the upload's
+        /// outcome does not depend on it
         /// </summary>
         public async Task ReleaseAsync()
+        {
+            try
+            {
+                await ReleaseLeasesAsync().ConfigureAwait(false);
+            }
+            finally
+            {
+                string[] turns;
+
+                lock (_gate)
+                {
+                    turns = [.. _turns];
+                    _turns.Clear();
+                }
+
+                foreach (string name in turns)
+                {
+                    queue.PassTurn(name);
+                }
+            }
+        }
+
+        private async Task ReleaseLeasesAsync()
         {
             ITimer? renewal;
 

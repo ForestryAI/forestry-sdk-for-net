@@ -57,8 +57,11 @@ released and taken again (R7 unchanged); an ETag that no longer matches means re
 holding the lease across documents (a lease outliving its upload breaks R7's "released at the end"); one queue per
 `ManifestLeases` (per upload: does not line up different uploads).
 
-**Limit**: an upload holding two scopes' manifests, waiting for a third another upload of the client holds, can wait
-until `MaxManifestWait`, as it can across processes today. Harvesting documents hold one scope.
+**Limit, and its rule** (agreed with the developer at US1's test gate, 2026-12-15): two uploads of one client taking
+two scopes in opposite orders would each hold one manifest and wait in line for the other, forever, since the line has
+no deadline (R2). So an upload that already holds a manifest waits in the line only up to `MaxManifestWait`, then fails
+with `TimeoutException` and releases what it holds; an upload holding none (every Harvesting upload: one scope per
+document) waits without a deadline.
 
 ## R2. `MaxManifestWait` counts only the wait for another process's lease
 
