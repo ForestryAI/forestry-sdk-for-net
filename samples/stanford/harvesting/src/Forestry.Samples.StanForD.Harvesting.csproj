@@ -7,6 +7,11 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- HarvestingDocuments.Find's order is tested directly (ADX spec 004, T030) -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Forestry.Samples.StanForD.Harvesting.Tests" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\sdk\stanford\Forestry.StanForD.Harvesting\src\Forestry.StanForD.Harvesting.csproj" />
     <ProjectReference Include="..\..\..\..\sdk\serialization\Forestry.Serialization.Xml\src\Forestry.Serialization.Xml.csproj" />

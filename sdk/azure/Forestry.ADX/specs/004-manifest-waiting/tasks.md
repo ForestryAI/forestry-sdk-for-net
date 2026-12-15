@@ -156,8 +156,8 @@ loop is a test.
 
 ### Tests for User Story 4
 
-- [ ] T029 [P] [US4] Test shells in `samples/stanford/upload/test/UploadSampleTests.cs`: two documents whose names and creation times disagree (`...-1605-2` before `...-1605` by name) are uploaded in creation-time order (scenario 1); `--parallel 4` over two contracts uploads every document with the same counts as `--parallel 1`; `--parallel` defaults to 1
-- [ ] T030 [P] [US4] Test shell in `samples/stanford/harvesting/test/HarvestingSampleTests.cs`: `HarvestingDocuments.Find` orders by creation time, then by name
+- [x] T029 [P] [US4] Test shells in `samples/stanford/upload/test/UploadSampleTests.cs`: two documents whose names and creation times disagree (`...-1605-2` before `...-1605` by name) are uploaded in creation-time order (scenario 1); `--parallel 4` over two contracts uploads every document with the same counts as `--parallel 1`; `--parallel` defaults to 1 (2026-12-15: 3 cases plus 2 wrong-option rows in `UploadSampleTests.cs`: two copies of a committed masked document, `...-1605-2` created at 16:05:50 and `...-1605` at 16:05:10, print in creation-time order; `--parallel 4` over the committed contracts gives the same blobs, the same per-document output (each document's lines together) and the same totals as one at a time; `UploadSample.DefaultParallel` is 1; `--parallel 0` and `--parallel many` exit with 2. The upload project gains `InternalsVisibleTo` for its tests, to find the committed document)
+- [x] T030 [P] [US4] Test shell in `samples/stanford/harvesting/test/HarvestingSampleTests.cs`: `HarvestingDocuments.Find` orders by creation time, then by name (2026-12-15: 4 cases in a new `HarvestingDocumentsTests.cs` on small made-up documents in a temporary folder: names and creation times disagreeing; across contracts by the instant (09:30+03:00 before 08:00+01:00); the same time by name; a document without a creation date last. The harvesting project gains `InternalsVisibleTo` for its tests. 3 fail on today's name order, the tie by name already passes)
 - [ ] T031 [US4] Test review gate: the developer reviews T029-T030
 
 ### Implementation for User Story 4

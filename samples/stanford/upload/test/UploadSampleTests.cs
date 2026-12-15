@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Forestry.ADX.Tests.Fixtures;
 using Xunit;
 
@@ -110,6 +111,106 @@ namespace Forestry.Samples.StanForD.Upload.Tests
             Assert.Equal(1, exitCode);
         }
 
+        /// <summary>
+        /// ADX spec 004 (#228), T029, scenario 1 (R7): documents are sent in creation-time order, not by name. By name
+        /// <c>...-1605-2</c> comes first, but it was created 40 seconds later
+        /// </summary>
+        [Fact]
+        public async Task RunAsync_WhenNamesAndCreationTimesDisagree_ItShould_UploadInCreationTimeOrder()
+        {
+            // Arrange: two copies of a committed masked document, given other creation times
+            string documents = Path.Combine(Path.GetTempPath(), $"forestry-upload-{Guid.NewGuid():N}");
+            string folder = Path.Combine(documents, "03686400", "harvesting");
+            Directory.CreateDirectory(folder);
+            string source = File.ReadAllText(Path.Combine(HarvestingDocuments.DefaultFolder, "03686400", "harvesting", "2026-01-14-0725.hpr.xml"));
+            File.WriteAllText(Path.Combine(folder, "2026-01-14-1605-2.hpr.xml"), Created(source, "2026-01-14T16:05:50+01:00"));
+            File.WriteAllText(Path.Combine(folder, "2026-01-14-1605.hpr.xml"), Created(source, "2026-01-14T16:05:10+01:00"));
+
+            try
+            {
+                // Act
+                (int exitCode, string printed) = await RunAsync("--container", FakeBlobStorage.Container.ToString(), "--documents", documents);
+
+                // Assert
+                Assert.Equal(0, exitCode);
+                Assert.Equal(["03686400/2026-01-14-1605.hpr.xml", "03686400/2026-01-14-1605-2.hpr.xml"], Documents(printed));
+            }
+            finally
+            {
+                Directory.Delete(documents, recursive: true);
+            }
+
+            static string Created(string document, string created) =>
+                Regex.Replace(document, "<CreationDate>[^<]*</CreationDate>", $"<CreationDate>{created}</CreationDate>");
+        }
+
+        /// <summary>
+        /// ADX spec 004 (#228), T029 (R4, R7): <c>--parallel 4</c> over the committed contracts uploads every document,
+        /// with the same blobs, counts and per-document output as one at a time; each document's lines stay together
+        /// </summary>
+        [Fact]
+        public async Task RunAsync_WithParallel_ItShould_UploadTheSameAsOneAtATime()
+        {
+            // Arrange
+            UploadSampleTests sequential = new();
+            (int sequentialExit, string sequentialPrinted) = await sequential.RunAsync("--container", FakeBlobStorage.Container.ToString(), "--count", "100");
+
+            // Act
+            (int exitCode, string printed) = await RunAsync("--container", FakeBlobStorage.Container.ToString(), "--count", "100", "--parallel", "4");
+
+            // Assert
+            Assert.Equal(0, sequentialExit);
+            Assert.Equal(0, exitCode);
+            Assert.True(Documents(printed).Count > 1, "more than one document was uploaded");
+            Assert.Equal(sequential._storage.Blobs.Keys.Order(StringComparer.Ordinal), _storage.Blobs.Keys.Order(StringComparer.Ordinal));
+            Assert.Equal(Blocks(sequentialPrinted).Order(StringComparer.Ordinal), Blocks(printed).Order(StringComparer.Ordinal));
+            Assert.Equal(Totals(sequentialPrinted), Totals(printed));
+        }
+
+        /// <summary>
+        /// ADX spec 004 (#228), T029: one document at a time unless <c>--parallel</c> says otherwise
+        /// </summary>
+        [Fact]
+        public void DefaultParallel_ItShould_Be1()
+        {
+            Assert.Equal(1, UploadSample.DefaultParallel);
+        }
+
+        /// <summary>
+        /// The documents in the order printed: the lines that are not indented and not totals
+        /// </summary>
+        private static List<string> Documents(string printed) =>
+            [.. Lines(printed).Where(line => !line.StartsWith(' ') && line.Contains('/', StringComparison.Ordinal))];
+
+        /// <summary>
+        /// Each document's name with the indented lines under it, as one text
+        /// </summary>
+        private static List<string> Blocks(string printed)
+        {
+            List<string> blocks = [];
+
+            foreach (string line in Lines(printed))
+            {
+                if (line.StartsWith(' '))
+                {
+                    blocks[^1] += "\n" + line;
+                }
+                else if (line.Contains('/', StringComparison.Ordinal))
+                {
+                    blocks.Add(line);
+                }
+            }
+
+            return blocks;
+        }
+
+        /// <summary>
+        /// The totals printed at the end, e.g. <c>Stem: 6024 committed</c>
+        /// </summary>
+        private static List<string> Totals(string printed) => [.. Lines(printed).Where(line => line.EndsWith(" committed", StringComparison.Ordinal) && !line.StartsWith(' '))];
+
+        private static string[] Lines(string printed) => printed.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
         [Theory]
         [InlineData()]
         [InlineData("--container")]
@@ -117,6 +218,8 @@ namespace Forestry.Samples.StanForD.Upload.Tests
         [InlineData("--container", "https://forestry.blob.test")]
         [InlineData("--container", "https://forestry.blob.test/telemetries?sig=secret")]
         [InlineData("--container", "https://forestry.blob.test/telemetries", "--count", "0")]
+        [InlineData("--container", "https://forestry.blob.test/telemetries", "--parallel", "0")]
+        [InlineData("--container", "https://forestry.blob.test/telemetries", "--parallel", "many")]
         [InlineData("--unknown", "1")]
         public async Task RunAsync_WithWrongOptions_ItShould_ExitWith2(params string[] args)
         {
