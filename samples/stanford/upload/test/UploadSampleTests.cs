@@ -190,6 +190,24 @@ namespace Forestry.Samples.StanForD.Upload.Tests
         }
 
         /// <summary>
+        /// ADX spec 004 (#229), T036, R5: each document's lines end with its timings, the total first, then every phase
+        /// by name, in milliseconds
+        /// </summary>
+        [Fact]
+        public async Task RunAsync_ItShould_PrintEachDocumentsTimings()
+        {
+            // Act
+            (int exitCode, string printed) = await UploadAsync();
+
+            // Assert
+            Assert.Equal(0, exitCode);
+            string timings = Assert.Single(Lines(printed), line => line.StartsWith("  Timings: ", StringComparison.Ordinal));
+            Assert.Matches(@"^  Timings: \d+ ms in all; document wait \d+, identification contention \d+, identification load \d+, "
+                + @"metric serialization \d+, metric uploads \d+, metric commit \d+, identification save \d+, identification release \d+$", timings);
+            Assert.StartsWith("  Timings: ", Blocks(printed).Single().Split('\n')[^1], StringComparison.Ordinal);
+        }
+
+        /// <summary>
         /// ADX spec 004 (#228), T029: one document at a time unless <c>--parallel</c> says otherwise
         /// </summary>
         [Fact]
