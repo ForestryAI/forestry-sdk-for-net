@@ -132,7 +132,7 @@ namespace Forestry.ADX
             {
                 TelemetryIdentification identification = createIdentification()
                     ?? throw new InvalidOperationException($"{nameof(UploadOptions)}.{nameof(UploadOptions.CreateIdentification)} returned null.");
-                leases = new ManifestLeases(_manifests, Queue, options, identification.Name, Options.TimeProvider);
+                leases = new ManifestLeases(_manifests, Queue, options, identification.Name, Options.TimeProvider, Options.Random);
                 identity = new IdentityObserver(observer, identification, leases, options);
             }
 

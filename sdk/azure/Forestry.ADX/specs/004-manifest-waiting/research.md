@@ -92,14 +92,17 @@ outcome as none in practice).
 ## R3. Retries between processes are spread at random ("equal jitter")
 
 **Decision**: the lease retry keeps doubling from 250 ms to 2 s (spec 003, R6), but each wait is drawn uniformly
-between half the step and the whole step: 125-250 ms, 250-500 ms, ... 1-2 s. The random source is internal on
+between half the pause and the whole pause: 125-250 ms, 250-500 ms, ... 1-2 s. The random source is internal on
 `AzureDataExplorerClientOptions`, beside `TimeProvider`, so tests replace both (FR-005).
 
-**Rationale**: two waiting processes no longer retry in step, and a waiter sometimes tries just after a release. Half
-the step as a floor keeps the calls per wait bounded, as today. The SDK cannot do better without a queue in Blob
+The doubling value is called the **pause** (the developer, 2026-12-15: "step" is hard to tie to random waits); the
+wait is drawn within it. In the code: `FirstPause`, `LongestPause`.
+
+**Rationale**: two waiting processes no longer retry together, and a waiter sometimes tries just after a release. Half
+the pause as a floor keeps the calls per wait bounded, as today. The SDK cannot do better without a queue in Blob
 Storage (out of scope); the README says how a pipeline serializes a scope (R4).
 
-**Alternatives considered**: "full jitter" (0 to the step: more calls, no better odds for one waiter); decorrelated
+**Alternatives considered**: "full jitter" (0 to the pause: more calls, no better odds for one waiter); decorrelated
 jitter (no real gain with one or two waiters); the holder pausing before it leases again (slows every
 single-uploader case, the normal one).
 
@@ -262,7 +265,7 @@ stays as is); grouping documents by scope in the sample (needs each document rea
 - **Deadline (R2)**: a wait in the line longer than `MaxManifestWait` succeeds; cancellation in the line leaves at
   once, and a turn handed to a cancelled waiter passes on; a lease held by "another process" (the fake) past
   `MaxManifestWait` fails with `TimeoutException`, its message naming the manifest and another process.
-- **Jitter (R3)**: each wait within half the step and the step, with a fixed random source.
+- **Jitter (R3)**: each wait within half the pause and the pause, with a fixed random source.
 - **README (R4)**: the parallel loop is kept in a test, so it compiles and runs against the fake.
 - **Timings (R5)**: each phase measured with the fake clock, the phases adding up to `Total` (SC-005).
 - **Transfers (R6)**: on the masked samples, the README tables match the measurement; the edge cases (no creation

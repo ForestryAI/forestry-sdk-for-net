@@ -264,7 +264,7 @@ namespace Forestry.ADX.Tests
             IReadOnlyDictionary<string, string> examples = ReadmeExamples.Read("ReadmeTests.cs");
 
             // Assert
-            Assert.Equal(5, examples.Count);
+            Assert.Equal(6, examples.Count);   // ADX spec 004 added "many documents"
             Assert.All(examples, example => Assert.Contains(example.Value, ReadmeExamples.ReadText("README.md"), StringComparison.Ordinal));
         }
     }

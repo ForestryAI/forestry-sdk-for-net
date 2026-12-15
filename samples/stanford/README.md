@@ -196,6 +196,9 @@ again and nothing is committed: every stem is a copy. Manifests are described in
 [Forestry.ADX's README](../../sdk/azure/Forestry.ADX/README.md#leaving-out-copies). It stops at the first document that is refused. The exit code is
 0, 1 when there is no document or an upload failed, or 2 for a wrong option.
 
+To load many documents to try out analysis, from creating the resources to deleting them, see
+[Loading many documents](upload/README.md).
+
 ## Running the masking tool
 
 Real documents stay in a **staging folder** outside every repository, one folder per contract, split by

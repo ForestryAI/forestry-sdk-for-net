@@ -95,13 +95,13 @@ namespace Forestry.ADX.Tests
         }
 
         /// <summary>
-        /// T039, R6, and ADX spec 004 (#227), T022, R3: the step still doubles from 250 ms to 2 s, and each wait is drawn
-        /// between half the step and the step ("equal jitter"); with a fixed random source the waits are known
+        /// T039, R6, and ADX spec 004 (#227), T022, R3: the pause still doubles from 250 ms to 2 s, and each wait is drawn
+        /// between half the pause and the pause ("equal jitter"); with a fixed random source the waits are known
         /// </summary>
         [Fact]
         public async Task UploadAsync_WhileWaiting_ItShould_WaitBetweenHalfTheStepAndTheStep()
         {
-            // Arrange: 0 gives half the step, 0.999 almost the whole step, 0.5 three quarters
+            // Arrange: 0 gives half the pause, 0.999 almost the whole pause, 0.5 three quarters
             _uploads.Random = new SequenceRandom(0, 0.999, 0.5, 0, 0.999);
             _uploads.Storage.Hold(ManifestA);
             UploadOptions options = CreateOptions();
@@ -138,8 +138,8 @@ namespace Forestry.ADX.Tests
             // Assert
             await Assert.ThrowsAsync<TimeoutException>(() => upload);
             double[] waits = Waits();
-            double[] steps = [250, 500, 1000, 2000, 2000, 2000, 2000];
-            Assert.All(steps.Zip(waits), pair => Assert.InRange(pair.Second, pair.First / 2 - 15, pair.First + 30));
+            double[] pauses = [250, 500, 1000, 2000, 2000, 2000, 2000];
+            Assert.All(pauses.Zip(waits), pair => Assert.InRange(pair.Second, pair.First / 2 - 15, pair.First + 30));
             Assert.True(waits.Skip(3).Take(4).Distinct().Count() > 1, $"the 2 s waits were all equal: {string.Join(", ", waits)}");
         }
 
@@ -150,7 +150,7 @@ namespace Forestry.ADX.Tests
         [Fact]
         public async Task UploadAsync_WhileWaitingWithJitter_ItShould_StayWithinMaxManifestWait()
         {
-            // Arrange: always the whole step, so the last wait must be cut short
+            // Arrange: always the whole pause, so the last wait must be cut short
             _uploads.Random = new SequenceRandom(0.999);
             _uploads.Storage.Hold(ManifestA);
             UploadOptions options = CreateOptions();

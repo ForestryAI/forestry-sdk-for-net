@@ -11,14 +11,16 @@ namespace Forestry.ADX
     /// Uploads of one client take their turn in the client's line for the manifest first (ADX spec 004, R1): without a
     /// deadline, or up to <see cref="UploadOptions.MaxManifestWait"/> for an upload already holding another manifest, so
     /// two uploads taking scopes in opposite orders cannot wait for each other forever. With its turn, an upload creates
-    /// the manifest when missing and leases it; a lease another process holds is waited for, retrying after 250 ms,
-    /// doubling to 2 s, until <see cref="UploadOptions.MaxManifestWait"/> counted from the turn (R2). The turns are passed
+    /// the manifest when missing and leases it; a lease another process holds is waited for, the pause doubling from
+    /// 250 ms to 2 s and each wait drawn between half the pause and the pause, so waiting processes do not retry together
+    /// (equal jitter, ADX spec 004, R3), until <see cref="UploadOptions.MaxManifestWait"/> counted from the turn (R2). The turns are passed
     /// on after the leases are released, whatever the upload's outcome. Waiting pauses the reading, since it happens while
     /// a telemetry is observed. Leases last 15 s: one timer per upload renews them all every 10 s, and they are renewed once more before
     /// the commits and before each save. A lease lost before the commits fails the upload; after them, its manifest is not
     /// saved (duplicates, never a loss). Times come from the client's <see cref="TimeProvider"/>.
     /// </remarks>
-    internal sealed class ManifestLeases(ManifestOperations operations, ManifestQueue queue, UploadOptions options, string identification, TimeProvider time)
+    internal sealed class ManifestLeases(
+        ManifestOperations operations, ManifestQueue queue, UploadOptions options, string identification, TimeProvider time, Random random)
     {
         /// <summary>
         /// How often the held leases are renewed, well within <see cref="ManifestOperations.LeaseDuration"/>
@@ -26,14 +28,14 @@ namespace Forestry.ADX
         public static readonly TimeSpan RenewalInterval = TimeSpan.FromSeconds(10);
 
         /// <summary>
-        /// The first wait for a manifest another upload holds
+        /// The first pause before trying a manifest another process holds again; the wait is between half of it and all of it
         /// </summary>
-        public static readonly TimeSpan FirstRetry = TimeSpan.FromMilliseconds(250);
+        public static readonly TimeSpan FirstPause = TimeSpan.FromMilliseconds(250);
 
         /// <summary>
-        /// The longest wait between two attempts
+        /// The longest pause between two attempts; the wait is between half of it and all of it
         /// </summary>
-        public static readonly TimeSpan LongestRetry = TimeSpan.FromSeconds(2);
+        public static readonly TimeSpan LongestPause = TimeSpan.FromSeconds(2);
 
         private readonly List<LeasedManifest> _held = [];
         private readonly List<string> _turns = [];
@@ -87,7 +89,7 @@ namespace Forestry.ADX
             await operations.CreateAsync(name, new Manifest(identification, scope).Write(), cancellationToken).ConfigureAwait(false);
 
             long started = time.GetTimestamp();
-            TimeSpan retry = FirstRetry;
+            TimeSpan pause = FirstPause;
             string? leaseId;
 
             while ((leaseId = await operations.AcquireLeaseAsync(name, cancellationToken).ConfigureAwait(false)) is null)
@@ -100,8 +102,10 @@ namespace Forestry.ADX
                         $"Manifest '{name}' was held by another process for longer than {nameof(UploadOptions.MaxManifestWait)} ({options.MaxManifestWait}); this client's own uploads were not the cause. Nothing of the document was committed.");
                 }
 
-                await Task.Delay(retry < remaining ? retry : remaining, time, cancellationToken).ConfigureAwait(false);
-                retry = retry * 2 < LongestRetry ? retry * 2 : LongestRetry;
+                // equal jitter: half the pause, plus up to half again at random (R3)
+                TimeSpan wait = pause / 2 + pause / 2 * random.NextDouble();
+                await Task.Delay(wait < remaining ? wait : remaining, time, cancellationToken).ConfigureAwait(false);
+                pause = pause * 2 < LongestPause ? pause * 2 : LongestPause;
             }
 
             LeasedManifest leased = new(name, leaseId);
