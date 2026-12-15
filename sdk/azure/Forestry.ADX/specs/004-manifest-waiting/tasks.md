@@ -133,8 +133,8 @@ loop is a test.
 
 ### Tests for User Story 2
 
-- [ ] T022 [P] [US2] Test shells in `azure/Forestry.ADX/test/LeaseTests.cs`: each retry waits between half the step and the step (125-250 ms, 250-500 ms, ... 1-2 s) with a fixed random source; retries are not all equal; the total stays within `MaxManifestWait` (scenario 1)
-- [ ] T023 [P] [US2] Test shell in `azure/Forestry.ADX/test/ReadmeTests.cs`: the README's parallel loop (R4) runs against the fake storage and uploads every document
+- [x] T022 [P] [US2] Test shells in `azure/Forestry.ADX/test/LeaseTests.cs`: each retry waits between half the step and the step (125-250 ms, 250-500 ms, ... 1-2 s) with a fixed random source; retries are not all equal; the total stays within `MaxManifestWait` (scenario 1) (2026-12-15: 3 cases in `LeaseTests.cs`, replacing spec 003's fixed-schedule test (250, 500, 1000, 2000 ms): with a fixed random source `SequenceRandom(0, 0.999, 0.5, 0, 0.999)` the waits are 125, 500, 750, 1000 and 2000 ms; with a seeded `Random` each wait is within half the step and the step and the 2 s waits are not all equal; with the whole step every time, the last wait is cut so the upload gives up at `MaxManifestWait`. The clock moves in 10 ms steps, so bounds allow -15/+30 ms. `IdentifiedUploads.Random` sets the clients' source)
+- [x] T023 [P] [US2] Test shell in `azure/Forestry.ADX/test/ReadmeTests.cs`: the README's parallel loop (R4) runs against the fake storage and uploads every document (2026-12-15: `Readme_ManyDocuments_ItShould_UploadThemAllInParallel` in `ReadmeTests.cs`: 20 documents of two sensors (two scopes) in a temporary folder, the README's `Parallel.ForEachAsync` loop with 8 at once in one client; 60 readings stored, 30 keys in each manifest. Its `// README: many documents` block is checked word for word against the README by the existing test, which fails until T027)
 - [ ] T024 [US2] Test review gate: the developer reviews T022-T023
 
 ### Implementation for User Story 2

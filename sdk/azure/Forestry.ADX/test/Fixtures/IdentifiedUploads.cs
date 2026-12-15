@@ -25,8 +25,22 @@ namespace Forestry.ADX.Tests.Fixtures
 
         public FakeBlobStorage Storage { get; }
 
-        public AzureDataExplorerClient CreateClient() =>
-            new(FakeBlobStorage.Container, new FakeTokenProvider(), Storage.CreateOptions());
+        public AzureDataExplorerClient CreateClient()
+        {
+            AzureDataExplorerClientOptions options = Storage.CreateOptions();
+
+            if (Random is not null)
+            {
+                options.Random = Random;
+            }
+
+            return new(FakeBlobStorage.Container, new FakeTokenProvider(), options);
+        }
+
+        /// <summary>
+        /// The random source of the clients' lease retries (ADX spec 004, R3); the fake storage's seeded one when null
+        /// </summary>
+        public Random? Random { get; set; }
 
         /// <summary>
         /// One client for uploads that share it, as one process does (ADX spec 004, US1); <see cref="StartAsync"/>

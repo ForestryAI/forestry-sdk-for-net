@@ -95,26 +95,75 @@ namespace Forestry.ADX.Tests
         }
 
         /// <summary>
-        /// T039, R6: the attempts come after 250 ms, doubling to 2 s
+        /// T039, R6, and ADX spec 004 (#227), T022, R3: the step still doubles from 250 ms to 2 s, and each wait is drawn
+        /// between half the step and the step ("equal jitter"); with a fixed random source the waits are known
         /// </summary>
         [Fact]
-        public async Task UploadAsync_WhileWaiting_ItShould_RetryAfter250MsDoublingTo2S()
+        public async Task UploadAsync_WhileWaiting_ItShould_WaitBetweenHalfTheStepAndTheStep()
         {
-            // Arrange
+            // Arrange: 0 gives half the step, 0.999 almost the whole step, 0.5 three quarters
+            _uploads.Random = new SequenceRandom(0, 0.999, 0.5, 0, 0.999);
             _uploads.Storage.Hold(ManifestA);
             UploadOptions options = CreateOptions();
             options.MaxManifestWait = TimeSpan.FromSeconds(8);
 
             // Act
             Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(1), options);
-            await _uploads.RunAsync(TimeSpan.FromMilliseconds(50), upload);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(10), upload);
 
             // Assert
             await Assert.ThrowsAsync<TimeoutException>(() => upload);
-            DateTimeOffset[] attempts = [.. _uploads.Storage.Calls.Where(call => call.Call == BlobCall.Lease).Select(call => call.At)];
-            double[] waits = [.. attempts.Zip(attempts.Skip(1), (first, next) => (next - first).TotalMilliseconds)];
-            double[] expected = [250, 500, 1000, 2000, 2000];
-            Assert.All(expected.Zip(waits), pair => Assert.InRange(pair.Second, pair.First, pair.First + 150));
+            double[] waits = Waits();
+            double[] expected = [125, 500, 750, 1000, 2000];
+            Assert.All(expected.Zip(waits), pair => Assert.InRange(pair.Second, pair.First - 15, pair.First + 30));
+        }
+
+        /// <summary>
+        /// ADX spec 004 (#227), T022, R3: with the default random source the waits are spread, not one fixed schedule,
+        /// and each stays within its bounds
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhileWaiting_ItShould_SpreadItsWaits()
+        {
+            // Arrange
+            _uploads.Random = new Random(219);
+            _uploads.Storage.Hold(ManifestA);
+            UploadOptions options = CreateOptions();
+            options.MaxManifestWait = TimeSpan.FromSeconds(12);
+
+            // Act
+            Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(1), options);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(10), upload);
+
+            // Assert
+            await Assert.ThrowsAsync<TimeoutException>(() => upload);
+            double[] waits = Waits();
+            double[] steps = [250, 500, 1000, 2000, 2000, 2000, 2000];
+            Assert.All(steps.Zip(waits), pair => Assert.InRange(pair.Second, pair.First / 2 - 15, pair.First + 30));
+            Assert.True(waits.Skip(3).Take(4).Distinct().Count() > 1, $"the 2 s waits were all equal: {string.Join(", ", waits)}");
+        }
+
+        /// <summary>
+        /// ADX spec 004 (#227), T022, scenario 1: however the waits fall, the upload gives up at
+        /// <see cref="UploadOptions.MaxManifestWait"/>, not after it
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhileWaitingWithJitter_ItShould_StayWithinMaxManifestWait()
+        {
+            // Arrange: always the whole step, so the last wait must be cut short
+            _uploads.Random = new SequenceRandom(0.999);
+            _uploads.Storage.Hold(ManifestA);
+            UploadOptions options = CreateOptions();
+            options.MaxManifestWait = TimeSpan.FromSeconds(3);
+
+            // Act
+            Task<UploadResult> upload = _uploads.StartAsync(TestDocuments.Create(1), options);
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(10), upload);
+
+            // Assert
+            await Assert.ThrowsAsync<TimeoutException>(() => upload);
+            DateTimeOffset[] attempts = LeaseAttempts();
+            Assert.InRange((attempts[^1] - attempts[0]).TotalMilliseconds, 0, 3000 + 30);
         }
 
         /// <summary>
@@ -242,6 +291,18 @@ namespace Forestry.ADX.Tests
             // Assert
             Assert.Equal(1, whileWaiting);
             Assert.Equal(5, observed);
+        }
+
+        private DateTimeOffset[] LeaseAttempts() =>
+            [.. _uploads.Storage.Calls.Where(call => call.Call == BlobCall.Lease && call.Headers["x-ms-lease-action"] == "acquire").Select(call => call.At)];
+
+        /// <summary>
+        /// The waits between the upload's attempts to lease, in milliseconds
+        /// </summary>
+        private double[] Waits()
+        {
+            DateTimeOffset[] attempts = LeaseAttempts();
+            return [.. attempts.Zip(attempts.Skip(1), (first, next) => (next - first).TotalMilliseconds)];
         }
 
         /// <summary>
