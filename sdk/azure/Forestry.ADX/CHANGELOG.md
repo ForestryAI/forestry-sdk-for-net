@@ -1,5 +1,28 @@
 # Release History
 
+## Unreleased
+
+### Features Added
+- **`UploadResult.Timings`**: the time an upload spent per phase, as `UploadTimings` (`DocumentWait`,
+  `IdentificationContention`, `IdentificationLoad`, `MetricSerialization`, `MetricUploads`, `MetricCommit`,
+  `IdentificationSave`, `IdentificationRelease`), adding up to `Total`. The README's "Where an upload's time goes" says
+  what each points to.
+
+### Bugs Fixed
+- Uploads of one scope at the same time could time out: a waiting upload retried while the holder uploaded documents
+  back to back, and could miss every release (#219). Uploads of one client now wait for a manifest in a line, first come,
+  first served, and only the upload whose turn it is calls Blob Storage. The line has no deadline; only cancellation ends
+  that wait. An upload already holding another manifest waits in it up to `MaxManifestWait`, so two uploads taking
+  scopes in opposite orders cannot wait for each other forever.
+
+### Behavior Changes
+- `MaxManifestWait` counts only the wait for a lease another process holds, from the upload's turn; its
+  `TimeoutException` says another process held the manifest.
+- Waiting for another process's lease, an upload tries again after a pause doubling from 250 ms to 2 s, each wait drawn
+  at random between half the pause and the pause, so waiting processes do not try together.
+- The README explains uploading many documents from one client (a bounded `Parallel.ForEachAsync`, one upload per
+  document), and that several processes are safe only when each owns whole scopes.
+
 ## 1.0.0-rc.2 (2026-12-14)
 
 ### Bugs Fixed
