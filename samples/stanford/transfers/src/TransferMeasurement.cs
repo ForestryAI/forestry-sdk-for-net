@@ -55,7 +55,7 @@ namespace Forestry.Samples.StanForD.Transfers
         /// <summary>The smallest and largest of the scopes' own medians</summary>
         public (TimeSpan Minimum, TimeSpan Maximum) ScopeMedians { get; init; }
 
-        /// <summary>Shares of the dated documents sent 08-12, 12-16 and 16-08, by the hour as written</summary>
+        /// <summary>Shares of the dated documents sent 06-12, 12-18 and 18-06, by the hour as written</summary>
         public double Morning { get; init; }
 
         public double Afternoon { get; init; }
@@ -160,9 +160,9 @@ namespace Forestry.Samples.StanForD.Transfers
                 UnderOneMinute = sorted.Count(gap => gap < TimeSpan.FromMinutes(1)),
                 UnderFiveMinutes = sorted.Count(gap => gap < TimeSpan.FromMinutes(5)),
                 ScopeMedians = scopeMedians.Count == 0 ? default : (scopeMedians.Min(), scopeMedians.Max()),
-                Morning = Of(Share(hour => hour is >= 8 and < 12)),
-                Afternoon = Of(Share(hour => hour is >= 12 and < 16)),
-                OffHours = Of(Share(hour => hour is >= 16 or < 8)),
+                Morning = Of(Share(hour => hour is >= 6 and < 12)),
+                Afternoon = Of(Share(hour => hour is >= 12 and < 18)),
+                OffHours = Of(Share(hour => hour is >= 18 or < 6)),
                 Months = dated.Length == 0
                     ? null
                     : (Month(dated.Min(document => document.Created!.Value.DateTime)), Month(dated.Max(document => document.Created!.Value.DateTime))),

@@ -194,8 +194,8 @@ same); event counters (aggregates, not one upload).
 
 - **Per message** (Harvesting, Forwarding, Harvesting quality): documents; scopes (contract × machine user id); contracts with more than
   one machine; the time between consecutive documents of a scope: median, 25th, 75th and 90th percentile, under 1
-  minute, under 5 minutes; each scope's median, as a range; the share of documents sent in the morning (08-12), the afternoon (12-16) and
-  off-hours (16-08).
+  minute, under 5 minutes; each scope's median, as a range; the share of documents sent in the morning (06-12), the afternoon (12-18) and
+  off-hours (18-06).
 - **What is read**: each document's `CreationDate` (with its offset), its first `ContractNumber` and its
   `MachineUserID` (its `MachineKey` where there is none), read with Forestry.Xml's `Utf8XmlReader` from the start of
   the document until all three are found: the scope the upload client uses. Corrected 2026-12-15 at Phase 1: every
@@ -207,7 +207,8 @@ same); event counters (aggregates, not one upload).
   machine's local time).
 - **Time of day, not hour by hour or weekday** (the developer, 2026-12-15): 8 contracts are a narrow picture of when
   machines work. Production peaks around midday, rising from 08 and slowing from 16, but goes on at all hours; the
-  generic split is what is useful. When a document is *sent* is not when the machine *works*: StanForD's MOM message
+  generic split is what is useful. The bands are 06-12, 12-18 and 18-06 (the developer, 2026-12-15, after the first
+  tables, which used 08-12, 12-16 and 16-08). When a document is *sent* is not when the machine *works*: StanForD's MOM message
   (operational monitoring) describes work, and is the better source when samples of it exist (not in this spec).
 - **Wording**: the tables name the number of documents and contracts and the months, not a country or company.
 - **Percentiles**: nearest rank on the sorted gaps; minutes rounded to whole minutes, hours to one decimal.

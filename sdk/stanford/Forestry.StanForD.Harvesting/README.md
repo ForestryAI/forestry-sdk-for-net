@@ -245,7 +245,7 @@ Harvesting (`hpr`): 246 documents of 9 contracts, January to April 2026. A sampl
 | 25th / 75th / 90th percentile | 1.0 h / 3.0 h / 16.1 h |
 | Under 1 minute / under 5 minutes | 3 / 5 of 237 |
 | Each scope's median | 1.0 h to 6.0 h |
-| Sent 08-12 / 12-16 / 16-08 (the machine's time) | 24% / 30% / 46% |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 34% / 44% / 22% |
 <!-- /transfers -->
 
 ## Duplicates across documents

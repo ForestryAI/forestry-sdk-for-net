@@ -215,21 +215,21 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
         }
 
         /// <summary>
-        /// T014, R6: shares sent in the morning (08-12), the afternoon (12-16) and off-hours (16-08), by the hour as
+        /// T014, R6: shares sent in the morning (06-12), the afternoon (12-18) and off-hours (18-06), by the hour as
         /// written in the document (the machine's local time)
         /// </summary>
         [Fact]
         public void Measure_ForDocumentsAtSeveralHours_ItShould_GiveTheSharesByTimeOfDayAsWritten()
         {
-            // Arrange: 07:59, 08:00, 11:59 | 12:00, 15:59 | 16:00, 23:00, 03:00, at +01:00; 08:30 written at +03:00
+            // Arrange: 05:59, 06:00, 11:59 | 12:00, 17:59 | 18:00, 23:00, 03:00, at +01:00; 08:30 written at +03:00
             TransferDocument[] documents =
             [
-                Document("C1", "M1", At(1, 7, 59)),
-                Document("C1", "M1", At(1, 8)),
+                Document("C1", "M1", At(1, 5, 59)),
+                Document("C1", "M1", At(1, 6)),
                 Document("C1", "M1", At(1, 11, 59)),
                 Document("C1", "M1", At(1, 12)),
-                Document("C1", "M1", At(1, 15, 59)),
-                Document("C1", "M1", At(1, 16)),
+                Document("C1", "M1", At(1, 17, 59)),
+                Document("C1", "M1", At(1, 18)),
                 Document("C1", "M1", At(1, 23)),
                 Document("C1", "M1", At(2, 3)),
                 Document("C2", "M2", new DateTimeOffset(2026, 1, 2, 8, 30, 0, TimeSpan.FromHours(3))),

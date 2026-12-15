@@ -68,7 +68,7 @@ namespace Forestry.Samples.StanForD.Transfers
                     : $"{Duration(summary.ScopeMedians.Minimum)} to {Duration(summary.ScopeMedians.Maximum)}");
             }
 
-            Row("Sent 08-12 / 12-16 / 16-08 (the machine's time)", $"{Percent(summary.Morning)} / {Percent(summary.Afternoon)} / {Percent(summary.OffHours)}");
+            Row("Sent 06-12 / 12-18 / 18-06 (the machine's time)", $"{Percent(summary.Morning)} / {Percent(summary.Afternoon)} / {Percent(summary.OffHours)}");
 
             if (summary.Undated.Count > 0)
             {

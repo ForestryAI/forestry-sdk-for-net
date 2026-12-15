@@ -93,8 +93,8 @@ their creation times.
 - **Sent is not worked.** A creation time is when the machine wrote the document, not when it worked; work time is in
   StanForD's operational monitoring (MOM) documents, not measured here.
 - **A narrow picture**: a few contracts over a few months. Production peaks around midday, rising from 08 and slowing
-  from 16, but goes on at all hours, so the tables give only morning, afternoon and off-hours, by the hour written in
-  the document (the machine's own time).
+  from 16, but goes on at all hours, so the tables give only morning (06-12), afternoon (12-18) and off-hours (18-06),
+  by the hour written in the document (the machine's own time).
 - **Measured, not copied**: `dotnet run --project samples/stanford/transfers/src -- --update` measures again and
   rewrites the tables here and in the StanForD READMEs; a test fails when a table and the measurement disagree. It
   runs where the whole contracts are (see Layout), and is skipped elsewhere.
@@ -111,7 +111,7 @@ Harvesting (`hpr`): 246 documents of 9 contracts, January to April 2026. A sampl
 | 25th / 75th / 90th percentile | 1.0 h / 3.0 h / 16.1 h |
 | Under 1 minute / under 5 minutes | 3 / 5 of 237 |
 | Each scope's median | 1.0 h to 6.0 h |
-| Sent 08-12 / 12-16 / 16-08 (the machine's time) | 24% / 30% / 46% |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 34% / 44% / 22% |
 <!-- /transfers -->
 
 <!-- transfers:forwarding -->
@@ -126,7 +126,7 @@ Forwarding (`fpr`): 217 documents of 6 contracts, January to April 2026. A sampl
 | 25th / 75th / 90th percentile | 9 min / 1.7 h / 8.3 h |
 | Under 1 minute / under 5 minutes | 52 / 52 of 211 |
 | Each scope's median | 0 min to 6.0 h |
-| Sent 08-12 / 12-16 / 16-08 (the machine's time) | 23% / 27% / 50% |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 35% / 45% / 19% |
 <!-- /transfers -->
 
 <!-- transfers:harvesting-quality -->
@@ -141,7 +141,7 @@ Harvesting quality (`hqc`): 52 documents of 8 contracts, January to April 2026. 
 | 25th / 75th / 90th percentile | 1 min / 23.6 h / 47.7 h |
 | Under 1 minute / under 5 minutes | 13 / 15 of 44 |
 | Each scope's median | 0 min to 26.5 h |
-| Sent 08-12 / 12-16 / 16-08 (the machine's time) | 25% / 58% / 17% |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 27% / 62% / 12% |
 <!-- /transfers -->
 
 ## Running the Harvesting sample

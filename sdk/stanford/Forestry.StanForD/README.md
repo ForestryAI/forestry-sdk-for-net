@@ -143,7 +143,7 @@ Forwarding (`fpr`): 217 documents of 6 contracts, January to April 2026. A sampl
 | 25th / 75th / 90th percentile | 9 min / 1.7 h / 8.3 h |
 | Under 1 minute / under 5 minutes | 52 / 52 of 211 |
 | Each scope's median | 0 min to 6.0 h |
-| Sent 08-12 / 12-16 / 16-08 (the machine's time) | 23% / 27% / 50% |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 35% / 45% / 19% |
 <!-- /transfers -->
 
 <!-- transfers:harvesting-quality -->
@@ -158,7 +158,7 @@ Harvesting quality (`hqc`): 52 documents of 8 contracts, January to April 2026. 
 | 25th / 75th / 90th percentile | 1 min / 23.6 h / 47.7 h |
 | Under 1 minute / under 5 minutes | 13 / 15 of 44 |
 | Each scope's median | 0 min to 26.5 h |
-| Sent 08-12 / 12-16 / 16-08 (the machine's time) | 25% / 58% / 17% |
+| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 27% / 62% / 12% |
 <!-- /transfers -->
 
 ## Scope

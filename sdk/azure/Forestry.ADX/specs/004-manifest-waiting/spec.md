@@ -210,7 +210,7 @@ within the upload's total.
 - **FR-008**: The samples MUST hold a measurement of how often machines send documents, run on the masked samples,
   per message (Harvesting, Forwarding, Harvesting quality): documents, scopes, contracts with more than one machine, the time between a
   scope's documents (median, 25th, 75th, 90th percentile, under 1 and under 5 minutes), each scope's median, and
-  the share of documents sent in the morning (08-12), the afternoon (12-16) and off-hours (16-08).
+  the share of documents sent in the morning (06-12), the afternoon (12-18) and off-hours (18-06).
 - **FR-009**: The samples README and Forestry.StanForD.Harvesting's README MUST show the measured Harvesting table,
   with its date, its limits and how to run it again; the Forwarding and Harvesting quality tables MUST be in the
   samples README, and in Forestry.StanForD's README until each message has a package of its own.
