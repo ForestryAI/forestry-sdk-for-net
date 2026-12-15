@@ -7,7 +7,7 @@ dotnet test sdk/azure/Forestry.ADX/Forestry.ADX.slnx
 dotnet test samples/stanford/Forestry.Samples.StanForD.slnx
 ```
 
-Expected: the line-order, timeout, cancellation, jitter and timings tests pass (Forestry.ADX); the transfers sample's
+Expected: the line-order, no-deadline-in-the-line, lease-timeout, cancellation, jitter and timings tests pass (Forestry.ADX); the transfers sample's
 tables equal the READMEs', and the upload sample orders by creation time (samples).
 
 ## How often machines send documents

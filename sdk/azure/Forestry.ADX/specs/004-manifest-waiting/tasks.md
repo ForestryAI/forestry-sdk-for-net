@@ -1,0 +1,228 @@
+---
+
+description: "Task list for uploads of one scope waiting in order, and machine transfer times (ADX spec 004)"
+---
+
+# Tasks: Uploads of one scope wait in order
+
+**Input**: Design documents from `specs/004-manifest-waiting/` (plan.md, spec.md, research.md R1-R8, data-model.md,
+contracts/public-api.md, quickstart.md); `.specify/memory/constitution.md` 1.2.2.
+
+**Prerequisites**: the research agreed by the developer (2026-12-15, 06b1d83): the line is a `LinkedList` of
+non-generic `TaskCompletionSource` per manifest name (R1); the line has no deadline, `MaxManifestWait` counts only the
+wait for another process's lease (R2); equal jitter (R3); the README loop plus a setup guide (R4); generic phase names
+(R5); morning, afternoon and off-hours (R6); `--parallel` in the upload sample (R7).
+
+**Board**: #219 (feature). Story issues are posted with T003; each story issue's Architecture carries its scope and
+decisions, and its checklist mirrors the story's tasks here.
+
+**Tests**: Required (constitution C5). In every story phase: test shells first, one per acceptance scenario, contract
+row or edge case; then a **test review gate** (the developer reviews the shells before any code); then
+implementation. A story's shells may not compile until its implementation declares the surface they call.
+
+- **Where tests live** (plan): Forestry.ADX's `test/ManifestQueueTests.cs` (new), `LeaseTests.cs`, `TimingTests.cs`
+  (new), `ReadmeTests.cs`; the samples' `transfers/test/` (new) and `upload/test/UploadSampleTests.cs`; shared helpers
+  in `test/Fixtures/`.
+- **Every test** uses `// Arrange`, `// Act`, `// Assert` comments (A3) and checks one behaviour.
+- **No network, no sleeps** (A3): Blob Storage is `Fixtures/FakeBlobStorage.cs`; waits run on the `FakeTimeProvider`;
+  jitter on a fixed random source.
+- **Masked samples only** (A4): the samples' tests read `samples/stanford/documents`; Forestry.ADX's tests use test
+  telemetries of their own.
+- **Every commit builds** except between a story's shells and its implementation.
+- **Harvesting tests run alone**, never in parallel with other test projects.
+- **Who writes the code**: the developer reviews each gate; Claude implements.
+
+**Organization**: Phases by user story: US1 and US3 (P1), then US2 and US4 (P2), then US5 (P3). US1 before US2:
+jitter changes the lease wait US1 moves behind the turn. US3 before US4: both order documents by creation time, read
+with the header reader of Phase 1. US5 last: it measures the phases US1 and US2 change.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
+- **[Story]**: The user story the task belongs to (US1-US5)
+- Paths are relative to `sdk/` unless they start at the repository root (`samples/`, `README.md`)
+
+## Not in this slice
+
+- Handing the saved manifest to the next waiter (R1, "Later"); reading manifests forward-only (#216).
+- A distributed lock or a queue in Blob Storage; `UploadManyAsync` (R4).
+- MOM documents (R6); hour-by-hour or weekday tables.
+- Renaming the internal Blob Storage code to the generic terms (R5).
+- Releasing any package.
+
+---
+
+## Phase 0: Confirmation and setup
+
+- [x] T001 Developer confirms research R1-R8 (C6); any change goes into research.md, data-model.md and the contract first (2026-12-15: R1-R8 confirmed, R2, R5 names, R6 time of day and R7 revised; 06b1d83)
+- [x] T002 [P] Spec consistency before code: in `azure/Forestry.ADX/specs/004-manifest-waiting/spec.md`, the measured section, US3, US2 scenario 2, US5 and the Key Entities say morning, afternoon and off-hours, the README loop and setup guide, and the phase names; quickstart's automated line says no deadline in the line (2026-12-15: done with the tasks)
+- [ ] T003 Post the story issues under #219 (US1-US5, plus this setup), each standing alone: Architecture with the story's scope and decisions (R1-R8), a checklist mirroring its tasks here; link them from #219's story checkboxes and record their numbers in this file's **Board** line
+
+---
+
+## Phase 1: Foundational (blocks US3 and US4)
+
+**Purpose**: one reader of a document's start, shared by the transfers sample (US3) and the document finder (US4).
+
+- [ ] T004 Create the transfers sample's projects: `samples/stanford/transfers/src/Forestry.Samples.StanForD.Transfers.csproj` (console, references Forestry.Xml, as `samples/stanford/upload/src/Forestry.Samples.StanForD.Upload.csproj` does its packages) and `samples/stanford/transfers/test/Forestry.Samples.StanForD.Transfers.Tests.csproj` (xUnit, with a `.runsettings` as `upload/test`); add both to `samples/stanford/Forestry.Samples.StanForD.slnx`
+- [ ] T005 Test shells for the header reader in `samples/stanford/transfers/test/DocumentHeaderTests.cs`: reads `CreationDate` with its offset; reads `MachineUserID`; falls back to `MachineKey` when there is no `MachineUserID`; stops reading once both are found; a document without a creation date gives none; a `.gz` document is read through decompression. Fixtures are small masked XML files in `samples/stanford/transfers/test/Fixtures/`
+- [ ] T006 Test review gate: the developer reviews T005's shells
+- [ ] T007 Implement `samples/stanford/shared/DocumentHeader.cs` (R6): `DocumentHeader.Read(string path)` returning creation time (`DateTimeOffset?`) and machine (`MachineUserID`, else `MachineKey`), read with Forestry.Xml's `Utf8XmlReader` from the start of the document until both are found; linked into the transfers, harvesting and upload projects (`<Compile Include="../../shared/DocumentHeader.cs" Link="..." />`)
+
+**Checkpoint**: `dotnet test samples/stanford/transfers/test` passes T005.
+
+---
+
+## Phase 2: User Story 1 - Uploads in one process wait in order (Priority: P1) 🎯 MVP
+
+**Goal**: uploads of one client waiting for the same manifest hold it one at a time, first come first served, with no
+deadline in the line (R1, R2).
+
+**Independent Test**: in memory, several uploads of one scope started together in one client all complete, in the
+order they asked, with the right counts, and only the head of the line calls Blob Storage.
+
+### Tests for User Story 1
+
+- [ ] T008 [P] [US1] Test shells in `azure/Forestry.ADX/test/ManifestQueueTests.cs`, one per scenario and edge case: three uploads of one scope hold the manifest in the order they asked and all succeed (scenario 1); twenty uploads of one scope all succeed in order with the default `MaxManifestWait` (SC-001); an upload behind uploads taking longer than `MaxManifestWait` in all still succeeds (scenario 2, R2); cancellation in the line leaves at once with `OperationCanceledException`, nothing committed, the next not delayed (scenario 3, FR-003); a turn handed to a waiter just cancelled passes to the next; uploads of two scopes never wait for each other (scenario 4); while one upload holds, the waiters make no Blob Storage calls (the fake counts lease calls); a holder that fails still passes the turn on; no line remains once the uploads finish (FR-004, an internal count of lines)
+- [ ] T009 [P] [US1] Test shell in `azure/Forestry.ADX/test/LeaseTests.cs`: a lease held by another client (the fake) past `MaxManifestWait` fails with `TimeoutException` naming the manifest and saying another process held it, and the wait counts from the turn, not from asking (R2, FR-002); update the existing timeout test's expected message
+- [ ] T010 [US1] Test review gate: the developer reviews T008-T009
+
+### Implementation for User Story 1
+
+- [ ] T011 [US1] Implement internal `ManifestQueue` in `azure/Forestry.ADX/src/ManifestQueue.cs` (R1): `Dictionary<string, Line>` under one lock, `Line { bool Held; LinkedList<TaskCompletionSource> Waiters }`; `ValueTask TakeTurnAsync(string name, CancellationToken)` (a line not held is taken at once, nothing allocated; otherwise a waiter created with `TaskCreationOptions.RunContinuationsAsynchronously` is appended and awaited; cancellation removes its node); `void PassTurn(string name)` (the first waiter whose `TrySetResult()` succeeds gets the turn; none left clears `Held` and removes the line); an internal `Count` of lines for tests
+- [ ] T012 [US1] Use the queue in `azure/Forestry.ADX/src/ManifestLeases.cs`: `AcquireAsync` takes the turn, then leases; `MaxManifestWait` starts at the turn (R2); the timeout message says another process held the manifest and nothing of the document was committed; `ReleaseAsync` releases the lease, then passes the turn, in a `finally` so a failed or cancelled upload passes it too; a turn taken but never leased (cancelled, timed out) is passed on; XML docs updated
+- [ ] T013 [US1] The client owns one `ManifestQueue` and hands it to every `ManifestLeases` in `azure/Forestry.ADX/src/AzureDataExplorerClient.cs`
+
+**Checkpoint**: `dotnet test azure/Forestry.ADX/Forestry.ADX.slnx` passes, with spec 003's tests unchanged except T009's message.
+
+---
+
+## Phase 3: User Story 3 - How often machines send documents (Priority: P1)
+
+**Goal**: a repeatable measurement of the masked samples, its tables in the READMEs, and a test that fails when they
+drift (R6).
+
+**Independent Test**: run the measurement; it prints the tables the READMEs show; change a README's table and a test
+fails naming it.
+
+### Tests for User Story 3
+
+- [ ] T014 [P] [US3] Test shells in `samples/stanford/transfers/test/TransferTests.cs`: per message, documents, scopes (contract folder × machine) and contracts with more than one machine; gaps between consecutive documents of a scope, offsets respected; percentiles by nearest rank on the sorted gaps; minutes rounded to whole minutes, hours to one decimal; gaps under 1 and under 5 minutes; each scope's median as a range; shares in the morning (08-12), the afternoon (12-16) and off-hours (16-08) by the hour as written; a document without a creation date counted and listed, not measured; two documents with one creation time give a gap of 0
+- [ ] T015 [P] [US3] Test shells in `samples/stanford/transfers/test/ReadmeTableTests.cs`, one per table: the samples README's Harvesting, Forwarding and Harvesting quality tables, Forestry.StanForD.Harvesting's Harvesting table, Forestry.StanForD's Forwarding and Harvesting quality tables each equal the measurement of `samples/stanford/documents`; a mismatch names the README and the table (FR-010); a README without its markers fails
+- [ ] T016 [US3] Test review gate: the developer reviews T014-T015
+
+### Implementation for User Story 3
+
+- [ ] T017 [US3] Implement the measurement in `samples/stanford/transfers/src/TransferMeasurement.cs`: finds documents as `documents/<contract>/<message>/` (contract from the folder; message from the folder `harvesting`, `forwarding`, `harvesting-quality`; `.hpr`, `.fpr`, `.hqc`, gzipped or not, an `.xml` with a `.gz` twin skipped as `HarvestingDocuments.Find` does), reads each with `DocumentHeader`, computes T014's figures
+- [ ] T018 [US3] Implement the tables in `samples/stanford/transfers/src/TransferTables.cs`: Markdown per message, with its basis line (date measured, documents and contracts, the months covered, a sample and not an industry average, no country or company, how to run again); replacing the text between `<!-- transfers:<message> -->` and `<!-- /transfers -->`
+- [ ] T019 [US3] `samples/stanford/transfers/src/Program.cs`: `--documents <folder>` (default the samples' folder), prints the tables; `--update` rewrites them in the READMEs
+- [ ] T020 [US3] Add the sections and markers, then run `--update`: `samples/stanford/README.md` new "How often machines send documents" (all three, with R6's caveats: sending is not working, MOM later); `stanford/Forestry.StanForD.Harvesting/README.md` (Harvesting); `stanford/Forestry.StanForD/README.md` (Forwarding and Harvesting quality)
+- [ ] T021 [US3] Make sure CI runs the transfers tests: the samples solution is built and tested in `.github/workflows/ci.yml` (add the project if the workflow lists projects)
+
+**Checkpoint**: `dotnet test samples/stanford/transfers/test` passes; the READMEs show the tables.
+
+---
+
+## Phase 4: User Story 2 - Uploads in several processes are spread (Priority: P2)
+
+**Goal**: jitter on lease retries (R3); the README's advice and loop, and the setup guide (R4, FR-014).
+
+**Independent Test**: with a fixed random source, retries fall within their bounds and are not all equal; the README
+loop is a test.
+
+### Tests for User Story 2
+
+- [ ] T022 [P] [US2] Test shells in `azure/Forestry.ADX/test/LeaseTests.cs`: each retry waits between half the step and the step (125-250 ms, 250-500 ms, ... 1-2 s) with a fixed random source; retries are not all equal; the total stays within `MaxManifestWait` (scenario 1)
+- [ ] T023 [P] [US2] Test shell in `azure/Forestry.ADX/test/ReadmeTests.cs`: the README's parallel loop (R4) runs against the fake storage and uploads every document
+- [ ] T024 [US2] Test review gate: the developer reviews T022-T023
+
+### Implementation for User Story 2
+
+- [ ] T025 [US2] Internal `Random` on `azure/Forestry.ADX/src/AzureDataExplorerClientOptions.cs` beside `TimeProvider` (internal setter, `Random.Shared` by default); `FakeBlobStorage.CreateOptions()` in `azure/Forestry.ADX/test/Fixtures/FakeBlobStorage.cs` sets a seeded one
+- [ ] T026 [US2] Equal jitter in `azure/Forestry.ADX/src/ManifestLeases.cs`: each wait drawn uniformly between half the step and the step, the step still doubling from `FirstRetry` to `LongestRetry`; XML docs say so
+- [ ] T027 [US2] `azure/Forestry.ADX/README.md` "Uploads at the same time": one scope from several processes at once is not supported; the event-driven shape (blob created, event queued, handler uploads; one consumer per scope, for example queue sessions keyed by contract and machine user id); the parallel loop (T023); several processes are safe when each owns whole contracts; a link to the setup guide
+- [ ] T028 [US2] Setup guide `samples/stanford/upload/README.md` "Loading many documents": creating the resources and the external tables, scopes and why order matters, `--parallel`, several processes by contract, reading the timings (filled in with US5), deleting the resource group afterwards; `samples/stanford/README.md` "Running the upload sample" links to it
+
+**Checkpoint**: `dotnet test azure/Forestry.ADX/Forestry.ADX.slnx` passes.
+
+---
+
+## Phase 5: User Story 4 - The upload sample and the real-cluster check (Priority: P2)
+
+**Goal**: documents in creation-time order; `--parallel <n>` in one client (R7); quickstart's cases.
+
+**Independent Test**: the sample's tests upload in creation-time order and over two contracts in parallel.
+
+### Tests for User Story 4
+
+- [ ] T029 [P] [US4] Test shells in `samples/stanford/upload/test/UploadSampleTests.cs`: two documents whose names and creation times disagree (`...-1605-2` before `...-1605` by name) are uploaded in creation-time order (scenario 1); `--parallel 4` over two contracts uploads every document with the same counts as `--parallel 1`; `--parallel` defaults to 1
+- [ ] T030 [P] [US4] Test shell in `samples/stanford/harvesting/test/HarvestingSampleTests.cs`: `HarvestingDocuments.Find` orders by creation time, then by name
+- [ ] T031 [US4] Test review gate: the developer reviews T029-T030
+
+### Implementation for User Story 4
+
+- [ ] T032 [US4] `samples/stanford/harvesting/src/HarvestingDocuments.cs`: `Find` orders by `DocumentHeader`'s creation time, then by name (documents without one last)
+- [ ] T033 [US4] `samples/stanford/upload/src/UploadSample.cs` and `Program.cs`: `--parallel <n>` (default 1) uploads with `Parallel.ForEachAsync` and `MaxDegreeOfParallelism = n` over the ordered documents in one client; output per document stays readable (one line per finished document)
+- [ ] T034 [US4] `specs/004-manifest-waiting/quickstart.md` step list (FR-013): two contracts at the same time (no waiting), one contract with `--parallel` in one process (in order, no timeout), one contract from two processes (not supported, recorded); `samples/stanford/README.md` documents `--parallel`
+
+**Checkpoint**: run the upload tests (and the Harvesting tests alone).
+
+---
+
+## Phase 6: User Story 5 - Where an upload's time goes (Priority: P3)
+
+**Goal**: `UploadResult.Timings` (R5, contracts/public-api.md).
+
+**Independent Test**: with the fake clock, each phase has its expected duration and the phases add up to `Total`.
+
+### Tests for User Story 5
+
+- [ ] T035 [P] [US5] Test shells in `azure/Forestry.ADX/test/TimingTests.cs`, one per phase with the fake clock advancing in the fake storage: `DocumentWait` (behind another upload of the client), `IdentificationContention` (a lease held by "another process"), `IdentificationLoad`, `MetricUploads` (sum over blocks), `MetricCommit`, `IdentificationSave` (zero when nothing is saved), `IdentificationRelease`; without an identification the identification phases and `DocumentWait` are zero; the phases add up to `Total` (SC-005)
+- [ ] T036 [P] [US5] Test shell in `samples/stanford/upload/test/UploadSampleTests.cs`: the sample prints each document's timings
+- [ ] T037 [US5] Test review gate: the developer reviews T035-T036
+
+### Implementation for User Story 5
+
+- [ ] T038 [US5] `UploadTimings` in `azure/Forestry.ADX/src/UploadResult.cs` as contracts/public-api.md: sealed, `init` `TimeSpan` members `DocumentWait`, `IdentificationContention`, `IdentificationLoad`, `MetricSerialization`, `MetricUploads`, `MetricCommit`, `IdentificationSave`, `IdentificationRelease`, and `Total` "the sum of the others"; the data model's rules quoted in the XML docs ("zero without an identification", "summed over the document's scopes", "zero when nothing is saved", "sum over blocks"); `UploadResult.Timings`
+- [ ] T039 [US5] Measure with the client's `TimeProvider`: the turn and lease waits and the load in `ManifestLeases.cs`, block requests in `TelemetryBlockOperations.cs`, commit, save and release in `AzureDataExplorerClient.cs`; `MetricSerialization` is the reading loop less the other phases before the commit
+- [ ] T040 [US5] The upload sample prints each document's timings (`samples/stanford/upload/src/UploadSample.cs`); `azure/Forestry.ADX/README.md` gets a short "Where an upload's time goes" with the phases and what each points to; the setup guide (T028) explains reading them
+
+**Checkpoint**: `dotnet test azure/Forestry.ADX/Forestry.ADX.slnx` and the upload tests pass.
+
+---
+
+## Phase 7: Polish and the real cluster
+
+- [ ] T041 [P] `azure/Forestry.ADX/CHANGELOG.md` and `azure/Forestry.ADX.StanForD/CHANGELOG.md` (if its behaviour changes for callers): an undated "Unreleased" entry with the line, the lease-only deadline, jitter and `UploadResult.Timings`; known issue #219 removed
+- [ ] T042 Full local run: Forestry.ADX, Forestry.ADX.StanForD, the samples (Harvesting alone); pack with `-p:Release=true`
+- [ ] T043 Developer runs quickstart's real-cluster steps (a new storage account, deleted afterwards) and Claude records the timings and outcomes in `specs/004-manifest-waiting/quickstart.md` (SC-002, US5 scenario 2)
+- [ ] T044 Spec status to Implemented; #219 and the story issues' checklists synced with this file; PR to main
+
+---
+
+## Dependencies
+
+```text
+Phase 0 ─► Phase 1 (header) ─┬─► US3 (transfers) ─► US4 (upload sample order)
+                             │
+Phase 0 ─► US1 (line) ─► US2 (jitter, README) ─► US5 (timings)
+                                                     │
+US4 + US5 ─► Phase 7
+```
+
+- US1 needs nothing but Phase 0; US2 changes the lease wait US1 places behind the turn.
+- US3 and US4 need Phase 1's `DocumentHeader`; US4's ordering also uses it.
+- US5 measures the phases US1 and US2 settle; T040 fills in the setup guide's timings section from T028.
+
+## Parallel opportunities
+
+- Phase 1 and US1 are independent: the samples' header reader and the client's line can go side by side.
+- Within a story, the test shell tasks marked [P] touch different files.
+- T041 can be written while T043 waits for the real cluster.
+
+## Implementation strategy
+
+1. **MVP**: Phase 0, then US1. The in-process line alone fixes starvation for one-process loads and event-driven
+   handlers.
+2. **The developer's priority**: Phase 1 and US3, so the transfer times reach the READMEs.
+3. US2, US4, US5 in order; then the real cluster (T043), which also gives the first timing after the token fix.

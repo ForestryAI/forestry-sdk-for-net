@@ -59,7 +59,8 @@ Found while specifying (code and samples read 2026-12-14):
   A machine is its `MachineUserID`, or its `MachineKey` where the document has none (210 of 217 Forwarding
   documents); the contract is the samples' folder (36 Harvesting documents have no `ContractNumber`).
 
-  Harvesting documents come mostly at 05-18 local time and Monday to Thursday. Harvesters appear to send on an
+  Production peaks around midday, rising from 08 and slowing from 16, but goes on at all hours; 8 contracts are a
+  narrow picture, so the tables give only morning, afternoon and off-hours. Harvesters appear to send on an
   interval set on the machine (60, 120, 240 minutes); forwarders send in bursts (seven documents within two minutes).
   Why, the documents do not say.
 
@@ -104,14 +105,15 @@ their bounds and are not all equal; the README section on uploads at the same ti
    `MaxManifestWait`.
 2. **Given** Forestry.ADX's README, **When** a developer reads "Uploads at the same time", **Then** it says uploads of
    one scope from several processes at once are not supported, and that an event-driven pipeline hands each scope to
-   one consumer at a time (for example a queue's sessions keyed by the scope).
+   one consumer at a time (for example a queue's sessions keyed by the scope), shows a bounded parallel loop over
+   many documents in one client, and links to the setup guide for loading many documents (FR-014).
 
 ---
 
 ### User Story 3 - How often machines send documents (Priority: P1)
 
 A reader of the samples or of a StanForD message package learns how often harvesters and forwarders send documents:
-how far apart, at which hours and days, in bursts or on an interval. The numbers come from a measurement anyone can
+how far apart, in the morning, the afternoon or off-hours, in bursts or on an interval. The numbers come from a measurement anyone can
 run again on the masked samples.
 
 **Why this priority**: The developer's priority: the industry does not have this information, and it decides how an
@@ -155,8 +157,8 @@ describes the two cases and their expected results.
 
 ### User Story 5 - Where an upload's time goes (Priority: P3)
 
-A developer sees how long an upload spent reading the manifest, waiting for it, writing blocks, committing and saving
-the manifest.
+A developer sees how long an upload spent waiting for its turn, in contention with other processes, loading the
+identification, serializing, uploading and committing metrics, and saving and releasing the identification.
 
 **Why this priority**: Needed to decide whether saving the whole manifest per document is worth changing; not needed
 for fairness.
@@ -166,8 +168,8 @@ within the upload's total.
 
 **Acceptance Scenarios**:
 
-1. **Given** an upload with an identification, **When** it completes, **Then** the time spent waiting for the
-   manifest, reading it, uploading blocks, committing and saving is available to the caller.
+1. **Given** an upload with an identification, **When** it completes, **Then** `UploadResult.Timings` gives each phase
+   (`DocumentWait` to `IdentificationRelease`) and `Total`, and the phases add up to `Total`.
 2. **Given** the real cluster, **When** the T057 contract is uploaded, **Then** the times per phase are recorded in
    quickstart.md.
 
@@ -236,7 +238,7 @@ within the upload's total.
 
 - **Manifest queue**: the uploads of one client waiting for one manifest name, in order; exists only while an upload
   waits.
-- **Transfer times**: per message, the measured gaps between a scope's documents and their spread over hours and days,
+- **Transfer times**: per message, the measured gaps between a scope's documents and their share in the morning, the afternoon and off-hours,
   with the date and the documents measured.
 - **Upload timings**: the time an upload spent per phase.
 
