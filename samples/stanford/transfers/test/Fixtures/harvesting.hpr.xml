@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A masked test document: made-up values, only what the header reader looks for (ADX spec 004, T005) -->
+<!-- A masked test document: made-up values, only what the scope reader looks for (ADX spec 004, T005) -->
 <HarvestedProduction messageType="hpr" version="3.5" xmlns="urn:skogforsk:stanford2010">
   <HarvestedProductionHeader>
     <SenderApplication>Test 1.0</SenderApplication>

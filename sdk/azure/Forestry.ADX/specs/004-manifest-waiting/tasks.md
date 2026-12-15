@@ -35,7 +35,7 @@ implementation. A story's shells may not compile until its implementation declar
 
 **Organization**: Phases by user story: US1 and US3 (P1), then US2 and US4 (P2), then US5 (P3). US1 before US2:
 jitter changes the lease wait US1 moves behind the turn. US3 before US4: both order documents by creation time, read
-with the header reader of Phase 1. US5 last: it measures the phases US1 and US2 change.
+with the scope reader of Phase 1. US5 last: it measures the phases US1 and US2 change.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -65,10 +65,10 @@ with the header reader of Phase 1. US5 last: it measures the phases US1 and US2 
 
 **Purpose**: one reader of a document's start, shared by the transfers sample (US3) and the document finder (US4).
 
-- [x] T004 Create the transfers sample's projects: `samples/stanford/transfers/src/Forestry.Samples.StanForD.Transfers.csproj` (console, references Forestry.Xml, as `samples/stanford/upload/src/Forestry.Samples.StanForD.Upload.csproj` does its packages) and `samples/stanford/transfers/test/Forestry.Samples.StanForD.Transfers.Tests.csproj` (xUnit, with a `.runsettings` as `upload/test`); add both to `samples/stanford/Forestry.Samples.StanForD.slnx` (2026-12-15: done; the source project builds alone, linking `DocumentHeader.cs` comes with T007; the test project copies `Fixtures/` to its output)
-- [x] T005 Test shells for the header reader in `samples/stanford/transfers/test/DocumentHeaderTests.cs`: reads `CreationDate` with its offset; reads `MachineUserID`, its `agency` attribute or not; falls back to `MachineKey` when there is no `MachineUserID`; reads the first `ContractNumber`, also when it comes after the machine; stops reading once all three are found (a document cut after them reads); a document without a creation date gives none; a `.gz` document is read through decompression. Fixtures are small masked XML files in `samples/stanford/transfers/test/Fixtures/` (2026-12-15: 10 cases on 6 fixtures of made-up values, plus one over all 515 masked samples; **corrected at this step**: every masked document has a `ContractNumber` and a `MachineUserID` (the earlier count matched only elements without attributes), so the contract is the document's first `ContractNumber`, as the upload client's scope, not the folder: 6 of 515 documents name another contract than their folder; `ContractNumber` can come about 140 KB into a Harvesting document; spec, research R6 and T007, T014, T017 corrected)
+- [x] T004 Create the transfers sample's projects: `samples/stanford/transfers/src/Forestry.Samples.StanForD.Transfers.csproj` (console, references Forestry.Xml, as `samples/stanford/upload/src/Forestry.Samples.StanForD.Upload.csproj` does its packages) and `samples/stanford/transfers/test/Forestry.Samples.StanForD.Transfers.Tests.csproj` (xUnit, with a `.runsettings` as `upload/test`); add both to `samples/stanford/Forestry.Samples.StanForD.slnx` (2026-12-15: done; the source project builds alone, linking `DocumentScope.cs` comes with T007; the test project copies `Fixtures/` to its output)
+- [x] T005 Test shells for the scope reader in `samples/stanford/transfers/test/DocumentScopeTests.cs`: reads `CreationDate` with its offset; reads `MachineUserID`, its `agency` attribute or not; falls back to `MachineKey` when there is no `MachineUserID`; reads the first `ContractNumber`, also when it comes after the machine; stops reading once all three are found (a document cut after them reads); a document without a creation date gives none; a `.gz` document is read through decompression. Fixtures are small masked XML files in `samples/stanford/transfers/test/Fixtures/` (2026-12-15: 10 cases on 6 fixtures of made-up values, plus one over all 515 masked samples; **corrected at this step**: every masked document has a `ContractNumber` and a `MachineUserID` (the earlier count matched only elements without attributes), so the contract is the document's first `ContractNumber`, as the upload client's scope, not the folder: 6 of 515 documents name another contract than their folder; `ContractNumber` can come about 140 KB into a Harvesting document; spec, research R6 and T007, T014, T017 corrected)
 - [ ] T006 Test review gate: the developer reviews T005's shells
-- [ ] T007 Implement `samples/stanford/shared/DocumentHeader.cs` (R6): `DocumentHeader.Read(string path)` returning creation time (`DateTimeOffset?`), contract (the first `ContractNumber`) and machine (`MachineUserID`, else `MachineKey`), read with Forestry.Xml's `Utf8XmlReader` from the start of the document until all three are found; linked into the transfers, harvesting and upload projects (`<Compile Include="../../shared/DocumentHeader.cs" Link="..." />`)
+- [ ] T007 Implement `samples/stanford/shared/DocumentScope.cs` (R6): `DocumentScope.Read(string path)` returning creation time (`DateTimeOffset?`), contract (the first `ContractNumber`) and machine (`MachineUserID`, else `MachineKey`), read with Forestry.Xml's `Utf8XmlReader` from the start of the document until all three are found; linked into the transfers, harvesting and upload projects (`<Compile Include="../../shared/DocumentScope.cs" Link="..." />`)
 
 **Checkpoint**: `dotnet test samples/stanford/transfers/test` passes T005.
 
@@ -114,7 +114,7 @@ fails naming it.
 
 ### Implementation for User Story 3
 
-- [ ] T017 [US3] Implement the measurement in `samples/stanford/transfers/src/TransferMeasurement.cs`: finds documents as `documents/<contract>/<message>/` (contract from the document, R6; message from the folder `harvesting`, `forwarding`, `harvesting-quality`; `.hpr`, `.fpr`, `.hqc`, gzipped or not, an `.xml` with a `.gz` twin skipped as `HarvestingDocuments.Find` does), reads each with `DocumentHeader`, computes T014's figures
+- [ ] T017 [US3] Implement the measurement in `samples/stanford/transfers/src/TransferMeasurement.cs`: finds documents as `documents/<contract>/<message>/` (contract from the document, R6; message from the folder `harvesting`, `forwarding`, `harvesting-quality`; `.hpr`, `.fpr`, `.hqc`, gzipped or not, an `.xml` with a `.gz` twin skipped as `HarvestingDocuments.Find` does), reads each with `DocumentScope`, computes T014's figures
 - [ ] T018 [US3] Implement the tables in `samples/stanford/transfers/src/TransferTables.cs`: Markdown per message, with its basis line (date measured, documents and contracts, the months covered, a sample and not an industry average, no country or company, how to run again); replacing the text between `<!-- transfers:<message> -->` and `<!-- /transfers -->`
 - [ ] T019 [US3] `samples/stanford/transfers/src/Program.cs`: `--documents <folder>` (default the samples' folder), prints the tables; `--update` rewrites them in the READMEs
 - [ ] T020 [US3] Add the sections and markers, then run `--update`: `samples/stanford/README.md` new "How often machines send documents" (all three, with R6's caveats: sending is not working, MOM later); `stanford/Forestry.StanForD.Harvesting/README.md` (Harvesting); `stanford/Forestry.StanForD/README.md` (Forwarding and Harvesting quality)
@@ -162,7 +162,7 @@ loop is a test.
 
 ### Implementation for User Story 4
 
-- [ ] T032 [US4] `samples/stanford/harvesting/src/HarvestingDocuments.cs`: `Find` orders by `DocumentHeader`'s creation time, then by name (documents without one last)
+- [ ] T032 [US4] `samples/stanford/harvesting/src/HarvestingDocuments.cs`: `Find` orders by `DocumentScope`'s creation time, then by name (documents without one last)
 - [ ] T033 [US4] `samples/stanford/upload/src/UploadSample.cs` and `Program.cs`: `--parallel <n>` (default 1) uploads with `Parallel.ForEachAsync` and `MaxDegreeOfParallelism = n` over the ordered documents in one client; output per document stays readable (one line per finished document)
 - [ ] T034 [US4] `specs/004-manifest-waiting/quickstart.md` step list (FR-013): two contracts at the same time (no waiting), one contract with `--parallel` in one process (in order, no timeout), one contract from two processes (not supported, recorded); `samples/stanford/README.md` documents `--parallel`
 
@@ -204,7 +204,7 @@ loop is a test.
 ## Dependencies
 
 ```text
-Phase 0 ─► Phase 1 (header) ─┬─► US3 (transfers) ─► US4 (upload sample order)
+Phase 0 ─► Phase 1 (scope)  ─┬─► US3 (transfers) ─► US4 (upload sample order)
                              │
 Phase 0 ─► US1 (line) ─► US2 (jitter, README) ─► US5 (timings)
                                                      │
@@ -212,12 +212,12 @@ US4 + US5 ─► Phase 7
 ```
 
 - US1 needs nothing but Phase 0; US2 changes the lease wait US1 places behind the turn.
-- US3 and US4 need Phase 1's `DocumentHeader`; US4's ordering also uses it.
+- US3 and US4 need Phase 1's `DocumentScope`; US4's ordering also uses it.
 - US5 measures the phases US1 and US2 settle; T040 fills in the setup guide's timings section from T028.
 
 ## Parallel opportunities
 
-- Phase 1 and US1 are independent: the samples' header reader and the client's line can go side by side.
+- Phase 1 and US1 are independent: the samples' scope reader and the client's line can go side by side.
 - Within a story, the test shell tasks marked [P] touch different files.
 - T041 can be written while T043 waits for the real cluster.
 

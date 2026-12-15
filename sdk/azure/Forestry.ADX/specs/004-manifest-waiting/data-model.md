@@ -7,7 +7,7 @@
 | `UploadTimings` | Forestry.ADX | public, sealed, new | the time an upload spent per phase (R5) | a record of `Duration` / `timedelta` |
 | `UploadResult.Timings` | Forestry.ADX | public property, new | gives the timings with the result | a field |
 | `AzureDataExplorerClientOptions.Random` | Forestry.ADX | internal, new | replaceable random source for jitter, beside `TimeProvider` | an injected `Random` / `random.Random` |
-| `DocumentHeader` | samples/stanford | sample | a document's creation time, contract and machine user id (R6, R7) | n/a |
+| `DocumentScope` | samples/stanford | sample | a document's scope (first `ContractNumber`, `MachineUserID` else `MachineKey`) and creation time (R6, R7) | n/a |
 | `TransferTimes` | samples/stanford/transfers | sample | measures and prints the tables (R6) | n/a |
 
 ## ManifestQueue

@@ -88,7 +88,7 @@ sdk/azure/Forestry.ADX/
 └── README.md                          # Uploads at the same time; timings
 
 samples/stanford/
-├── shared/DocumentHeader.cs           # creation time, contract, machine user id (new, linked into the samples)
+├── shared/DocumentScope.cs           # creation time, contract, machine user id (new, linked into the samples)
 ├── harvesting/src/HarvestingDocuments.cs # orders by creation time
 ├── upload/src/UploadSample.cs         # --parallel; prints timings
 ├── transfers/src, transfers/test      # the measurement and its README test (new)

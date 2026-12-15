@@ -4,10 +4,10 @@ using Xunit;
 namespace Forestry.Samples.StanForD.Transfers.Tests
 {
     /// <summary>
-    /// ADX spec 004, Phase 1 (#224), T005: the start of a StanForD document read for its creation time, contract and
-    /// machine, the scope the upload client uses (research R6). Fixtures are small masked documents of made-up values
+    /// ADX spec 004, Phase 1 (#224), T005: a StanForD document's scope (contract and machine, as the upload client's)
+    /// and creation time, read from its start (research R6). Fixtures are small masked documents of made-up values
     /// </summary>
-    public class DocumentHeaderTests
+    public class DocumentScopeTests
     {
         private static readonly string Fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
 
@@ -21,10 +21,10 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             string path = Fixture("harvesting.hpr.xml");
 
             // Act
-            DocumentHeader header = DocumentHeader.Read(path);
+            DocumentScope scope = DocumentScope.Read(path);
 
             // Assert
-            Assert.Equal(new DateTimeOffset(2026, 1, 14, 7, 25, 29, TimeSpan.FromHours(1)).AddTicks(2357632), header.Created);
+            Assert.Equal(new DateTimeOffset(2026, 1, 14, 7, 25, 29, TimeSpan.FromHours(1)).AddTicks(2357632), scope.Created);
         }
 
         /// <summary>
@@ -39,10 +39,10 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             string path = Fixture(fixture);
 
             // Act
-            DocumentHeader header = DocumentHeader.Read(path);
+            DocumentScope scope = DocumentScope.Read(path);
 
             // Assert
-            Assert.Equal(expected, header.Machine);
+            Assert.Equal(expected, scope.Machine);
         }
 
         /// <summary>
@@ -55,10 +55,10 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             string path = Fixture("no-machine-user-id.fpr.xml");
 
             // Act
-            DocumentHeader header = DocumentHeader.Read(path);
+            DocumentScope scope = DocumentScope.Read(path);
 
             // Assert
-            Assert.Equal("100000000000000003", header.Machine);
+            Assert.Equal("100000000000000003", scope.Machine);
         }
 
         /// <summary>
@@ -71,10 +71,10 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             string path = Fixture("harvesting.hpr.xml");
 
             // Act
-            DocumentHeader header = DocumentHeader.Read(path);
+            DocumentScope scope = DocumentScope.Read(path);
 
             // Assert
-            Assert.Equal("00000001", header.Contract);
+            Assert.Equal("00000001", scope.Contract);
         }
 
         /// <summary>
@@ -87,28 +87,28 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             string path = Fixture("two-contracts.hpr.xml");
 
             // Act
-            DocumentHeader header = DocumentHeader.Read(path);
+            DocumentScope scope = DocumentScope.Read(path);
 
             // Assert
-            Assert.Equal("00000001", header.Contract);
+            Assert.Equal("00000001", scope.Contract);
         }
 
         /// <summary>
         /// T005: reading stops once the creation date, contract and machine are found: a document cut after them reads
         /// </summary>
         [Fact]
-        public void Read_ForADocumentCutAfterItsHeader_ItShould_StopBeforeTheCut()
+        public void Read_ForADocumentCutAfterItsScope_ItShould_StopBeforeTheCut()
         {
             // Arrange
-            string path = Fixture("cut-after-header.hpr.xml");
+            string path = Fixture("cut-after-scope.hpr.xml");
 
             // Act
-            DocumentHeader header = DocumentHeader.Read(path);
+            DocumentScope scope = DocumentScope.Read(path);
 
             // Assert
-            Assert.Equal(new DateTimeOffset(2026, 1, 17, 6, 30, 0, TimeSpan.FromHours(1)), header.Created);
-            Assert.Equal("00000001", header.Contract);
-            Assert.Equal("1001", header.Machine);
+            Assert.Equal(new DateTimeOffset(2026, 1, 17, 6, 30, 0, TimeSpan.FromHours(1)), scope.Created);
+            Assert.Equal("00000001", scope.Contract);
+            Assert.Equal("1001", scope.Machine);
         }
 
         /// <summary>
@@ -121,12 +121,12 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             string path = Fixture("no-creation-date.hqc.xml");
 
             // Act
-            DocumentHeader header = DocumentHeader.Read(path);
+            DocumentScope scope = DocumentScope.Read(path);
 
             // Assert
-            Assert.Null(header.Created);
-            Assert.Equal("00000001", header.Contract);
-            Assert.Equal("1001", header.Machine);
+            Assert.Null(scope.Created);
+            Assert.Equal("00000001", scope.Contract);
+            Assert.Equal("1001", scope.Machine);
         }
 
         /// <summary>
@@ -145,11 +145,11 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             }
 
             // Act
-            DocumentHeader header;
+            DocumentScope scope;
 
             try
             {
-                header = DocumentHeader.Read(path);
+                scope = DocumentScope.Read(path);
             }
             finally
             {
@@ -157,9 +157,9 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             }
 
             // Assert
-            Assert.Equal("00000001", header.Contract);
-            Assert.Equal("1001", header.Machine);
-            Assert.NotNull(header.Created);
+            Assert.Equal("00000001", scope.Contract);
+            Assert.Equal("1001", scope.Machine);
+            Assert.NotNull(scope.Created);
         }
 
         /// <summary>
@@ -173,15 +173,15 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             string[] paths = [.. Directory.EnumerateFiles(documents, "*.gz", SearchOption.AllDirectories)];
 
             // Act
-            DocumentHeader[] headers = [.. paths.Select(DocumentHeader.Read)];
+            DocumentScope[] scopes = [.. paths.Select(DocumentScope.Read)];
 
             // Assert
-            Assert.Equal(515, headers.Length);
-            Assert.All(headers, header =>
+            Assert.Equal(515, scopes.Length);
+            Assert.All(scopes, scope =>
             {
-                Assert.NotNull(header.Created);
-                Assert.False(string.IsNullOrEmpty(header.Contract));
-                Assert.False(string.IsNullOrEmpty(header.Machine));
+                Assert.NotNull(scope.Created);
+                Assert.False(string.IsNullOrEmpty(scope.Contract));
+                Assert.False(string.IsNullOrEmpty(scope.Machine));
             });
         }
 

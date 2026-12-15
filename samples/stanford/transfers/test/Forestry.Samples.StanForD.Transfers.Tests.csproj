@@ -28,7 +28,7 @@
     <ProjectReference Include="..\src\Forestry.Samples.StanForD.Transfers.csproj" />
   </ItemGroup>
 
-  <!-- Small masked documents for the header reader -->
+  <!-- Small masked documents for the scope reader -->
   <ItemGroup>
     <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
