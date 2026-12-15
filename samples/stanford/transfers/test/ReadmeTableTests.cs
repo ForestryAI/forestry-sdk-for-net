@@ -12,31 +12,32 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
         /// <summary>
         /// The READMEs and the tables each shows, from the repository's root
         /// </summary>
-        public static TheoryData<string, Message> Tables() => new()
+        public static TheoryData<string, StanForDKind> Tables() => new()
         {
-            { "samples/stanford/README.md", Message.Harvesting },
-            { "samples/stanford/README.md", Message.Forwarding },
-            { "samples/stanford/README.md", Message.HarvestingQuality },
-            { "sdk/stanford/Forestry.StanForD.Harvesting/README.md", Message.Harvesting },
-            { "sdk/stanford/Forestry.StanForD/README.md", Message.Forwarding },
-            { "sdk/stanford/Forestry.StanForD/README.md", Message.HarvestingQuality },
+            { "samples/stanford/README.md", StanForDKind.Harvesting },
+            { "samples/stanford/README.md", StanForDKind.Forwarding },
+            { "samples/stanford/README.md", StanForDKind.HarvestingQuality },
+            { "sdk/stanford/Forestry.StanForD.Harvesting/README.md", StanForDKind.Harvesting },
+            { "sdk/stanford/Forestry.StanForD/README.md", StanForDKind.Forwarding },
+            { "sdk/stanford/Forestry.StanForD/README.md", StanForDKind.HarvestingQuality },
         };
 
         /// <summary>
-        /// T015, scenario 2 and 3: each README's table equals the measurement of <c>samples/stanford/documents</c>
+        /// T015, scenario 2 and 3: each README's table equals the measurement of <c>samples/stanford/documents</c>; run
+        /// where the whole masked contracts are (<see cref="WholeSamples"/>)
         /// </summary>
-        [Theory]
+        [WholeSamplesTheory]
         [MemberData(nameof(Tables))]
-        public void Readme_ForEachTable_ItShould_EqualTheMeasurement(string readme, Message message)
+        public void Readme_ForEachTable_ItShould_EqualTheMeasurement(string readme, StanForDKind kind)
         {
             // Arrange
             string root = TestRepository.Root;
-            IReadOnlyList<TransferDocument> documents = TransferMeasurement.Find(Path.Combine(root, "samples", "stanford", "documents"));
-            string expected = TransferTables.Write(message, documents);
+            IReadOnlyList<TransferDocument> documents = TransferMeasurement.Find(WholeSamples.Documents);
+            string expected = TransferTables.Write(kind, documents);
             string text = File.ReadAllText(Path.Combine(root, readme));
 
             // Act
-            string? difference = TransferTables.Difference(readme, text, message, expected);
+            string? difference = TransferTables.Difference(readme, text, kind, expected);
 
             // Assert
             Assert.Null(difference);
@@ -58,7 +59,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
                 """;
 
             // Act
-            string? difference = TransferTables.Difference("samples/stanford/README.md", text, Message.Harvesting, "| Documents | 246 |");
+            string? difference = TransferTables.Difference("samples/stanford/README.md", text, StanForDKind.Harvesting, "| Documents | 246 |");
 
             // Assert
             Assert.NotNull(difference);
@@ -76,7 +77,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             const string Text = "# A README without tables\n";
 
             // Act
-            string? difference = TransferTables.Difference("sdk/stanford/Forestry.StanForD/README.md", Text, Message.Forwarding, "| Documents | 217 |");
+            string? difference = TransferTables.Difference("sdk/stanford/Forestry.StanForD/README.md", Text, StanForDKind.Forwarding, "| Documents | 217 |");
 
             // Assert
             Assert.NotNull(difference);
@@ -108,7 +109,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
                 """;
 
             // Act
-            string replaced = TransferTables.Replace(text, Message.Harvesting, "new harvesting");
+            string replaced = TransferTables.Replace(text, StanForDKind.Harvesting, "new harvesting");
 
             // Assert
             Assert.Equal(text.Replace("old harvesting", "new harvesting", StringComparison.Ordinal), replaced);
@@ -125,13 +126,13 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             // Arrange
             TransferDocument[] documents =
             [
-                new(Message.Harvesting, "C1", "M1", new DateTimeOffset(2026, 1, 14, 8, 0, 0, TimeSpan.FromHours(1)), "a"),
-                new(Message.Harvesting, "C2", "M2", new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.FromHours(1)), "b"),
-                new(Message.Forwarding, "C3", "M3", new DateTimeOffset(2026, 2, 1, 9, 0, 0, TimeSpan.FromHours(1)), "c"),
+                new(StanForDKind.Harvesting, "C1", "M1", new DateTimeOffset(2026, 1, 14, 8, 0, 0, TimeSpan.FromHours(1)), "a"),
+                new(StanForDKind.Harvesting, "C2", "M2", new DateTimeOffset(2026, 3, 2, 9, 0, 0, TimeSpan.FromHours(1)), "b"),
+                new(StanForDKind.Forwarding, "C3", "M3", new DateTimeOffset(2026, 2, 1, 9, 0, 0, TimeSpan.FromHours(1)), "c"),
             ];
 
             // Act
-            string table = TransferTables.Write(Message.Harvesting, documents);
+            string table = TransferTables.Write(StanForDKind.Harvesting, documents);
 
             // Assert
             Assert.Contains("2 documents of 2 contracts, January to March 2026", table, StringComparison.Ordinal);

@@ -3,7 +3,7 @@ using Xunit;
 namespace Forestry.Samples.StanForD.Transfers.Tests
 {
     /// <summary>
-    /// ADX spec 004, User Story 3 (#226), T014: how often machines send documents, measured per message over the
+    /// ADX spec 004, User Story 3 (#226), T014: how often machines send documents, measured per kind over the
     /// documents' scopes (contract and machine, as the upload client's) and creation times (research R6)
     /// </summary>
     public class TransferTests
@@ -13,11 +13,11 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
         // ---- Finding the documents ----
 
         /// <summary>
-        /// T014: documents are found as <c>documents/&lt;folder&gt;/&lt;message&gt;/</c>, the message from the folder,
+        /// T014: documents are found as <c>documents/&lt;folder&gt;/&lt;message&gt;/</c>, the kind from the folder,
         /// gzipped or not, an <c>.xml</c> with a <c>.gz</c> twin skipped
         /// </summary>
         [Fact]
-        public void Find_ForTheSamplesLayout_ItShould_GiveEachDocumentOnceWithItsMessage()
+        public void Find_ForTheSamplesLayout_ItShould_GiveEachDocumentOnceWithItsKind()
         {
             // Arrange
             using TemporaryDocuments documents = new();
@@ -31,9 +31,9 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
 
             // Assert
             Assert.Equal(3, found.Count);
-            Assert.Equal(1, found.Count(document => document.Message == Message.Harvesting && document.Path.EndsWith(".gz", StringComparison.Ordinal)));
-            Assert.Single(found, document => document.Message == Message.Forwarding);
-            Assert.Single(found, document => document.Message == Message.HarvestingQuality);
+            Assert.Equal(1, found.Count(document => document.Kind == StanForDKind.Harvesting && document.Path.EndsWith(".gz", StringComparison.Ordinal)));
+            Assert.Single(found, document => document.Kind == StanForDKind.Forwarding);
+            Assert.Single(found, document => document.Kind == StanForDKind.HarvestingQuality);
         }
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             ];
 
             // Act
-            TransferSummary summary = TransferMeasurement.Measure(Message.Harvesting, documents);
+            TransferSummary summary = TransferMeasurement.Measure(StanForDKind.Harvesting, documents);
 
             // Assert
             Assert.Equal(4, summary.Documents);
@@ -96,7 +96,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             ];
 
             // Act
-            TransferSummary summary = TransferMeasurement.Measure(Message.Harvesting, documents);
+            TransferSummary summary = TransferMeasurement.Measure(StanForDKind.Harvesting, documents);
 
             // Assert
             Assert.Equal(2, summary.Gaps);
@@ -118,7 +118,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             ];
 
             // Act
-            TransferSummary summary = TransferMeasurement.Measure(Message.Harvesting, documents);
+            TransferSummary summary = TransferMeasurement.Measure(StanForDKind.Harvesting, documents);
 
             // Assert
             Assert.Equal(TimeSpan.FromMinutes(30), summary.Median);
@@ -141,7 +141,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             }
 
             // Act
-            TransferSummary summary = TransferMeasurement.Measure(Message.Harvesting, documents);
+            TransferSummary summary = TransferMeasurement.Measure(StanForDKind.Harvesting, documents);
 
             // Assert
             Assert.Equal(10, summary.Gaps);
@@ -169,7 +169,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             ];
 
             // Act
-            TransferSummary summary = TransferMeasurement.Measure(Message.Forwarding, documents);
+            TransferSummary summary = TransferMeasurement.Measure(StanForDKind.Forwarding, documents);
 
             // Assert
             Assert.Equal(1, summary.UnderOneMinute);
@@ -186,7 +186,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             TransferDocument[] documents = [Document("C1", "M1", At(1, 8)), Document("C1", "M1", At(1, 8))];
 
             // Act
-            TransferSummary summary = TransferMeasurement.Measure(Message.Forwarding, documents);
+            TransferSummary summary = TransferMeasurement.Measure(StanForDKind.Forwarding, documents);
 
             // Assert
             Assert.Equal(1, summary.Gaps);
@@ -205,7 +205,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             TransferDocument[] documents = [Document("C1", "M1", At(1, 8)), undated, Document("C1", "M1", At(1, 9))];
 
             // Act
-            TransferSummary summary = TransferMeasurement.Measure(Message.Harvesting, documents);
+            TransferSummary summary = TransferMeasurement.Measure(StanForDKind.Harvesting, documents);
 
             // Assert
             Assert.Equal(3, summary.Documents);
@@ -237,7 +237,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             ];
 
             // Act
-            TransferSummary summary = TransferMeasurement.Measure(Message.Harvesting, documents);
+            TransferSummary summary = TransferMeasurement.Measure(StanForDKind.Harvesting, documents);
 
             // Assert
             Assert.Equal(0.3, summary.Morning, 3);
@@ -270,7 +270,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
         }
 
         private static TransferDocument Document(string contract, string machine, DateTimeOffset? created, string? path = null) =>
-            new(Message.Harvesting, contract, machine, created, path ?? $"{contract}/harvesting/{Guid.NewGuid():N}.hpr.gz");
+            new(StanForDKind.Harvesting, contract, machine, created, path ?? $"{contract}/harvesting/{Guid.NewGuid():N}.hpr.gz");
 
         private static DateTimeOffset At(int day, int hour, int minute = 0) => new(2026, 1, day, hour, minute, 0, Cet);
     }

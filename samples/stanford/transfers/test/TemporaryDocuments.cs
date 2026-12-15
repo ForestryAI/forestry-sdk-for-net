@@ -19,21 +19,21 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
         public string Root { get; }
 
         /// <summary>
-        /// Copies a fixture as <paramref name="name"/> under <paramref name="folder"/>/<paramref name="message"/>
+        /// Copies a fixture as <paramref name="name"/> under <paramref name="folder"/>/<paramref name="kind"/>
         /// </summary>
-        public string Add(string folder, string message, string name, string fixture)
+        public string Add(string folder, string kind, string name, string fixture)
         {
-            string path = PathOf(folder, message, name);
+            string path = PathOf(folder, kind, name);
             File.Copy(Path.Combine(Fixtures, fixture), path);
             return path;
         }
 
         /// <summary>
-        /// Gzips a fixture as <paramref name="name"/> under <paramref name="folder"/>/<paramref name="message"/>
+        /// Gzips a fixture as <paramref name="name"/> under <paramref name="folder"/>/<paramref name="kind"/>
         /// </summary>
-        public string AddGzipped(string folder, string message, string name, string fixture)
+        public string AddGzipped(string folder, string kind, string name, string fixture)
         {
-            string path = PathOf(folder, message, name);
+            string path = PathOf(folder, kind, name);
 
             using FileStream file = File.Create(path);
             using GZipStream gzip = new(file, CompressionLevel.Fastest);
@@ -63,9 +63,9 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             }
         }
 
-        private string PathOf(string folder, string message, string name)
+        private string PathOf(string folder, string kind, string name)
         {
-            string directory = Path.Combine(Root, folder, message);
+            string directory = Path.Combine(Root, folder, kind);
             Directory.CreateDirectory(directory);
             return Path.Combine(directory, name);
         }

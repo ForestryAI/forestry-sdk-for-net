@@ -163,13 +163,14 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
         }
 
         /// <summary>
-        /// T005, R6: every masked sample has a creation date, a contract and a machine (checked 2026-12-15: 515 documents)
+        /// T005, R6: every masked sample has a creation date, a contract and a machine (checked 2026-12-15: 515 documents);
+        /// run where the whole masked contracts are (<see cref="WholeSamples"/>)
         /// </summary>
-        [Fact]
+        [WholeSamplesFact]
         public void Read_ForEveryMaskedSample_ItShould_GiveACreationDateContractAndMachine()
         {
             // Arrange
-            string documents = Path.Combine(TestRepository.Root, "samples", "stanford", "documents");
+            string documents = WholeSamples.Documents;
             string[] paths = [.. Directory.EnumerateFiles(documents, "*.gz", SearchOption.AllDirectories)];
 
             // Act

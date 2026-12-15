@@ -226,6 +226,28 @@ last):
 
 The coordinates are on open water in the North Atlantic: masking moves every forest object there.
 
+## How often harvesters send documents
+
+How often a harvester sends a document is not information in circulation in the forestry industry, yet it decides how
+an ingestion pipeline is built. Measured on the masked samples by creation time, per scope (a contract and a machine);
+how it is measured, and its limits, are in the
+[samples README](../../../samples/stanford/README.md#how-often-machines-send-documents).
+
+<!-- transfers:harvesting -->
+Harvesting (`hpr`): 246 documents of 9 contracts, January to April 2026. A sample of the masked documents in this repository, not an industry average. To measure again: `dotnet run --project samples/stanford/transfers/src -- --update`.
+
+| Measure | Value |
+|---|---|
+| Documents | 246 |
+| Scopes (contract × machine) | 9 |
+| Contracts with more than one machine | 0 |
+| Time between a scope's documents, median | 1.0 h |
+| 25th / 75th / 90th percentile | 1.0 h / 3.0 h / 16.1 h |
+| Under 1 minute / under 5 minutes | 3 / 5 of 237 |
+| Each scope's median | 1.0 h to 6.0 h |
+| Sent 08-12 / 12-16 / 16-08 (the machine's time) | 24% / 30% / 46% |
+<!-- /transfers -->
+
 ## Duplicates across documents
 
 The same stem can come out of more than one document: the copies carry the same `Id`, with different
