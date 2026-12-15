@@ -7,6 +7,14 @@ out.
 
 Free under the MIT license. Not on nuget.org yet.
 
+## Install
+
+```bash
+dotnet add package Forestry.ADX --prerelease
+```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.ADX); `--prerelease` while the version is a release candidate.
+
 ## Quick start
 
 With [Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md), uploading a Harvesting document takes one call. Create
@@ -44,6 +52,10 @@ its storage account. Owner or Contributor is not enough: those manage the accoun
 
 Without the role, the upload throws a `ClientResultException` saying `403 AuthorizationPermissionMismatch`, and nothing is
 stored. The container must exist. Container URLs carrying a signature (SAS) are not supported.
+
+The client asks the credential for a token once, and again shortly before it expires, through Forestry.Core's
+`ForestryBearerTokenPolicy`. Asking per request costs about a second each with the Azure CLI's credential, which
+`DefaultAzureCredential` uses on a developer machine.
 
 ## How an upload works
 

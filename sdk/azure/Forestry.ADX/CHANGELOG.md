@@ -1,22 +1,29 @@
 # Release History
 
-## 1.0.0-beta.1 (Unreleased)
+## 1.0.0-rc.2 (2026-12-14)
+
+### Bugs Fixed
+- Every request asked the credential for a token, about a second each with the Azure CLI's credential: an upload with an
+  identification spent about 10 s a document signing in. The client now reuses its token until shortly before it
+  expires, through Forestry.Core 1.0.0-rc.2's `ForestryBearerTokenPolicy` (#222).
+
+## 1.0.0-rc.1 (2026-12-14)
+
+The first release, on nuget.org.
 
 ### Features Added
-- `AzureDataExplorerClient` uploads a document's telemetries to Azure Blob Storage as gzip JSON Lines blobs, laid out
-  by a `BlobDefinition`. Blobs are committed only once the whole document was read.
-- `UploadOptions.CreateIdentification` leaves out telemetries stored before (ADX spec 003, #191). A
-  `TelemetryIdentification` gives each telemetry a scope, a key and an optional fingerprint; the upload keeps a JSON
-  manifest per scope, `manifest/{identification}/{scope}.json`, leased while it runs (15 s, renewed every 10 s), and
-  saves it only after every blob was committed, so a failure can store a telemetry twice, never lose one.
-- `UploadResult.Copies` counts what was left out as stored before, beside `Ignored`, and `UploadResult.Manifests` lists
-  each manifest with the keys added and whether it was saved.
-- `UploadOptions.InvalidIdentity` (default `Fail`) and `UploadOptions.FingerprintMismatch` (default `Set`) react with
-  `IdentityReaction` `Fail`, `Ignore` or `Set`. A fingerprint mismatch, a likely wipe of a machine's computer, writes
-  the event `FingerprintMismatch` on the event source `Forestry-ADX` and increments its counter `fingerprint-mismatch`.
-- `UploadOptions.MaxManifestWait` (30 s) bounds waiting for a manifest another upload holds; `MaxManifestSize` (16 MiB)
-  bounds the manifest read.
+- **`AzureDataExplorerClient`** uploads one document's telemetries to Azure Blob Storage as gzip JSON Lines blobs, for
+  Azure Data Explorer external tables, laid out by a `BlobDefinition` and its partitions. Blobs are committed only once
+  the whole document was read; built on Forestry.Core's pipeline.
+- **Leaving out copies**: `UploadOptions.CreateIdentification` gives each telemetry a scope, a key and an optional
+  fingerprint. The upload keeps a JSON manifest per scope, `manifest/{identification}/{scope}.json`, leased while it
+  runs, and saves it after every blob was committed: a failure can store a telemetry twice, never lose one.
+- **Reactions**: `InvalidIdentity` and `FingerprintMismatch` take `IdentityReaction` `Fail`, `Ignore` or `Set`; a
+  fingerprint mismatch writes the event `FingerprintMismatch` on the event source `Forestry-ADX`.
+- **Results**: `UploadResult` lists the blobs, counts `Copies` and `Ignored`, and lists each manifest with the keys
+  added and whether it was saved.
+- **Limits**: `MaxManifestWait` (30 s) and `MaxManifestSize` (16 MiB).
 
-### Breaking Changes
-- `UploadResult.LeftOut` renamed `Ignored`; it counts the telemetries without a partition, and those an
-  `IdentityReaction.Ignore` left out too.
+### Known Issues
+- Two uploads of one scope at once: one can time out waiting for the manifest while the other uploads documents
+  back to back (#219). Nothing is lost or duplicated.

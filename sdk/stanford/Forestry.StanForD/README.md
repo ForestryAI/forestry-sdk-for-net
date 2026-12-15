@@ -21,6 +21,14 @@ Each message has a package of its own, built on this one. The first is
 [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md), for Harvesting documents (`hpr`):
 **to flatten a Harvesting document into stems and logs, start there.**
 
+## Install
+
+```bash
+dotnet add package Forestry.StanForD --prerelease
+```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.StanForD); `--prerelease` while the version is a release candidate.
+
 ## What it holds
 
 What a document measures depends on its message (a Harvesting document stems and logs, a Forwarding document

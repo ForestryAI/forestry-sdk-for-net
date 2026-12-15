@@ -7,6 +7,14 @@ Harvesting documents come first.
 
 Free under the MIT license. Not on nuget.org yet.
 
+## Install
+
+```bash
+dotnet add package Forestry.ADX.StanForD --prerelease
+```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.ADX.StanForD); `--prerelease` while the version is a release candidate.
+
 ## Quick start
 
 ```csharp

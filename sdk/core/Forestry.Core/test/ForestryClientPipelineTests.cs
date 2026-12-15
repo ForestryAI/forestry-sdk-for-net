@@ -184,7 +184,7 @@ namespace Forestry.Core.Tests
 
             // Assert
             Assert.Equal(
-                ["Forestry.Core.ActionPipelinePolicy", "Forestry.Core.ForestryClientPipeline", "Forestry.Core.ForestryRetryPolicy"],
+                ["Forestry.Core.ActionPipelinePolicy", "Forestry.Core.ForestryBearerTokenPolicy", "Forestry.Core.ForestryClientPipeline", "Forestry.Core.ForestryRetryPolicy"],
                 exported);
         }
     }
