@@ -4,7 +4,7 @@
 
 **Input**: Feature specification from `specs/004-manifest-waiting/spec.md`
 
-**Status**: Draft, for the developer's review
+**Status**: Agreed (2026-12-15), implemented
 
 ## Summary
 

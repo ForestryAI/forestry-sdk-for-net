@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Research agreed (2026-12-15)
+**Status**: Implemented (2026-12-15); real-cluster run in quickstart.md
 
 **Input**: #219. ADX spec 003's real-cluster check (T057, 2026-12-14): two processes uploaded one contract's 20
 documents at once; one finished, the other failed after `MaxManifestWait` (30 s) with a `TimeoutException`, nothing
