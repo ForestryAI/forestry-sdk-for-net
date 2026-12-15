@@ -38,7 +38,7 @@ namespace Forestry.ADX.Tests
 
         /// <summary>
         /// T039, scenario 2: waiting longer than <see cref="UploadOptions.MaxManifestWait"/> fails, naming the manifest,
-        /// with nothing committed
+        /// with nothing committed; since ADX spec 004 (T009) the message says another process held it
         /// </summary>
         [Fact]
         public async Task UploadAsync_WhenTheWaitIsTooLong_ItShould_FailNamingTheManifest()
@@ -55,7 +55,43 @@ namespace Forestry.ADX.Tests
             // Assert
             TimeoutException error = await Assert.ThrowsAsync<TimeoutException>(() => upload);
             Assert.Contains(ManifestA, error.Message, StringComparison.Ordinal);
+            Assert.Contains("another process", error.Message, StringComparison.Ordinal);
             Assert.Equal(0, _uploads.Storage.Count(BlobCall.PutBlockList));
+        }
+
+        /// <summary>
+        /// ADX spec 004 (#225), T009, R2, FR-002: <see cref="UploadOptions.MaxManifestWait"/> counts from the upload's
+        /// turn, not from asking: a long wait in the client's line followed by a short contention for the lease succeeds
+        /// </summary>
+        [Fact]
+        public async Task UploadAsync_WhenItWaitedInTheLineFirst_ItShould_CountMaxManifestWaitFromItsTurn()
+        {
+            // Arrange
+            using Pause first = new();
+            UploadOptions waiting = CreateOptions();
+            waiting.MaxManifestWait = TimeSpan.FromSeconds(5);
+
+            // another process takes the lease four times after the first upload's: 250 + 500 + 1000 + 2000 ms of contention
+            _uploads.Storage.Fail(BlobCall.Lease, 409, "LeaseAlreadyPresent", times: 4, skip: 1, leaseAction: "acquire");
+
+            // Act
+            Task<UploadResult> one = _uploads.StartAsync(TestDocuments.Create(3), CreateOptions(first.Observe), client: _uploads.SharedClient);
+            first.WaitUntilReached();
+            Task<UploadResult> other = _uploads.StartAsync(TestDocuments.Create(3, firstSequence: 4, created: Later), waiting, client: _uploads.SharedClient);
+            _uploads.WaitUntilWaiting(1);
+
+            for (int second = 0; second < 20; second++)
+            {
+                _uploads.Time.Advance(TimeSpan.FromSeconds(1));
+                await Task.Delay(5);
+            }
+
+            first.Release();
+            await _uploads.RunAsync(TimeSpan.FromMilliseconds(250), one, other);
+
+            // Assert
+            Assert.True(other.IsCompletedSuccessfully, other.Exception?.Message);
+            Assert.Equal([1, 2, 3, 4, 5, 6], _uploads.StoredSequences("reading/"));
         }
 
         /// <summary>
