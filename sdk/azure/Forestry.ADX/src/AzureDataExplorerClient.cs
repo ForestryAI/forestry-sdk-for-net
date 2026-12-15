@@ -123,7 +123,8 @@ namespace Forestry.ADX
                     $"{nameof(UploadOptions.BlockSize)} ({options.BlockSize}) is above {nameof(UploadOptions.TargetSize)} ({options.TargetSize}).", nameof(options));
             }
 
-            TelemetryObserver observer = new(_operations, options);
+            UploadClock clock = new(Options.TimeProvider);
+            TelemetryObserver observer = new(_operations, options, clock);
             ManifestLeases? leases = null;
             IdentityObserver? identity = null;
 
@@ -132,9 +133,12 @@ namespace Forestry.ADX
             {
                 TelemetryIdentification identification = createIdentification()
                     ?? throw new InvalidOperationException($"{nameof(UploadOptions)}.{nameof(UploadOptions.CreateIdentification)} returned null.");
-                leases = new ManifestLeases(_manifests, Queue, options, identification.Name, Options.TimeProvider, Options.Random);
+                leases = new ManifestLeases(_manifests, Queue, options, identification.Name, Options.TimeProvider, Options.Random, clock);
                 identity = new IdentityObserver(observer, identification, leases, options);
             }
+
+            UploadResult result;
+            PipelineResponse? response;
 
             try
             {
@@ -157,7 +161,9 @@ namespace Forestry.ADX
                     await leases.RenewBeforeCommitsAsync().ConfigureAwait(false);
                 }
 
-                (UploadResult result, PipelineResponse? response) = await observer.CommitAsync().ConfigureAwait(false);
+                long committing = clock.Start();
+                (result, response) = await observer.CommitAsync().ConfigureAwait(false);
+                clock.Add(UploadPhase.MetricCommit, committing);
 
                 if (identity is not null)
                 {
@@ -169,8 +175,6 @@ namespace Forestry.ADX
 
                     result = new UploadResult(result.Blobs, result.Ignored, identity.Copies, identity.Manifests);
                 }
-
-                return ClientResult.FromValue(result, response ?? new EmptyPipelineResponse());
             }
             finally
             {
@@ -179,6 +183,10 @@ namespace Forestry.ADX
                     await leases.ReleaseAsync().ConfigureAwait(false);
                 }
             }
+
+            // after the release, so every phase is in (ADX spec 004, R5)
+            result.Timings = clock.Stop();
+            return ClientResult.FromValue(result, response ?? new EmptyPipelineResponse());
         }
     }
 }

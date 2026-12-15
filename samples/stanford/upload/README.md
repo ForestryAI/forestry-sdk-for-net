@@ -70,6 +70,21 @@ Two processes uploading the same contract at once compete for its manifests: one
 `MaxManifestWait` (30 s) fails with a `TimeoutException` saying another process held the manifest. Nothing is stored
 twice or lost; run the failed document again.
 
+Each document's output ends with its timings, in milliseconds, for example:
+
+```text
+  Timings: 1830 ms in all; document wait 0, identification contention 0, identification load 95, metric serialization 410, metric uploads 920, metric commit 160, identification save 210, identification release 35
+```
+
+- **Document wait** large, the rest small: the document waited behind others of its contract and machine. Nothing is
+  slow; more `--parallel` does not help one scope, more contracts at once do.
+- **Identification contention**: another process is uploading the same contract. Split the processes by contract.
+- **Metric uploads and commit**: Blob Storage and the network. A storage account in the same region as you helps.
+- **Identification load and save** growing with each document: the scope's manifest grows with every stem stored, and
+  is read and saved whole per document.
+
+The phases are described in [Forestry.ADX's README](../../../sdk/azure/Forestry.ADX/README.md#where-an-uploads-time-goes).
+
 ## 4. Query
 
 Once uploaded, the blobs can be queried at once through the external tables; nothing is ingested:

@@ -185,7 +185,7 @@ namespace Forestry.Samples.StanForD.Upload.Tests
             Assert.Equal(0, exitCode);
             Assert.True(Documents(printed).Count > 1, "more than one document was uploaded");
             Assert.Equal(sequential._storage.Blobs.Keys.Order(StringComparer.Ordinal), _storage.Blobs.Keys.Order(StringComparer.Ordinal));
-            Assert.Equal(Blocks(sequentialPrinted).Order(StringComparer.Ordinal), Blocks(printed).Order(StringComparer.Ordinal));
+            Assert.Equal(Blocks(sequentialPrinted, timings: false).Order(StringComparer.Ordinal), Blocks(printed, timings: false).Order(StringComparer.Ordinal));
             Assert.Equal(Totals(sequentialPrinted), Totals(printed));
         }
 
@@ -223,14 +223,20 @@ namespace Forestry.Samples.StanForD.Upload.Tests
             [.. Lines(printed).Where(line => !line.StartsWith(' ') && line.Contains('/', StringComparison.Ordinal))];
 
         /// <summary>
-        /// Each document's name with the indented lines under it, as one text
+        /// Each document's name with the indented lines under it, as one text; with <paramref name="timings"/> false,
+        /// without the timings, which differ from run to run
         /// </summary>
-        private static List<string> Blocks(string printed)
+        private static List<string> Blocks(string printed, bool timings = true)
         {
             List<string> blocks = [];
 
             foreach (string line in Lines(printed))
             {
+                if (!timings && line.StartsWith("  Timings: ", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
                 if (line.StartsWith(' '))
                 {
                     blocks[^1] += "\n" + line;

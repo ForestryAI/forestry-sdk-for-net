@@ -332,6 +332,24 @@ twice, never lose one:
 
 `UploadResult.Manifests` says which manifests were saved. Every manifest and lease call needs the same role as the blobs.
 
+## Where an upload's time goes
+
+`UploadResult.Timings` gives the time an upload spent in each phase, measured on the client. The phases add up to
+`Total`, so the largest says where to look:
+
+| Phase | What it is | A large value points to |
+|---|---|---|
+| `DocumentWait` | waiting for the turn behind this client's other uploads of the same scope | documents of one scope uploaded together; nothing is slow |
+| `IdentificationContention` | waiting while another process holds the manifest | another process uploading the same scope |
+| `IdentificationLoad` | reading the manifests | large manifests, Blob Storage |
+| `MetricSerialization` | reading the document and writing telemetries: the rest | the document's size, the deserialization |
+| `MetricUploads` | sending blocks, summed | Blob Storage, the network |
+| `MetricCommit` | committing the blobs | Blob Storage |
+| `IdentificationSave` | saving the manifests; zero when none is saved | large manifests, Blob Storage |
+| `IdentificationRelease` | releasing the leases | Blob Storage |
+
+Without an identification, `DocumentWait` and the identification phases are zero.
+
 ## Documents of your own
 
 Any document that [Forestry.Serialization](../../serialization/Forestry.Serialization/README.md) reads can be uploaded. A

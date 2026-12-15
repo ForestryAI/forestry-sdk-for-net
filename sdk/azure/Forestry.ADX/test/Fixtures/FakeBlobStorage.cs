@@ -88,7 +88,7 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <summary>
         /// The clock leases expire on; the same clock the client's options get from <see cref="CreateOptions"/>
         /// </summary>
-        private readonly List<(BlobCall Call, TimeSpan Duration, string Blob, string? LeaseAction)> _slow = [];
+        private readonly List<(BlobCall Call, TimeSpan Duration, string Blob, string? LeaseAction, string? Header)> _slow = [];
 
         public TimeProvider Time { get; } = time ?? TimeProvider.System;
 
@@ -204,11 +204,13 @@ namespace Forestry.ADX.Tests.Fixtures
         /// <param name="duration">How long each takes</param>
         /// <param name="blob">Only calls for blobs with this in their name, if given</param>
         /// <param name="leaseAction">Only Lease Blob calls of this action, e.g. <c>release</c>, if given</param>
-        public void Slow(BlobCall call, TimeSpan duration, string blob = "", string? leaseAction = null)
+        /// <param name="header">Only calls carrying this header, e.g. <c>x-ms-lease-id</c> for a manifest's save and not its
+        /// creation, if given</param>
+        public void Slow(BlobCall call, TimeSpan duration, string blob = "", string? leaseAction = null, string? header = null)
         {
             lock (_gate)
             {
-                _slow.Add((call, duration, blob, leaseAction));
+                _slow.Add((call, duration, blob, leaseAction, header));
             }
         }
 
@@ -267,7 +269,8 @@ namespace Forestry.ADX.Tests.Fixtures
             lock (_gate)
             {
                 return _slow
-                    .Where(slow => slow.Call == call && blob.Contains(slow.Blob, StringComparison.Ordinal) && (slow.LeaseAction is null || slow.LeaseAction == action))
+                    .Where(slow => slow.Call == call && blob.Contains(slow.Blob, StringComparison.Ordinal) && (slow.LeaseAction is null || slow.LeaseAction == action)
+                        && (slow.Header is null || request.Headers.Contains(slow.Header)))
                     .Select(slow => slow.Duration)
                     .DefaultIfEmpty(TimeSpan.Zero)
                     .Max();

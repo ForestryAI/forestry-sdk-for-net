@@ -40,6 +40,69 @@ namespace Forestry.ADX
         /// identification
         /// </summary>
         public IReadOnlyList<UploadedManifest> Manifests { get; }
+
+        /// <summary>
+        /// The time the upload spent per phase (ADX spec 004, research R5)
+        /// </summary>
+        public UploadTimings Timings { get; internal set; } = new();
+    }
+
+    /// <summary>
+    /// The time an upload spent per phase, measured with the client's clock; the phases add up to <see cref="Total"/>
+    /// (ADX spec 004, research R5). The identification's phases concern the manifests of an upload with an
+    /// identification; the metrics' phases, its blobs
+    /// </summary>
+    public sealed class UploadTimings
+    {
+        /// <summary>
+        /// Waiting for this document's turn behind other uploads of this client, for the same manifest. Zero without an
+        /// identification; summed over the document's scopes
+        /// </summary>
+        public TimeSpan DocumentWait { get; init; }
+
+        /// <summary>
+        /// Waiting while another process holds the identification, from the turn until the lease is held. Zero without
+        /// an identification; summed over the document's scopes
+        /// </summary>
+        public TimeSpan IdentificationContention { get; init; }
+
+        /// <summary>
+        /// Loading the identification: reading each manifest once its lease is held. Zero without an identification
+        /// </summary>
+        public TimeSpan IdentificationLoad { get; init; }
+
+        /// <summary>
+        /// Reading the document and serializing its metrics: the rest of the upload before the commits, less the phases
+        /// above and <see cref="MetricUploads"/>
+        /// </summary>
+        public TimeSpan MetricSerialization { get; init; }
+
+        /// <summary>
+        /// Uploading metrics: the sum over blocks, from each block's request to its response
+        /// </summary>
+        public TimeSpan MetricUploads { get; init; }
+
+        /// <summary>
+        /// Committing metrics, from the first block list to the last
+        /// </summary>
+        public TimeSpan MetricCommit { get; init; }
+
+        /// <summary>
+        /// Saving the identification: each saved manifest's renewal and save. Zero when nothing is saved
+        /// </summary>
+        public TimeSpan IdentificationSave { get; init; }
+
+        /// <summary>
+        /// Releasing the identification's leases. Zero without an identification
+        /// </summary>
+        public TimeSpan IdentificationRelease { get; init; }
+
+        /// <summary>
+        /// The whole upload: the sum of the others
+        /// </summary>
+        public TimeSpan Total =>
+            DocumentWait + IdentificationContention + IdentificationLoad + MetricSerialization + MetricUploads + MetricCommit
+            + IdentificationSave + IdentificationRelease;
     }
 
     /// <summary>

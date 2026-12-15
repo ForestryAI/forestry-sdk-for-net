@@ -158,6 +158,7 @@ namespace Forestry.Samples.StanForD.Upload
                     output.WriteLine($"  Manifest {manifest.Name}: {manifest.Added} added, {(manifest.Saved ? "saved" : "not saved")}");
                 }
 
+                PrintTimings(output, result.Value.Timings);
                 return true;
             }
             catch (Exception exception) when (exception is ClientResultException or AuthenticationFailedException or AggregateException or InvalidDataException or TimeoutException)
@@ -181,6 +182,21 @@ namespace Forestry.Samples.StanForD.Upload
             {
                 output.WriteLine($"{type.Key}: {type.Where(blob => blob.ResponseType == UploadResponseType.Committed).Sum(blob => blob.Count)} committed");
             }
+        }
+
+        /// <summary>
+        /// Where the upload's time went, in milliseconds (ADX spec 004, R5): the total, then each phase
+        /// </summary>
+        private static void PrintTimings(TextWriter output, UploadTimings timings)
+        {
+            static string Ms(TimeSpan time) => ((long)time.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
+
+            output.WriteLine(
+                $"  Timings: {Ms(timings.Total)} ms in all; document wait {Ms(timings.DocumentWait)}, "
+                + $"identification contention {Ms(timings.IdentificationContention)}, identification load {Ms(timings.IdentificationLoad)}, "
+                + $"metric serialization {Ms(timings.MetricSerialization)}, metric uploads {Ms(timings.MetricUploads)}, "
+                + $"metric commit {Ms(timings.MetricCommit)}, identification save {Ms(timings.IdentificationSave)}, "
+                + $"identification release {Ms(timings.IdentificationRelease)}");
         }
 
         /// <summary>

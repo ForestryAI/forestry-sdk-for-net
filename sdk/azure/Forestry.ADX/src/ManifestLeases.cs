@@ -20,7 +20,8 @@ namespace Forestry.ADX
     /// saved (duplicates, never a loss). Times come from the client's <see cref="TimeProvider"/>.
     /// </remarks>
     internal sealed class ManifestLeases(
-        ManifestOperations operations, ManifestQueue queue, UploadOptions options, string identification, TimeProvider time, Random random)
+        ManifestOperations operations, ManifestQueue queue, UploadOptions options, string identification, TimeProvider time, Random random,
+        UploadClock clock)
     {
         /// <summary>
         /// How often the held leases are renewed, well within <see cref="ManifestOperations.LeaseDuration"/>
@@ -79,13 +80,16 @@ namespace Forestry.ADX
             }
 
             // in the line, no deadline unless the upload holds another manifest, which could be what the others wait for (R1)
+            long asked = clock.Start();
             await queue.TakeTurnAsync(name, holdsAnother ? options.MaxManifestWait : Timeout.InfiniteTimeSpan, time, cancellationToken).ConfigureAwait(false);
+            clock.Add(UploadPhase.DocumentWait, asked);
 
             lock (_gate)
             {
                 _turns.Add(name);
             }
 
+            long turn = clock.Start();
             await operations.CreateAsync(name, new Manifest(identification, scope).Write(), cancellationToken).ConfigureAwait(false);
 
             long started = time.GetTimestamp();
@@ -108,6 +112,7 @@ namespace Forestry.ADX
                 pause = pause * 2 < LongestPause ? pause * 2 : LongestPause;
             }
 
+            clock.Add(UploadPhase.IdentificationContention, turn);
             LeasedManifest leased = new(name, leaseId);
 
             lock (_gate)
@@ -116,8 +121,10 @@ namespace Forestry.ADX
                 _renewal ??= time.CreateTimer(_ => RenewInBackground(), null, RenewalInterval, RenewalInterval);
             }
 
+            long loading = clock.Start();
             byte[] content = await operations.ReadAsync(name, options.MaxManifestSize, cancellationToken).ConfigureAwait(false);
             leased.Manifest = Manifest.Read(content, name);
+            clock.Add(UploadPhase.IdentificationLoad, loading);
             return leased;
         }
 
@@ -157,9 +164,13 @@ namespace Forestry.ADX
             {
                 try
                 {
+                    long saving = clock.Start();
                     await operations.RenewLeaseAsync(leased.Name, leased.LeaseId, CancellationToken.None).ConfigureAwait(false);
                     await operations.SaveAsync(leased.Name, leased.LeaseId, leased.Manifest.Write(), CancellationToken.None).ConfigureAwait(false);
                     leased.Saved = true;
+
+                    // only what was saved: a renewal or save that fails is no save (R5)
+                    clock.Add(UploadPhase.IdentificationSave, saving);
                 }
                 catch (Exception)
                 {
@@ -175,9 +186,12 @@ namespace Forestry.ADX
         /// </summary>
         public async Task ReleaseAsync()
         {
+            long releasing = clock.Start();
+
             try
             {
                 await ReleaseLeasesAsync().ConfigureAwait(false);
+                clock.Add(UploadPhase.IdentificationRelease, releasing);
             }
             finally
             {

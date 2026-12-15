@@ -35,14 +35,14 @@ namespace Forestry.ADX.Tests
 
         /// <summary>
         /// The identification's phases, each from the calls that make it: reading the manifest (400 ms), saving it
-        /// (500 ms) and releasing it (100 ms)
+        /// (500 ms; the save carries the lease id, the manifest's creation does not) and releasing it (100 ms)
         /// </summary>
         [Fact]
         public async Task UploadAsync_ItShould_TimeTheIdentificationPhases()
         {
             // Arrange
             _uploads.Storage.Slow(BlobCall.GetBlob, TimeSpan.FromMilliseconds(400), blob: "manifest/");
-            _uploads.Storage.Slow(BlobCall.PutBlob, TimeSpan.FromMilliseconds(500), blob: "manifest/");
+            _uploads.Storage.Slow(BlobCall.PutBlob, TimeSpan.FromMilliseconds(500), blob: "manifest/", header: "x-ms-lease-id");
             _uploads.Storage.Slow(BlobCall.Lease, TimeSpan.FromMilliseconds(100), leaseAction: "release");
 
             // Act
@@ -111,6 +111,7 @@ namespace Forestry.ADX.Tests
         public async Task UploadAsync_WhenAnotherProcessHoldsTheLease_ItShould_TimeTheContention()
         {
             // Arrange
+            _uploads.Storage.Seed(ManifestA, new Manifest("test", ["M7", "A"]).Write());   // as another process left it
             _uploads.Storage.Hold(ManifestA, TimeSpan.FromSeconds(3));
 
             // Act
@@ -148,7 +149,7 @@ namespace Forestry.ADX.Tests
         public async Task UploadAsync_WhenNothingIsSaved_ItShould_TimeNoSave()
         {
             // Arrange
-            _uploads.Storage.Slow(BlobCall.PutBlob, TimeSpan.FromMilliseconds(500), blob: "manifest/");
+            _uploads.Storage.Slow(BlobCall.PutBlob, TimeSpan.FromMilliseconds(500), blob: "manifest/", header: "x-ms-lease-id");
             _uploads.Storage.Fail(BlobCall.Lease, 409, "LeaseNotPresentWithLeaseOperation", skip: 1, leaseAction: "renew");
 
             // Act
@@ -170,7 +171,8 @@ namespace Forestry.ADX.Tests
             _uploads.Storage.Slow(BlobCall.PutBlock, TimeSpan.FromMilliseconds(200));
             _uploads.Storage.Slow(BlobCall.PutBlockList, TimeSpan.FromMilliseconds(300));
             _uploads.Storage.Slow(BlobCall.GetBlob, TimeSpan.FromMilliseconds(400), blob: "manifest/");
-            _uploads.Storage.Slow(BlobCall.PutBlob, TimeSpan.FromMilliseconds(500), blob: "manifest/");
+            _uploads.Storage.Slow(BlobCall.PutBlob, TimeSpan.FromMilliseconds(500), blob: "manifest/", header: "x-ms-lease-id");
+            _uploads.Storage.Seed(ManifestA, new Manifest("test", ["M7", "A"]).Write());   // as another process left it
             _uploads.Storage.Hold(ManifestA, TimeSpan.FromSeconds(1));
 
             // Act
