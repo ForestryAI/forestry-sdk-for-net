@@ -223,8 +223,9 @@ The tables sit in the READMEs between markers (`<!-- transfers:harvesting -->` .
 | Forestry.StanForD's README | Forwarding and Harvesting quality, until each has a package of its own |
 
 `dotnet run --project samples/stanford/transfers/src -- --update` rewrites them; a test runs the measurement and
-fails, naming the README and the table, when one differs (FR-010). Each README says the date, the 515 documents of 8
-contracts (January to March 2026), that the numbers are not the industry's average, and how to run it again.
+fails, naming the README and the table, when one differs (FR-010). Each table states its basis from the documents themselves (how many, of how many contracts, which months), that the
+numbers are a sample and not an industry average, and how to run it again; no date of the run, so a table changes only
+when the documents do (decided writing US3's shells, 2026-12-15; git history dates each change).
 
 **Rationale**: the developer: the information is not in circulation in the industry and must be relayed, from a
 measurement, not hand-copied numbers. A sample, not an SDK feature: it measures documents, not uploads. Forestry.Xml's

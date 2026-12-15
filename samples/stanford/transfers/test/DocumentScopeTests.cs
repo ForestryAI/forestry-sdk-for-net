@@ -169,7 +169,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
         public void Read_ForEveryMaskedSample_ItShould_GiveACreationDateContractAndMachine()
         {
             // Arrange
-            string documents = Path.Combine(FindRepository(), "samples", "stanford", "documents");
+            string documents = Path.Combine(TestRepository.Root, "samples", "stanford", "documents");
             string[] paths = [.. Directory.EnumerateFiles(documents, "*.gz", SearchOption.AllDirectories)];
 
             // Act
@@ -186,18 +186,5 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
         }
 
         private static string Fixture(string name) => Path.Combine(Fixtures, name);
-
-        private static string FindRepository()
-        {
-            for (DirectoryInfo? folder = new(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-            {
-                if (Directory.Exists(Path.Combine(folder.FullName, ".git")))
-                {
-                    return folder.FullName;
-                }
-            }
-
-            throw new DirectoryNotFoundException("The repository was not found above the test's folder.");
-        }
     }
 }
