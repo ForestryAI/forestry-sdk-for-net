@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A masked test document: made-up values; MachineUserID without an attribute (ADX spec 004, T005) -->
+<ForwardedProduction messageType="fpr" version="3.3" xmlns="urn:skogforsk:stanford2010">
+  <ForwardedProductionHeader>
+    <CreationDate>2026-01-15T07:40:31+01:00</CreationDate>
+  </ForwardedProductionHeader>
+  <Machine machineCategory="Forwarder">
+    <MachineKey>100000000000000002</MachineKey>
+    <MachineUserID>2002</MachineUserID>
+    <ObjectDefinition>
+      <ContractNumber>00000002</ContractNumber>
+    </ObjectDefinition>
+  </Machine>
+</ForwardedProduction>

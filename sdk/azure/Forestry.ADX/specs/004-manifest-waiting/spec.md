@@ -56,8 +56,9 @@ Found while specifying (code and samples read 2026-12-14):
   | Gaps under 1 minute | 3 of 238 | 52 of 211 | 13 of 47 |
   | Per scope, median gap | 60-368 min, in multiples of 60 | 0-2,749 min | 1-1,591 min |
 
-  A machine is its `MachineUserID`, or its `MachineKey` where the document has none (210 of 217 Forwarding
-  documents); the contract is the samples' folder (36 Harvesting documents have no `ContractNumber`).
+  A scope is the document's `ContractNumber` and `MachineUserID`, as the upload client's. Every masked document has
+  both (checked 2026-12-15; an earlier count of documents without them matched only elements without attributes); 6 of
+  515 name another contract than the folder they are filed in, and count under the contract they name.
 
   Production peaks around midday, rising from 08 and slowing from 16, but goes on at all hours; 8 contracts are a
   narrow picture, so the tables give only morning, afternoon and off-hours. Harvesters appear to send on an

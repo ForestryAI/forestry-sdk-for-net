@@ -6,4 +6,6 @@
   <Project Path="harvesting/test/Forestry.Samples.StanForD.Harvesting.Tests.csproj" />
   <Project Path="upload/src/Forestry.Samples.StanForD.Upload.csproj" />
   <Project Path="upload/test/Forestry.Samples.StanForD.Upload.Tests.csproj" />
+  <Project Path="transfers/src/Forestry.Samples.StanForD.Transfers.csproj" />
+  <Project Path="transfers/test/Forestry.Samples.StanForD.Transfers.Tests.csproj" />
 </Solution>

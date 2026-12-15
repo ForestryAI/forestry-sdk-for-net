@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A masked test document: made-up values, only what the header reader looks for (ADX spec 004, T005) -->
+<HarvestedProduction messageType="hpr" version="3.5" xmlns="urn:skogforsk:stanford2010">
+  <HarvestedProductionHeader>
+    <SenderApplication>Test 1.0</SenderApplication>
+    <CreationDate>2026-01-14T07:25:29.2357632+01:00</CreationDate>
+    <ModificationDate>2026-01-14T07:25:29.2357632+01:00</ModificationDate>
+  </HarvestedProductionHeader>
+  <Machine machineCategory="Harvester">
+    <MachineKey>00000000-0000-0000-0000-000000000001</MachineKey>
+    <MachineUserID agency="Other">1001</MachineUserID>
+    <ObjectDefinition>
+      <ObjectKey>1</ObjectKey>
+      <ContractNumber>00000001</ContractNumber>
+    </ObjectDefinition>
+  </Machine>
+</HarvestedProduction>

@@ -196,10 +196,13 @@ same); event counters (aggregates, not one upload).
   one machine; the time between consecutive documents of a scope: median, 25th, 75th and 90th percentile, under 1
   minute, under 5 minutes; each scope's median, as a range; the share of documents sent in the morning (08-12), the afternoon (12-16) and
   off-hours (16-08).
-- **What is read**: each document's `CreationDate` (with its offset), and its machine: the `MachineUserID`, or the
-  `MachineKey` where there is none (210 of 217 Forwarding documents have no `MachineUserID`), read with Forestry.Xml's
-  `Utf8XmlReader` from the start of the document until both are found. The contract is the samples' folder
-  (`documents/<contract>/<message>/`): 36 Harvesting and 7 Forwarding documents have no `ContractNumber`.
+- **What is read**: each document's `CreationDate` (with its offset), its first `ContractNumber` and its
+  `MachineUserID` (its `MachineKey` where there is none), read with Forestry.Xml's `Utf8XmlReader` from the start of
+  the document until all three are found: the scope the upload client uses. Corrected 2026-12-15 at Phase 1: every
+  masked document has a `ContractNumber` and a `MachineUserID` (the earlier count matched only elements without
+  attributes); `ContractNumber` can come up to about 140 KB into a Harvesting document; 6 of 515 documents name another
+  contract than their folder and count under the one they name. The `MachineKey` fallback stays for others'
+  documents.
 - **Time**: gaps between instants (offsets respected); morning, afternoon and off-hours by the hour as written (the
   machine's local time).
 - **Time of day, not hour by hour or weekday** (the developer, 2026-12-15): 8 contracts are a narrow picture of when
