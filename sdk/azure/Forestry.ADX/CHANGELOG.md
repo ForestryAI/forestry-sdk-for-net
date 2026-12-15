@@ -1,6 +1,6 @@
 # Release History
 
-## Unreleased
+## 1.0.0-rc.3 (2026-12-15)
 
 ### Features Added
 - **`UploadResult.Timings`**: the time an upload spent per phase, as `UploadTimings` (`DocumentWait`,
