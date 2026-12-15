@@ -13,7 +13,8 @@ non-generic `TaskCompletionSource` per manifest name (R1); the line has no deadl
 wait for another process's lease (R2); equal jitter (R3); the README loop plus a setup guide (R4); generic phase names
 (R5); morning, afternoon and off-hours (R6); `--parallel` in the upload sample (R7).
 
-**Board**: #219 (feature). Story issues are posted with T003; each story issue's Architecture carries its scope and
+**Board**: #219 (feature), with story issues #224 (setup), #225 (US1), #226 (US3), #227 (US2), #228 (US4) and #229
+(US5), posted 2026-12-15. Each story issue's Architecture carries its scope and
 decisions, and its checklist mirrors the story's tasks here.
 
 **Tests**: Required (constitution C5). In every story phase: test shells first, one per acceptance scenario, contract
@@ -56,7 +57,7 @@ with the header reader of Phase 1. US5 last: it measures the phases US1 and US2 
 
 - [x] T001 Developer confirms research R1-R8 (C6); any change goes into research.md, data-model.md and the contract first (2026-12-15: R1-R8 confirmed, R2, R5 names, R6 time of day and R7 revised; 06b1d83)
 - [x] T002 [P] Spec consistency before code: in `azure/Forestry.ADX/specs/004-manifest-waiting/spec.md`, the measured section, US3, US2 scenario 2, US5 and the Key Entities say morning, afternoon and off-hours, the README loop and setup guide, and the phase names; quickstart's automated line says no deadline in the line (2026-12-15: done with the tasks)
-- [ ] T003 Post the story issues under #219 (US1-US5, plus this setup), each standing alone: Architecture with the story's scope and decisions (R1-R8), a checklist mirroring its tasks here; link them from #219's story checkboxes and record their numbers in this file's **Board** line
+- [x] T003 Post the story issues under #219 (US1-US5, plus this setup), each standing alone: Architecture with the story's scope and decisions (R1-R8), a checklist mirroring its tasks here; link them from #219's story checkboxes and record their numbers in this file's **Board** line (2026-12-15: #224-#229 posted, linked from #219)
 
 ---
 
