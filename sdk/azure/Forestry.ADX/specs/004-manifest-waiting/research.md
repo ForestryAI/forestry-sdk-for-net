@@ -65,6 +65,12 @@ document) waits without a deadline.
 
 ## R2. `MaxManifestWait` counts only the wait for another process's lease
 
+**Found on a real account (2026-12-15, T043, fixed in T045)**: an upload never reached the wait for another process's
+lease. It creates the manifest first, unless it exists (`If-None-Match: *`), and Blob Storage checks the lease before
+that condition: a manifest another process holds answers `412 LeaseIdMissing`, not `409 BlobAlreadyExists`. The
+client took it for a refusal and failed at once. The create now takes both as "it exists"; the in-memory fake now
+checks the lease first, as Blob Storage does.
+
 **Decision** (revised with the developer 2026-12-15): the in-process line (R1) has no deadline. A waiter waits as long
 as the documents ahead of it take; only the caller's cancellation token ends that wait (`OperationCanceledException`,
 FR-003). `MaxManifestWait` starts when the upload gets its turn and counts only the polling of the lease, which another

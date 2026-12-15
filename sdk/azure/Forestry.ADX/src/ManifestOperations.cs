@@ -30,7 +30,9 @@ namespace Forestry.ADX
         /// <param name="name">The manifest's name within the container</param>
         /// <param name="content">An empty manifest of its scope</param>
         /// <param name="cancellationToken"></param>
-        /// <returns>Whether it was created; false when it existed already (<c>BlobAlreadyExists</c>)</returns>
+        /// <returns>Whether it was created; false when it existed already: <c>409 BlobAlreadyExists</c>, or
+        /// <c>412 LeaseIdMissing</c> when another holds its lease, since Blob Storage checks the lease first (ADX spec 004,
+        /// found on a real account at T043)</returns>
         /// <exception cref="ClientResultException">The call was refused otherwise, after its retries</exception>
         public async Task<bool> CreateAsync(string name, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
         {
@@ -46,6 +48,7 @@ namespace Forestry.ADX
             {
                 201 => true,
                 409 when TelemetryBlockOperations.GetErrorCode(response) == "BlobAlreadyExists" => false,
+                412 when TelemetryBlockOperations.GetErrorCode(response) == "LeaseIdMissing" => false,
                 _ => throw Refused("Creating", name, response)
             };
         }

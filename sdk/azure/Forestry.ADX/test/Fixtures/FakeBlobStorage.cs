@@ -367,12 +367,9 @@ namespace Forestry.ADX.Tests.Fixtures
 
         private HttpResponseMessage PutBlob(HttpRequestMessage request, string blob, Dictionary<string, string> headers, byte[] body)
         {
-            if (headers.GetValueOrDefault("If-None-Match") == "*" && _blobs.ContainsKey(blob))
-            {
-                return Error(request, 409, "BlobAlreadyExists");
-            }
-
-            // A leased blob is written only with its lease id; an unleased one refuses a lease id
+            // A leased blob is written only with its lease id; an unleased one refuses a lease id. Blob Storage checks
+            // the lease before If-None-Match: a create (If-None-Match: *) of a blob another holds is 412 LeaseIdMissing,
+            // not 409 BlobAlreadyExists (ADX spec 004, found on a real account at T043)
             string? given = headers.GetValueOrDefault("x-ms-lease-id");
             string? refusal = (ActiveLease(blob), given) switch
             {
@@ -386,6 +383,11 @@ namespace Forestry.ADX.Tests.Fixtures
             if (refusal is not null)
             {
                 return Error(request, 412, refusal);
+            }
+
+            if (headers.GetValueOrDefault("If-None-Match") == "*" && _blobs.ContainsKey(blob))
+            {
+                return Error(request, 409, "BlobAlreadyExists");
             }
 
             _blobs[blob] = new CommittedBlob(

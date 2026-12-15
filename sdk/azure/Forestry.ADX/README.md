@@ -280,7 +280,9 @@ A scope is the unit that waits: an upload leases a scope's manifest when the sco
 to the end of the document. A lease lasts 15 seconds and is renewed every 10 seconds, and once more before the commits
 and before each save. Different scopes never wait for each other.
 
-**In one client**, uploads of the same scope take their turn in a line, first come, first served, and only the upload
+**In one client**, uploads of the same scope take their turn in a line, first come, first served: in the order
+they reach the scope's first telemetry, which, for documents started together, is not always the order they were
+started in ([#230](https://github.com/ForestryAI/forestry-sdk-for-net/issues/230)), and only the upload
 whose turn it is calls Blob Storage. The line has no deadline: every upload passes its turn on when it ends, done or
 failed, so a document behind many others waits as long as they take, however many there are. Only cancellation ends
 that wait. An upload that already holds another manifest waits in the line only up to `MaxManifestWait`, so two uploads

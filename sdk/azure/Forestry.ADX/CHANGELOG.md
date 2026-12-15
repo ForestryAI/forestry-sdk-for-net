@@ -14,6 +14,9 @@
   first served, and only the upload whose turn it is calls Blob Storage. The line has no deadline; only cancellation ends
   that wait. An upload already holding another manifest waits in it up to `MaxManifestWait`, so two uploads taking
   scopes in opposite orders cannot wait for each other forever.
+- An upload never waited for a manifest another process held: creating the manifest when missing answers
+  `412 LeaseIdMissing` when another holds its lease, which was taken for a refusal. It now means the manifest exists,
+  and the upload waits for the lease.
 
 ### Behavior Changes
 - `MaxManifestWait` counts only the wait for a lease another process holds, from the upload's turn; its
