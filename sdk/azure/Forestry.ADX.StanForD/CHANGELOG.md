@@ -1,9 +1,9 @@
 # Release History
 
-## Unreleased
+## 1.0.0-rc.3 (2026-12-15)
 
 ### Other Changes
-- Depends on Forestry.ADX's next release: Harvesting uploads of one contract and machine from one client wait for each
+- Depends on Forestry.ADX 1.0.0-rc.3: Harvesting uploads of one contract and machine from one client wait for each
   other in order instead of timing out (#219), and `UploadHarvestingAsync`'s result gives `Timings`.
 
 ## 1.0.0-rc.2 (2026-12-14)
