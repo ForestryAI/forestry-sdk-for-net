@@ -194,8 +194,8 @@ loop is a test.
 
 ## Phase 7: Polish and the real cluster
 
-- [ ] T041 [P] `azure/Forestry.ADX/CHANGELOG.md` and `azure/Forestry.ADX.StanForD/CHANGELOG.md` (if its behaviour changes for callers): an undated "Unreleased" entry with the line, the lease-only deadline, jitter and `UploadResult.Timings`; known issue #219 removed
-- [ ] T042 Full local run: Forestry.ADX, Forestry.ADX.StanForD, the samples (Harvesting alone); pack with `-p:Release=true`
+- [x] T041 [P] `azure/Forestry.ADX/CHANGELOG.md` and `azure/Forestry.ADX.StanForD/CHANGELOG.md` (if its behaviour changes for callers): an undated "Unreleased" entry with the line, the lease-only deadline, jitter and `UploadResult.Timings`; known issue #219 removed (2026-12-15: done; Forestry.ADX "Unreleased": `UploadResult.Timings` (Features Added), the line in one client (Bugs Fixed, #219), the lease-only `MaxManifestWait`, jitter and the README's loop (Behavior Changes); Forestry.ADX.StanForD notes the dependency. The rc.1 entry's known issue #219 is kept as published: the fix is recorded under Unreleased instead of rewriting a released entry)
+- [x] T042 Full local run: Forestry.ADX, Forestry.ADX.StanForD, the samples (Harvesting alone); pack with `-p:Release=true` (2026-12-15: Forestry.ADX 180 passed; Forestry.ADX.StanForD 94 passed (22 min this time, 5-8 min before, the machine busy with other runs); samples solution: transfers 36, Harvesting 11, masking 82 and 1 skipped, upload 19; Forestry.ADX and Forestry.ADX.StanForD pack with `-p:Release=true`, still as 1.0.0-rc.2: the version is set at release)
 - [ ] T043 Developer runs quickstart's real-cluster steps (a new storage account, deleted afterwards) and Claude records the timings and outcomes in `specs/004-manifest-waiting/quickstart.md` (SC-002, US5 scenario 2)
 - [ ] T044 Spec status to Implemented; #219 and the story issues' checklists synced with this file; PR to main
 
