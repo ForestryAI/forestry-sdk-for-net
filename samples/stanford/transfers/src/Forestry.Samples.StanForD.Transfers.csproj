@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\shared\DocumentScope.cs" Link="DocumentScope.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\..\sdk\xml\Forestry.Xml\src\Forestry.Xml.csproj" />
   </ItemGroup>
 </Project>
