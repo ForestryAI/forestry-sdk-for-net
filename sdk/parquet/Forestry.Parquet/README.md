@@ -75,5 +75,4 @@ the codec and where every page starts. A gzipped Parquet file is no longer reada
 
 ## Status
 
-Not started: no source and no `.csproj` yet. It comes after JSON Lines writing and the first local
-client; see [where the POC stands](../../../README.md#where-the-poc-stands).
+Not started: no source and no `.csproj` yet. It comes after JSON Lines, the format used today; see [where the SDK stands](../../../README.md#where-the-sdk-stands).

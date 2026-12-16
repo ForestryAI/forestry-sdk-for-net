@@ -5,7 +5,7 @@ Uploads the telemetries of a document to Azure Blob Storage, where
 external tables. The client never talks to ADX itself. It is named after ADX because ADX decides how the files are laid
 out.
 
-Free under the MIT license. Not on nuget.org yet.
+Free under the MIT license.
 
 ## Install
 
