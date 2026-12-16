@@ -6,8 +6,12 @@ Forestry SDK for .NET turns telemetries from forestry devices, starting with Sta
 documents, into big data ready collections. The end game is observability that opens up insights
 into forestry operations.
 
-**Phase:** POC · **Status:** Partial — StanForD Harvesting documents become flat Stem and Log telemetries;
-writing those telemetries as JSON Lines files through a local client is next.
+**Why it exists:** as far as we know, nothing open takes all of forestry's operational metrics into the big data resource
+a company has chosen. [doc/Purpose.md](doc/Purpose.md) explains the gap, why this is open, and what trying it means.
+
+**Phase:** release candidates, on the way to 1.0.0 · **Status:** StanForD Harvesting documents become flat Stem and Log
+telemetries, uploaded to Azure Blob Storage for Azure Data Explorer. The packages are on
+[nuget.org](#packages); other documents and big data resources come later.
 
 ## Purpose
 
@@ -29,7 +33,7 @@ this SDK targets. Three terms describe what happens to what they send:
   AI step: a natural language intention is translated into a query against the big data resource,
   and the answer comes back in a form a human understands.
 
-The end game is observability that opens up insights. During the POC, telemetries are not split into
+The end game is observability that opens up insights. For now, telemetries are not split into
 kinds (as some monitoring products split events, metrics, traces and exceptions); that may come
 later. The SDK's own signals, such as exceptions and metrics from the pipeline, are called
 **diagnostics**, so *telemetry* and *monitoring* always mean the forestry devices.
@@ -123,9 +127,9 @@ Telemetries written by this SDK follow these conventions:
 - **Collections, not documents**: files are written from collections of telemetries, as described under
   [Big data clients](#big-data-clients)
 
-StanForD metrics as Parquet is the long-term goal. During the POC, [JSON Lines](https://jsonlines.org/)
+StanForD metrics as Parquet is the long-term goal. Until then, [JSON Lines](https://jsonlines.org/)
 speeds up short-term development. Several big data resources support JSON Lines as external tables,
-and it suits a POC because:
+and it suits a first format because:
 
 - it is one flat JSON object per line, with no header or footer
 - built-in .NET writes it forward to a stream (`System.Text.Json`) and compresses it as a stream
@@ -139,8 +143,8 @@ The separate libraries in this SDK come together in big data **clients**. A clie
 one resource, local or remote, and carries that resource's own options: location, credentials,
 security. Clients are named after the platform that analyses their telemetries, not the storage the
 files land in: [Forestry.ADX](sdk/azure/Forestry.ADX/README.md) is the Azure Data Explorer client, though its files go
-to Azure Blob Storage, because ADX's analysis design decides its collections and partitions. During
-the POC there is a single client, which turns local StanForD documents into local files of JSON Lines.
+to Azure Blob Storage, because ADX's analysis design decides its collections and partitions. It is the only client
+so far; the [Harvesting sample](samples/README.md) writes local JSON Lines files without one.
 
 Whatever the resource, every StanForD client does the same work:
 
@@ -168,7 +172,7 @@ with its document. Whether the end of the input seals the last collections, and 
 is the client's configuration,
 chosen for its resource: for Azure Data Explorer, for example, appending and compacting locally before
 sending is easier than appending to Parquet already in blob storage. Replaying documents that were
-already ingested needs a feature of its own, after the POC.
+already ingested needs a feature of its own.
 
 Deserialization and the pipeline are kept apart on purpose. Deserialization policies run for every
 value and must stay fast, with no allocation. Pipeline policies run once per call, or on every try, and
@@ -186,60 +190,58 @@ sends telemetries.
 
 Querying the files happens outside this SDK.
 
-## Where the POC stands
+## Where the SDK stands
 
-- **Done**: the forward-only UTF-8 XML reader (`Forestry.Xml`, 1.0.0-beta.1); reading with a
-  deserialization context (`Forestry.Serialization` spec 002); StanForD Harvesting documents as flat Stem
-  and Log telemetries (`Forestry.StanForD` spec 001); masked, real-shaped StanForD documents and a Harvesting
-  sample writing JSON Lines in [`samples/`](samples/README.md) (`Forestry.StanForD` spec 002, #155);
-  `Forestry.Raindrop` 1.0.0 on nuget.org; telemetries written as JSON Lines
-  (`Forestry.Serialization.JsonLines`); Harvesting documents uploaded to Azure Blob Storage for ADX in one call
-  (`Forestry.ADX`, `Forestry.ADX.StanForD`).
-- **Next**: the uploaded blobs read in a real ADX cluster; the single local client that turns
-  StanForD documents into JSON Lines files in partition folders.
-- **Later**: `Forestry.StanForD.Harvesting` split out;
-  `Forestry.PapiNet.Measuring`, identifying machines as papiNet does; clients for other remote resources; a
-  UTF-8 Parquet writer (`Forestry.Parquet`); performance testing against real documents.
+- **Done**: StanForD Harvesting documents read forward-only, flattened into Stem and Log telemetries, identified so
+  that a copy of a stem is not stored twice, written as JSON Lines, and uploaded to Azure Blob Storage, where a real
+  Azure Data Explorer cluster has queried them. Masked, real-shaped documents to try it with are in
+  [`samples/`](samples/README.md). Every package on that path is a release candidate on nuget.org.
+- **Next**: tracing stems and logs to the file they came from
+  ([#239](https://github.com/ForestryAI/forestry-sdk-for-net/issues/239)), then StanForD's Forwarding and quality
+  documents.
+- **Later**: machine monitoring (StanForD's MOM documents); identifying machines as papiNet does
+  (`Forestry.PapiNet.Measuring`); clients for other big data resources; a UTF-8 Parquet writer (`Forestry.Parquet`).
 
 ## Packages
 
+The version is the latest on nuget.org. A version ending in `-rc` is a release candidate: complete enough to try, though
+its API can still change before 1.0.0.
+
 In the order of the path from a StanForD document to big data files:
 
-| Package | Path | Purpose | Status |
+| Package | Path | Purpose | Version |
 |---|---|---|---|
-| [Forestry.Xml](sdk/xml/Forestry.Xml/README.md) | `sdk/xml` | Forward-only UTF-8 XML reader over byte sequences, with no allocation per value. | 1.0.0-beta.2 on the preview feed |
-| [Forestry.Serialization](sdk/serialization/Forestry.Serialization/README.md) | `sdk/serialization` | Flattens large documents into telemetries through type definitions and policies, without loading them fully into memory. | In development |
-| [Forestry.Serialization.Xml](sdk/serialization/Forestry.Serialization.Xml/README.md) | `sdk/serialization` | XML format for Forestry.Serialization, built on Forestry.Xml. | In development |
-| [Forestry.StanForD](sdk/stanford/Forestry.StanForD/README.md) | `sdk/stanford` | [StanForD](https://www.skogforsk.se/) Harvesting documents as Stem and Log telemetries. | In development, specs 001 and 002 done |
-| [Forestry.StanForD.Harvesting](sdk/stanford/Forestry.StanForD.Harvesting/README.md) | `sdk/stanford` | Harvesting-specific logic: deserialization policies and pipeline policies. | Planned |
-| [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. Formerly Forestry.Turn. | In development |
-| [Forestry.Parquet](sdk/parquet/Forestry.Parquet/README.md) | `sdk/parquet` | Forward-only UTF-8 Parquet writer for flat telemetries. | Planned, later |
-| [Forestry.ADX](sdk/azure/Forestry.ADX/README.md) | `sdk/azure` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: observes deserializations into partitioned collections of telemetries and sends them to Azure Blob Storage for ADX. | In development |
-| [Forestry.ADX.StanForD](sdk/azure/Forestry.ADX.StanForD/README.md) | `sdk/azure` | Uploads StanForD documents with Forestry.ADX: presets for partitions, blob names and sizes, Harvesting first. | In development |
+| [Forestry.Xml](sdk/xml/Forestry.Xml/README.md) | `sdk/xml` | Forward-only UTF-8 XML reader over byte sequences, with no allocation per value. | [![Forestry.Xml on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Xml?label=)](https://www.nuget.org/packages/Forestry.Xml) |
+| [Forestry.Serialization](sdk/serialization/Forestry.Serialization/README.md) | `sdk/serialization` | Flattens large documents into telemetries through type definitions and policies, without loading them fully into memory. | [![Forestry.Serialization on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Serialization?label=)](https://www.nuget.org/packages/Forestry.Serialization) |
+| [Forestry.Serialization.Xml](sdk/serialization/Forestry.Serialization.Xml/README.md) | `sdk/serialization` | XML format for Forestry.Serialization, built on Forestry.Xml. | [![Forestry.Serialization.Xml on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Serialization.Xml?label=)](https://www.nuget.org/packages/Forestry.Serialization.Xml) |
+| [Forestry.Serialization.JsonLines](sdk/serialization/Forestry.Serialization.JsonLines/README.md) | `sdk/serialization` | [JSON Lines](https://jsonlines.org/) format for Forestry.Serialization: writes each telemetry as one line. | [![Forestry.Serialization.JsonLines on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Serialization.JsonLines?label=)](https://www.nuget.org/packages/Forestry.Serialization.JsonLines) |
+| [Forestry.StanForD](sdk/stanford/Forestry.StanForD/README.md) | `sdk/stanford` | What [StanForD](https://www.skogforsk.se/)'s production messages share: the machine, the common definitions and their policies. | [![Forestry.StanForD on nuget.org](https://img.shields.io/nuget/vpre/Forestry.StanForD?label=)](https://www.nuget.org/packages/Forestry.StanForD) |
+| [Forestry.StanForD.Harvesting](sdk/stanford/Forestry.StanForD.Harvesting/README.md) | `sdk/stanford` | Harvesting documents (`.hpr`) as Stem and Log telemetries. | [![Forestry.StanForD.Harvesting on nuget.org](https://img.shields.io/nuget/vpre/Forestry.StanForD.Harvesting?label=)](https://www.nuget.org/packages/Forestry.StanForD.Harvesting) |
+| [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. | [![Forestry.Core on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Core?label=)](https://www.nuget.org/packages/Forestry.Core) |
+| [Forestry.ADX](sdk/azure/Forestry.ADX/README.md) | `sdk/azure` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: collects telemetries into partitions and sends them to Azure Blob Storage for ADX. | [![Forestry.ADX on nuget.org](https://img.shields.io/nuget/vpre/Forestry.ADX?label=)](https://www.nuget.org/packages/Forestry.ADX) |
+| [Forestry.ADX.StanForD](sdk/azure/Forestry.ADX.StanForD/README.md) | `sdk/azure` | Uploads StanForD documents with Forestry.ADX: presets for partitions, blob names and sizes, Harvesting first. | [![Forestry.ADX.StanForD on nuget.org](https://img.shields.io/nuget/vpre/Forestry.ADX.StanForD?label=)](https://www.nuget.org/packages/Forestry.ADX.StanForD) |
 
 Outside that path:
 
-| Package | Path | Purpose | Status |
+| Package | Path | Purpose | Version |
 |---|---|---|---|
-| [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | 1.0.0 on nuget.org |
-| [Forestry.PapiNet](sdk/papinet/README.md) | `sdk/papinet` | Types for [papiNet](https://www.papinet.org), the forest supply chain's open message standard; identifying measuring machines (Forestry.PapiNet.Measuring) is planned. | Early scaffolding |
+| [Forestry.Raindrop](sdk/raindrop/Forestry.Raindrop/README.md) | `sdk/raindrop` | Dependency-free unique identity generation, inspired by Twitter Snowflake. | [![Forestry.Raindrop on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Raindrop?label=)](https://www.nuget.org/packages/Forestry.Raindrop) |
+| [Forestry.Parquet](sdk/parquet/Forestry.Parquet/README.md) | `sdk/parquet` | Forward-only UTF-8 Parquet writer for flat telemetries. | Not started |
+| [Forestry.PapiNet](sdk/papinet/README.md) | `sdk/papinet` | Types for [papiNet](https://www.papinet.org), the forest supply chain's open message standard; identifying measuring machines (Forestry.PapiNet.Measuring) is planned. | Early scaffolding, not published |
+
 ### Installing
 
-Packages are published by the pipeline only, to two feeds ([doc/dev/Pipelines.md](doc/dev/Pipelines.md#releasing-a-package)):
+To upload Harvesting documents for Azure Data Explorer, one package brings the rest with it:
 
-- **nuget.org**, for the packages ready to be public (Forestry.Raindrop from its first release on):
+```bash
+dotnet add package Forestry.ADX.StanForD --prerelease
+```
 
-  ```bash
-  dotnet add package Forestry.Raindrop --prerelease
-  ```
+`--prerelease` is needed while a package is a release candidate; Forestry.Raindrop is released and does not need it.
 
-- **The preview feed**, this repository's [GitHub releases](https://github.com/ForestryAI/forestry-sdk-for-net/releases),
-  for every release of every package: download the `.nupkg` into a folder, then
-
-  ```bash
-  dotnet nuget add source <folder> -n forestry-preview
-  dotnet add package <Package> --prerelease
-  ```
+Every release is also on this repository's
+[GitHub releases](https://github.com/ForestryAI/forestry-sdk-for-net/releases), with its notes.
+[doc/dev/Pipelines.md](doc/dev/Pipelines.md#releasing-a-package) describes how packages are released.
 
 ## Building
 
@@ -259,7 +261,7 @@ dotnet test sdk/<package>/<Project>/<Project>.slnx
 
 ## Contributing
 
-This SDK is under active, early development — expect breaking changes between beta releases.
+This SDK is under active, early development — expect breaking changes between release candidates, until 1.0.0.
 Each package keeps its own `CHANGELOG.md`; update it alongside any change to public API surface.
 
 ## License

@@ -5,7 +5,7 @@ Uploads StanForD documents to Azure Blob Storage for Azure Data Explorer (ADX) i
 [Forestry.StanForD.Harvesting](../../stanford/Forestry.StanForD.Harvesting/README.md), which reads the documents.
 Harvesting documents come first.
 
-Free under the MIT license. Not on nuget.org yet.
+Free under the MIT license.
 
 ## Install
 
