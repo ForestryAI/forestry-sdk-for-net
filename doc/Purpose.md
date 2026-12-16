@@ -37,6 +37,26 @@ becomes a number in a report: what is read, what is left out, and how a stem is 
 | **Production operators** | What did this week's harvest give, by product? | Harvesting |
 | **Machine owners** | Are my machines working, and where? | Machine monitoring (StanForD's MOM documents), later |
 
+## What trying it means
+
+Trying Forestry AI changes nothing in the systems a company already has: copy the documents, convert them, look at the
+result. Take a fictive company with 5,000 harvesting documents, holding 135,000 m³:
+
+| | Outsourcing | Trying it yourself |
+|---|---|---|
+| **What you pay for** | A service that receives and reports the production, at a fictive 0.50 kr per m³ | Storage in your own cloud |
+| **Cost** | 67,500 kr | Less than 25 kr for the first year |
+| **Time** | Agreements and integrations first | Minutes on a laptop, or a few hours to upload to the cloud |
+| **What you get** | Reports, support, and someone else responsible | Every stem and log, ready for analysis |
+| **What you do yourself** | Little | Run it, and analyse the result |
+
+The two are not the same thing. Outsourcing buys a service with people behind it; trying it yourself shows what your own
+data holds before you decide what is worth paying for. Nothing has to be replaced to find out.
+
+The price per m³ is made up for the example. The rest is estimated from this repository's
+[masked documents](../samples/stanford/README.md) and Azure's list prices in December 2026, without VAT. Querying the
+result in a cloud service costs extra.
+
 ## Where it stands
 
 Forestry AI is a proof of concept.
