@@ -63,7 +63,7 @@ One load from a masked document (`03690497`, 2026-04-13 17:58): one trip that un
 
 It shows four things in one trip: volume adds up (15 m³), distance does not, the contract is three steps away
 (partial load, landing, object), and a road condition can be filled in and still say nothing. The two codes are masked,
-which is why they are no real assortments (R48).
+which is why they are no real product codes (R48).
 
 ## R39 - A package of its own, its spec here
 
@@ -226,6 +226,6 @@ which is why they are no real assortments (R48).
 None of these stops the plan; the rule for each is in the spec's "What we don't know".
 
 - What road condition means, and why nobody fills it in (U1, U2).
-- Why one delivery key stands for different assortments in different documents (U9).
+- Why one delivery key stands for different product codes in different documents (U9).
 - Whether an object's end date survives a forwarder coming back (U6): no sample shows it.
 - How documents from other countries or control systems look: the samples are six contracts.

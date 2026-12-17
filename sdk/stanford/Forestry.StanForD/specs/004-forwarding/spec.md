@@ -8,13 +8,14 @@
 
 **Issue**: not created yet
 
-**Input**: User description: "StanForD Forwarding we can start here." Then, after reading Skogforsk's documents: forwarding
-gets raw materials to landings for pickup by transport vehicles, and a transporter should need to know little more than
-"this landing has goods for this contract, going to this terminal". Then: "Please rewrite but there are many unanswered
-questions and very hard to find information online. Harvesting is easier to understand whereas Forwarding ought to be
-more geared to helping the transport process. How much is unclear i.e. when Road Condition in the Location definition
-isn't set." Then feedback: products and assortments are unclear terms; no `Load` metric, its information flattened onto
-the partial load; an object either has an end date or not, rather than a status.
+**Input**: User description: "StanForD Forwarding we can start here." Then, after reading Skogforsk's documents:
+forwarding gets raw materials to landings for pickup by transport vehicles, and a transporter should need to know
+little more than "this landing has goods for this contract, going to this terminal". Then: "Please rewrite but there
+are many unanswered questions and very hard to find information online. Harvesting is easier to understand whereas
+Forwarding ought to be more geared to helping the transport process. How much is unclear i.e. when Road Condition in
+the Location definition isn't set." Then feedback: the terms are unclear, and "assortment" is not needed; no `Load`
+metric, its information flattened onto the partial load; an object either has an end date or not, rather than a
+status.
 
 ## Context
 
@@ -24,45 +25,67 @@ Production message (`fpr`), to answer one question first:
 
 > **What has been put at which landing, for which delivery?**
 
-| Word | StanForD | Meaning |
+### From tree to landing
+
+| Step | StanForD | What it is |
 |---|---|---|
-| Landing | `LocationDefinition` | A place by a road where wood is unloaded. Belongs to one object, and through it to a contract |
-| Delivery | `DeliveryDefinition` | What the wood is and where it is going. May combine several harvested products that go in one pile to one industry |
-| Load | `Load` | One trip by the forwarder |
-| Partial load | `PartialLoad` | The part of a trip unloaded at one landing for one delivery. The only element with volume |
+| What tree is this? | Species group (`SpeciesGroupDefinition`) | The harvester's operator picks it for each tree, e.g. spruce |
+| What is cut from it? | Product (`ProductDefinition`) | A cutting recipe for one species group: lengths, diameters, prices, with a name, info, group and destination |
+| What came out? | Log (`Log`) | One piece of wood, made to one product. The stem is the tree it was cut from; both are recorded |
+| What is moved together? | Delivery (`DeliveryDefinition`) | One or more products going to one destination |
+| Where is it put? | Landing (`LocationDefinition`) | A place by a road. Belongs to one object, and through it to a contract |
+| On which trip? | Load (`Load`) | One trip by the forwarder. It can carry several deliveries, to one or more landings |
+| How much? | Partial load (`PartialLoad`) | One delivery at one landing, on one trip. The only element of the forwarder's document with a volume |
+
+A landing can hold many products. A partial load has exactly one delivery and one landing, which makes it the smallest
+piece of the answer.
 
 Skogforsk's *Introduction to StanForD 2010* (draft 2020-08-20, p. 49) describes the same use: to plan transport from
 forest to industry, take the volume from the loads, the content and destination from the delivery, and the position from
-the location. So a partial load is the smallest piece of the answer, and what lies at a landing is a sum of partial
-loads.
+the location. So what lies at a landing is a sum of partial loads.
 
-### Product or assortment?
+### Product, delivery and product code
 
-Both words are used for the same wood, seen from two sides:
+A delivery is nearly the same thing as a product, seen by whoever moves it. Both have a name, an info text, a version and
+a destination. Only the product has the cutting recipe and the species group. Only the delivery has a density, how its
+volume was estimated, and the products it contains.
 
-- A **product** is what the harvester is told to cut: one species group, with its lengths, diameters and prices. It has
-  a key of its own in every machine.
-- An **assortment** is what the wood is sold, transported and measured as. It is known by a code. The official list of
-  papiNet codes (version 56.0, 2022-04-05, p. 63) has a word for each: *handelssortiment* (trade assortment) is its
-  `ManufacturingGradeCode`, while *produkt* is another thing, its `GradeCode`. So "product" means one thing in a forest
-  machine and another in trade, which is reason enough to say assortment for the code.
+What ties them together is the **product code**, such as `100-6`: `ProductInfo` in the harvester's document and
+`DeliveryInfo` in the forwarder's. Products with the same product code can be forwarded as one delivery. "Product code" is
+this package's word for it; StanForD has none. In trade the same code is said to name an *assortment*
+(*handelssortiment*), a word this package does not use.
 
-Several products can be one assortment. In the introduction's example (pp. 53-54), pine pulpwood and spruce pulpwood
-are two products with one code, forwarded as one delivery. The original documents agree: in all 106 partial loads whose
-delivery names its products (up to five), every one of those products has the delivery's code (masking breaks this in
-the samples, FR-021). Harvesting can be grouped by assortment in the same way, by `ProductInfo`, which `Log` already
-has. This package keeps StanForD's member names and uses the word assortment for the code.
+### What is lost on the way to the landing
+
+Products on one machine can share a product code. The masked harvesting samples have 19 such cases (counted 2026-12-17;
+the last two kinds are read from the products' names, so they are likely, not certain):
+
+| What differs between the products | Cases | Example |
+|---|---|---|
+| The species | 10 | `100-6`: one product for pine, one for spruce, both called "Massaved" |
+| Nothing that matters: the same product, edited or loaded again, with a new key | 4 | `104-1`: two products identical but for their key |
+| The part of the stem, the butt log or another | 3 | `011-BOL` |
+| How it was cut, trees in bunches or one by one | 2 | `103-2` |
+
+Prices and size limits can differ too, but the samples hold no price lists.
+
+A delivery has one volume for all its products, so this difference is lost. It may list its products, but never their
+shares: 265 of 371 partial loads name none, 81 name products of one species, and 25 name products of several species.
+
+Harvesting still has it, since every log has its species. About 20% of the harvested volume has a product code that mixes
+species; for the rest the code is enough. For the mixed part, harvesting gives an estimate: where a contract cut 239 m³
+of spruce and 121 m³ of pine as `100-6`, its `100-6` at the landing is probably two thirds spruce.
 
 ### An example of working without documentation
 
 StanForD's schema describes every element, but not how elements are used. Whoever reads the documents has to guess, and
-should know how good each guess is. The assortment code shows it. All the schema says of `ProductInfo` and
+should know how good each guess is. The product code shows it. All the schema says of `ProductInfo` and
 `DeliveryInfo` is: free text, normally used by the logging organisation, no constraints on how.
 
 | Step | Guess | Evidence | How sure |
 |---|---|---|---|
 | 1 | The free text holds a code | All 75,317 logs with a classified product have one, in three forms: `100-6`, `012-JGA`, `011-BOL-2` | Certain for the samples |
-| 2 | The code is the trade assortment | Product names fit it (pulpwood, sawlogs, fuelwood); the papiNet list has a trade assortment code, but prints no codes | Very likely |
+| 2 | It is the code the wood is traded by | Product names fit it (pulpwood, sawlogs, fuelwood). The official list of papiNet codes (version 56.0, 2022-04-05, p. 63) has such a code, `ManufacturingGradeCode`, but prints no values | Very likely |
 | 3 | Harvester and forwarder write the same code | 366 of 371 partial loads, in the original documents | Very likely |
 | 4 | The third digit is the species | The papiNet list has species codes (p. 74: 0 conifers, 1 pine, 2 spruce, 3 broadleaved, 4 birch, 5 aspen, 9 mixed), but not where they are used. In third place they fit the stem's species group for 75,124 of 75,317 logs; the other 193 are aspen codes on stems called "other broadleaved", which may be aspen | Very likely |
 | 5 | The first two digits are the kind of wood: 01 sawlogs, 10 pulpwood, 28 small sawlogs, 50 fuelwood | Product names only | Likely |
@@ -72,7 +95,7 @@ Read with these guesses, `104-1` is birch pulpwood: `10` pulpwood, `4` birch, an
 code come from birch stems, and its products are called "Björkmassa" and "BjörkmavFall". Changing one part at a time shows
 the pattern:
 
-| Code | Kind of wood | Third digit | Assortment | In Swedish |
+| Product code | Kind of wood | Third digit | Means | In Swedish |
 |---|---|---|---|---|
 | `100-1` | 10 | 0 conifers | Conifer pulpwood, pine and spruce together | Barrmassaved |
 | `102-1` | 10 | 2 spruce | Spruce pulpwood | Granmassaved |
@@ -81,9 +104,6 @@ the pattern:
 | `105-1` | 10 | 5 aspen | Aspen pulpwood | Aspmassaved |
 | `012-1` | 01 | 2 spruce | Spruce sawlogs | Grantimmer |
 | `282-JGA` | 28 | 2 spruce | Small spruce sawlogs | Klentimmer, gran |
-
-`100-1` also shows what is lost on the way. In harvesting, every log has its stem's species group, so pine and spruce can
-be told apart within the assortment. In forwarding they lie in one pile under one code.
 
 What this package does with it, and with every guess like it:
 
@@ -107,7 +127,7 @@ show what can happen.
 | Needed for a pickup | Filled in, of 6 landings | Of 371 partial loads |
 |---|---|---|
 | Contract | 6 | 371 |
-| What it is (`DeliveryInfo`, an assortment code) | 6 | 371 |
+| What it is (`DeliveryInfo`, the product code) | 6 | 371 |
 | Volume | 6 | 371 (18 of them 0) |
 | Where it is going (`DeliveryDestination`) | at least partly on all 6 | 332 |
 | Coordinates of the landing | 5, on one of them not in every document | 316 |
@@ -121,10 +141,10 @@ show what can happen.
 | Finding | Counted | What it means here |
 |---|---|---|
 | Some control systems repeat all loads so far in every document | One system's 95 loads appear 5,040 times; the other 147 loads once each. Copies are identical | Adding up what is read is wrong until copies are removed. Copies must share an `Id` |
-| **A delivery key is not stable** | 16 of 43 delivery keys stand for different assortments in different documents, although StanForD says a changed delivery gets a new key | What lies at a landing must be grouped by the delivery's values, never by `DeliveryKey` |
+| **A delivery key is not stable** | 16 of 43 delivery keys stand for different product codes in different documents, although StanForD says a changed delivery gets a new key | What lies at a landing must be grouped by the delivery's values, never by `DeliveryKey` |
 | **A finished delivery may not be finished** | One control system sets the end date of a delivery at a landing (`ForwardEndDate`) to the latest unloading. After 375 of its 387 end dates, more loads came | That date is not read as "finished" |
 | The object's end date looks reliable | 5 of 6 contracts have one, each only in the last document | It is the best signal that nothing more is coming |
-| The assortment connects forwarding to harvesting | In the original documents, 366 of 371 partial loads have a code that the harvester on the same contract also used (`ProductInfo`) | Cut and forwarded volume can be compared per assortment. Masking breaks this in the samples (FR-021) |
+| The product code connects forwarding to harvesting | In the original documents, 366 of 371 partial loads have a code that the harvester on the same contract also used (`ProductInfo`) | Cut and forwarded volume can be compared per product code. Masking breaks this in the samples (FR-021) |
 | Volume is estimated | 155 partial loads from the harvester's document; 216 marked as the operator's manual estimate, also the 40 that were weighed | The method is carried, so an estimate is not taken for a measurement |
 | Over bark and under bark can be the same number | All 106 partial loads that have both | One of them is not a real volume |
 | Load keys can be long | 46 of 242 have 18 digits; every other key fits an `int` | `int` is too small |
@@ -150,7 +170,7 @@ later adds to the package without changing what is already stored.
 | U2 | When road condition is missing, does the transporter get it elsewhere (a phone call, an instruction, a map)? | Nothing: missing says nothing about the road | Transport planner |
 | U3 | Is one delivery at one landing one pile? The introduction describes it so, but does not require it | Never called a pile | Forwarder operator |
 | U4 | Who decides what a delivery contains: the office or the operator? | The delivery as written | Forwarder operator, Skogforsk |
-| U5 | Is the assortment code always in `DeliveryInfo`, also outside Sweden, and what do its parts mean? (see the example above) | `DeliveryInfo` as written, documented as use, not as standard | Skogforsk, terminal |
+| U5 | Is the product code always in `DeliveryInfo`, also outside Sweden, and what do its parts mean? (see the example above) | `DeliveryInfo` as written, documented as use, not as standard | Skogforsk, terminal |
 | U6 | Is the object's end date really the end, also when a forwarder returns later? | The date as written, with the document's time (FR-010) | Contractor |
 | U7 | How exact is the volume when a truck comes? | Method and unit are carried; no correction | Contractor, terminal |
 | U8 | Do transporters want volume or weight? Weight is rare here | Both, when present | Transport planner |
@@ -165,7 +185,7 @@ Every member must serve a query (constitution C3). Confirmed by the developer, 2
 | **F1. At the landing** | What has been put at this landing, per delivery, how much, and when was the latest? | Transporter, transport planner |
 | **F2. For this receiver** | What is on its way to this terminal, from which landings? | Transport planner, terminal |
 | **F3. Ready** | Is forwarding finished on this object? | Transport planner |
-| F4. Left in the forest | How much of what was cut, per assortment, has reached a landing? | Coordinator |
+| F4. Left in the forest | How much of what was cut, per product code, has reached a landing? | Coordinator |
 | F5. Trips | Trips, distance and volume per trip, per machine and operator | Forwarding contractor |
 | F6. Trust | How was this volume found? | Everyone above |
 
@@ -188,8 +208,8 @@ loads and adding one. Remove copies by `Id`, group by landing and delivery, and 
 2. **Given** machine key `M`, load key `12` and partial load key `2`, **When** read, **Then** its `Id` is `M_12_2`, in
    every document that repeats it.
 3. **Given** an 18-digit load key, **When** read, **Then** the member and the `Id` have every digit.
-4. **Given** two documents where delivery key 3 stands for different assortments, **When** grouped as the README shows,
-   **Then** the assortments are kept apart.
+4. **Given** two documents where delivery key 3 stands for different product codes, **When** grouped as the README
+   shows, **Then** the product codes are kept apart.
 5. **Given** an unloading time of `14:30+02:00`, **When** read, **Then** it is `12:30` UTC.
 6. **Given** a partial load naming a landing or delivery the document does not define, **When** read, **Then** it fails,
    naming what is missing.
@@ -252,8 +272,8 @@ A newcomer runs a sample and sees what was put at each landing in the masked doc
    landing with its deliveries, volumes and missing facts, copies removed.
 2. **Given** the README, **When** a newcomer looks for how to add up volume, **Then** the warning about copies comes
    before the first sum.
-3. **Given** the masked samples, **When** harvesting and forwarding are compared per contract, **Then** assortment codes
-   match as in the originals.
+3. **Given** the masked samples, **When** harvesting and forwarding are compared per contract, **Then** product codes match
+   as in the originals.
 
 ---
 
@@ -317,7 +337,7 @@ shows.
 - **FR-005**: It MUST have its landing: key, user id, name, info, road condition, and coordinates with their reference
   system, signed as Harvesting's.
 - **FR-006**: It MUST have its delivery: key, user id, name, info, version, destination and density. The documentation
-  MUST say that `DeliveryInfo` holds the assortment by use, not by standard, and that deliveries are grouped by these
+  MUST say that `DeliveryInfo` holds the product code by use, not by standard, and that deliveries are grouped by these
   values, not by `DeliveryKey`.
 - **FR-007**: It MUST have its object (contract number, object key, name, user id), found through its landing, its
   unloading time and the document's creation time in UTC, and the machine, operator and logging contractor, all named as
@@ -356,12 +376,14 @@ shows.
   sum. It MUST have the table of how much is filled in, say that it describes six contracts, and say that volumes are
   often estimates and that over and under bark can be the same number.
 - **FR-018**: The README MUST list what is not known (U1-U9) and ask readers who know to answer. It MUST show the
-  assortment code as an example of reading StanForD without documentation: each guess with its evidence and how sure it is.
+  product code as an example of reading StanForD without documentation: each guess with its evidence and how sure it is.
+  It MUST also say that a partial load does not tell which products or species it holds, and how harvesting's logs give
+  an estimate.
 - **FR-019**: The table of how often forwarders send documents MUST move from Forestry.StanForD's README to this
   package's.
 - **FR-020**: A sample in `samples/stanford/forwarding/` MUST read the masked documents and print what was put at each
   landing.
-- **FR-021**: Masking MUST keep assortment codes in `DeliveryInfo`, as it already does in the harvester's `ProductInfo`,
+- **FR-021**: Masking MUST keep product codes in `DeliveryInfo`, as it already does in the harvester's `ProductInfo`,
   when the harvester on the same contract used the code; any other text stays masked. The developer MUST review the new
   samples before they are committed (constitution S1).
 - **FR-022**: The package MUST follow constitution 3.1.0, agreed with this spec, which brings Forwarding into scope and
@@ -380,12 +402,12 @@ shows.
 
 - **SC-001**: All 217 masked samples are read without failure or configuration: 5,755 partial loads, which
   are 371 when counted by `Id`, of 242 trips when counted by load key.
-- **SC-002**: With copies removed, the samples give 45 combinations of contract, landing, assortment and destination, and
+- **SC-002**: With copies removed, the samples give 45 combinations of contract, landing, product code and destination, and
   their volumes add up to those in the documents.
 - **SC-003**: No missing value comes out as 0. The README's table of how much is filled in can be reproduced from the
   metrics alone.
 - **SC-004**: 5 of the 6 contracts have an `ObjectEnd`, one each.
-- **SC-005**: In the masked samples, as in the originals, 366 of 371 partial loads have an assortment code the harvester
+- **SC-005**: In the masked samples, as in the originals, 366 of 371 partial loads have a product code the harvester
   on the same contract used.
 - **SC-006**: Every `Id` and test of Harvesting is unchanged.
 - **SC-007**: Reading a document with 100 times as many loads uses no more memory.
@@ -399,7 +421,7 @@ Made with the developer, 2026-12-17.
 
 | # | Decision | Why | Status |
 |---|---|---|---|
-| P1 | The assortment code (`DeliveryInfo`), and no product or species, on a partial load | All have the code; 265 of 371 name no product. Where products are named, they all have the delivery's code, so they add nothing but their number | Decided |
+| P1 | The product code (`DeliveryInfo`), and no products or species, on a partial load | All have the code; 265 of 371 name no product. 25 name products of several species, which tells that the species are mixed but not how much of each, so it cannot be added up. Harvesting's logs can | Decided; the reason corrected later the same day |
 | P2 | Missing numbers are `null` (nullable C# types), unlike Harvesting's 0 | 18 partial loads have a real 0, and 265 have one category only. Reading and JSON Lines already support it, and Kusto leaves nulls out of averages | Decided |
 | P3 | No `Load` metric: its information is on each partial load | The developer's feedback, 2026-12-17. A load has no object or landing of its own, so a load across contracts stops being a problem. The price is that distance must be counted once per load key | Decided |
 | P4 | An end date or none: `ObjectEnd` comes out only when there is one, as a metric of its own | The developer's feedback, 2026-12-17. It never changes, so removing copies cannot lose it, and "is it finished?" is whether a row exists | Decided |
@@ -413,4 +435,4 @@ Made with the developer, 2026-12-17.
   `Extension`, forwarding quality control (`fqc`) and the instructions `fdi` and `foi`.
 - Schema V4p1 is followed; older documents are read as in Harvesting, without a version check.
 - Volumes are kept as written, never converted between categories or to weight.
-- Counts of what is filled in hold for the originals too. Only the link between assortment codes is lost by masking.
+- Counts of what is filled in hold for the originals too. Only the link between product codes is lost by masking.

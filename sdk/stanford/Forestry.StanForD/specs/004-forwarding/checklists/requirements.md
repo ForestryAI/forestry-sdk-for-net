@@ -33,12 +33,14 @@
 
 - Rewritten 2026-12-17 around transport: the landing question first, trips last, an object's end added, and a
   section for what is not known (U1-U9). Unknowns are no markers: the spec says what to do until they are answered.
-- Simplified 2026-12-17 after feedback: no `Load` metric, an end date or none, nullable numbers, product and assortment
+- Simplified 2026-12-17 after feedback: no `Load` metric, an end date or none, nullable numbers, product and delivery
   explained.
 - P1-P4 decided and the questions F1-F6 (constitution C3) confirmed by the developer, 2026-12-17.
-- The assortment code is worked through as an example of reading StanForD without documentation.
+- The terms start from species group, product, log and delivery; "product code" replaces "assortment" (2026-12-17). What
+  a delivery loses of its products is counted.
+- The product code is worked through as an example of reading StanForD without documentation.
 - FR-022: the constitution amendment (3.1.0) was agreed by the developer, 2026-12-17.
 - FR-021 changes spec 002's masking rules and the committed samples; the developer reviews them.
-- All figures recounted 2026-12-17. The match of assortment codes (366 of 371) was counted on the original documents,
+- All figures recounted 2026-12-17. The match of product codes (366 of 371) was counted on the original documents,
   outside the repository.
 - Member names appear because they are the package's public vocabulary, as in specs 001-003.
