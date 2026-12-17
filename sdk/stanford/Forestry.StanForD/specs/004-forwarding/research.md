@@ -228,7 +228,9 @@ None of these stops the plan; the rule for each is in the spec's "What we don't 
 - Who fills in road condition, and with which codes (U1, U2). VIOL Koder (version 11.2, p. 28) has a road standard of
   four digits that the element is probably meant to hold. No sample has a digit in it, so there is nothing to test a
   reading on, and the package does not decode it.
-- Why one delivery key stands for different assortment codes in different documents (U9).
+- Why 4 of 6 machines start delivery keys again at 1 in every document, although a key should be unique for the machine
+  (U9). It does not touch the reader, which uses the key only within a document, nor any `Id`, which has no delivery
+  key in it.
 - Whether an object's end date survives a forwarder coming back (U6): no sample shows it.
 - Whether the seller's measurement receipt shows the assortment code (U10). That wood is sent and measured by it is
   documented (spec, "From stump to receipt").

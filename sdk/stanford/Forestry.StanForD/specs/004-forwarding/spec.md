@@ -207,7 +207,7 @@ show what can happen.
 | Finding | Counted | What it means here |
 |---|---|---|
 | Some control systems repeat all loads so far in every document | One system's 95 loads appear 5,040 times; the other 147 loads once each. Copies are identical | Adding up what is read is wrong until copies are removed. Copies must share an `Id` |
-| **A delivery key is not stable** | 16 of 43 delivery keys stand for different assortment codes in different documents, although StanForD says a changed delivery gets a new key | What lies at a landing must be grouped by the delivery's values, never by `DeliveryKey` |
+| **Some machines start delivery keys again at 1 in every document** | 4 of 6 machines; 16 of their 30 keys stand for different assortment codes in different documents (see "What a delivery key is") | Across documents, what lies at a landing must be grouped by the delivery's values, never by `DeliveryKey` |
 | **A finished delivery may not be finished** | One control system sets the end date of a delivery at a landing (`ForwardEndDate`) to the latest unloading. After 375 of its 387 end dates, more loads came | That date is not read as "finished" |
 | The object's end date looks reliable | 5 of 6 contracts have one, each only in the last document | It is the best signal that nothing more is coming |
 | The assortment code connects forwarding to harvesting | In the original documents, 366 of 371 partial loads have a code that the harvester on the same contract also used (`ProductInfo`) | Cut and forwarded volume can be compared per assortment code. Masking breaks this in the samples (FR-021) |
@@ -215,6 +215,31 @@ show what can happen.
 | Over bark and under bark can be the same number | All 106 partial loads that have both | One of them is not a real volume |
 | Load keys can be long | 46 of 242 have 18 digits; every other key fits an `int` | `int` is too small |
 | An unloading time can be later than the document's creation time | 46 of 242 | Nothing may assume the order |
+
+### What a delivery key is
+
+A delivery key should be like any definition key: when an instruction becomes a definition, or a definition is changed,
+it gets a new running number from that machine. The introduction describes the key in two places, which answer different
+questions:
+
+| Text | Question | Answer |
+|---|---|---|
+| "Ascending number [...] updated if DeliveryDefinition is modified in any way, must be unique for specific MachineKey" (p. 9) | How is a key created? | Once per definition, with a new number when it changes. The text also says "for each species group", probably copied from the species group's row |
+| "One DeliveryKey registered for each unloading (load dataset)" (p. 51) | How is a key used? | Each partial load refers to one delivery. The key is not new: in the introduction's example, key 13 is used for two unloadings at different landings (p. 54) |
+
+The schema agrees with the first: set when a definition is created or modified, a running number recommended, reset only
+when the machine key changes. The samples, counted per machine on 2026-12-17:
+
+| Machines | Delivery keys | What they do |
+|---|---|---|
+| 2 of 6 (110 documents) | 1088-1096 and 2191-2226 | As StanForD says. One key serves many partial loads, and none changes meaning |
+| 4 of 6 (107 documents) | 1, 2, 3 ... | Every document starts again at 1 and has as many deliveries as partial loads (225 of each) |
+
+The four may have read the second text as "a new key for each unloading". **That is a guess**: none of their documents
+has two partial loads of the same delivery, so the samples cannot show it (U9).
+
+Within one document the key always works, and that is where this package uses it: to find a partial load's delivery. A
+partial load repeated in several documents has the same delivery key and assortment code every time.
 
 ### How a delivery comes to be
 
@@ -240,7 +265,7 @@ later adds to the package without changing what is already stored.
 | U6 | Is the object's end date really the end, also when a forwarder returns later? | The date as written, with the document's time (FR-010) | Contractor |
 | U7 | How exact is the volume when a truck comes? | Method and unit are carried; no correction | Contractor, terminal |
 | U8 | Do transporters want volume or weight? Weight is rare here | Both, when present | Transport planner |
-| U9 | Why do delivery keys change meaning? | Group by values (FR-006) | Skogforsk |
+| U9 | Why do some machines start delivery keys again at 1 in every document: is it per document or per unloading? | Group by values (FR-006) | Skogforsk |
 | U10 | Does the seller's measurement receipt show the assortment code, and the finer products in it? (see "From stump to receipt") | Nothing depends on the answer | Terminal, seller |
 
 ## Questions the data must answer
@@ -406,7 +431,7 @@ README shows.
   system, signed as Harvesting's.
 - **FR-006**: It MUST have its delivery: key, user id, name, info, version, destination and density. The documentation
   MUST say that `DeliveryInfo` holds the assortment code by Swedish use, not by standard, and that deliveries are
-  grouped by these values, not by `DeliveryKey`.
+  grouped by these values across documents, not by `DeliveryKey`, which is only safe within one document.
 - **FR-007**: It MUST have its object (contract number, object key, name, user id), found through its landing, its
   unloading time and the document's creation time in UTC, and the machine, operator and logging contractor, all named as
   in `Stem` and `Log` so that the same filter works on both.
