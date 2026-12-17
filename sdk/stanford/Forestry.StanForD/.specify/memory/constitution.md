@@ -1,19 +1,19 @@
 # Forestry StanForD Constitution
 
-Rules no design decision may override, for the StanForD silo (Forestry.StanForD and Forestry.StanForD.Harvesting)
-only. Each rule
-names the spec-kit area it covers (Architecture, Code quality, Security, Documentation, Workflow).
-Terms are defined under Definitions. Agreed by the developer in #90 (2026-11-11).
+Rules no design decision may override, for the StanForD silo (Forestry.StanForD, Forestry.StanForD.Harvesting and
+Forestry.StanForD.Forwarding) only. Each rule names the spec-kit area it covers (Architecture, Code quality,
+Security, Documentation, Workflow). Terms are defined under Definitions. Agreed by the developer in #90
+(2026-11-11).
 
-**Scope**: the packages `Forestry.StanForD` and `Forestry.StanForD.Harvesting` in `sdk/stanford/` and their
-tests: Forestry.StanForD holds what StanForD's production messages share (the machine, the common definitions, their
-policies) and the tools message packages build on (`Metric`, the identification abstraction, the shared checks);
-Forestry.StanForD.Harvesting holds the Harvesting telemetry types and the policies interpreting StanForD Harvesting
-(`hpr`) XML; and the StanForD samples in `samples/stanford/`: masked documents, the masking tool and the Harvesting sample.
-Masked documents of other messages (Forwarding, Harvesting quality control) are committed as samples;
-reading them is out of scope. Also out of scope: reading XML and building telemetries (governed by the
-reader and deserialization constitutions); StanForD's non-XML format; writing telemetries to storage;
-SDK engineering (governed by `eng/`).
+**Scope**: the packages `Forestry.StanForD`, `Forestry.StanForD.Harvesting` and `Forestry.StanForD.Forwarding` in
+`sdk/stanford/` and their tests: Forestry.StanForD holds what StanForD's production messages share (the machine, the
+common definitions, their policies) and the tools message packages build on (`Metric`, the identification
+abstraction, the shared checks); Forestry.StanForD.Harvesting holds the Harvesting telemetry types and the policies
+interpreting StanForD Harvesting (`hpr`) XML; Forestry.StanForD.Forwarding holds the same for StanForD Forwarding
+(`fpr`) XML; and the StanForD samples in `samples/stanford/`: masked documents, the masking tool, and the Harvesting
+and Forwarding samples. Masked documents of Harvesting quality control are committed as samples; reading them is out
+of scope. Also out of scope: reading XML and building telemetries (governed by the reader and deserialization
+constitutions); StanForD's non-XML format; writing telemetries to storage; SDK engineering (governed by `eng/`).
 
 ## Core Principles
 
@@ -46,7 +46,7 @@ SDK engineering (governed by `eng/`).
 ### C2. Every telemetry timestamped
 
 - **Covers**: Architecture
-- **Rule**: Every telemetry type MUST carry at least one timestamp, traced to its source in the Harvesting
+- **Rule**: Every telemetry type MUST carry at least one timestamp, traced to its source in the StanForD
   document.
 - **Rationale**: Big data stays historical; a subset of timestamps partitions the data.
 - **Checked by**: Tests per telemetry type; the spec names each timestamp's source.
@@ -73,8 +73,8 @@ SDK engineering (governed by `eng/`).
 ### C5. Size affects only time
 
 - **Covers**: Architecture
-- **Rule**: A policy's state MUST NOT grow with the number of stems or logs. It may hold the machine
-  key, the current stem and the loaded common definitions.
+- **Rule**: A policy's state MUST NOT grow with the number of metrics in a document (stems, logs, partial
+  loads). It may hold the machine key, the current stem or load and the loaded common definitions.
 - **Rationale**: Documents from live machines can be very large (bad settings, poor mobile
   coverage); CPU and memory per telemetry must stay flat.
 - **Checked by**: A performance test comparing a small and a large document.
@@ -129,35 +129,38 @@ SDK engineering (governed by `eng/`).
 
 - **A0** (Code quality): Targets the SDK's supported target frameworks, as defined in the engineering
   constitution (`eng/.specify/memory/constitution.md`, Definitions).
-- **A1** (Architecture): Forestry.StanForD references only `Forestry.Serialization` and
-  `Forestry.Serialization.Xml` among SDK packages; Forestry.StanForD.Harvesting references Forestry.StanForD (and
-  through it the same); no third-party NuGet dependencies. Samples may
-  reference any SDK package (e.g. Forestry.Raindrop for masking, Forestry.Serialization.JsonLines for the
-  Harvesting sample).
+- **A1** (Architecture): Forestry.StanForD references only `Forestry.Serialization` and `Forestry.Serialization.Xml`
+  among SDK packages; Forestry.StanForD.Harvesting and Forestry.StanForD.Forwarding each reference Forestry.StanForD
+  (and through it the same), never each other; no third-party NuGet dependencies. Samples may reference any SDK
+  package (e.g. Forestry.Raindrop for masking, Forestry.Serialization.JsonLines for the Harvesting and Forwarding
+  samples).
 - **A2** (Architecture): Telemetries and policies follow Skogforsk's published schemas in `schemas/`; a type
   built against an older schema version is checked, not assumed valid.
 - **A3** (Workflow): Builds follow the SDK's shared engineering (`Directory.Build.props`, `eng/`,
   `doc/dev/`), referenced, not copied.
-- **A4** (Code quality): Every test labels its steps `// Arrange`, `// Act`, `// Assert`. A test
-  reads its own short Harvesting fragment; real-shaped Harvesting documents back the end-to-end and
-  performance tests: the committed masked samples in `samples/stanford/documents/`, or the folder
-  `STANFORD_HPR_FOLDER` names when it is set. Slow tests carry the trait `Category=Performance`, are left out of the default
-  run by the test project's `.runsettings`, and gate the end of every user story.
+- **A4** (Code quality): Every test labels its steps `// Arrange`, `// Act`, `// Assert`. A test reads its own short
+  fragment of its message; real-shaped documents back the end-to-end and performance tests: the committed masked
+  samples in `samples/stanford/documents/`, or the folder `STANFORD_HPR_FOLDER` (Harvesting) or
+  `STANFORD_FPR_FOLDER` (Forwarding) names when it is set. Slow tests carry the trait `Category=Performance`, are
+  left out of the default run by the test project's `.runsettings`, and gate the end of every user story.
 
 ## Definitions
 
-- **Harvesting document**: A StanForD 2010 Harvesting (`hpr`) XML document.
+- **StanForD document**: A StanForD 2010 XML document of one message.
+- **Harvesting document**: A StanForD document of the Harvesting message (`hpr`).
+- **Forwarding document**: A StanForD document of the Forwarding message (`fpr`).
 - **Telemetry type**: A class extending `Forestry.Serialization.Telemetry`, flat like a record. The term is
   mechanical: deserialization materialises only telemetries, so an entity read only to give dimensions to others
   extends `Telemetry` too.
-- **Metric**: A telemetry type enumerated by deserialization and written to big data (stem, log); it extends
+- **Metric**: A telemetry type enumerated by deserialization and written to big data (stem, log, partial
+  load, object end); it extends
   Forestry.StanForD's `Metric` and carries an `Id`.
 - **Context-only telemetry**: A telemetry type extending `Telemetry` directly (the machine, the common definitions
   and their parts), materialised only so policies can copy its values onto metrics as dimensions; never enumerated.
 - **Common definition**: An external entity loaded into the machine (contract/object, species group,
-  product, operator, ...).
+  product, operator, location, delivery, ...).
 - **User Id**: A common definition's external reference.
-- **Key**: A running number created by the machine for a stem, log or common definition; the machine
+- **Key**: A running number created by the machine for a stem, log, load or common definition; the machine
   key is meant as a GUID, but machines of some control systems write other forms.
 - **Identification**: An interpretation of what makes a metric unique: user ids and keys combined into its `Id`, and
   where keys can start again a fingerprint guarding it. StanForD's intent (the machine key plus the keys making the
@@ -169,7 +172,8 @@ SDK engineering (governed by `eng/`).
 - **Conditional mapping**: Setting a member from an element's content when the element's own
   attribute values meet a condition.
 - **Single value**: A member value that is one value, not composed of others: a primitive C# type or
-  a struct like `Guid` or `DateTimeOffset` that parses from and formats to a byte span or string.
+  a struct like `Guid` or `DateTimeOffset` that parses from and formats to a byte span or string. It may be nullable
+  (`decimal?`), where a missing value must be told from 0.
 - **Query group**: Likely queries grouped by kind, usually by actor; telemetry members are chosen from
   their filters, groupings, summaries and similar uses.
 - **Actor**: Who or what analysis is grouped by: an operator, a machine, a contract and the parties
@@ -186,6 +190,13 @@ SDK engineering (governed by `eng/`).
 - **G2** (Workflow): Until a working `1.0.0-beta` exists, the developer is the only contributor.
 
 ## Amendments
+
+- **3.1.0** (2026-12-17, agreed by the developer; takes effect on merge to `main`). Reason: reading
+  Forwarding documents (StanForD spec 004). MINOR, since no principle is removed or redefined: the Scope covers
+  Forestry.StanForD.Forwarding and its sample; C2, C5 and A4 say StanForD document, metrics and fragment where they
+  named Harvesting only; A1 lets Forwarding reference Forestry.StanForD, and keeps the message packages apart;
+  Definitions: *StanForD document* and *Forwarding document* added, *Metric*, *Common definition* and *Key* name
+  Forwarding's, *Single value* may be nullable.
 
 - **3.0.0** (2026-12-13, agreed by the developer in #191, takes effect on merge to `main`). Reason: StanForD's
   identification hit practical limits (papiNet's practice, a wiped machine), so an `Id` combines user ids and keys as
@@ -217,4 +228,4 @@ SDK engineering (governed by `eng/`).
 - **1.0.0** (2026-11-11, agreed by the developer in #90, takes effect on merge to `main`). First
   version, from the assertion table in #90.
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-12-13
+**Version**: 3.1.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-12-17
