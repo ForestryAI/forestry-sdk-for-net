@@ -38,10 +38,11 @@
 - P1-P4 decided and the questions F1-F6 (constitution C3) confirmed by the developer, 2026-12-17.
 - The terms start from species group, product, log and delivery; "product code" replaces "assortment" (2026-12-17). What
   a delivery loses of its products is counted.
-- The product code is worked through as an example of reading StanForD without documentation.
+- Corrected 2026-12-17: what the product code means is documented in public sources, cited by title and page. The spec
+  first called it a guess. It is now the example of reading StanForD where the schema says little.
 - FR-022: the constitution amendment (3.1.0) was agreed by the developer, 2026-12-17.
 - FR-021 changes spec 002's masking rules and the committed samples; the developer reviews them.
 - All figures recounted 2026-12-17. The match of product codes (366 of 371) was counted on the original documents,
   outside the repository.
 - Member names appear because they are the package's public vocabulary, as in specs 001-003.
-- "From stump to receipt" is a guess, flagged as not confirmed (U10); no requirement rests on it.
+- "From stump to receipt": only the seller's receipt is still unconfirmed (U10); no requirement rests on it.

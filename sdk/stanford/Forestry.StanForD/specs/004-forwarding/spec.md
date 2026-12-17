@@ -51,9 +51,13 @@ a destination. Only the product has the cutting recipe and the species group. On
 volume was estimated, and the products it contains.
 
 What ties them together is the **product code**, such as `100-6`: `ProductInfo` in the harvester's document and
-`DeliveryInfo` in the forwarder's. Products with the same product code can be forwarded as one delivery. "Product code" is
-this package's word for it; StanForD has none. In trade the same code is said to name an *assortment*
-(*handelssortiment*), a word this package does not use.
+`DeliveryInfo` in the forwarder's. Products with the same product code can be forwarded as one delivery.
+
+Skogforsk documents this, in *Introduction to StanForD 2010*. Its recommended Swedish names for the two fields are
+*Produktkod* and *Leveranskod*, each with the comment "Today normally assortment code (SSTE)" (appendix 3). Its example
+merges pine and spruce pulpwood, two products with the code 1000, into one delivery, since they go to the same industry
+(pp. 53-54). The same introduction says that StanForD 2010 replaced the term *assortment* with *product* (p. 2). This
+package does the same: "product code" is what the trade calls the code of a *handelssortiment*.
 
 A product is identified at three levels:
 
@@ -89,39 +93,41 @@ Harvesting still has it, since every log has its species. About 20% of the harve
 species; for the rest the code is enough. For the mixed part, harvesting gives an estimate: where a contract cut 239 m³
 of spruce and 121 m³ of pine as `100-6`, its `100-6` at the landing is probably two thirds spruce.
 
-### From stump to receipt: a guess
+### From stump to receipt
 
-> **Not confirmed.** This is our best understanding of how the wood is followed after the harvester. No one who works at
-> a terminal or with measurement has confirmed it (U10), and nothing in this package depends on it.
+How the wood is followed after the harvester. Three public documents are the sources here and in the next section:
+*Introduction to StanForD 2010* (draft 2020-08-20), *Sortimentsstrukturen i VIOL 3* (version 1.0, 2021-09-10) and *VIOL
+Koder* (version 11.2, 2025-02-06).
 
-| Step | What happens | The wood is known by | How sure |
+| Step | What happens | The wood is known by | Source |
 |---|---|---|---|
-| 1. Cut | The operator chooses the tree and its species group. The machine's computer chooses among that species group's products, by lengths, diameters and prices | Species group, product and product code, per log | Likely, from StanForD's structure |
-| 2. Forwarded | Wood is put at a landing per delivery | Product code and destination, per partial load | Very likely: all partial loads have the code, 332 of 371 the destination |
-| 3. Transported | A truck takes it to a terminal or an industry | Product code | Likely: the papiNet list uses `ManufacturingGradeCode` for products transported from the forest (p. 62) |
-| 4. Measured | The seller gets a measurement receipt | Product code, perhaps divided further by quality | A guess: the same page uses that code for the measured product, and `GradeCode` for the product after it is divided up. We have not seen a receipt |
+| 1. Cut | The operator chooses the tree and its species group. The machine's computer chooses among that species group's products, by lengths, diameters and prices | Species group, product and product code, per log | **Likely**, from StanForD's structure |
+| 2. Forwarded | Wood is put at a landing per delivery | Product code and destination, per partial load | Introduction, pp. 53-54. In the samples all partial loads have the code, 332 of 371 the destination |
+| 3. Sent and measured | A truck takes it to a terminal or an industry, where it is measured | Product code: it is always the *handelssortiment* that is sent and measured | Sortimentsstrukturen, p. 4 |
+| 4. Reported | One product code holds one or more finer products, the lowest level that is measured and reported | Product code, and the finer products in it | Sortimentsstrukturen, p. 4 |
+| 5. The seller's receipt | | Probably as in step 4 | **Not confirmed**: we have not seen a receipt (U10) |
 
-If it holds, the product code follows the wood all the way, while species and exact product are known only in step 1. It
-would then be the code to join harvesting and forwarding with transport and measurement later.
+So the product code follows the wood all the way, while species and exact product are known only in step 1. It is the code
+to join harvesting and forwarding with transport and measurement later. The finer product in step 4 is not StanForD's
+product: the same word, another thing.
 
-### An example of working without documentation
+### An example of working with scattered documentation
 
-StanForD's schema describes every element, but not how elements are used. Whoever reads the documents has to guess, and
-should know how good each guess is. The product code shows it. All the schema says of `ProductInfo` and
-`DeliveryInfo` is: free text, normally used by the logging organisation, no constraints on how.
+StanForD's schema describes every element, but not always how it is used. All it says of `ProductInfo` and
+`DeliveryInfo` is: free text, normally used by the logging organisation, no constraints on how. What they hold in
+practice is documented, but elsewhere, and partly only in Swedish. We first guessed it from the samples and found the
+documents afterwards. Both are shown, since a reader of other elements will have to do the same.
 
-| Step | Guess | Evidence | How sure |
+| Step | Guess | What the samples showed | What the documents say |
 |---|---|---|---|
-| 1 | The free text holds a code | All 75,317 logs with a classified product have one, in three forms: `100-6`, `012-JGA`, `011-BOL-2` | Certain for the samples |
-| 2 | It is the code the wood is traded by | Product names fit it (pulpwood, sawlogs, fuelwood). The official list of papiNet codes (version 56.0, 2022-04-05, p. 63) has such a code, `ManufacturingGradeCode`, but prints no values. Industry practice reads both `ProductInfo` and `DeliveryInfo` as that code | Very likely |
-| 3 | Harvester and forwarder write the same code | 366 of 371 partial loads, in the original documents | Very likely |
-| 4 | The third digit is the species | The papiNet list has species codes (p. 74: 0 conifers, 1 pine, 2 spruce, 3 broadleaved, 4 birch, 5 aspen, 9 mixed), but not where they are used. In third place they fit the stem's species group for 75,124 of 75,317 logs; the other 193 are aspen codes on stems called "other broadleaved", which may be aspen | Very likely |
-| 5 | The first two digits are the kind of wood: 01 sawlogs, 10 pulpwood, 28 small sawlogs, 50 fuelwood | Product names only | Likely |
-| 6 | What follows the dash is a variant, or the receiver when it is letters | A few product names resemble the letters | A guess |
+| 1 | The free text holds a code | All 75,317 logs with a classified product have one, in three forms: `100-6`, `012-JGA`, `011-BOL-2` | Confirmed for Sweden: "normally assortment code" (introduction, appendix 3) |
+| 2 | Harvester and forwarder write the same code | 366 of 371 partial loads, in the original documents | Confirmed: the same comment on both fields |
+| 3 | The first two digits are the kind of wood | Product names fit | Confirmed: 01 sawlogs, 10 pulpwood, 28 small sawlogs, 43 stem parts, 50 fuelwood (VIOL Koder, p. 12; 50 on p. 11). All eight kinds in the samples are listed |
+| 4 | The third digit is the species | It fits the stem's species group for 75,124 of 75,317 logs; the other 193 are aspen codes on stems called "other broadleaved" | Confirmed, with a limit: where species does not matter, the position means something else (VIOL Koder, p. 13). 0 is conifers, 1 pine, 2 spruce, 3 broadleaved, 4 birch, 5 aspen, 9 mixed (official list of papiNet codes, version 56.0, p. 74) |
+| 5 | What follows the dash is a variant, or the receiver when it is letters | A few product names resemble the letters | Confirmed: `012-2` is thinner and `012-3` coarser spruce sawlogs than `012-1` (Sortimentsstrukturen, p. 7), and a code for one industry holds its place, industry or company (p. 8) |
 
-Read with these guesses, `104-1` is birch pulpwood: `10` pulpwood, `4` birch, and `-1` unknown. All 4,879 logs with that
-code come from birch stems, and its products are called "Björkmassa" and "BjörkmavFall". Changing one part at a time shows
-the pattern:
+`104-1` is therefore birch pulpwood: `10` pulpwood, `4` birch, `-1` the first variant. All 4,879 logs with that code come
+from birch stems. Changing one part at a time shows the pattern:
 
 | Product code | Kind of wood | Third digit | Means | In Swedish |
 |---|---|---|---|---|
@@ -130,13 +136,17 @@ the pattern:
 | `103-2` | 10 | 3 broadleaved | Broadleaved pulpwood | Lövmassaved |
 | `104-1` | 10 | 4 birch | Birch pulpwood | Björkmassaved |
 | `105-1` | 10 | 5 aspen | Aspen pulpwood | Aspmassaved |
-| `012-1` | 01 | 2 spruce | Spruce sawlogs | Grantimmer |
+| `012-1` | 01 | 2 spruce | Spruce sawlogs | Gransågtimmer |
 | `282-JGA` | 28 | 2 spruce | Small spruce sawlogs | Klentimmer, gran |
+
+**The pattern is a habit, not a rule.** The codes have kept their old form, but in the present system they have no built-in
+logic and need not be four characters long (Sortimentsstrukturen, p. 3). A code seen today can be read this way; one
+made tomorrow may not follow it.
 
 What this package does with it, and with every guess like it:
 
-1. **The value is stored as written.** A wrong guess then costs a query, not the data.
-2. **The guess is documented as a guess**, with its evidence and how to repeat the count.
+1. **The value is stored as written.** A wrong reading then costs a query, not the data.
+2. **The source is given**: the document and page, or, for a guess, its evidence and how to repeat the count.
 3. **Only queries interpret it.** The README may show grouping by the third digit, with the reservation beside it; no
    member is called species because of it.
 4. **Someone who knows can correct it** (U5, FR-018).
@@ -194,16 +204,16 @@ later adds to the package without changing what is already stored.
 
 | # | Question | What we do meanwhile | Who could answer |
 |---|---|---|---|
-| U1 | What does road condition contain, and who fills it in? StanForD calls it free text without a standard. In some use it is a code per digit | `RoadCondition` as written, empty when missing. No codes explained, no default such as "passable" | Transport planner, Skogforsk |
+| U1 | Who fills in road condition, and with which codes? StanForD calls it free text without a standard. VIOL Koder (p. 28) has a road standard of four digits: how much weight public roads bear, access to private roads over the year, how a truck with a trailer gets through, and where it can turn. It is probably what the element is meant to hold. The `----` in the samples may be its four digits left empty, which is a guess | `RoadCondition` as written, empty when missing. The README points to the road standard; nothing is decoded, no default such as "passable" | Transport planner, Skogforsk |
 | U2 | When road condition is missing, does the transporter get it elsewhere (a phone call, an instruction, a map)? | Nothing: missing says nothing about the road | Transport planner |
 | U3 | Is one delivery at one landing one pile? The introduction describes it so, but does not require it | Never called a pile | Forwarder operator |
 | U4 | Who decides what a delivery contains: the office or the operator? | The delivery as written | Forwarder operator, Skogforsk |
-| U5 | Is the product code always in `DeliveryInfo`, also outside Sweden, and what do its parts mean? (see the example above) | `DeliveryInfo` as written, documented as use, not as standard | Skogforsk, terminal |
+| U5 | Is the product code always in `DeliveryInfo`, also outside Sweden? The documents found are about Sweden | `DeliveryInfo` as written, documented as Swedish use, not as standard | Skogforsk |
 | U6 | Is the object's end date really the end, also when a forwarder returns later? | The date as written, with the document's time (FR-010) | Contractor |
 | U7 | How exact is the volume when a truck comes? | Method and unit are carried; no correction | Contractor, terminal |
 | U8 | Do transporters want volume or weight? Weight is rare here | Both, when present | Transport planner |
 | U9 | Why do delivery keys change meaning? | Group by values (FR-006) | Skogforsk |
-| U10 | Is wood transported, measured and paid by product code? (see "From stump to receipt") | The code as written; nothing depends on the answer | Terminal, seller |
+| U10 | Does the seller's measurement receipt show the product code, and the finer products in it? (see "From stump to receipt") | Nothing depends on the answer | Terminal, seller |
 
 ## Questions the data must answer
 
@@ -366,7 +376,7 @@ shows.
 - **FR-005**: It MUST have its landing: key, user id, name, info, road condition, and coordinates with their reference
   system, signed as Harvesting's.
 - **FR-006**: It MUST have its delivery: key, user id, name, info, version, destination and density. The documentation
-  MUST say that `DeliveryInfo` holds the product code by use, not by standard, and that deliveries are grouped by these
+  MUST say that `DeliveryInfo` holds the product code by Swedish use, not by standard, and that deliveries are grouped by these
   values, not by `DeliveryKey`.
 - **FR-007**: It MUST have its object (contract number, object key, name, user id), found through its landing, its
   unloading time and the document's creation time in UTC, and the machine, operator and logging contractor, all named as
@@ -405,7 +415,7 @@ shows.
   sum. It MUST have the table of how much is filled in, say that it describes six contracts, and say that volumes are
   often estimates and that over and under bark can be the same number.
 - **FR-018**: The README MUST list what is not known (U1-U10) and ask readers who know to answer. It MUST show the
-  product code as an example of reading StanForD without documentation: each guess with its evidence and how sure it is.
+  product code as an example of reading StanForD where the schema says little: each step with its evidence and source.
   It MUST also say that a partial load does not tell which products or species it holds, and how harvesting's logs give
   an estimate.
 - **FR-019**: The table of how often forwarders send documents MUST move from Forestry.StanForD's README to this

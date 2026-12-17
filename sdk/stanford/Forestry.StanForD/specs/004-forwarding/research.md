@@ -225,7 +225,11 @@ which is why they are no real product codes (R48).
 
 None of these stops the plan; the rule for each is in the spec's "What we don't know".
 
-- What road condition means, and why nobody fills it in (U1, U2).
+- Who fills in road condition, and with which codes (U1, U2). VIOL Koder (version 11.2, p. 28) has a road standard of
+  four digits that the element is probably meant to hold. No sample has a digit in it, so there is nothing to test a
+  reading on, and the package does not decode it.
 - Why one delivery key stands for different product codes in different documents (U9).
 - Whether an object's end date survives a forwarder coming back (U6): no sample shows it.
+- Whether the seller's measurement receipt shows the product code (U10). That wood is sent and measured by it is
+  documented (spec, "From stump to receipt").
 - How documents from other countries or control systems look: the samples are six contracts.
