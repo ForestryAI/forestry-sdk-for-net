@@ -32,40 +32,59 @@ Production message (`fpr`), to answer one question first:
 | What tree is this? | Species group (`SpeciesGroupDefinition`) | The harvester's operator picks it for each tree, e.g. spruce |
 | What is cut from it? | Product (`ProductDefinition`) | A cutting recipe for one species group: lengths, diameters, prices, with a name, info, group and destination |
 | What came out? | Log (`Log`) | One piece of wood, made to one product. The stem is the tree it was cut from; both are recorded |
-| What is moved together? | Delivery (`DeliveryDefinition`) | One or more products going to one destination |
+| What goods is it? | Product code (`ProductInfo`, `DeliveryInfo`) | The tradable goods, e.g. conifer pulpwood. Bundles the products that are traded as the same thing |
+| What is moved together? | Delivery (`DeliveryDefinition`) | Goods going to one destination, by practice of one product code |
 | Where is it put? | Landing (`LocationDefinition`) | A place by a road. Belongs to one object, and through it to a contract |
 | On which trip? | Load (`Load`) | One trip by the forwarder. It can carry several deliveries, to one or more landings |
 | How much? | Partial load (`PartialLoad`) | One delivery at one landing, on one trip. The only element of the forwarder's document with a volume |
 
-A landing can hold many products. A partial load has exactly one delivery and one landing, which makes it the smallest
+Many different goods can lie at one landing. A partial load has exactly one delivery and one landing, which makes it the smallest
 piece of the answer.
 
 Skogforsk's *Introduction to StanForD 2010* (draft 2020-08-20, p. 49) describes the same use: to plan transport from
 forest to industry, take the volume from the loads, the content and destination from the delivery, and the position from
 the location. So what lies at a landing is a sum of partial loads.
 
-### Product, delivery and product code
+### A product is an instruction, a product code is goods
 
-A delivery is nearly the same thing as a product, seen by whoever moves it. Both have a name, an info text, a version and
-a destination. Only the product has the cutting recipe and the species group. Only the delivery has a density, how its
-volume was estimated, and the products it contains.
+These two are easily mixed up, since StanForD gives them similar fields:
 
-What ties them together is the **product code**, such as `100-6`: `ProductInfo` in the harvester's document and
-`DeliveryInfo` in the forwarder's. Products with the same product code can be forwarded as one delivery.
+- A **product** is specific. It tells the harvester how to cut: one species group, with lengths, diameters and prices.
+- A **product code**, such as `100-6`, is more abstract. It names **tradable goods**, and bundles every product that is
+  traded as the same thing. How each log was cut no longer matters.
+
+```text
+cutting instructions (harvester)          tradable goods                   transport
+────────────────────────────────          ──────────────                   ─────────
+product "Massaved", pine    ─┐
+                             ├─ product code ─▶ 100-6, conifer pulpwood ─▶ delivery to one destination
+product "Massaved", spruce  ─┘
+```
+
+**The transport process works with the goods, not with the products.** A delivery is therefore not a product under another
+name: it is goods of one product code on their way to one destination. The harvester's document has the code in
+`ProductInfo`, the forwarder's in `DeliveryInfo`. A delivery may list the products behind it, but for 265 of
+371 partial loads it does not.
+
+The bundling is industry practice, not a rule in StanForD, which lets a delivery combine any products. In the samples
+every delivery that names its products has products of one code only (106 partial loads, original documents).
 
 Skogforsk documents this, in *Introduction to StanForD 2010*. Its recommended Swedish names for the two fields are
 *Produktkod* and *Leveranskod*, each with the comment "Today normally assortment code (SSTE)" (appendix 3). Its example
 merges pine and spruce pulpwood, two products with the code 1000, into one delivery, since they go to the same industry
-(pp. 53-54). The same introduction says that StanForD 2010 replaced the term *assortment* with *product* (p. 2). This
-package does the same: "product code" is what the trade calls the code of a *handelssortiment*.
+(pp. 53-54).
 
-A product is identified at three levels:
+The same introduction says that StanForD 2010 replaced the term *assortment* with *product* (p. 2). That is probably why
+the two are mixed up: in trade, a *handelssortiment* is the goods, while StanForD's product is the cutting instruction.
+This package says *product* for the instruction and *product code* for the goods.
+
+From the goods to the exact cutting instruction, there are three levels:
 
 | Level | Field | Example | Set by |
 |---|---|---|---|
-| Broad | `ProductInfo`, the product code | `100-1` for both products | The logging organisation |
-| Precise, what is cut | `ProductUserID` | `Mskog_Barrmassa_GRAN`, `Mskog_Tallmassa_TALL` | The logging organisation |
-| Most precise | `ProductKey` | 4157, 4181 | The machine; a changed product gets a new key |
+| The goods | `ProductInfo`, the product code | `100-1` for both products | The logging organisation |
+| The cutting instruction | `ProductUserID` | `Mskog_Barrmassa_GRAN`, `Mskog_Tallmassa_TALL` | The logging organisation |
+| Its version in one machine | `ProductKey` | 4157, 4181 | The machine; a changed product gets a new key |
 
 In the samples one `ProductUserID` always has one product code. It is free text, so it tells products apart, but the
 species is read from the species group, not from it. Forwarding is linked to harvesting by product code for 366 of 371
@@ -204,7 +223,7 @@ later adds to the package without changing what is already stored.
 
 | # | Question | What we do meanwhile | Who could answer |
 |---|---|---|---|
-| U1 | Who fills in road condition, and with which codes? StanForD calls it free text without a standard. VIOL Koder (p. 28) has a road standard of four digits: how much weight public roads bear, access to private roads over the year, how a truck with a trailer gets through, and where it can turn. It is probably what the element is meant to hold. The `----` in the samples may be its four digits left empty, which is a guess | `RoadCondition` as written, empty when missing. The README points to the road standard; nothing is decoded, no default such as "passable" | Transport planner, Skogforsk |
+| U1 | Who fills in road condition, and with which codes? StanForD calls it free text without a standard. VIOL Koder (p. 28) has a road standard of four digits: how much weight public roads bear, access to private roads over the year, how a truck with a trailer gets through, and where it can turn. It is probably what the element is meant to hold: industry practice reads the first three digits the same way, and three more for reloading to a trailer, strip road and snow ploughing. The `----` in the samples may be its four digits left empty, which is a guess | `RoadCondition` as written, empty when missing. The README points to the road standard; nothing is decoded, no default such as "passable" | Transport planner, Skogforsk |
 | U2 | When road condition is missing, does the transporter get it elsewhere (a phone call, an instruction, a map)? | Nothing: missing says nothing about the road | Transport planner |
 | U3 | Is one delivery at one landing one pile? The introduction describes it so, but does not require it | Never called a pile | Forwarder operator |
 | U4 | Who decides what a delivery contains: the office or the operator? | The delivery as written | Forwarder operator, Skogforsk |

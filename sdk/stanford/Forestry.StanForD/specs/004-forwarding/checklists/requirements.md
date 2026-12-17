@@ -36,8 +36,8 @@
 - Simplified 2026-12-17 after feedback: no `Load` metric, an end date or none, nullable numbers, product and delivery
   explained.
 - P1-P4 decided and the questions F1-F6 (constitution C3) confirmed by the developer, 2026-12-17.
-- The terms start from species group, product, log and delivery; "product code" replaces "assortment" (2026-12-17). What
-  a delivery loses of its products is counted.
+- The terms separate the product (a cutting instruction) from the product code (tradable goods, which transport works
+  with), after the developer's feedback 2026-12-17. What a delivery loses of its products is counted.
 - Corrected 2026-12-17: what the product code means is documented in public sources, cited by title and page. The spec
   first called it a guess. It is now the example of reading StanForD where the schema says little.
 - FR-022: the constitution amendment (3.1.0) was agreed by the developer, 2026-12-17.
