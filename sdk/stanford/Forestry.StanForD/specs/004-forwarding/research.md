@@ -63,7 +63,7 @@ One load from a masked document (`03690497`, 2026-04-13 17:58): one trip that un
 
 It shows four things in one trip: volume adds up (15 m³), distance does not, the contract is three steps away
 (partial load, landing, object), and a road condition can be filled in and still say nothing. The two codes are masked,
-which is why they are no real product codes (R48).
+which is why they are no real assortment codes (R48).
 
 ## R39 - A package of its own, its spec here
 
@@ -228,8 +228,8 @@ None of these stops the plan; the rule for each is in the spec's "What we don't 
 - Who fills in road condition, and with which codes (U1, U2). VIOL Koder (version 11.2, p. 28) has a road standard of
   four digits that the element is probably meant to hold. No sample has a digit in it, so there is nothing to test a
   reading on, and the package does not decode it.
-- Why one delivery key stands for different product codes in different documents (U9).
+- Why one delivery key stands for different assortment codes in different documents (U9).
 - Whether an object's end date survives a forwarder coming back (U6): no sample shows it.
-- Whether the seller's measurement receipt shows the product code (U10). That wood is sent and measured by it is
+- Whether the seller's measurement receipt shows the assortment code (U10). That wood is sent and measured by it is
   documented (spec, "From stump to receipt").
 - How documents from other countries or control systems look: the samples are six contracts.

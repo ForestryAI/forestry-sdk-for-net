@@ -36,13 +36,14 @@
 - Simplified 2026-12-17 after feedback: no `Load` metric, an end date or none, nullable numbers, product and delivery
   explained.
 - P1-P4 decided and the questions F1-F6 (constitution C3) confirmed by the developer, 2026-12-17.
-- The terms separate the product (a cutting instruction) from the product code (tradable goods, which transport works
-  with), after the developer's feedback 2026-12-17. What a delivery loses of its products is counted.
-- Corrected 2026-12-17: what the product code means is documented in public sources, cited by title and page. The spec
-  first called it a guess. It is now the example of reading StanForD where the schema says little.
+- The terms separate the product (a cutting instruction) from the assortment (tradable goods, which transport works
+  with), after the developer's feedback 2026-12-17. "Product code" was used for a while and dropped the same day. What a
+  delivery loses of its products is counted.
+- Corrected 2026-12-17: what the assortment code means is documented in public sources, cited by title and page. The
+  spec first called it a guess. It is now the example of reading StanForD where the schema says little.
 - FR-022: the constitution amendment (3.1.0) was agreed by the developer, 2026-12-17.
 - FR-021 changes spec 002's masking rules and the committed samples; the developer reviews them.
-- All figures recounted 2026-12-17. The match of product codes (366 of 371) was counted on the original documents,
+- All figures recounted 2026-12-17. The match of assortment codes (366 of 371) was counted on the original documents,
   outside the repository.
 - Member names appear because they are the package's public vocabulary, as in specs 001-003.
 - "From stump to receipt": only the seller's receipt is still unconfirmed (U10); no requirement rests on it.
