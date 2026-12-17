@@ -32,7 +32,7 @@
 ## Notes
 
 - Rewritten 2026-12-17 around transport: the landing question first, trips last, an object's end added, and a
-  section for what is not known (U1-U9). Unknowns are no markers: the spec says what to do until they are answered.
+  section for what is not known (U1-U10). Unknowns are no markers: the spec says what to do until they are answered.
 - Simplified 2026-12-17 after feedback: no `Load` metric, an end date or none, nullable numbers, product and delivery
   explained.
 - P1-P4 decided and the questions F1-F6 (constitution C3) confirmed by the developer, 2026-12-17.
@@ -44,3 +44,4 @@
 - All figures recounted 2026-12-17. The match of product codes (366 of 371) was counted on the original documents,
   outside the repository.
 - Member names appear because they are the package's public vocabulary, as in specs 001-003.
+- "From stump to receipt" is a guess, flagged as not confirmed (U10); no requirement rests on it.

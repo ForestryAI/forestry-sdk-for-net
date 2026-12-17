@@ -55,6 +55,19 @@ What ties them together is the **product code**, such as `100-6`: `ProductInfo` 
 this package's word for it; StanForD has none. In trade the same code is said to name an *assortment*
 (*handelssortiment*), a word this package does not use.
 
+A product is identified at three levels:
+
+| Level | Field | Example | Set by |
+|---|---|---|---|
+| Broad | `ProductInfo`, the product code | `100-1` for both products | The logging organisation |
+| Precise, what is cut | `ProductUserID` | `Mskog_Barrmassa_GRAN`, `Mskog_Tallmassa_TALL` | The logging organisation |
+| Most precise | `ProductKey` | 4157, 4181 | The machine; a changed product gets a new key |
+
+In the samples one `ProductUserID` always has one product code. It is free text, so it tells products apart, but the
+species is read from the species group, not from it. Forwarding is linked to harvesting by product code for 366 of 371
+partial loads, by the user ids of the products a delivery lists for 33, and by the delivery's own user id for none
+(original documents, 2026-12-17). So the product code is the only link that works in general.
+
 ### What is lost on the way to the landing
 
 Products on one machine can share a product code. The masked harvesting samples have 19 such cases (counted 2026-12-17;
@@ -76,6 +89,21 @@ Harvesting still has it, since every log has its species. About 20% of the harve
 species; for the rest the code is enough. For the mixed part, harvesting gives an estimate: where a contract cut 239 m³
 of spruce and 121 m³ of pine as `100-6`, its `100-6` at the landing is probably two thirds spruce.
 
+### From stump to receipt: a guess
+
+> **Not confirmed.** This is our best understanding of how the wood is followed after the harvester. No one who works at
+> a terminal or with measurement has confirmed it (U10), and nothing in this package depends on it.
+
+| Step | What happens | The wood is known by | How sure |
+|---|---|---|---|
+| 1. Cut | The operator chooses the tree and its species group. The machine's computer chooses among that species group's products, by lengths, diameters and prices | Species group, product and product code, per log | Likely, from StanForD's structure |
+| 2. Forwarded | Wood is put at a landing per delivery | Product code and destination, per partial load | Very likely: all partial loads have the code, 332 of 371 the destination |
+| 3. Transported | A truck takes it to a terminal or an industry | Product code | Likely: the papiNet list uses `ManufacturingGradeCode` for products transported from the forest (p. 62) |
+| 4. Measured | The seller gets a measurement receipt | Product code, perhaps divided further by quality | A guess: the same page uses that code for the measured product, and `GradeCode` for the product after it is divided up. We have not seen a receipt |
+
+If it holds, the product code follows the wood all the way, while species and exact product are known only in step 1. It
+would then be the code to join harvesting and forwarding with transport and measurement later.
+
 ### An example of working without documentation
 
 StanForD's schema describes every element, but not how elements are used. Whoever reads the documents has to guess, and
@@ -85,7 +113,7 @@ should know how good each guess is. The product code shows it. All the schema sa
 | Step | Guess | Evidence | How sure |
 |---|---|---|---|
 | 1 | The free text holds a code | All 75,317 logs with a classified product have one, in three forms: `100-6`, `012-JGA`, `011-BOL-2` | Certain for the samples |
-| 2 | It is the code the wood is traded by | Product names fit it (pulpwood, sawlogs, fuelwood). The official list of papiNet codes (version 56.0, 2022-04-05, p. 63) has such a code, `ManufacturingGradeCode`, but prints no values | Very likely |
+| 2 | It is the code the wood is traded by | Product names fit it (pulpwood, sawlogs, fuelwood). The official list of papiNet codes (version 56.0, 2022-04-05, p. 63) has such a code, `ManufacturingGradeCode`, but prints no values. Industry practice reads both `ProductInfo` and `DeliveryInfo` as that code | Very likely |
 | 3 | Harvester and forwarder write the same code | 366 of 371 partial loads, in the original documents | Very likely |
 | 4 | The third digit is the species | The papiNet list has species codes (p. 74: 0 conifers, 1 pine, 2 spruce, 3 broadleaved, 4 birch, 5 aspen, 9 mixed), but not where they are used. In third place they fit the stem's species group for 75,124 of 75,317 logs; the other 193 are aspen codes on stems called "other broadleaved", which may be aspen | Very likely |
 | 5 | The first two digits are the kind of wood: 01 sawlogs, 10 pulpwood, 28 small sawlogs, 50 fuelwood | Product names only | Likely |
@@ -175,6 +203,7 @@ later adds to the package without changing what is already stored.
 | U7 | How exact is the volume when a truck comes? | Method and unit are carried; no correction | Contractor, terminal |
 | U8 | Do transporters want volume or weight? Weight is rare here | Both, when present | Transport planner |
 | U9 | Why do delivery keys change meaning? | Group by values (FR-006) | Skogforsk |
+| U10 | Is wood transported, measured and paid by product code? (see "From stump to receipt") | The code as written; nothing depends on the answer | Terminal, seller |
 
 ## Questions the data must answer
 
@@ -375,7 +404,7 @@ shows.
 - **FR-017**: The README MUST start from the landing question, show how to answer it, and warn about copies before any
   sum. It MUST have the table of how much is filled in, say that it describes six contracts, and say that volumes are
   often estimates and that over and under bark can be the same number.
-- **FR-018**: The README MUST list what is not known (U1-U9) and ask readers who know to answer. It MUST show the
+- **FR-018**: The README MUST list what is not known (U1-U10) and ask readers who know to answer. It MUST show the
   product code as an example of reading StanForD without documentation: each guess with its evidence and how sure it is.
   It MUST also say that a partial load does not tell which products or species it holds, and how harvesting's logs give
   an estimate.
