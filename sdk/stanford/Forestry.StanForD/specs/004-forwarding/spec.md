@@ -70,8 +70,9 @@ loads it does not.
 The bundling is industry practice, not a rule in StanForD, which lets a delivery combine any products. In the samples
 every delivery that names its products has products of one assortment only (106 partial loads, original documents).
 
-The same code has a different name at each step, which makes it hard to follow. This package calls it the assortment
-code everywhere, and keeps StanForD's names for its members:
+The same code has a different name at each step, which makes it hard to follow. The documentation calls it the
+assortment code. The members keep StanForD's names, since the fields are free text and only industry use makes them an
+assortment code (P5):
 
 | Where | Name | Source |
 |---|---|---|
@@ -210,6 +211,8 @@ show what can happen.
 | **Some machines start delivery keys again at 1 in every document** | 4 of 6 machines; 16 of their 30 keys stand for different assortment codes in different documents (see "What a delivery key is") | Across documents, what lies at a landing must be grouped by the delivery's values, never by `DeliveryKey` |
 | **A finished delivery may not be finished** | One control system sets the end date of a delivery at a landing (`ForwardEndDate`) to the latest unloading. After 375 of its 387 end dates, more loads came | That date is not read as "finished" |
 | The object's end date looks reliable | 5 of 6 contracts have one, each only in the last document | It is the best signal that nothing more is coming |
+| **The object's start date may be the document's** | On 2 of 6 contracts every document gives its own creation time as the start date | Carried as written; how long forwarding took is counted from the first unloading |
+| **An object key may always be 1** | On the same 2 contracts | One machine's ends on two contracts could share an `Id`: copies of `ObjectEnd` are removed by `Id` and contract |
 | The assortment code connects forwarding to harvesting | In the original documents, 366 of 371 partial loads have a code that the harvester on the same contract also used (`ProductInfo`) | Cut and forwarded volume can be compared per assortment code. Masking breaks this in the samples (FR-021) |
 | Volume is estimated | 155 partial loads from the harvester's document; 216 marked as the operator's manual estimate, also the 40 that were weighed | The method is carried, so an estimate is not taken for a measurement |
 | Over bark and under bark can be the same number | All 106 partial loads that have both | One of them is not a real volume |
@@ -393,8 +396,8 @@ README shows.
 - **Several landings for one object, several objects in one document** (allowed, none in the samples): each partial load
   follows its own landing. Tested with fragments.
 - **An object without a contract number**: warns, fails or is ignored as configured, as in Harvesting.
-- **Landing keys starting again** (several samples have landing key 1): a landing is told apart by machine, object and
-  key together, never by key alone.
+- **Landing and object keys starting again** (four of the six landings have key 1, two of their objects key 1 too): a
+  landing is told apart by contract, machine, object and key together, never by key alone.
 - **A landing described differently in different documents** (one sample landing loses its coordinates and user id in
   its last document): each partial load has what its own document says. The README's example takes the latest value that
   is not empty.
@@ -455,7 +458,9 @@ README shows.
   coordinates MUST be nullable (`decimal?`, `int?`), so that a missing one is `null` and 0 is always a 0 someone wrote;
   text is empty. No optional value may fail or warn when missing, except the contract number as configured.
 - **FR-012**: Free text (`RoadCondition`, `LocationInfo`, `DeliveryInfo`, `DeliveryDestination`) MUST be kept as
-  written: no trimming, codes or defaults.
+  written: no trimming, codes or defaults. Members MUST keep StanForD's names. How the Swedish market uses a field MUST
+  be in the member's documentation and in every example that shows it, told apart from what StanForD says, and never in
+  a member's name.
 - **FR-013**: A missing machine key, load key, partial load key, unloading time or creation date, or an undefined
   landing, object, delivery or operator, MUST fail, naming it.
 - **FR-014**: An unknown category MUST fail by default or be ignored if configured, never guessed. The reactions to a
@@ -470,8 +475,9 @@ README shows.
   often estimates and that over and under bark can be the same number.
 - **FR-018**: The README MUST list what is not known (U1-U10) and ask readers who know to answer. It MUST show the
   assortment code as an example of reading StanForD where the schema says little: each step with its evidence and
-  source. It MUST also say that a partial load does not tell which products or species it holds, and how harvesting's
-  logs give an estimate.
+  source. It MUST say that reading meaning into free text is left to the client, and that optional industry policies may
+  come later (P6). It MUST also say that a partial load does not tell which products or species it holds, and how
+  harvesting's logs give an estimate.
 - **FR-019**: The table of how often forwarders send documents MUST move from Forestry.StanForD's README to this
   package's.
 - **FR-020**: A sample in `samples/stanford/forwarding/` MUST read the masked documents and print what was put at each
@@ -510,7 +516,7 @@ README shows.
 
 ## Decisions
 
-Made with the developer, 2026-12-17.
+Made with the developer, 2026-12-17 and 2026-12-18.
 
 | # | Decision | Why | Status |
 |---|---|---|---|
@@ -518,14 +524,29 @@ Made with the developer, 2026-12-17.
 | P2 | Missing numbers are `null` (nullable C# types), unlike Harvesting's 0 | 18 partial loads have a real 0, and 265 have one category only. Reading and JSON Lines already support it, and Kusto leaves nulls out of averages | Decided |
 | P3 | No `Load` metric: its information is on each partial load | The developer's feedback, 2026-12-17. A load has no object or landing of its own, so a load across contracts stops being a problem. The price is that distance must be counted once per load key | Decided |
 | P4 | An end date or none: `ObjectEnd` comes out only when there is one, as a metric of its own | The developer's feedback, 2026-12-17. It never changes, so removing copies cannot lose it, and "is it finished?" is whether a row exists | Decided |
+| P5 | Members are lifted from StanForD with their names; Swedish use is explained in their documentation and in examples | The developer's feedback, 2026-12-18. `DeliveryInfo` is free text that happens to hold an assortment code by industry use | Decided |
+| P6 | Policies that read industry practice are not in this package's first version | The developer's proposal, 2026-12-18. There are several, and some concern Harvesting too, so they are work of their own (see "Industry policies, later") | Decided |
+
+### Industry policies, later
+
+The package carries free text as written. A later feature can add policies that read a market's practice into it. They
+are **optional**: nothing changes for a client who does not add them. What they read goes to members of their own, never
+over the StanForD value, and a text that does not fit leaves those members empty.
+
+| Candidate | Reads | What is known | What is not |
+|---|---|---|---|
+| Assortment code | `DeliveryInfo`, and Harvesting's `ProductInfo` | Kind of wood, species and variant, such as `104-1` ("An example of working with scattered documentation") | Codes of a single industry, and use outside Sweden (U5) |
+| Road condition | `RoadCondition` | The road standard in VIOL Koder (p. 28): bearing, access over the year, passability with a trailer, turning | Industry practice reads other digits from the fourth on, for reloading, strip road and snow ploughing. No sample has a value to test with (U1) |
+| Contract number | `OperationalContractNumber`, also in Harvesting | Today only a missing one is reacted to | Which form a valid one has, and a public source for it |
 
 ## Assumptions
 
 - Copies are removed when storing, by a later Forestry.ADX.StanForD spec, as for Harvesting. Proposed order: this spec,
   tracing (#239), then that one, which also gets a Kusto function for what was put at each landing.
-- **Out of scope**: what has been picked up (transport data); `LogTransport`, `TrackCoordinates`, `LoadChange` and
-  sub-objects (no sample has them on loads); `ForwardingStatus` (see "What surprised us"); scales, user-defined data,
-  `Extension`, forwarding quality control (`fqc`) and the instructions `fdi` and `foi`.
+- **Out of scope**: policies for industry practice (P6); what has been picked up (transport data); `LogTransport`,
+  `TrackCoordinates`, `LoadChange` and sub-objects (no sample has them on loads); `ForwardingStatus` (see "What
+  surprised us"); scales, user-defined data, `Extension`, forwarding quality control (`fqc`) and the instructions `fdi`
+  and `foi`.
 - Schema V4p1 is followed; older documents are read as in Harvesting, without a version check.
 - Volumes are kept as written, never converted between categories or to weight.
 - Counts of what is filled in hold for the originals too. Only the link between assortment codes is lost by masking.

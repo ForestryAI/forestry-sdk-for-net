@@ -43,6 +43,9 @@
   spec first called it a guess. It is now the example of reading StanForD where the schema says little.
 - FR-022: the constitution amendment (3.1.0) was agreed by the developer, 2026-12-17.
 - FR-021 changes spec 002's masking rules and the committed samples; the developer reviews them.
+- Found while planning, 2026-12-17: start dates that are the document's own, and object keys that are always 1 (R40, R52).
+- Added 2026-12-18: members keep StanForD's names with Swedish use in their documentation (P5), and policies for
+  industry practice are a later feature (P6).
 - All figures recounted 2026-12-17. The match of assortment codes (366 of 371) was counted on the original documents,
   outside the repository.
 - Member names appear because they are the package's public vocabulary, as in specs 001-003.

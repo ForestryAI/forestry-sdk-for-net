@@ -11,13 +11,16 @@ C7).
 | R40 | `ObjectEnd` is read from the `EndDate` element | |
 | R41 | `LoadKey` and `LoadNumber` are `long`; `Identification.Create` gets an overload | |
 | R42 | Missing is `null`, shown by nullable members | |
-| R43 | Four types move from Harvesting to Forestry.StanForD | **Yes: breaks source for rc.1 users** |
+| R43 | Four types move from Harvesting to Forestry.StanForD | Agreed by the developer, 2026-12-17 |
 | R44 | One set of options per message | |
 | R45 | Landings and deliveries are kept in memory, loads are not | |
 | R46 | Volume by category, one member each | |
-| R47 | Identification as in Harvesting | |
-| R48 | Masking keeps codes the harvester used | **Yes: the original documents, and a review** |
+| R47 | Identification as in Harvesting, by StanForD's keys | Agreed by the developer, 2026-12-18 |
+| R48 | Masking keeps codes the harvester used | Agreed by the developer, 2026-12-17. Still needs the original documents, and a review |
 | R49 | CI, sample, READMEs | |
+| R50 | Units come from the document's root element | |
+| R51 | StanForD's texts are carried as text, not as enums | |
+| R52 | `ObjectEnd`'s `Id` can repeat across contracts: keep it, and say so | Agreed by the developer, 2026-12-18 |
 
 ## The layer underneath
 
@@ -92,13 +95,21 @@ which is why they are no real assortment codes (R48).
 - **Why**: "an end date or none" (P4) then needs no code at all: without the element nothing comes out. The
   deserializer already lets a class name its element (`[XmlElementName("EndDate")]`), so nothing in
   Forestry.Serialization changes.
-- **Tried**: 5 ends from 5 documents, each with its contract and start date. A document with an end date and no loads
+- **Tried**: 5 ends from 5 documents, each with its contract and, with `StartDate` added in a copy of the package, its
+  start date. A document with an end date and no loads
   at all is not in the samples, so a test fragment must cover it.
 - **Checked**: `EndDate` exists in one place in the schema, and everything copied is written before it.
 - **A harvester's document** can have an end date too. An `EndDate` with no Forwarding header before it is therefore
   not an `ObjectEnd`. Tried with a harvester's document given an end date: nothing comes out. A Forwarding header
   without a creation date fails (FR-013).
-- **Adds**: `StartDate` to Forestry.StanForD's `ObjectDefinition`.
+- **The name is ours**: StanForD has no "object end", only the optional `EndDate`, "mandatory when object is finished".
+  The doc comment says so. The developer agreed to keep the metric and its name, 2026-12-18.
+- **Why not a member of `PartialLoad`**: the end date comes in the last document, after most partial loads are stored
+  without it. Their later copies are removed, and the date with them.
+- **Adds**: `StartDate` to Forestry.StanForD's `ObjectDefinition`, nullable (R42).
+- **The start date is not always one**: on 2 of 6 contracts every document gives its own creation time as the object's
+  start date, so an end there equals its start to the second. It is carried as written, and the README says to take
+  the first unloading time for how long forwarding took.
 - **Alternatives**: letting a policy create extra telemetries, rejected: a change to the deserializer for one metric.
   An end date on every partial load, rejected in the spec (FR-010).
 
@@ -134,6 +145,10 @@ which is why they are no real assortment codes (R48).
 - **What it costs**: both packages are out as 1.0.0-rc.1. Code that names one of the four needs `using
   Forestry.StanForD;`, and a program built against rc.1 must be rebuilt. No column, value or `Id` changes. Both
   packages need a new release candidate; Forestry.ADX.StanForD does not use the four.
+- **Tried**: the move made in a copy of the repository. Harvesting's tests pass unchanged, except the three in both
+  packages that list which public types each holds, which must list the new ones.
+- **The policies stay apart**: a stem's latitude and a landing's go to different members, so each package has its own
+  policy for the shared type.
 - **Why now**: after 1.0.0 the same move is a breaking major version.
 - **Alternatives**: copies in Forwarding, rejected: whoever uses both packages gets two `CoordinateReferenceSystem`,
   and every use of the name becomes ambiguous. Forwarding referencing Harvesting, rejected by constitution A1.
@@ -195,6 +210,29 @@ which is why they are no real assortment codes (R48).
 - **Copies**: 5,755 partial loads were read and 371 were left after removing copies by `Id`, with no differences in
   volume between copies.
 
+- **What StanForD says** (schema V4p1): a `LoadKey` "must be totally unique for a certain MachineKey", and a
+  `PartialLoadKey` is unique inside its load. The object's key is therefore not needed.
+- **Industry practice** adds the object key: machine, object, load and partial load. The object is found through the
+  landing.
+- **Tried on the samples**, which hold 371 distinct partial loads:
+
+  | Keys | Distinct |
+  |---|---|
+  | Machine, load, partial load | 371 |
+  | Machine, object, load, partial load | 371 |
+  | Machine, contract, landing, delivery, partial load | 176 |
+
+  Without the load key 195 partial loads would be lost as copies, since `PartialLoadKey` starts again in every load.
+- **Not in the `Id`**: the landing's key adds nothing. The delivery's key could give one partial load two `Id`s, since a
+  changed delivery gets a new key.
+- **For the later Forestry.ADX.StanForD spec**, agreed the same day:
+
+  | Identification | Partial load `Id` |
+  |---|---|
+  | `stanford` | `{MachineKey}_{LoadKey}_{PartialLoadKey}` |
+  | `papinet` | `{MachineKey}_{ObjectKey}_{LoadKey}_{PartialLoadKey}` |
+  | `forestry-ai` | Contract, load key and partial load key, with a machine. Stems use `MachineUserID`, which the forwarders on five of the six contracts lack, so probably `MachineKey` |
+
 ## R48 - Masking keeps the codes the harvester used
 
 - **Today**: `ProductInfo` is kept as written, `DeliveryInfo` gets a random code of the same shape. So a masked
@@ -220,6 +258,39 @@ which is why they are no real assortment codes (R48).
 - **README**: the table of how often forwarders send documents is generated between markers in Forestry.StanForD's
   README and in the samples' README. The first moves to the new package's README (FR-019), and the test that keeps it
   current must follow.
+
+## R50 - Units come from the document's root element
+
+- **Decision**: the root element `ForwardedProduction` is read as a telemetry that never comes out, for its
+  `volumeUnit` and `weightUnit`. Every partial load copies both.
+- **Tried**: all 371 partial loads get `m3` and `kg`.
+- **Found on the way**: Harvesting's `Log` has `DiameterUnit`, `LengthUnit` and `VolumeUnit`, but nothing sets them.
+  They are empty on every log of the sample run, and so in 1.0.0-rc.1. A bug of its own, to be fixed apart from this
+  spec, in the same way.
+- **Distance has no unit attribute**: the schema says metres.
+
+## R51 - StanForD's texts are carried as text
+
+- **Decision**: the estimation method and unit, the density's category and all free text are `string`, as written. Only
+  the coordinate reference system is an enum, as in Harvesting.
+- **Why**: they are only grouped by and shown, never decide which member a value goes to, so an unknown text does no
+  harm. As enums, a text from another version would fail the whole document.
+- **FR-014 is about the others**: categories of volume, weight and number of items, and north or south, decide a member
+  or a sign. An unknown one fails or is ignored, as configured.
+
+## R52 - An `ObjectEnd`'s `Id` can repeat across contracts
+
+- **The problem**: two of the six machines give the object key 1 in every document. If such a machine starts on another
+  contract and again says 1, both ends get the `Id` `{MachineKey}_1`. Removing copies by `Id` then loses one of them,
+  and "is it finished?" is wrong for that contract. The samples cannot show it: each machine is on one contract.
+- **Partial loads are safe there**: the same two machines use load keys of 18 digits that begin with the unloading
+  time (`20260126 0841...`, all 46), so they do not start again.
+- **Decision**: keep StanForD's keys as the `Id` (FR-002, constitution C1), and say in the documentation and README that
+  copies of `ObjectEnd` are removed by `Id` **and contract number**. The sample does so.
+- **Alternatives**: putting the contract in the `Id`, rejected: constitution C1 lets the StanForD packages ship only
+  StanForD's keys; another identification can be set by configuration. Leaving it unsaid, rejected by S0.
+- **The same holds for landings**: their key is 1 on four contracts, so a landing is told apart by contract, object and
+  key.
 
 ## What research did not answer
 
