@@ -29,17 +29,12 @@ namespace Forestry.StanForD.Harvesting.Policies {
             }
 
             Latitude latitude = telemetry.Telemetry.AsType<Latitude>();
-            decimal? signed = latitude.LatitudeCategory switch
-            {
-                "North" => latitude.Value,
-                "South" => -latitude.Value,
-                _ => null
-            };
+            bool known = latitude.TryGetSigned(out decimal degrees);
 
             StemMetrics.Set(
                 StemMetrics.Stem(telemetry, context, nameof(Latitude)),
-                signed is null ? null : member,
-                signed ?? 0m,
+                known ? member : null,
+                degrees,
                 $"{nameof(Latitude)} (latitudeCategory \"{latitude.LatitudeCategory}\")",
                 unmatched);
 

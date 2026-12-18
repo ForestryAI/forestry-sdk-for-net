@@ -34,12 +34,13 @@ Forestry.StanForD, and each message gets its own package, starting with this one
   `BoomPositioning`, `LogVolume`, `LogDiameter`, …), whose policies copy them onto their stem or log.
 - **Policies**: identification, the document's creation time and object, conditional mapping of measurements,
   stem metrics and the dimensions copied onto stems and logs.
-- **Enums**: `CuttingReason`, `ProcessingCategory` and `CoordinateReferenceSystem`, written as their StanForD
-  texts.
+- **Enums**: `CuttingReason` and `ProcessingCategory`, and Forestry.StanForD's `CoordinateReferenceSystem`, written as
+  their StanForD texts.
 - **Options**: `AddHarvesting()` and `HarvestingOptions`. `AddHarvesting()` calls Forestry.StanForD's
   `AddStanForD()` first, so a client needs only the one call.
 
-The namespace is `Forestry.StanForD.Harvesting`.
+The namespace is `Forestry.StanForD.Harvesting`. What it shares with other messages, such as `UnmatchedOccurrence` and
+`PolicyReaction`, is in `Forestry.StanForD`.
 
 ## Flattening a document
 

@@ -75,7 +75,8 @@ definitions, never stems or logs (measuring it is a later specification).
 
 - **In**: StanForD 2010 Harvesting documents (`hpr`) in XML, read with telemetry types following the latest
   schema version, V4p1; the document's version is not checked (the real documents tested are 3.5).
-- **Out**: the other StanForD document families (Forwarding, Quality, Production Instructions);
+- **Out**: the other StanForD document families (Quality, Production Instructions). Forwarding is being
+  added as a package of its own (spec 004);
   StanForD's older, non-XML format; writing telemetries to storage (the Azure Blob sink is later work);
   extension elements, which belong to the program that wrote them.
 
@@ -83,7 +84,8 @@ definitions, never stems or logs (measuring it is a later specification).
 
 - **`Forestry.StanForD`**: this package. What the production messages share: the machine, the common
   definitions and their parts and policies, set up with `AddStanForD()`; and the tools a message package builds
-  on (`StanForDContext`, `Identification`, `[StanForDCategory]`, `StanForDEnumConverter<TEnum>`).
+  on (`StanForDContext`, `Identification`, `[StanForDCategory]`, `StanForDEnumConverter<TEnum>`,
+  `UnmatchedOccurrence`). Coordinates are shared too: `Latitude`, `Longitude` and `CoordinateReferenceSystem`.
 - **`Forestry.StanForD.Harvesting`**: Harvesting's metrics (`Stem`, `Log`), its header, their parts, enums and
   policies, set up with `AddHarvesting()`, which calls `AddStanForD()` first. It references this package
   (constitution A1, StanForD spec 003).
@@ -91,7 +93,9 @@ definitions, never stems or logs (measuring it is a later specification).
   media package (spec 002, the deserialization context). They read the document, build telemetries, keep telemetries
   in the deserialization context and call the policies (`Construct`, `Set`, `Complete`, `Clear`).
   Forestry.StanForD references `Forestry.Serialization.Xml`.
-- **Later**: a package per further message (Forwarding's loads), built on this one the same way.
+- **`Forestry.StanForD.Forwarding`**: Forwarding's metrics, built on this package the same way, and never on
+  Harvesting. Still empty (spec 004).
+- **Later**: a package per further message.
 
 **Stability:** POC, a working example; fragile in places (section 7).
 
@@ -107,7 +111,8 @@ definitions, never stems or logs (measuring it is a later specification).
 | StanForD | Common definitions | `ObjectDefinition`, `SpeciesGroupDefinition`, `OperatorDefinition`, `ProductDefinition`, `SubObject` (kept until the end) | no |
 | StanForD | Parts of definitions | `ContactInformation`, `ClassifiedProductDefinition`, `ProductDestination`, `LoggingContractor` (copied onto their definition or machine) | no |
 | Harvesting | Log measurements | `LogVolume`, `LogMeasurement`, `LogDiameter` (copied onto the open log) | no |
-| Harvesting | Stem metrics | `StemCoordinates`, `Latitude`, `Longitude`, `BoomPositioning`, `SingleTreeProcessedStem` (copied onto the open stem) | no |
+| Harvesting | Stem metrics | `StemCoordinates`, `BoomPositioning`, `SingleTreeProcessedStem` (copied onto the open stem) | no |
+| StanForD | Coordinates | `Latitude`, `Longitude` (registered by the message package, which copies them, signed, onto its metric) | no |
 
 Members and their StanForD sources: `specs/001-harvesting-telemetries/data-model.md`.
 
@@ -127,7 +132,7 @@ All act when a telemetry completes (`Complete`), in each package's `src/Policies
 ### 5.3 Options
 
 `AddStanForD(Action<StanForDOptions>? configure)` adds the machine, the definitions, their parts and their
-policies; `StanForDOptions` holds no setting yet. Harvesting's `AddHarvesting(Action<HarvestingOptions>?
+policies. One options object reads one message: a second call on the same options throws. Harvesting's `AddHarvesting(Action<HarvestingOptions>?
 configure)` calls it, then adds its own telemetry types, the StanForD enum converter
 (`StanForDEnumConverter<TEnum>`, for texts such as "Other manual") and its policies.
 `HarvestingOptions.Unmatched` decides what happens to a category matching no member: `Fail` (default)

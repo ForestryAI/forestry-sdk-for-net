@@ -47,9 +47,10 @@ here, in namespace `Forestry.StanForD`:
   number.
 - **Tools for message packages**:
   - `AddStanForD()` registers the shared telemetries and their policies; a message package's own options call
-    it first (`AddHarvesting()` does).
+    it first (`AddHarvesting()` does). One options object reads one message: a second call on the same options
+    throws.
   - `Metric`, the base of what a message measures, with its required `Id`.
-  - `Identification.Create` builds an `Id` from a machine reference and keys (see "Identification").
+  - `Identification.Create` builds an `Id` from a machine reference and keys, `int` or `long` (see "Identification").
   - `StanForDContext` finds the machine, its key or user id, an object or a definition in the deserialization
     context for a metric, failing with an `InvalidDataException` that names what is missing.
   - `StanForDOptions`, given to `AddStanForD()`: `MachineKeyNotGuid` (fail by default) and `ContractNumberMissing`
@@ -57,6 +58,8 @@ here, in namespace `Forestry.StanForD`:
     source `Forestry-StanForD`.
   - `[StanForDCategory]` names the StanForD element and attribute values a member takes, and
     `StanForDCategoryAttribute.Members<T>()` reads them for a policy.
+  - `Latitude` and `Longitude`, whose `TryGetSigned` gives a coordinate its sign, and `CoordinateReferenceSystem`.
+  - `UnmatchedOccurrence`: whether a category matching no member fails or is ignored.
   - `StanForDEnumConverter<TEnum>` reads and writes StanForD texts with spaces (e.g. "Other manual").
 
 ## Identification

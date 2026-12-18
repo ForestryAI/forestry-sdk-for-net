@@ -1,5 +1,12 @@
 # Release History
 
+## 1.0.0-rc.2 (Unreleased)
+
+### Breaking Changes
+- `UnmatchedOccurrence`, `CoordinateReferenceSystem`, `Latitude` and `Longitude` moved to Forestry.StanForD, since
+  Forwarding uses them too (StanForD spec 004). Code naming one of them needs `using Forestry.StanForD;`. Every value
+  and `Id` of `Stem` and `Log` is the same.
+
 ## 1.0.0-rc.1 (2026-12-14)
 
 The first release, on nuget.org.

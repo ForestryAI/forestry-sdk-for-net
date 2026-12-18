@@ -13,8 +13,8 @@ namespace Forestry.StanForD
     /// because they are written out. They are context-only. What is written out extends <see cref="Metric"/>.
     /// </para>
     /// <para>
-    /// A message package builds <see cref="Id"/> with <see cref="Identification.Create"/>: the machine's key and the
-    /// keys making the metric unique within the machine (constitution C1).
+    /// A message package builds <see cref="Id"/> with
+    /// <see cref="Identification.Create(string, ReadOnlySpan{int})"/>: the machine's key and the keys making the metric unique within the machine (constitution C1).
     /// </para>
     /// </remarks>
     public abstract class Metric : Telemetry

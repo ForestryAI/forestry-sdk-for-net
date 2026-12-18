@@ -4,8 +4,8 @@ namespace Forestry.StanForD {
     /// <summary>
     /// StanForD's identification of a metric: the machine's key and the keys making the metric unique within the
     /// machine, e.g. a stem "{MachineKey}_{StemKey}", a log "{MachineKey}_{StemKey}_{LogKey}". Each message package
-    /// builds its metrics' identifications with <see cref="Create"/>, from a machine reference: the machine's key for
-    /// StanForD's, or the value another interpretation identifies the machine by
+    /// builds its metrics' identifications with <see cref="Create(string, ReadOnlySpan{int})"/>, from a
+    /// machine reference: the machine's key for StanForD's, or the value another interpretation identifies the machine by
     /// </summary>
     /// <remarks>
     /// StanForD sets every key on the machine: a stem key is unique within its machine and never reset, a log key
@@ -40,19 +40,40 @@ namespace Forestry.StanForD {
         /// <exception cref="ArgumentException">The machine reference is null or empty</exception>
         public static string Create(string machineReference, params ReadOnlySpan<int> keys)
         {
+            // An int is at most 11 characters ("-2147483648")
+            return Join(machineReference, keys, 11);
+        }
+
+        /// <summary>
+        /// StanForD's identification of a metric with a key an <c>int</c> cannot hold, such as a forwarder's load key of
+        /// 18 digits: the same text as <see cref="Create(string, ReadOnlySpan{int})"/> gives for the same keys
+        /// </summary>
+        /// <param name="machineReference">The machine reference, as written</param>
+        /// <param name="keys">The keys, outermost first (e.g. the load key, then the partial load key)</param>
+        /// <returns>The identification</returns>
+        /// <exception cref="ArgumentException">The machine reference is null or empty</exception>
+        public static string Create(string machineReference, params ReadOnlySpan<long> keys)
+        {
+            // A long is at most 20 characters ("-9223372036854775808")
+            return Join(machineReference, keys, 20);
+        }
+
+        private static string Join<TKey>(string machineReference, ReadOnlySpan<TKey> keys, int longestKey)
+            where TKey : ISpanFormattable
+        {
             ArgumentException.ThrowIfNullOrEmpty(machineReference);
 
-            // An int is at most 11 characters ("-2147483648"), so the delimiters and keys fit in a buffer sized up front
-            int most = machineReference.Length + keys.Length * 12;
+            // The delimiters and keys fit in a buffer sized up front
+            int most = machineReference.Length + keys.Length * (longestKey + 1);
             Span<char> buffer = most <= 256 ? stackalloc char[most] : new char[most];
 
             machineReference.AsSpan().CopyTo(buffer);
             int written = machineReference.Length;
 
-            foreach (int key in keys)
+            foreach (TKey key in keys)
             {
                 buffer[written++] = Delimiter;
-                key.TryFormat(buffer[written..], out int digits, provider: CultureInfo.InvariantCulture);
+                key.TryFormat(buffer[written..], out int digits, format: default, CultureInfo.InvariantCulture);
                 written += digits;
             }
 

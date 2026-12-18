@@ -57,12 +57,12 @@ identifications (R47); the empty units on Harvesting's `Log` (R50); publishing t
 - [x] T007 [P] Test shells in `StanForD/test/ObjectDefinitionTests.cs`: `StartDate` as written, with the machine's offset as the header's creation date (a metric gets it in UTC), `null` when missing (R40, R42)
 - [x] T008 [P] Update the expected lists in `StanForD/test/PublicSurfaceTests.cs` and `Harvesting/test/PublicSurfaceTests.cs`: the four types change package (R43)
 - [x] T009 **Test review gate**: the developer reviews T004-T008
-- [ ] T010 Move `UnmatchedOccurrence` (out of `Harvesting/src/HarvestingOptions.cs`) to `StanForD/src/UnmatchedOccurrence.cs`, `CoordinateReferenceSystem` to `StanForD/src/CoordinateReferenceSystem.cs`, and `Latitude` and `Longitude` (out of `Harvesting/src/Parts/StemMetricParts.cs`) to `StanForD/src/Parts/CoordinateParts.cs` with `TryGetSigned(out decimal)`; `Harvesting/src/Policies/StemPolicies.Latitude.cs` and `StemPolicies.Longitude.cs` use it (R43)
-- [ ] T011 [P] Add `Create(string, params ReadOnlySpan<long>)` to `StanForD/src/Identification.cs` (R41)
-- [ ] T012 [P] Add `StartDate` (`DateTimeOffset?`) to `StanForD/src/Dimensions/ObjectDefinition.cs` (R40)
-- [ ] T013 Make a second `AddStanForD` throw in `StanForD/src/StanForDOptionsExtensions.cs` (R44)
-- [ ] T014 Run all tests of Forestry.StanForD, Harvesting, Forestry.ADX.StanForD and `samples/stanford/`: only the lists of public types have changed, and every `Id` and value is the same (SC-006). Add any `using Forestry.StanForD;` that is now needed
-- [ ] T015 [P] Write the changes, the move as breaking, in `StanForD/CHANGELOG.md` and `Harvesting/CHANGELOG.md`, and the moved types in `StanForD/ARCHITECTURE.md`
+- [x] T010 Move `UnmatchedOccurrence` (out of `Harvesting/src/HarvestingOptions.cs`) to `StanForD/src/UnmatchedOccurrence.cs`, `CoordinateReferenceSystem` to `StanForD/src/CoordinateReferenceSystem.cs`, and `Latitude` and `Longitude` (out of `Harvesting/src/Parts/StemMetricParts.cs`) to `StanForD/src/Parts/CoordinateParts.cs` with `TryGetSigned(out decimal)`; `Harvesting/src/Policies/StemPolicies.Latitude.cs` and `StemPolicies.Longitude.cs` use it (R43)
+- [x] T011 [P] Add `Create(string, params ReadOnlySpan<long>)` to `StanForD/src/Identification.cs` (R41)
+- [x] T012 [P] Add `StartDate` (`DateTimeOffset?`) to `StanForD/src/Dimensions/ObjectDefinition.cs` (R40)
+- [x] T013 Make a second `AddStanForD` throw in `StanForD/src/StanForDOptionsExtensions.cs` (R44)
+- [x] T014 Run all tests of Forestry.StanForD, Harvesting, Forestry.ADX.StanForD and `samples/stanford/`: only the lists of public types have changed, and every `Id` and value is the same (SC-006). Add any `using Forestry.StanForD;` that is now needed
+- [x] T015 [P] Write the changes, the move as breaking, in `StanForD/CHANGELOG.md` and `Harvesting/CHANGELOG.md`, and the moved types in `StanForD/ARCHITECTURE.md`
 
 **Checkpoint**: Harvesting gives exactly what it did before.
 

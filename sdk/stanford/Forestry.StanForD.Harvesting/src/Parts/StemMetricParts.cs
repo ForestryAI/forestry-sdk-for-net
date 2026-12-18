@@ -29,44 +29,6 @@ namespace Forestry.StanForD.Harvesting {
     }
 
     /// <summary>
-    /// A stem's latitude, from StanForD <c>StemCoordinates/Latitude</c>; never comes out, its value is
-    /// copied onto the <see cref="Stem"/>, signed by its category
-    /// </summary>
-    public sealed class Latitude : Telemetry
-    {
-        /// <summary>
-        /// "North" or "South", from the <c>latitudeCategory</c> attribute
-        /// </summary>
-        [XmlAttributeName("latitudeCategory")]
-        public string LatitudeCategory { get; set; } = string.Empty;
-
-        /// <summary>
-        /// The latitude's absolute value in decimal degrees
-        /// </summary>
-        [XmlElementText]
-        public decimal Value { get; set; }
-    }
-
-    /// <summary>
-    /// A stem's longitude, from StanForD <c>StemCoordinates/Longitude</c>; never comes out, its value is
-    /// copied onto the <see cref="Stem"/>, signed by its category
-    /// </summary>
-    public sealed class Longitude : Telemetry
-    {
-        /// <summary>
-        /// "East" or "West", from the <c>longitudeCategory</c> attribute
-        /// </summary>
-        [XmlAttributeName("longitudeCategory")]
-        public string LongitudeCategory { get; set; } = string.Empty;
-
-        /// <summary>
-        /// The longitude's absolute value in decimal degrees
-        /// </summary>
-        [XmlElementText]
-        public decimal Value { get; set; }
-    }
-
-    /// <summary>
     /// How the boom stood, from StanForD <c>Stem/BoomPositioning</c>; never comes out, its angle and
     /// extension are copied onto the <see cref="Stem"/> members of its category
     /// </summary>
