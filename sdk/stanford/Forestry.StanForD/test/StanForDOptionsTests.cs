@@ -56,5 +56,35 @@ namespace Forestry.StanForD.Tests
             Assert.Equal(PolicyReaction.Ignore, configured.MachineKeyNotGuid);
             Assert.Equal(PolicyReaction.Fail, configured.ContractNumberMissing);
         }
+
+        // Spec 004 T006 - R44: one options object reads one message, so a second call fails at once and says what to do
+        [Fact]
+        public void AddStanForD_CalledTwice_ItShould_ThrowSayingToUseOneOptionsObjectPerMessage()
+        {
+            // Arrange
+            DeserializeXmlOptions options = new DeserializeXmlOptions().AddStanForD();
+
+            // Act
+            InvalidOperationException thrown = Assert.Throws<InvalidOperationException>(() => options.AddStanForD());
+
+            // Assert
+            Assert.Contains(nameof(DeserializeXmlOptions), thrown.Message, StringComparison.Ordinal);
+            Assert.Contains("per message", thrown.Message, StringComparison.Ordinal);
+        }
+
+        // Spec 004 T006 - R44: an options object for each message is how it is meant to be used
+        [Fact]
+        public void AddStanForD_OnTwoOptionsObjects_ItShould_Work()
+        {
+            // Arrange
+            DeserializeXmlOptions harvesting = new DeserializeXmlOptions().AddStanForD();
+
+            // Act
+            Exception? thrown = Record.Exception(() => new DeserializeXmlOptions().AddStanForD());
+
+            // Assert
+            Assert.NotNull(harvesting);
+            Assert.Null(thrown);
+        }
     }
 }

@@ -51,12 +51,12 @@ identifications (R47); the empty units on Harvesting's `Log` (R50); publishing t
 
 **Purpose**: Forestry.StanForD gets what Forwarding needs. Every story waits for this.
 
-- [ ] T004 [P] Test shells in `StanForD/test/IdentificationCreateTests.cs`: 18-digit `long` keys keep every digit; `int` calls give the same text as before (FR-003, R41)
-- [ ] T005 [P] Test shells in `StanForD/test/CoordinateTests.cs`: `TryGetSigned` is positive north and east, negative south and west, and false for an unknown category (R43)
-- [ ] T006 [P] Test shells in `StanForD/test/StanForDOptionsTests.cs`: a second `AddStanForD` on the same options throws `InvalidOperationException`, saying to use one options object per message (R44)
-- [ ] T007 [P] Test shells in `StanForD/test/ObjectDefinitionTests.cs`: `StartDate` as written, with the machine's offset as the header's creation date (a metric gets it in UTC), `null` when missing (R40, R42)
-- [ ] T008 [P] Update the expected lists in `StanForD/test/PublicSurfaceTests.cs` and `Harvesting/test/PublicSurfaceTests.cs`: the four types change package (R43)
-- [ ] T009 **Test review gate**: the developer reviews T004-T008
+- [x] T004 [P] Test shells in `StanForD/test/IdentificationCreateTests.cs`: 18-digit `long` keys keep every digit; `int` calls give the same text as before (FR-003, R41)
+- [x] T005 [P] Test shells in `StanForD/test/CoordinateTests.cs`: `TryGetSigned` is positive north and east, negative south and west, and false for an unknown category (R43)
+- [x] T006 [P] Test shells in `StanForD/test/StanForDOptionsTests.cs`: a second `AddStanForD` on the same options throws `InvalidOperationException`, saying to use one options object per message (R44)
+- [x] T007 [P] Test shells in `StanForD/test/ObjectDefinitionTests.cs`: `StartDate` as written, with the machine's offset as the header's creation date (a metric gets it in UTC), `null` when missing (R40, R42)
+- [x] T008 [P] Update the expected lists in `StanForD/test/PublicSurfaceTests.cs` and `Harvesting/test/PublicSurfaceTests.cs`: the four types change package (R43)
+- [x] T009 **Test review gate**: the developer reviews T004-T008
 - [ ] T010 Move `UnmatchedOccurrence` (out of `Harvesting/src/HarvestingOptions.cs`) to `StanForD/src/UnmatchedOccurrence.cs`, `CoordinateReferenceSystem` to `StanForD/src/CoordinateReferenceSystem.cs`, and `Latitude` and `Longitude` (out of `Harvesting/src/Parts/StemMetricParts.cs`) to `StanForD/src/Parts/CoordinateParts.cs` with `TryGetSigned(out decimal)`; `Harvesting/src/Policies/StemPolicies.Latitude.cs` and `StemPolicies.Longitude.cs` use it (R43)
 - [ ] T011 [P] Add `Create(string, params ReadOnlySpan<long>)` to `StanForD/src/Identification.cs` (R41)
 - [ ] T012 [P] Add `StartDate` (`DateTimeOffset?`) to `StanForD/src/Dimensions/ObjectDefinition.cs` (R40)

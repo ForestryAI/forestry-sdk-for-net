@@ -23,15 +23,15 @@ namespace Forestry.StanForD.Harvesting.Tests
             // The metrics and the document's header
             "Stem", "Log", "HarvestedProductionHeader",
 
-            // Their parts
-            "StemCoordinates", "Latitude", "Longitude", "BoomPositioning", "SingleTreeProcessedStem",
+            // Their parts; latitude and longitude are Forestry.StanForD's since spec 004 (T008, R43)
+            "StemCoordinates", "BoomPositioning", "SingleTreeProcessedStem",
             "LogVolume", "LogMeasurement", "LogDiameter",
 
             // Their enums
-            "CuttingReason", "ProcessingCategory", "CoordinateReferenceSystem",
+            "CuttingReason", "ProcessingCategory",
 
             // The options
-            "HarvestingOptions", "HarvestingOptionsExtensions", "UnmatchedOccurrence",
+            "HarvestingOptions", "HarvestingOptionsExtensions",
 
             // How a metric's Id is built (ADX spec 003, R15)
             "MetricIdentification",
