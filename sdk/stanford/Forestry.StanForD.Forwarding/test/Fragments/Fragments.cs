@@ -28,6 +28,13 @@ namespace Forestry.StanForD.Forwarding.Tests.Fragments
         public const string TwoContracts = "TwoContracts.xml";
 
         /// <summary>
+        /// Landing 181 with everything filled in, and landing 183 with only what StanForD requires. Load 4798's partial
+        /// load 1 is at the first, with a volume, a weight and a number of logs; load 4799's is at the second, with no
+        /// amount and no distance
+        /// </summary>
+        public const string DescribedAndBare = "DescribedAndBare.xml";
+
+        /// <summary>
         /// The machine key in every fragment
         /// </summary>
         public const string MachineKey = "3c2b1a09-8d7e-4f6a-9b5c-4d3e2f1a0b9c";

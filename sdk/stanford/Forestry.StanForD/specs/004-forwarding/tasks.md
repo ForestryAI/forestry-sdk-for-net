@@ -113,9 +113,9 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Tests for User Story 2
 
-- [ ] T031 [P] [US2] Test shells in `Forwarding/test/MissingTests.cs`: scenarios 1-4; a written 0 stays 0; no volume or weight at all leaves all `null`; free text is neither trimmed nor changed (FR-012)
+- [ ] T031 [P] [US2] Test shells in `Forwarding/test/MissingTests.cs`: scenarios 1-4; a written 0 stays 0; no volume or weight at all leaves all `null`; free text is neither trimmed nor changed (FR-012); an empty element is missing, so a number is `null` and a required key or time fails (S0); fragment `DescribedAndBare.xml`
 - [ ] T032 [P] [US2] Test shells in `Forwarding/test/CategoryTests.cs`: scenarios 5 and 6; the five volume categories, weight at loading and unloading, logs and bundles, density in old and V4p1 documents; an unknown category fails naming it or is ignored, on no member (FR-014); the same category twice in one partial load fails (R46)
-- [ ] T033 [P] [US2] Test shells in `Forwarding/test/CoordinateTests.cs`: signed south and west, the reference system, and all `null` when the landing has none
+- [ ] T033 [P] [US2] Test shells in `Forwarding/test/CoordinateTests.cs`: signed south and west, the reference system from the coordinates or, in version 4.1, the root element, and all `null` when the landing has none
 - [ ] T034 [P] [US2] Test shells in `Forwarding/test/RoundTripTests.cs`: JSON Lines writes a missing number as `null`, never 0 (FR-015)
 - [ ] T035 [US2] **Test review gate**: the developer reviews T031-T034
 
@@ -216,6 +216,17 @@ documents**, which are outside the repository.
 - [ ] T067 [P] `Forwarding/CHANGELOG.md`: what the first version has
 - [ ] T068 Walk through every row and the documentation check in `quickstart.md`
 - [ ] T069 Show the sample's output to someone who works with forest transport, and write their comments into "What we don't know" in `spec.md` (SC-009). The developer chooses whom to ask; it does not hold up the merge
+
+---
+
+## Phase 10: Harvesting - an empty element is a missing one (R53)
+
+Found in US1, when Forwarding copied texts the same way. A commit of its own.
+
+- [ ] T070 Test shells in `Forestry.StanForD.Harvesting/test/EmptyElementTests.cs`: every copied text is empty, not `null`, in JSON Lines too; an empty or missing stem key, log key or creation date fails, naming it
+- [ ] T071 **Test review gate**: the developer reviews T070
+- [ ] T072 The fix in `Forestry.StanForD.Harvesting/src/Policies/`, and its changelog
+- [ ] T073 All Harvesting tests pass, and the masked samples give the same stems and logs as before, except `null` texts that are now empty
 
 ---
 

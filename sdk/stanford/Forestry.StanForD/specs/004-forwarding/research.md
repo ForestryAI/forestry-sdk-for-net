@@ -294,6 +294,18 @@ which is why they are no real assortment codes (R48).
 - **The same holds for landings**: their key is 1 on four contracts, so a landing is told apart by contract, object and
   key.
 
+## R53 - An empty element is a missing one, in Harvesting too
+
+- **The problem**: the reader gives `null` for an empty text and 0 for an empty number, on purpose. Harvesting 1.0.0-rc.1
+  copies them as they are. A text that promises to be empty is then `null`, and an empty stem or log key ends up as 0 in
+  the `Id`. A log without any key does too, as does a stem without a key and without logs.
+- **Counted** on the 246 masked documents: 241,012 of 246,544 logs and 76,019 of 90,374 stems have a `null` text, mostly
+  `MachineOwnerID`. No stem key, log key or creation date is empty or missing.
+- **Decision**: an empty text comes out empty. An empty or missing stem key, log key or creation date fails, naming it.
+  No setting: without them there is no `Id` or time.
+- **What changes for a reader**: those `null`s become `""` in JSON Lines. No `Id` or other value changes.
+- **Left as it is**: a missing or empty measurement is still 0 in Harvesting (R42).
+
 ## What research did not answer
 
 None of these stops the plan; the rule for each is in the spec's "What we don't know".

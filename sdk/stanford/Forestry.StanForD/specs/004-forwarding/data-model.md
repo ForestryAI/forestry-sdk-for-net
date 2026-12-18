@@ -52,7 +52,7 @@ what it is meant to hold (U1).
 | | `LocationUserID`, `LocationName`, `LocationInfo` | `string` | `LocationDefinition` | F1, F2 |
 | | `RoadCondition` | `string` | `LocationDefinition/RoadCondition`, as written | F1 |
 | | `LocationLatitude`, `LocationLongitude` | `decimal?` | `LocationCoordinates`, negative south and west. Where the forwarder stood | F1, F2 |
-| | `CoordinateReferenceSystem` | `CoordinateReferenceSystem?` | `LocationCoordinates@coordinateReferenceSystem` | F1 |
+| | `CoordinateReferenceSystem` | `CoordinateReferenceSystem?` | `LocationCoordinates@coordinateReferenceSystem`, or `ForwardedProduction@coordinateReferenceSystem` in version 4.1; `null` without coordinates | F1 |
 | delivery | `DeliveryKey` | `int` | `PartialLoad/DeliveryKey`. Safe within one document only | a document's own check |
 | | `DeliveryInfo` | `string` | `DeliveryDefinition`, free text as written. In Sweden usually the assortment code | F1, F2, F4 |
 | | `DeliveryDestination` | `string` | `DeliveryDefinition` | F2 |
