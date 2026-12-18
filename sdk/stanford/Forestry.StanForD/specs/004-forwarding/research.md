@@ -209,7 +209,6 @@ which is why they are no real assortment codes (R48).
   packages (A1).
 - **Copies**: 5,755 partial loads were read and 371 were left after removing copies by `Id`, with no differences in
   volume between copies.
-
 - **What StanForD says** (schema V4p1): a `LoadKey` "must be totally unique for a certain MachineKey", and a
   `PartialLoadKey` is unique inside its load. The object's key is therefore not needed.
 - **Industry practice** adds the object key: machine, object, load and partial load. The object is found through the
@@ -250,8 +249,9 @@ which is why they are no real assortment codes (R48).
 
 ## R49 - CI, sample and READMEs
 
-- **CI**: `ci.yml` gets the package in its build and pack lists, `release.yml` in its three lists. Releasing it is for
-  later (FR-023).
+- **CI**: `ci.yml` gets the package in its build and pack lists, `release.yml` in its package choice and its folders.
+  Its third list, of packages allowed on nuget.org, changes in a pull request of its own when the package is ready to
+  be public (FR-023).
 - **Sample**: `samples/stanford/forwarding/`, as the Harvesting sample, in the same solution. It removes copies by `Id`
   in memory, which is fine for 371 partial loads and is said to be no way to do it for real.
 - **Tests on real documents**: `STANFORD_FPR_FOLDER` names a folder of one's own, as `STANFORD_HPR_FOLDER` does.
