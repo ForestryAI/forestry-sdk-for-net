@@ -77,14 +77,14 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Tests for User Story 1
 
-- [ ] T016 [US1] Fragments `Forwarding/test/Fragments/MinimalForwarding.xml` and `MinimalForwardingNext.xml`, with `Fragments.cs`, as Harvesting's: one landing, two deliveries; the next repeats the loads and adds one
-- [ ] T017 [P] [US1] Test shells in `Forwarding/test/PartialLoadTests.cs`: scenarios 1 and 5; the contract found through the landing's object; volume under bark; units from the root element (R50); landings of different objects and contracts in one load; several landings for one object
-- [ ] T018 [P] [US1] Test shells in `Forwarding/test/IdentificationTests.cs`: scenarios 2 and 3; `Id` = `{MachineKey}_{LoadKey}_{PartialLoadKey}` (R47); two loads that both have a partial load 1 get different `Id`s; a replaced `MetricIdentification` sees every member
-- [ ] T019 [P] [US1] Test shells in `Forwarding/test/FailureTests.cs`: scenario 6; fails, naming it, when a machine key, load key, partial load key, unloading time or creation date is missing, or a landing, object, delivery or operator is undefined (FR-013); definitions after the loads fail as undefined
-- [ ] T020 [P] [US1] Test shells in `Forwarding/test/ForwardingOptionsTests.cs`: the defaults (`Unmatched` Fail, `MachineKeyNotGuid` Ignore, `ContractNumberMissing` Warn), each reaction, and `AddForwarding` with `AddHarvesting` on one options object throwing (R44)
-- [ ] T021 [P] [US1] Test shells in `Forwarding/test/GroupingTests.cs`: the independent test above, and scenario 4, delivery key 3 for two `DeliveryInfo` values in two documents kept apart
-- [ ] T022 [P] [US1] Test shells in `Forwarding/test/TelemetryShapeTests.cs` and `PublicSurfaceTests.cs`: single values only (C0), no metric for a load, the public types in `contracts/public-api.md`
-- [ ] T023 [US1] **Test review gate**: the developer reviews T016-T022
+- [x] T016 [US1] Fragments `Forwarding/test/Fragments/MinimalForwarding.xml` and `MinimalForwardingNext.xml`, with `Fragments.cs`, as Harvesting's: one landing, two deliveries; the next repeats the loads and adds one. Also `TwoContracts.xml`: one trip to three landings on two objects and contracts. All three valid by the V4p1 schema
+- [x] T017 [P] [US1] Test shells in `Forwarding/test/PartialLoadTests.cs`: scenarios 1 and 5; the contract found through the landing's object; volume under bark; units from the root element (R50); landings of different objects and contracts in one load; several landings for one object
+- [x] T018 [P] [US1] Test shells in `Forwarding/test/IdentificationTests.cs`: scenarios 2 and 3; `Id` = `{MachineKey}_{LoadKey}_{PartialLoadKey}` (R47); two loads that both have a partial load 1 get different `Id`s; a replaced `MetricIdentification` sees every member
+- [x] T019 [P] [US1] Test shells in `Forwarding/test/FailureTests.cs`: scenario 6; fails, naming it, when a machine key, load key, partial load key, unloading time or creation date is missing, or a landing, object, delivery or operator is undefined (FR-013); definitions after the loads fail as undefined; a partial load without its landing's or delivery's key, or a landing without its object's, fails too (S0)
+- [x] T020 [P] [US1] Test shells in `Forwarding/test/ForwardingOptionsTests.cs`: the defaults (`Unmatched` Fail, `MachineKeyNotGuid` Ignore, `ContractNumberMissing` Warn), each reaction, and `AddForwarding` with `AddHarvesting` on one options object throwing (R44)
+- [x] T021 [P] [US1] Test shells in `Forwarding/test/GroupingTests.cs`: the independent test above, and scenario 4, delivery key 3 for two `DeliveryInfo` values in two documents kept apart
+- [x] T022 [P] [US1] Test shells in `Forwarding/test/TelemetryShapeTests.cs` and `PublicSurfaceTests.cs`: single values only (C0), no metric for a load, the public types in `contracts/public-api.md`
+- [x] T023 [US1] **Test review gate**: the developer reviews T016-T022
 
 ### Implementation for User Story 1
 
@@ -136,7 +136,7 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Tests for User Story 3
 
-- [ ] T043 [US3] Test shells in `Forwarding/test/ObjectEndTests.cs`: scenarios 1-4, with an end date and no loads, and `ForwardEndDate` not used; a missing start date is `null`; one machine with object key 1 on two contracts gives the same `Id` twice with different contracts (R52); a harvester's document with an end date gives nothing
+- [ ] T043 [US3] Test shells in `Forwarding/test/ObjectEndTests.cs`: scenarios 1-4, with an end date and no loads, and `ForwardEndDate` not used; a missing start date is `null`; one machine with object key 1 on two contracts gives the same `Id` twice with different contracts (R52); a harvester's document with an end date gives nothing; `ObjectEnd` in `TelemetryShapeTests.cs` and `PublicSurfaceTests.cs`
 - [ ] T044 [US3] Add to `Forwarding/test/MaskedSamplesTests.cs`: 5 ends on 5 contracts (SC-004)
 - [ ] T045 [US3] **Test review gate**: the developer reviews T043-T044
 

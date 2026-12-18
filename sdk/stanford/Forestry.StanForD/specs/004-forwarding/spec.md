@@ -217,7 +217,8 @@ show what can happen.
 | Volume is estimated | 155 partial loads from the harvester's document; 216 marked as the operator's manual estimate, also the 40 that were weighed | The method is carried, so an estimate is not taken for a measurement |
 | Over bark and under bark can be the same number | All 106 partial loads that have both | One of them is not a real volume |
 | Load keys can be long | 46 of 242 have 18 digits; every other key fits an `int` | `int` is too small |
-| An unloading time can be later than the document's creation time | 46 of 242 | Nothing may assume the order |
+| An unloading time can be later than the document's creation time | 46 of 242, usually by less than half a minute | Nothing may assume the order |
+| **The offset from UTC may be missing in practice** | The same 2 of 6 contracts write `+00:00`, in January and February, where StanForD asks for local time with its offset | Read as written. If it was local time, the UTC times are an hour late; the documents do not say |
 
 ### What a delivery key is
 

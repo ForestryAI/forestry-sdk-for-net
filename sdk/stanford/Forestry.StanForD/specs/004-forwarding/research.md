@@ -221,7 +221,8 @@ which is why they are no real assortment codes (R48).
   | Machine, object, load, partial load | 371 |
   | Machine, contract, landing, delivery, partial load | 176 |
 
-  Without the load key 195 partial loads would be lost as copies, since `PartialLoadKey` starts again in every load.
+  Without the load key 195 partial loads would be lost as copies, since four of the six machines
+  start `PartialLoadKey` again in every load. The other two number on.
 - **Not in the `Id`**: the landing's key adds nothing. The delivery's key could give one partial load two `Id`s, since a
   changed delivery gets a new key.
 - **For the later Forestry.ADX.StanForD spec**, agreed the same day:
