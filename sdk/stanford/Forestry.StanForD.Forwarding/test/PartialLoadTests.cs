@@ -163,6 +163,41 @@ namespace Forestry.StanForD.Forwarding.Tests
             Assert.Equal(TimeSpan.Zero, partialLoad.ForwardingCreationTime.Offset);
         }
 
+        // T017 - FR-011, R42: an empty element is an empty text, as a missing one is, never null
+        [Fact]
+        public void EmptyTexts_ItShould_BeEmptyNotNull()
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.MinimalForwarding);
+
+            foreach ((string parent, string element) in new[]
+            {
+                ("Machine", "MachineOwnerID"), ("LoggingContractor", "BusinessID"), ("OperatorDefinition", "OperatorUserID"),
+                ("OperatorDefinition", "BusinessName"), ("ObjectDefinition", "ObjectName"), ("ObjectDefinition", "ObjectUserID"),
+                ("ObjectDefinition", "ContractNumber"), ("LocationDefinition", "LocationUserID"), ("LocationDefinition", "LocationName"),
+                ("LocationDefinition", "LocationInfo"), ("LocationDefinition", "RoadCondition"), ("DeliveryDefinition", "DeliveryUserID"),
+                ("DeliveryDefinition", "DeliveryName"), ("DeliveryDefinition", "DeliveryInfo"), ("DeliveryDefinition", "DeliveryVersion"),
+                ("DeliveryDefinition", "DeliveryDestination"),
+            })
+            {
+                xml = Fragment.WithValue(xml, parent, element, string.Empty);
+            }
+
+            // Act
+            PartialLoad partialLoad = Fragment.PartialLoads(xml, forwarding => forwarding.ContractNumberMissing = PolicyReaction.Ignore)[0];
+            string[] texts =
+            [
+                .. typeof(PartialLoad).GetProperties()
+                    .Where(member => member.PropertyType == typeof(string) && string.IsNullOrEmpty((string?)member.GetValue(partialLoad)))
+                    .Select(member => $"{member.Name}:{(member.GetValue(partialLoad) is null ? "null" : "empty")}"),
+            ];
+
+            // Assert
+            Assert.DoesNotContain(texts, text => text.EndsWith(":null", StringComparison.Ordinal));
+            Assert.Contains("RoadCondition:empty", texts);
+            Assert.Contains("OperationalContractNumber:empty", texts);
+        }
+
         // T017 - quickstart 11: a harvester's document gives nothing, rather than something wrong
         [Fact]
         public void HarvestingDocument_ItShould_GiveNothing()

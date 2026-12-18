@@ -107,8 +107,9 @@ finished". The doc comment says so (R40).
 |---|---|
 | Machine key, load key, partial load key, unloading time, creation date exist | Fails, naming what is missing (FR-013) |
 | Landing, its object, delivery and operator are defined before the load | Fails, naming the key (FR-013) |
+| The load has an operator key and a load number, and the machine a user id, which StanForD requires | Fails by default; warns or is ignored if configured, each with its own setting. The number is then 0, the text empty |
 | Contract number exists | Warns, fails or is ignored, as configured |
 | Machine key is a GUID | Ignored by default; warns or fails if configured |
 | Category of volume, weight or items, or north/south, east/west, is known | Fails, or ignored if configured (FR-014) |
 | Same category twice in one partial load | Fails (R46) |
-| Anything else is missing, `MachineUserID` included | Stays `null` or empty (FR-011) |
+| Anything else is missing | Stays `null` or empty (FR-011) |

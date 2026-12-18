@@ -9,6 +9,8 @@
 - **Long keys**: `Identification.Create` also takes `long` keys, for keys of up to 18 digits. An `int` key gives the
   same text as before.
 - **`ObjectDefinition.StartDate`**, `null` when missing.
+- **`StanForDContext.WarnRequiredValueMissing`**, for message packages: writes the new warning `RequiredValueMissing`,
+  naming the element, to the `Forestry-StanForD` event source.
 
 ### Breaking Changes
 - `AddStanForD()` called a second time on the same options throws `InvalidOperationException`. One options object reads

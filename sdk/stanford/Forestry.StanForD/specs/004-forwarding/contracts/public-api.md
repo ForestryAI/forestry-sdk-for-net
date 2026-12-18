@@ -13,6 +13,9 @@ public sealed class ForwardingOptions
     public UnmatchedOccurrence Unmatched { get; set; } = UnmatchedOccurrence.Fail;
     public PolicyReaction MachineKeyNotGuid { get; set; } = PolicyReaction.Ignore;
     public PolicyReaction ContractNumberMissing { get; set; } = PolicyReaction.Warn;
+    public PolicyReaction OperatorMissing { get; set; } = PolicyReaction.Fail;
+    public PolicyReaction LoadNumberMissing { get; set; } = PolicyReaction.Fail;
+    public PolicyReaction MachineUserIDMissing { get; set; } = PolicyReaction.Fail;
     public MetricIdentification MetricIdentification { get; set; } = MetricIdentification.StanForD;
 }
 
@@ -50,6 +53,11 @@ public sealed class Longitude : Telemetry                 // moved
 public static class Identification
 {
     public static string Create(string machineReference, params ReadOnlySpan<long> keys);   // new overload (R41)
+}
+
+public static class StanForDContext
+{
+    public static void WarnRequiredValueMissing(ContextTelemetry telemetry, DeserializeContext context, string element);   // new
 }
 
 public sealed class ObjectDefinition : Telemetry

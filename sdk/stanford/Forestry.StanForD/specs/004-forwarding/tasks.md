@@ -35,6 +35,11 @@ Shells may not compile until then.
 Policies for industry practice (P6); uploading partial loads to Azure Data Explorer and the `papinet` and `forestry-ai`
 identifications (R47); the empty units on Harvesting's `Log` (R50); publishing the package (FR-023).
 
+A review of the event source `Forestry-StanForD` (developer, 2026-12-18). It has three warnings: a machine key that is
+not a GUID, a missing contract number, and a missing value that StanForD requires. They cover what came up, not
+everything. Perhaps events should follow from the policies a client chooses. It also decides what `StanForDContext`
+offers for warning, today `WarnRequiredValueMissing`.
+
 ---
 
 ## Phase 1: Setup
@@ -81,20 +86,20 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 - [x] T017 [P] [US1] Test shells in `Forwarding/test/PartialLoadTests.cs`: scenarios 1 and 5; the contract found through the landing's object; volume under bark; units from the root element (R50); landings of different objects and contracts in one load; several landings for one object
 - [x] T018 [P] [US1] Test shells in `Forwarding/test/IdentificationTests.cs`: scenarios 2 and 3; `Id` = `{MachineKey}_{LoadKey}_{PartialLoadKey}` (R47); two loads that both have a partial load 1 get different `Id`s; a replaced `MetricIdentification` sees every member
 - [x] T019 [P] [US1] Test shells in `Forwarding/test/FailureTests.cs`: scenario 6; fails, naming it, when a machine key, load key, partial load key, unloading time or creation date is missing, or a landing, object, delivery or operator is undefined (FR-013); definitions after the loads fail as undefined; a partial load without its landing's or delivery's key, or a landing without its object's, fails too (S0)
-- [x] T020 [P] [US1] Test shells in `Forwarding/test/ForwardingOptionsTests.cs`: the defaults (`Unmatched` Fail, `MachineKeyNotGuid` Ignore, `ContractNumberMissing` Warn), each reaction, and `AddForwarding` with `AddHarvesting` on one options object throwing (R44)
+- [x] T020 [P] [US1] Test shells in `Forwarding/test/ForwardingOptionsTests.cs`: the defaults (`Unmatched` Fail, `MachineKeyNotGuid` Ignore, `ContractNumberMissing` Warn, `OperatorMissing`, `LoadNumberMissing` and `MachineUserIDMissing` Fail), each reaction, and `AddForwarding` with `AddHarvesting` on one options object throwing (R44)
 - [x] T021 [P] [US1] Test shells in `Forwarding/test/GroupingTests.cs`: the independent test above, and scenario 4, delivery key 3 for two `DeliveryInfo` values in two documents kept apart
 - [x] T022 [P] [US1] Test shells in `Forwarding/test/TelemetryShapeTests.cs` and `PublicSurfaceTests.cs`: single values only (C0), no metric for a load, the public types in `contracts/public-api.md`
 - [x] T023 [US1] **Test review gate**: the developer reviews T016-T022
 
 ### Implementation for User Story 1
 
-- [ ] T024 [P] [US1] Definitions that never come out, in `Forwarding/src/Dimensions/`: `ForwardedProduction` (units, R50), `ForwardedProductionHeader`, `LocationDefinition`, `DeliveryDefinition`, kept until the document ends, and `Load`, kept until its last partial load (R45)
-- [ ] T025 [P] [US1] `Forwarding/src/Metrics/PartialLoad.cs`: every member in `data-model.md` with its type, so later stories add no member; `LoadKey` and `LoadNumber` `long` (R41), optional numbers nullable (R42); the remarks on `DeliveryInfo` as written in `data-model.md`, and on `DeliveryKey` that it is safe within one document only (FR-006)
-- [ ] T026 [US1] Policies in `Forwarding/src/Policies/` that copy the landing's key, name, user id, info and road condition, the delivery, the object through the landing, the machine, the header and the units, failing as FR-013 says
-- [ ] T027 [US1] Volume under bark from `LoadVolume`, in `Forwarding/src/Parts/LoadParts.cs` and its policy (R46)
-- [ ] T028 [US1] `Forwarding/src/MetricIdentification.cs` with `PartialLoadId`, and its policy registered last (R47)
-- [ ] T029 [US1] `Forwarding/src/ForwardingOptions.cs` with `AddForwarding` for deserializing and serializing, as in `contracts/public-api.md`
-- [ ] T030 [US1] All US1 tests pass
+- [x] T024 [P] [US1] Definitions that never come out, in `Forwarding/src/Dimensions/`: `ForwardedProduction` (units, R50), `ForwardedProductionHeader`, `LocationDefinition`, `DeliveryDefinition`, kept until the document ends, and `Load`, kept until its last partial load (R45)
+- [x] T025 [P] [US1] `Forwarding/src/Metrics/PartialLoad.cs`: every member in `data-model.md` with its type, so later stories add no member; `LoadKey` and `LoadNumber` `long` (R41), optional numbers nullable (R42); the remarks on `DeliveryInfo` as written in `data-model.md`, and on `DeliveryKey` that it is safe within one document only (FR-006)
+- [x] T026 [US1] Policies in `Forwarding/src/Policies/` that copy the landing's key, name, user id, info and road condition, the delivery, the object through the landing, the machine, the header and the units, failing as FR-013 says
+- [x] T027 [US1] Volume under bark from `LoadVolume`, in `Forwarding/src/Parts/LoadParts.cs` and its policy (R46)
+- [x] T028 [US1] `Forwarding/src/MetricIdentification.cs` with `PartialLoadId`, and its policy registered last (R47)
+- [x] T029 [US1] `Forwarding/src/ForwardingOptions.cs` with `AddForwarding` for deserializing and serializing, as in `contracts/public-api.md`
+- [x] T030 [US1] All US1 tests pass
 
 **Checkpoint**: the landing question can be answered from code. The first version worth using.
 
@@ -108,7 +113,7 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Tests for User Story 2
 
-- [ ] T031 [P] [US2] Test shells in `Forwarding/test/MissingTests.cs`: scenarios 1-4; a written 0 stays 0; no volume or weight at all leaves all `null`; a missing `MachineUserID` is empty; free text is neither trimmed nor changed (FR-012)
+- [ ] T031 [P] [US2] Test shells in `Forwarding/test/MissingTests.cs`: scenarios 1-4; a written 0 stays 0; no volume or weight at all leaves all `null`; free text is neither trimmed nor changed (FR-012)
 - [ ] T032 [P] [US2] Test shells in `Forwarding/test/CategoryTests.cs`: scenarios 5 and 6; the five volume categories, weight at loading and unloading, logs and bundles, density in old and V4p1 documents; an unknown category fails naming it or is ignored, on no member (FR-014); the same category twice in one partial load fails (R46)
 - [ ] T033 [P] [US2] Test shells in `Forwarding/test/CoordinateTests.cs`: signed south and west, the reference system, and all `null` when the landing has none
 - [ ] T034 [P] [US2] Test shells in `Forwarding/test/RoundTripTests.cs`: JSON Lines writes a missing number as `null`, never 0 (FR-015)

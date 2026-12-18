@@ -23,9 +23,18 @@ namespace Forestry.StanForD.Forwarding.Tests
             Fragment.Without(Fragment.Read(Fragment.MinimalForwarding), "ObjectDefinition", "ContractNumber")
                 .Replace("<ObjectKey>182</ObjectKey>", $"<ObjectKey>{objectKey}</ObjectKey>", StringComparison.Ordinal);
 
-        // T020 - FR-014: the same defaults as Harvesting
+        /// <summary>
+        /// The document with a first load without an operator; <paramref name="machineUserId"/> tells a test's own
+        /// warning from another's
+        /// </summary>
+        private static string WithoutOperator(string machineUserId) =>
+            Fragment.WithValue(
+                Fragment.Without(Fragment.Read(Fragment.MinimalForwarding), "Load", "OperatorKey"),
+                "Machine", "MachineUserID", machineUserId);
+
+        // T020 - FR-014: the same defaults as Harvesting; what StanForD requires fails when missing
         [Fact]
-        public void ForwardingOptions_ByDefault_ItShould_BeHarvestingsDefaults()
+        public void ForwardingOptions_ByDefault_ItShould_BeHarvestingsAndFailOnMissingRequiredValues()
         {
             // Arrange, Act
             ForwardingOptions options = new();
@@ -34,6 +43,9 @@ namespace Forestry.StanForD.Forwarding.Tests
             Assert.Equal(UnmatchedOccurrence.Fail, options.Unmatched);
             Assert.Equal(PolicyReaction.Ignore, options.MachineKeyNotGuid);
             Assert.Equal(PolicyReaction.Warn, options.ContractNumberMissing);
+            Assert.Equal(PolicyReaction.Fail, options.OperatorMissing);
+            Assert.Equal(PolicyReaction.Fail, options.LoadNumberMissing);
+            Assert.Equal(PolicyReaction.Fail, options.MachineUserIDMissing);
         }
 
         // T020 - FR-014: by default a machine key that is no GUID is read; Fail stops the document
@@ -72,6 +84,110 @@ namespace Forestry.StanForD.Forwarding.Tests
             Assert.Equal(warnings, listener.Written.Count(written => written.Payload!.Contains(objectKey)));
         }
 
+        // T020 - FR-013: StanForD requires an operator on every load, so a missing one stops the document; the message
+        // names the load and the setting that reads it anyway
+        [Fact]
+        public void MissingOperator_ByDefault_ItShould_FailNamingTheLoadAndTheSetting()
+        {
+            // Arrange
+            string xml = WithoutOperator("EX-F01");
+
+            // Act
+            InvalidDataException exception = Assert.Throws<InvalidDataException>(() => Fragment.Deserialize(xml));
+
+            // Assert
+            Assert.Contains("Load 4798 has no OperatorKey", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("ForwardingOptions.OperatorMissing", exception.Message, StringComparison.Ordinal);
+        }
+
+        // T020 - FR-013: overridden, the partial loads come out with operator key 0 and nobody named; Warn warns once for
+        // the load, not for each of its two partial loads. The next load keeps its operator
+        [Theory]
+        [InlineData(PolicyReaction.Warn, "EX-F01-WARN", 1)]
+        [InlineData(PolicyReaction.Ignore, "EX-F01-IGNORE", 0)]
+        public void MissingOperator_WithoutFail_ItShould_LeaveItEmptyAndWarnIfSet(PolicyReaction reaction, string machineUserId, int warnings)
+        {
+            // Arrange
+            string xml = WithoutOperator(machineUserId);
+            using Listener listener = new();
+
+            // Act
+            List<PartialLoad> partialLoads = Fragment.PartialLoads(xml, forwarding => forwarding.OperatorMissing = reaction);
+
+            // Assert
+            Assert.Equal([0, 0, 4], partialLoads.Select(partialLoad => partialLoad.OperatorKey));
+            Assert.Equal(["", "", "EX-OPERATOR"], partialLoads.Select(partialLoad => partialLoad.OperatorUserID));
+            Assert.Equal(["", "", "Example forwarding"], partialLoads.Select(partialLoad => partialLoad.OperatorBusinessName));
+            Assert.Equal(warnings, listener.Written.Count(written => written.Payload!.Contains(machineUserId)));
+        }
+
+        // T020 - FR-013: the same for a load number
+        [Fact]
+        public void MissingLoadNumber_ItShould_FailByDefaultAndWarnOrIgnoreIfSet()
+        {
+            // Arrange
+            string xml = Fragment.WithValue(
+                Fragment.Without(Fragment.Read(Fragment.MinimalForwarding), "Load", "LoadNumber"), "Machine", "MachineUserID", "EX-F01-NUMBER");
+            using Listener listener = new();
+
+            // Act
+            InvalidDataException exception = Assert.Throws<InvalidDataException>(() => Fragment.Deserialize(xml));
+            List<PartialLoad> ignored = Fragment.PartialLoads(xml, forwarding => forwarding.LoadNumberMissing = PolicyReaction.Ignore);
+            int beforeWarn = listener.Written.Count(written => written.Payload!.Contains("EX-F01-NUMBER"));
+            List<PartialLoad> warned = Fragment.PartialLoads(xml, forwarding => forwarding.LoadNumberMissing = PolicyReaction.Warn);
+
+            // Assert
+            Assert.Contains("Load 4798 has no LoadNumber", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("ForwardingOptions.LoadNumberMissing", exception.Message, StringComparison.Ordinal);
+            Assert.Equal([0L, 0L, 2L], ignored.Select(partialLoad => partialLoad.LoadNumber));
+            Assert.Equal([0L, 0L, 2L], warned.Select(partialLoad => partialLoad.LoadNumber));
+            Assert.Equal(0, beforeWarn);
+            Assert.Single(listener.Written, written => written.Payload!.Contains("EX-F01-NUMBER") && written.Payload.Contains("LoadNumber"));
+        }
+
+        // T020 - FR-013: the same for the machine's user id, missing or empty; Warn warns once for the document
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void MissingMachineUserID_ItShould_FailByDefaultAndWarnOrIgnoreIfSet(bool writtenEmpty)
+        {
+            // Arrange
+            string document = Fragment.Read(Fragment.MinimalForwarding);
+            string xml = writtenEmpty
+                ? Fragment.WithValue(document, "Machine", "MachineUserID", string.Empty)
+                : Fragment.Without(document, "Machine", "MachineUserID");
+            using Listener listener = new();
+
+            // Act
+            InvalidDataException exception = Assert.Throws<InvalidDataException>(() => Fragment.Deserialize(xml));
+            List<PartialLoad> ignored = Fragment.PartialLoads(xml, forwarding => forwarding.MachineUserIDMissing = PolicyReaction.Ignore);
+            int beforeWarn = listener.Written.Count(written => written.Payload!.Contains("MachineUserID"));
+            List<PartialLoad> warned = Fragment.PartialLoads(xml, forwarding => forwarding.MachineUserIDMissing = PolicyReaction.Warn);
+
+            // Assert
+            Assert.Contains("Machine has no MachineUserID", exception.Message, StringComparison.Ordinal);
+            Assert.Contains("ForwardingOptions.MachineUserIDMissing", exception.Message, StringComparison.Ordinal);
+            Assert.Equal(3, ignored.Count);
+            Assert.All([.. ignored, .. warned], partialLoad => Assert.Equal(string.Empty, partialLoad.MachineUserID));
+            Assert.Equal(0, beforeWarn);
+            Assert.Single(listener.Written, written => written.Payload!.Contains("MachineUserID"));
+        }
+
+        // T020 - FR-013, S0: the setting is about a missing operator only; a key the document does not define still fails
+        [Fact]
+        public void UndefinedOperator_WithMissingIgnored_ItShould_StillFail()
+        {
+            // Arrange
+            string xml = Fragment.WithValue(Fragment.Read(Fragment.MinimalForwarding), "Load", "OperatorKey", "999");
+
+            // Act
+            InvalidDataException exception = Assert.Throws<InvalidDataException>(
+                () => Fragment.Deserialize(xml, forwarding => forwarding.OperatorMissing = PolicyReaction.Ignore));
+
+            // Assert
+            Assert.Contains("OperatorKey 999", exception.Message, StringComparison.Ordinal);
+        }
+
         // T020 - FR-014: Fail stops the document, naming the object
         [Fact]
         public void MissingContractNumber_WithFail_ItShould_FailNamingTheObject()
@@ -104,7 +220,7 @@ namespace Forestry.StanForD.Forwarding.Tests
         }
 
         /// <summary>
-        /// Keeps the warnings about contract numbers, as a client's listener would
+        /// Keeps the warnings about missing values, as a client's listener would
         /// </summary>
         private sealed class Listener : EventListener
         {
@@ -120,7 +236,7 @@ namespace Forestry.StanForD.Forwarding.Tests
 
             protected override void OnEventWritten(EventWrittenEventArgs written)
             {
-                if (written.EventName == "ContractNumberMissing")
+                if (written.EventName is "ContractNumberMissing" or "RequiredValueMissing")
                 {
                     Written.Enqueue(written);
                 }

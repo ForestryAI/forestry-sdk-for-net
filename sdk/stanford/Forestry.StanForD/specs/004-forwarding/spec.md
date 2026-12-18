@@ -463,7 +463,8 @@ README shows.
   be in the member's documentation and in every example that shows it, told apart from what StanForD says, and never in
   a member's name.
 - **FR-013**: A missing machine key, load key, partial load key, unloading time or creation date, or an undefined
-  landing, object, delivery or operator, MUST fail, naming it.
+  landing, object, delivery or operator, MUST fail, naming it. A missing operator key, load number or machine
+  user id, which StanForD requires, MUST also fail by default, and MUST each be possible to allow by configuration.
 - **FR-014**: An unknown category MUST fail by default or be ignored if configured, never guessed. The reactions to a
   machine key that is not a GUID and to a missing contract number MUST be configurable, with Harvesting's defaults.
 

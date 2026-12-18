@@ -129,7 +129,7 @@ which is why they are no real assortment codes (R48).
 ## R42 - Missing is `null`
 
 - **Decision**: optional numbers, coordinates and distances are nullable (`decimal?`, `int?`). Missing text stays an
-  empty string, as in Harvesting.
+  empty string, as in Harvesting. An empty element is read as `null`, so Forwarding makes it an empty text when copying it.
 - **Tried**: the reader, the policies and JSON Lines all support it today. A partial load with one volume is written as
   `"VolumeSob":null,…,"VolumeSub":25`. In the samples 265 partial loads lack a volume over bark and 18 have a volume
   under bark of 0: the two are told apart.
@@ -159,7 +159,8 @@ which is why they are no real assortment codes (R48).
 ## R44 - One set of options per message
 
 - **Decision**: `AddForwarding` on `DeserializeXmlOptions`, shaped as `AddHarvesting`, with `ForwardingOptions`:
-  `Unmatched` (fail), `MachineKeyNotGuid` (ignore), `ContractNumberMissing` (warn), `MetricIdentification`. One options
+  `Unmatched` (fail), `MachineKeyNotGuid` (ignore), `ContractNumberMissing` (warn), `OperatorMissing`, `LoadNumberMissing` and
+  `MachineUserIDMissing` (fail, since StanForD requires them; added 2026-12-18), `MetricIdentification`. One options
   object reads one kind of message.
 - **Tried**: calling both on one options object does not work: the shared definitions would be registered twice, and
   reading fails with a message about `Enumerate` that says nothing about the cause.
@@ -231,7 +232,7 @@ which is why they are no real assortment codes (R48).
   |---|---|
   | `stanford` | `{MachineKey}_{LoadKey}_{PartialLoadKey}` |
   | `papinet` | `{MachineKey}_{ObjectKey}_{LoadKey}_{PartialLoadKey}` |
-  | `forestry-ai` | Contract, load key and partial load key, with a machine. Stems use `MachineUserID`, which the forwarders on five of the six contracts lack, so probably `MachineKey` |
+  | `forestry-ai` | Contract, load key and partial load key, with a machine. Stems use `MachineUserID`, which all six forwarders have too, so it can be the same |
 
 ## R48 - Masking keeps the codes the harvester used
 
