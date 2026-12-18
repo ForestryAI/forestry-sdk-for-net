@@ -39,6 +39,8 @@ jobs:
             slnx: sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
           - package: Forestry.StanForD.Harvesting
             slnx: sdk/stanford/Forestry.StanForD.Harvesting/Forestry.StanForD.Harvesting.slnx
+          - package: Forestry.StanForD.Forwarding
+            slnx: sdk/stanford/Forestry.StanForD.Forwarding/Forestry.StanForD.Forwarding.slnx
           - package: Forestry.Raindrop
             slnx: sdk/raindrop/Forestry.Raindrop/Forestry.Raindrop.slnx
           - package: Forestry.Samples.StanForD
@@ -73,6 +75,8 @@ jobs:
             slnx: sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
           - package: Forestry.StanForD.Harvesting
             slnx: sdk/stanford/Forestry.StanForD.Harvesting/Forestry.StanForD.Harvesting.slnx
+          - package: Forestry.StanForD.Forwarding
+            slnx: sdk/stanford/Forestry.StanForD.Forwarding/Forestry.StanForD.Forwarding.slnx
           - package: Forestry.ADX
             slnx: sdk/azure/Forestry.ADX/Forestry.ADX.slnx
           - package: Forestry.ADX.StanForD

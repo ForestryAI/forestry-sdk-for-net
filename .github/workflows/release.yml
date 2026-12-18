@@ -21,6 +21,7 @@ on:
           - Forestry.Serialization.JsonLines
           - Forestry.StanForD
           - Forestry.StanForD.Harvesting
+          - Forestry.StanForD.Forwarding
           - Forestry.ADX
           - Forestry.ADX.StanForD
           - Forestry.Raindrop
@@ -102,6 +103,7 @@ jobs:
             Forestry.Serialization.JsonLines) folder=sdk/serialization/Forestry.Serialization.JsonLines ;;
             Forestry.StanForD) folder=sdk/stanford/Forestry.StanForD ;;
             Forestry.StanForD.Harvesting) folder=sdk/stanford/Forestry.StanForD.Harvesting ;;
+            Forestry.StanForD.Forwarding) folder=sdk/stanford/Forestry.StanForD.Forwarding ;;
             Forestry.ADX) folder=sdk/azure/Forestry.ADX ;;
             Forestry.ADX.StanForD) folder=sdk/azure/Forestry.ADX.StanForD ;;
             Forestry.Raindrop) folder=sdk/raindrop/Forestry.Raindrop ;;

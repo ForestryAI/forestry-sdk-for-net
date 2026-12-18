@@ -40,8 +40,8 @@ identifications (R47); the empty units on Harvesting's `Log` (R50); publishing t
 ## Phase 1: Setup
 
 - [x] T001 Developer agrees to the plan, R39-R52 (C7) (developer, 2026-12-18)
-- [ ] T002 Create the empty package, laid out as Harvesting (R39): `Forwarding/Directory.Build.props`, `Forwarding/src/Forestry.StanForD.Forwarding.csproj` referencing Forestry.StanForD and never Harvesting (A1), `Forwarding/test/Forestry.StanForD.Forwarding.Tests.csproj` with its `.runsettings` leaving out `Category=Performance`, `Forwarding/Forestry.StanForD.Forwarding.slnx`, `Forwarding/CHANGELOG.md` and a short `Forwarding/README.md`
-- [ ] T003 Add the package to CI (FR-023, R49): the build and pack lists in `.github/workflows/ci.yml`; the package choice and the folder `case` in `.github/workflows/release.yml`. Not `NUGET_ORG_PACKAGES`, which is changed in a pull request of its own when the package is ready to be public
+- [x] T002 Create the empty package, laid out as Harvesting (R39): `Forwarding/Directory.Build.props`, `Forwarding/src/Forestry.StanForD.Forwarding.csproj` referencing Forestry.StanForD and never Harvesting (A1), `Forwarding/test/Forestry.StanForD.Forwarding.Tests.csproj` with its `.runsettings` leaving out `Category=Performance`, `Forwarding/Forestry.StanForD.Forwarding.slnx`, `Forwarding/CHANGELOG.md` and a short `Forwarding/README.md`
+- [x] T003 Add the package to CI (FR-023, R49): the build and pack lists in `.github/workflows/ci.yml`; the package choice and the folder `case` in `.github/workflows/release.yml`. Not `NUGET_ORG_PACKAGES`, which is changed in a pull request of its own when the package is ready to be public
 
 **Checkpoint**: the empty package builds and packs.
 
@@ -54,7 +54,7 @@ identifications (R47); the empty units on Harvesting's `Log` (R50); publishing t
 - [ ] T004 [P] Test shells in `StanForD/test/IdentificationCreateTests.cs`: 18-digit `long` keys keep every digit; `int` calls give the same text as before (FR-003, R41)
 - [ ] T005 [P] Test shells in `StanForD/test/CoordinateTests.cs`: `TryGetSigned` is positive north and east, negative south and west, and false for an unknown category (R43)
 - [ ] T006 [P] Test shells in `StanForD/test/StanForDOptionsTests.cs`: a second `AddStanForD` on the same options throws `InvalidOperationException`, saying to use one options object per message (R44)
-- [ ] T007 [P] Test shells in `StanForD/test/ObjectDefinitionTests.cs`: `StartDate` in UTC, `null` when missing (R40, R42)
+- [ ] T007 [P] Test shells in `StanForD/test/ObjectDefinitionTests.cs`: `StartDate` as written, with the machine's offset as the header's creation date (a metric gets it in UTC), `null` when missing (R40, R42)
 - [ ] T008 [P] Update the expected lists in `StanForD/test/PublicSurfaceTests.cs` and `Harvesting/test/PublicSurfaceTests.cs`: the four types change package (R43)
 - [ ] T009 **Test review gate**: the developer reviews T004-T008
 - [ ] T010 Move `UnmatchedOccurrence` (out of `Harvesting/src/HarvestingOptions.cs`) to `StanForD/src/UnmatchedOccurrence.cs`, `CoordinateReferenceSystem` to `StanForD/src/CoordinateReferenceSystem.cs`, and `Latitude` and `Longitude` (out of `Harvesting/src/Parts/StemMetricParts.cs`) to `StanForD/src/Parts/CoordinateParts.cs` with `TryGetSigned(out decimal)`; `Harvesting/src/Policies/StemPolicies.Latitude.cs` and `StemPolicies.Longitude.cs` use it (R43)
@@ -121,7 +121,7 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 - [ ] T038 [P] [US2] `DeliveryEstimation` and `DeliveryDensity` in `Forwarding/src/Parts/DeliveryParts.cs`, texts as written (R51), and their policies
 - [ ] T039 [US2] Remarks on `RoadCondition` in `Forwarding/src/Metrics/PartialLoad.cs`: StanForD has no standard for it, and the Swedish road standard is probably what it is meant to hold (U1)
 - [ ] T040 [US2] Counts on the masked samples in `Forwarding/test/MaskedSamplesTests.cs`, with `STANFORD_FPR_FOLDER` in `Forwarding/test/RealDocuments.cs`: quickstart rows 1-4 and 13
-- [ ] T041 [US2] Memory test in `Forwarding/test/PerformanceTests.cs` (`Category=Performance`): 1 and 100 times as many loads, no more live memory (SC-007)
+- [ ] T041 [US2] Memory test in `Forwarding/test/PerformanceTests.cs` (`Category=Performance`): 1 and 100 times as many loads, no more live memory (SC-007), with `Forwarding/test/Performance.runsettings` and the package in the performance list in `.github/workflows/ci.yml`
 - [ ] T042 [US2] All US1 and US2 tests pass, the performance test included
 
 **Checkpoint**: all 217 samples are read, and missing is told from 0.
