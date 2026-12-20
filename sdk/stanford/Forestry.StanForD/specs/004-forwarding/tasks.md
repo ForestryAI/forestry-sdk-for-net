@@ -147,9 +147,9 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Implementation for User Story 3
 
-- [ ] T046 [US3] `Forwarding/src/Metrics/ObjectEnd.cs`, read from the `EndDate` element, and its policy (R40). The documentation says that the name is ours, and that copies are removed by `Id` and contract number (R52)
-- [ ] T047 [US3] `ObjectEndId`, `{MachineKey}_{ObjectKey}`, in `Forwarding/src/MetricIdentification.cs`
-- [ ] T048 [US3] All tests so far pass
+- [x] T046 [US3] `Forwarding/src/Metrics/ObjectEnd.cs`, read from the `EndDate` element, and its policy (R40). The documentation says that the name is ours, and that copies are removed by `Id` and contract number (R52)
+- [x] T047 [US3] `ObjectEndId`, `{MachineKey}_{ObjectKey}`, in `Forwarding/src/MetricIdentification.cs`
+- [x] T048 [US3] All tests so far pass
 
 **Checkpoint**: "is it finished?" is whether a row exists.
 

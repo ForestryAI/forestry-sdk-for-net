@@ -70,6 +70,38 @@ namespace Forestry.StanForD.Forwarding.Policies
         }
 
         /// <summary>
+        /// Fails over a missing value StanForD requires, when its setting says so, naming the setting
+        /// </summary>
+        public static void FailIfSet(PolicyReaction reaction, string what, string element, string setting)
+        {
+            if (reaction == PolicyReaction.Fail)
+            {
+                throw new InvalidDataException(
+                    $"{what} has no {element}, which StanForD requires. Set {nameof(ForwardingOptions)}.{setting} to warn or ignore to read it without one.");
+            }
+        }
+
+        /// <summary>
+        /// The machine open around a metric. Not <c>StanForDContext.MachineUserID</c>, which always fails without a user id
+        /// </summary>
+        /// <param name="metric"></param>
+        /// <param name="context"></param>
+        /// <param name="what">The metric, as named in an error</param>
+        /// <param name="options">What a machine without a user id does</param>
+        /// <exception cref="InvalidDataException">No machine, or no user id when configured to fail</exception>
+        public static Machine Machine(ContextTelemetry metric, DeserializeContext context, string what, ForwardingOptions options)
+        {
+            Machine machine = StanForDContext.Machine(metric, context, what);
+
+            if (string.IsNullOrEmpty(machine.MachineUserID))
+            {
+                FailIfSet(options.MachineUserIDMissing, nameof(StanForD.Machine), nameof(StanForD.Machine.MachineUserID), nameof(ForwardingOptions.MachineUserIDMissing));
+            }
+
+            return machine;
+        }
+
+        /// <summary>
         /// Sets a text, empty when the document has none. An empty element, e.g. <c>&lt;MachineOwnerID&gt;&lt;/MachineOwnerID&gt;</c>,
         /// is read as <c>null</c>, as StanForD means it; a metric's text is never <c>null</c> (R42)
         /// </summary>

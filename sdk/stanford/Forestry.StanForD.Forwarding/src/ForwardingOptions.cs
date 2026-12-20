@@ -54,7 +54,7 @@ namespace Forestry.StanForD.Forwarding
         public PolicyReaction MachineUserIDMissing { get; set; } = PolicyReaction.Fail;
 
         /// <summary>
-        /// How each partial load's <c>Id</c> is built; <see cref="MetricIdentification.StanForD"/> by default
+        /// How each partial load's and object end's <c>Id</c> is built; <see cref="MetricIdentification.StanForD"/> by default
         /// (Forestry.StanForD constitution C1)
         /// </summary>
         /// <exception cref="ArgumentNullException">Set to null</exception>
@@ -73,7 +73,7 @@ namespace Forestry.StanForD.Forwarding
     public static class ForwardingOptionsExtensions
     {
         /// <summary>
-        /// Adds what reading a Forwarding document needs: <see cref="PartialLoad"/>, the only telemetry that comes out;
+        /// Adds what reading a Forwarding document needs: <see cref="PartialLoad"/> and <see cref="ObjectEnd"/>, which come out;
         /// the root, header, landings, deliveries, loads and their parts, and, through
         /// <see cref="StanForDOptionsExtensions.AddStanForD"/>, the machine and the common definitions, which never come
         /// out but are read for the partial loads; and the policies that copy their values
@@ -99,6 +99,7 @@ namespace Forestry.StanForD.Forwarding
 
             options.Telemetries
                 .Add<PartialLoad>()
+                .Add<ObjectEnd>()
                 .Add<ForwardedProduction>()
                 .Add<ForwardedProductionHeader>()
                 .Add<LocationDefinition>()
@@ -130,6 +131,7 @@ namespace Forestry.StanForD.Forwarding
                 .Add<LocationCoordinates>(new LocationCoordinatesPolicy())
                 .Add<DeliveryDensity>(new DeliveryDensityPolicy())
                 .Add<DeliveryEstimation>(new DeliveryEstimationPolicy())
+                .Add<ObjectEnd>(new ObjectEndPolicy(forwarding))
                 .Add<PartialLoad>(new PartialLoadTripPolicy(forwarding))
                 .Add<PartialLoad>(new PartialLoadLandingPolicy())
                 .Add<PartialLoad>(new PartialLoadDeliveryPolicy())
@@ -140,8 +142,8 @@ namespace Forestry.StanForD.Forwarding
         }
 
         /// <summary>
-        /// Adds what writing Forwarding metrics needs, in any format: <see cref="PartialLoad"/>, and the converters
-        /// writing StanForD's enums as their StanForD texts. One options object may write several messages' metrics
+        /// Adds what writing Forwarding metrics needs, in any format: <see cref="PartialLoad"/>, <see cref="ObjectEnd"/> and the
+        /// converters writing StanForD's enums as their StanForD texts. One options object may write several messages' metrics
         /// </summary>
         /// <typeparam name="TOptions">A format's serialize options, e.g. JSON Lines</typeparam>
         /// <param name="options">Options not used yet</param>
@@ -150,7 +152,7 @@ namespace Forestry.StanForD.Forwarding
         {
             ArgumentNullException.ThrowIfNull(options);
 
-            options.Telemetries.Add<PartialLoad>();
+            options.Telemetries.Add<PartialLoad>().Add<ObjectEnd>();
 
             AddEnumConverters(options);
             return options;

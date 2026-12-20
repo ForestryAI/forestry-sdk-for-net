@@ -38,22 +38,15 @@ namespace Forestry.StanForD.Forwarding.Policies
             }
             else
             {
-                FailIfSet(options.OperatorMissing, $"{nameof(Load)} {load.LoadKey}", nameof(Load.OperatorKey), nameof(ForwardingOptions.OperatorMissing));
+                ForwardingContext.FailIfSet(options.OperatorMissing, $"{nameof(Load)} {load.LoadKey}", nameof(Load.OperatorKey), nameof(ForwardingOptions.OperatorMissing));
             }
 
             if (load.LoadNumber == 0)
             {
-                FailIfSet(options.LoadNumberMissing, $"{nameof(Load)} {load.LoadKey}", nameof(Load.LoadNumber), nameof(ForwardingOptions.LoadNumberMissing));
+                ForwardingContext.FailIfSet(options.LoadNumberMissing, $"{nameof(Load)} {load.LoadKey}", nameof(Load.LoadNumber), nameof(ForwardingOptions.LoadNumberMissing));
             }
 
-            // Not StanForDContext.MachineUserID, which always fails when it is missing
-            Machine machine = StanForDContext.Machine(telemetry, context, what);
-
-            if (string.IsNullOrEmpty(machine.MachineUserID))
-            {
-                FailIfSet(options.MachineUserIDMissing, nameof(Machine), nameof(Machine.MachineUserID), nameof(ForwardingOptions.MachineUserIDMissing));
-            }
-
+            Machine machine = ForwardingContext.Machine(telemetry, context, what, options);
             telemetry.Set(nameof(PartialLoad.MachineKey), StanForDContext.MachineKey(telemetry, context, what));
             telemetry.SetText(nameof(PartialLoad.MachineUserID), machine.MachineUserID);
             telemetry.SetText(nameof(PartialLoad.MachineOwnerID), machine.MachineOwnerID);
@@ -67,18 +60,6 @@ namespace Forestry.StanForD.Forwarding.Policies
             }
 
             next(telemetry);
-        }
-
-        /// <summary>
-        /// Fails over a missing value StanForD requires, when its setting says so, naming the setting
-        /// </summary>
-        private static void FailIfSet(PolicyReaction reaction, string what, string element, string setting)
-        {
-            if (reaction == PolicyReaction.Fail)
-            {
-                throw new InvalidDataException(
-                    $"{what} has no {element}, which StanForD requires. Set {nameof(ForwardingOptions)}.{setting} to warn or ignore to read it without one.");
-            }
         }
     }
 

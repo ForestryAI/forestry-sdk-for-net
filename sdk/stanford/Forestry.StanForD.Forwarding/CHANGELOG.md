@@ -6,6 +6,8 @@
 - `AddForwarding` reads StanForD Forwarding (`fpr`) documents into flat `PartialLoad` metrics: what was put at which
   landing, for which delivery and contract, with its volume under bark, trip and machine (StanForD spec 004, User
   Story 1).
+- `ObjectEnd`: forwarding on an object has ended, one per object with an end date and none without, also from a document
+  without loads. Remove copies by `Id` and contract number together (User Story 3).
 - A load without an operator or load number, or a machine without a user id, fails, since StanForD requires them.
   `OperatorMissing`, `LoadNumberMissing` and `MachineUserIDMissing` in `ForwardingOptions` can warn or ignore instead.
 - Every category of volume, weight and number of items StanForD defines has a member of its own. One it does not define
