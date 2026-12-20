@@ -163,8 +163,8 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Tests for User Story 5
 
-- [ ] T049 [US5] Test shells in `Forwarding/test/TripTests.cs`: scenario 1; a missing distance is `null`; an 18-digit load number; distance counted once per machine and load key; nothing is carried over from one load to the next
-- [ ] T050 [US5] **Test review gate**: the developer reviews T049
+- [x] T049 [US5] Test shells in `Forwarding/test/TripTests.cs`: scenario 1; a missing distance is `null`; an 18-digit load number; distance counted once per machine and load key; nothing is carried over from one load to the next
+- [x] T050 [US5] **Test review gate**: the developer reviews T049
 
 ### Implementation for User Story 5
 

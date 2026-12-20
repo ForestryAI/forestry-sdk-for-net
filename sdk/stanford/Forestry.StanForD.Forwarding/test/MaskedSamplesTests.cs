@@ -103,6 +103,22 @@ namespace Forestry.StanForD.Forwarding.Tests
                 ends.Select(end => end.OperationalContractNumber).Order(StringComparer.Ordinal));
         }
 
+        // T049 - FR-009: 242 trips, 135 with a distance. Counted on every partial load, it would be 22.6 km too much
+        [LocalSamplesFact(LocalDocuments)]
+        public void DistanceInLocalSamples_ItShould_BeCountedOncePerTrip()
+        {
+            // Arrange
+            List<PartialLoad> partialLoads = WithoutCopies(s_local.Value.PartialLoads);
+
+            // Act
+            List<PartialLoad> trips = [.. partialLoads.DistinctBy(partialLoad => (partialLoad.MachineKey, partialLoad.LoadKey))];
+
+            // Assert
+            Assert.Equal((242, 135), (trips.Count, trips.Count(trip => trip.DistanceFromLastUnloading is not null)));
+            Assert.Equal(196_955, trips.Sum(trip => trip.DistanceFromLastUnloading));
+            Assert.Equal(219_553, partialLoads.Sum(partialLoad => partialLoad.DistanceFromLastUnloading));
+        }
+
         // T040 - FR-004, quickstart row 2: copies of a partial load differ only in when their document was created
         [LocalSamplesFact(LocalDocuments)]
         public void CopiesInLocalSamples_ItShould_DifferOnlyInCreationTime()
