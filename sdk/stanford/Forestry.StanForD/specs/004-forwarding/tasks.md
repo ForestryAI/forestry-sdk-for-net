@@ -187,7 +187,7 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Implementation for User Story 4
 
-- [ ] T056 [US4] The sample in `samples/stanford/forwarding/src/`, as in `contracts/forwarding-sample.md`
+- [x] T056 [US4] The sample in `samples/stanford/forwarding/src/`, as in `contracts/forwarding-sample.md`
 - [ ] T057 [US4] `Forwarding/README.md`: the landing question first; the warning about copies before any sum; how much is filled in, on six contracts; volumes as estimates (FR-017); the assortment code as an example of reading StanForD, Swedish use told from StanForD's words, what is not known (U1-U10) with a request to readers, and that industry policies may come later (FR-018, FR-012); why `ForwardEndDate` is not used; distance once per load key
 - [ ] T058 [US4] Move the table of how often forwarders send documents from `StanForD/README.md` to `Forwarding/README.md`, with `samples/stanford/transfers/test/ReadmeTableTests.cs` following it (FR-019)
 - [ ] T059 [P] [US4] Name the package and the sample in `samples/stanford/README.md`, `StanForD/README.md`, `StanForD/ARCHITECTURE.md` and the root `README.md`
