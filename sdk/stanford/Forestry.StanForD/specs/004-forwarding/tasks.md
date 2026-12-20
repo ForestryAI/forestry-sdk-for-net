@@ -168,8 +168,8 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Implementation for User Story 5
 
-- [ ] T051 [US5] Load number, distance and operator in `Forwarding/src/Policies/`; the documentation of `DistanceFromLastUnloading` says it is the trip's and shows how to count it once (FR-009)
-- [ ] T052 [US5] All tests so far pass
+- [x] T051 [US5] Load number, distance and operator in `Forwarding/src/Policies/`; the documentation of `DistanceFromLastUnloading` says it is the trip's and shows how to count it once (FR-009)
+- [x] T052 [US5] All tests so far pass
 
 ---
 

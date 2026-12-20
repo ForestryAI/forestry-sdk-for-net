@@ -112,9 +112,21 @@ namespace Forestry.StanForD.Forwarding
         /// when missing
         /// </summary>
         /// <remarks>
+        /// <para>
         /// <b>The trip's, not the partial load's</b>: every partial load of a trip carries the same distance, so count it
-        /// once per <see cref="LoadKey"/>
+        /// once per <see cref="MachineKey"/> and <see cref="LoadKey"/>. That also leaves out copies from other documents.
+        /// </para>
+        /// <para>
+        /// Many trips have none. Leave those out of an average, rather than counting them as 0.
+        /// </para>
         /// </remarks>
+        /// <example>
+        /// <code>
+        /// int? metres = partialLoads
+        ///     .DistinctBy(partialLoad => (partialLoad.MachineKey, partialLoad.LoadKey))
+        ///     .Sum(trip => trip.DistanceFromLastUnloading);
+        /// </code>
+        /// </example>
         public int? DistanceFromLastUnloading { get; set; }
         #endregion
 
