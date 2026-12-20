@@ -43,10 +43,12 @@ public enum UnmatchedOccurrence { Fail, Ignore }          // moved from Harvesti
 public enum CoordinateReferenceSystem { WGS84 }           // moved
 public sealed class Latitude : Telemetry                  // moved
 {
+    public decimal? Value { get; set; }                   // was decimal: null when the element is empty
     public bool TryGetSigned(out decimal degrees);        // new: negative south; false for another category
 }
 public sealed class Longitude : Telemetry                 // moved
 {
+    public decimal? Value { get; set; }                   // was decimal
     public bool TryGetSigned(out decimal degrees);        // new: negative west
 }
 

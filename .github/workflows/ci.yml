@@ -105,6 +105,9 @@ jobs:
           - package: Forestry.Serialization.Xml
             test-folder: sdk/serialization/Forestry.Serialization.Xml/test
             test-project: sdk/serialization/Forestry.Serialization.Xml/test/Forestry.Serialization.Xml.Tests.csproj
+          - package: Forestry.StanForD.Forwarding
+            test-folder: sdk/stanford/Forestry.StanForD.Forwarding/test
+            test-project: sdk/stanford/Forestry.StanForD.Forwarding/test/Forestry.StanForD.Forwarding.Tests.csproj
           - package: Forestry.Raindrop
             test-folder: sdk/raindrop/Forestry.Raindrop/test
             test-project: sdk/raindrop/Forestry.Raindrop/test/Forestry.Raindrop.Tests.csproj

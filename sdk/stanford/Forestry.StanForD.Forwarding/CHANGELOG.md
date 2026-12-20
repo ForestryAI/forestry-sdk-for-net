@@ -8,6 +8,8 @@
   Story 1).
 - A load without an operator or load number, or a machine without a user id, fails, since StanForD requires them.
   `OperatorMissing`, `LoadNumberMissing` and `MachineUserIDMissing` in `ForwardingOptions` can warn or ignore instead.
-- Not read yet, so these members are always `null` or empty: coordinates, weight, number of logs and bundles, density
-  and estimation method. A volume of another category than under bark fails, unless `ForwardingOptions.Unmatched` is
-  `Ignore`.
+- Every category of volume, weight and number of items StanForD defines has a member of its own. One it does not define
+  fails, or is ignored with `ForwardingOptions.Unmatched` (User Story 2).
+- A landing's coordinates are signed, negative south and west. A landing without both has none.
+- A missing number is `null`, never 0, and a missing text is empty, in JSON Lines too. An empty element counts as
+  missing; an empty or missing key or time that StanForD requires fails, naming it.

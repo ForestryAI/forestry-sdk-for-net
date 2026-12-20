@@ -38,5 +38,20 @@ namespace Forestry.StanForD.Forwarding
         /// Free text about the road at the landing, from StanForD <c>LocationDefinition/RoadCondition</c>
         /// </summary>
         public string RoadCondition { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Latitude in decimal degrees, negative south; set by a policy from <see cref="LocationCoordinates"/>
+        /// </summary>
+        public decimal? LocationLatitude { get; set; }
+
+        /// <summary>
+        /// Longitude in decimal degrees, negative west; set by a policy from <see cref="LocationCoordinates"/>
+        /// </summary>
+        public decimal? LocationLongitude { get; set; }
+
+        /// <summary>
+        /// What the coordinates refer to; set by a policy from <see cref="LocationCoordinates"/> or the root element
+        /// </summary>
+        public CoordinateReferenceSystem? CoordinateReferenceSystem { get; set; }
     }
 }

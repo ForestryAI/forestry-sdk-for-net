@@ -13,6 +13,8 @@
   naming the element, to the `Forestry-StanForD` event source.
 
 ### Breaking Changes
+- `Latitude.Value` and `Longitude.Value` are `decimal?`, `null` when the element is empty, so a message package can tell
+  that from 0 degrees. Harvesting's values are the same.
 - `AddStanForD()` called a second time on the same options throws `InvalidOperationException`. One options object reads
   one message. Reading used to fail later, without naming the cause.
 

@@ -124,6 +124,25 @@ namespace Forestry.StanForD.Forwarding.Tests
             Assert.Null(value);
         }
 
+        // T037 - S0: an empty latitude or longitude is not a place on the equator or the prime meridian
+        [Theory]
+        [InlineData("North\">58.5<", "North\"><")]
+        [InlineData("East\">20.25<", "East\"><")]
+        public void EmptyCoordinate_ItShould_LeaveNoCoordinates(string written, string emptied)
+        {
+            // Arrange
+            string xml = Fragment.Read(Fragment.DescribedAndBare);
+            Assert.Contains(written, xml, StringComparison.Ordinal);
+
+            // Act
+            PartialLoad partialLoad = Fragment.PartialLoads(xml.Replace(written, emptied, StringComparison.Ordinal))[0];
+
+            // Assert
+            Assert.Null(partialLoad.LocationLatitude);
+            Assert.Null(partialLoad.LocationLongitude);
+            Assert.Null(partialLoad.CoordinateReferenceSystem);
+        }
+
         // T031 - FR-013, S0: an empty key or time is as missing as no element; read as 0 or the year 1 it would be a wrong
         // Id, landing or date
         [Theory]

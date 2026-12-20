@@ -17,10 +17,9 @@ namespace Forestry.StanForD.Forwarding.Policies
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
             string what = ForwardingContext.Describe(telemetry, context);
-            ContextTelemetry loadTelemetry = ForwardingContext.Load(telemetry, context);
-            Load load = loadTelemetry.Telemetry.AsType<Load>();
+            Load load = ForwardingContext.Load(telemetry, context).Telemetry.AsType<Load>();
 
-            ForwardingContext.Require(loadTelemetry, nameof(Load.UnloadingTime), $"Load {load.LoadKey}");
+            ForwardingContext.Require(load.UnloadingTime, nameof(Load.UnloadingTime), $"Load {load.LoadKey}");
 
             telemetry.Set(nameof(PartialLoad.LoadKey), load.LoadKey);
             telemetry.Set(nameof(PartialLoad.LoadNumber), load.LoadNumber);
@@ -28,7 +27,7 @@ namespace Forestry.StanForD.Forwarding.Policies
             telemetry.Set(nameof(PartialLoad.UnloadingTime), load.UnloadingTime.ToUniversalTime());
             telemetry.Set(nameof(PartialLoad.ForwardingCreationTime), ForwardingContext.CreationTime(context, what));
 
-            if (loadTelemetry.IsSet(nameof(Load.OperatorKey)))
+            if (load.OperatorKey != 0)
             {
                 OperatorDefinition definition = ForwardingContext
                     .Definition<OperatorDefinition>(context, d => d.OperatorKey, what, nameof(Load.OperatorKey), load.OperatorKey)
@@ -42,7 +41,7 @@ namespace Forestry.StanForD.Forwarding.Policies
                 FailIfSet(options.OperatorMissing, $"{nameof(Load)} {load.LoadKey}", nameof(Load.OperatorKey), nameof(ForwardingOptions.OperatorMissing));
             }
 
-            if (!loadTelemetry.IsSet(nameof(Load.LoadNumber)))
+            if (load.LoadNumber == 0)
             {
                 FailIfSet(options.LoadNumberMissing, $"{nameof(Load)} {load.LoadKey}", nameof(Load.LoadNumber), nameof(ForwardingOptions.LoadNumberMissing));
             }
@@ -94,19 +93,22 @@ namespace Forestry.StanForD.Forwarding.Policies
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
             string what = ForwardingContext.Describe(telemetry, context);
-            ForwardingContext.Require(telemetry, nameof(PartialLoad.LocationKey), what);
-
             int locationKey = telemetry.Telemetry.AsType<PartialLoad>().LocationKey;
-            ContextTelemetry landing = ForwardingContext.Definition<LocationDefinition>(
-                context, d => d.LocationKey, what, nameof(PartialLoad.LocationKey), locationKey);
-            string landingOf = $"{nameof(LocationDefinition)} {locationKey}, the landing of {what},";
-            ForwardingContext.Require(landing, nameof(LocationDefinition.ObjectKey), landingOf);
+            ForwardingContext.Require(locationKey, nameof(PartialLoad.LocationKey), what);
 
-            LocationDefinition location = landing.Telemetry.AsType<LocationDefinition>();
+            LocationDefinition location = ForwardingContext
+                .Definition<LocationDefinition>(context, d => d.LocationKey, what, nameof(PartialLoad.LocationKey), locationKey)
+                .Telemetry.AsType<LocationDefinition>();
+            string landingOf = $"{nameof(LocationDefinition)} {locationKey}, the landing of {what},";
+            ForwardingContext.Require(location.ObjectKey, nameof(LocationDefinition.ObjectKey), landingOf);
+
             telemetry.SetText(nameof(PartialLoad.LocationUserID), location.LocationUserID);
             telemetry.SetText(nameof(PartialLoad.LocationName), location.LocationName);
             telemetry.SetText(nameof(PartialLoad.LocationInfo), location.LocationInfo);
             telemetry.SetText(nameof(PartialLoad.RoadCondition), location.RoadCondition);
+            telemetry.Set(nameof(PartialLoad.LocationLatitude), location.LocationLatitude);
+            telemetry.Set(nameof(PartialLoad.LocationLongitude), location.LocationLongitude);
+            telemetry.Set(nameof(PartialLoad.CoordinateReferenceSystem), location.CoordinateReferenceSystem);
 
             ObjectDefinition definition = StanForDContext.Object(telemetry, location.ObjectKey, context, landingOf);
             telemetry.SetText(nameof(PartialLoad.OperationalContractNumber), definition.ContractNumber);
@@ -128,9 +130,9 @@ namespace Forestry.StanForD.Forwarding.Policies
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
             string what = ForwardingContext.Describe(telemetry, context);
-            ForwardingContext.Require(telemetry, nameof(PartialLoad.DeliveryKey), what);
-
             int deliveryKey = telemetry.Telemetry.AsType<PartialLoad>().DeliveryKey;
+            ForwardingContext.Require(deliveryKey, nameof(PartialLoad.DeliveryKey), what);
+
             DeliveryDefinition delivery = ForwardingContext
                 .Definition<DeliveryDefinition>(context, d => d.DeliveryKey, what, nameof(PartialLoad.DeliveryKey), deliveryKey)
                 .Telemetry.AsType<DeliveryDefinition>();
@@ -140,6 +142,12 @@ namespace Forestry.StanForD.Forwarding.Policies
             telemetry.SetText(nameof(PartialLoad.DeliveryName), delivery.DeliveryName);
             telemetry.SetText(nameof(PartialLoad.DeliveryUserID), delivery.DeliveryUserID);
             telemetry.SetText(nameof(PartialLoad.DeliveryVersion), delivery.DeliveryVersion);
+            telemetry.Set(nameof(PartialLoad.DeliveryDensity), delivery.DeliveryDensity);
+            telemetry.SetText(
+                nameof(PartialLoad.DeliveryDensityCategory),
+                string.IsNullOrEmpty(delivery.DeliveryDensityCategory) ? delivery.ForwardingVolumeCategory : delivery.DeliveryDensityCategory);
+            telemetry.SetText(nameof(PartialLoad.DeliveryEstimationMethod), delivery.EstimationMethod);
+            telemetry.SetText(nameof(PartialLoad.DeliveryEstimationUnit), delivery.EstimationUnit);
 
             next(telemetry);
         }

@@ -113,21 +113,21 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Tests for User Story 2
 
-- [ ] T031 [P] [US2] Test shells in `Forwarding/test/MissingTests.cs`: scenarios 1-4; a written 0 stays 0; no volume or weight at all leaves all `null`; free text is neither trimmed nor changed (FR-012); an empty element is missing, so a number is `null` and a required key or time fails (S0); fragment `DescribedAndBare.xml`
-- [ ] T032 [P] [US2] Test shells in `Forwarding/test/CategoryTests.cs`: scenarios 5 and 6; the five volume categories, weight at loading and unloading, logs and bundles, density in old and V4p1 documents; an unknown category fails naming it or is ignored, on no member (FR-014); the same category twice in one partial load fails (R46)
-- [ ] T033 [P] [US2] Test shells in `Forwarding/test/CoordinateTests.cs`: signed south and west, the reference system from the coordinates or, in version 4.1, the root element, and all `null` when the landing has none
-- [ ] T034 [P] [US2] Test shells in `Forwarding/test/RoundTripTests.cs`: JSON Lines writes a missing number as `null`, never 0 (FR-015)
-- [ ] T035 [US2] **Test review gate**: the developer reviews T031-T034
+- [x] T031 [P] [US2] Test shells in `Forwarding/test/MissingTests.cs`: scenarios 1-4; a written 0 stays 0; no volume or weight at all leaves all `null`; free text is neither trimmed nor changed (FR-012); an empty element is missing, so a number is `null` and a required key or time fails (S0); fragment `DescribedAndBare.xml`
+- [x] T032 [P] [US2] Test shells in `Forwarding/test/CategoryTests.cs`: scenarios 5 and 6; the five volume categories, weight at loading and unloading, logs and bundles, density in old and V4p1 documents; an unknown category fails naming it or is ignored, on no member (FR-014); the same category twice in one partial load fails (R46)
+- [x] T033 [P] [US2] Test shells in `Forwarding/test/CoordinateTests.cs`: signed south and west, the reference system from the coordinates or, in version 4.1, the root element, and all `null` when the landing has none
+- [x] T034 [P] [US2] Test shells in `Forwarding/test/RoundTripTests.cs`: JSON Lines writes a missing number as `null`, never 0 (FR-015)
+- [x] T035 [US2] **Test review gate**: the developer reviews T031-T034
 
 ### Implementation for User Story 2
 
-- [ ] T036 [US2] The other volume categories, `LoadGreenMass` and `LoadNumberOfItems` in `Forwarding/src/Parts/LoadParts.cs` and their policies (R46)
-- [ ] T037 [P] [US2] `LocationCoordinates` in `Forwarding/src/Parts/LocationCoordinates.cs`, with the shared `Latitude` and `Longitude`, and its policy
-- [ ] T038 [P] [US2] `DeliveryEstimation` and `DeliveryDensity` in `Forwarding/src/Parts/DeliveryParts.cs`, texts as written (R51), and their policies
-- [ ] T039 [US2] Remarks on `RoadCondition` in `Forwarding/src/Metrics/PartialLoad.cs`: StanForD has no standard for it, and the Swedish road standard is probably what it is meant to hold (U1)
-- [ ] T040 [US2] Counts on the masked samples in `Forwarding/test/MaskedSamplesTests.cs`, with `STANFORD_FPR_FOLDER` in `Forwarding/test/RealDocuments.cs`: quickstart rows 1-4 and 13
-- [ ] T041 [US2] Memory test in `Forwarding/test/PerformanceTests.cs` (`Category=Performance`): 1 and 100 times as many loads, no more live memory (SC-007), with `Forwarding/test/Performance.runsettings` and the package in the performance list in `.github/workflows/ci.yml`
-- [ ] T042 [US2] All US1 and US2 tests pass, the performance test included
+- [x] T036 [US2] The other volume categories, `LoadGreenMass` and `LoadNumberOfItems` in `Forwarding/src/Parts/LoadParts.cs` and their policies (R46)
+- [x] T037 [P] [US2] `LocationCoordinates` in `Forwarding/src/Parts/LocationCoordinates.cs`, with the shared `Latitude` and `Longitude`, and its policy
+- [x] T038 [P] [US2] `DeliveryEstimation` and `DeliveryDensity` in `Forwarding/src/Parts/DeliveryParts.cs`, texts as written (R51), and their policies
+- [x] T039 [US2] Remarks on `RoadCondition` in `Forwarding/src/Metrics/PartialLoad.cs`: StanForD has no standard for it, and the Swedish road standard is probably what it is meant to hold (U1)
+- [x] T040 [US2] Counts on the masked samples in `Forwarding/test/MaskedSamplesTests.cs`, with `STANFORD_FPR_FOLDER` in `Forwarding/test/RealDocuments.cs`: quickstart rows 1-4 and 13
+- [x] T041 [US2] Memory test in `Forwarding/test/PerformanceTests.cs` (`Category=Performance`): 1 and 100 times as many loads, no more live memory (SC-007), with `Forwarding/test/Performance.runsettings` and the package in the performance list in `.github/workflows/ci.yml`
+- [x] T042 [US2] All US1 and US2 tests pass, the performance test included
 
 **Checkpoint**: all 217 samples are read, and missing is told from 0.
 

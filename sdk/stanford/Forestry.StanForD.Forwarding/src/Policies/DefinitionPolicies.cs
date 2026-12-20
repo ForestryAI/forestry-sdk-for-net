@@ -28,12 +28,12 @@ namespace Forestry.StanForD.Forwarding.Policies
         /// <inheritdoc/>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
-            if (options.OperatorMissing == PolicyReaction.Warn && !telemetry.IsSet(nameof(Load.OperatorKey)))
+            if (options.OperatorMissing == PolicyReaction.Warn && telemetry.Telemetry.AsType<Load>().OperatorKey == 0)
             {
                 StanForDContext.WarnRequiredValueMissing(telemetry, context, nameof(Load.OperatorKey));
             }
 
-            if (options.LoadNumberMissing == PolicyReaction.Warn && !telemetry.IsSet(nameof(Load.LoadNumber)))
+            if (options.LoadNumberMissing == PolicyReaction.Warn && telemetry.Telemetry.AsType<Load>().LoadNumber == 0)
             {
                 StanForDContext.WarnRequiredValueMissing(telemetry, context, nameof(Load.LoadNumber));
             }
@@ -81,18 +81,16 @@ namespace Forestry.StanForD.Forwarding.Policies
     /// find it by its key
     /// </summary>
     /// <typeparam name="TDefinition">The definition's telemetry type</typeparam>
+    /// <param name="key">Reads the definition's key</param>
     /// <param name="keyMember">The definition's key member, e.g. <c>nameof(LocationDefinition.LocationKey)</c></param>
-    internal sealed class DefinitionPolicy<TDefinition>(string keyMember) : EnumerationPolicy
+    internal sealed class DefinitionPolicy<TDefinition>(Func<TDefinition, int> key, string keyMember) : EnumerationPolicy
         where TDefinition : Telemetry
     {
         /// <inheritdoc/>
         /// <exception cref="InvalidDataException">The definition has no key</exception>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
-            if (!telemetry.IsSet(keyMember))
-            {
-                throw new InvalidDataException($"A {typeof(TDefinition).Name} has no {keyMember}.");
-            }
+            ForwardingContext.Require(key(telemetry.Telemetry.AsType<TDefinition>()), keyMember, $"A {typeof(TDefinition).Name}");
 
             telemetry.Enumerate(false);
             telemetry.Keep(Lifetime.UntilEnd);

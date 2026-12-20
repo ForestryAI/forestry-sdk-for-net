@@ -39,5 +39,31 @@ namespace Forestry.StanForD.Forwarding
         /// The delivery's version, from StanForD <c>DeliveryDefinition/DeliveryVersion</c>
         /// </summary>
         public string DeliveryVersion { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The volume the delivery's density is per, as written, from StanForD
+        /// <c>DeliveryDefinition/ForwardingVolumeCategory</c>; earlier versions write it on the density
+        /// </summary>
+        public string ForwardingVolumeCategory { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Density in kg/m³; set by a policy from <see cref="Forwarding.DeliveryDensity"/>
+        /// </summary>
+        public decimal? DeliveryDensity { get; set; }
+
+        /// <summary>
+        /// The volume the density is per in earlier versions; set by a policy from <see cref="Forwarding.DeliveryDensity"/>
+        /// </summary>
+        public string DeliveryDensityCategory { get; set; } = string.Empty;
+
+        /// <summary>
+        /// How the amount is estimated; set by a policy from <see cref="DeliveryEstimation"/>
+        /// </summary>
+        public string EstimationMethod { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The unit estimated in; set by a policy from <see cref="DeliveryEstimation"/>
+        /// </summary>
+        public string EstimationUnit { get; set; } = string.Empty;
     }
 }

@@ -11,8 +11,10 @@ namespace Forestry.StanForD.Forwarding
     public sealed class ForwardingOptions
     {
         /// <summary>
-        /// What happens to a volume whose category matches no <see cref="PartialLoad"/> member;
-        /// <see cref="UnmatchedOccurrence.Fail"/> by default
+        /// What happens to a volume, weight or number of items whose category matches no <see cref="PartialLoad"/> member,
+        /// and to a coordinate that is neither north nor south, or neither east nor west;
+        /// <see cref="UnmatchedOccurrence.Fail"/> by default. Ignored, an amount is on no member, and the landing has no
+        /// coordinates
         /// </summary>
         public UnmatchedOccurrence Unmatched { get; set; } = UnmatchedOccurrence.Fail;
 
@@ -72,7 +74,7 @@ namespace Forestry.StanForD.Forwarding
     {
         /// <summary>
         /// Adds what reading a Forwarding document needs: <see cref="PartialLoad"/>, the only telemetry that comes out;
-        /// the root, header, landings, deliveries, loads and volumes, and, through
+        /// the root, header, landings, deliveries, loads and their parts, and, through
         /// <see cref="StanForDOptionsExtensions.AddStanForD"/>, the machine and the common definitions, which never come
         /// out but are read for the partial loads; and the policies that copy their values
         /// </summary>
@@ -102,18 +104,32 @@ namespace Forestry.StanForD.Forwarding
                 .Add<LocationDefinition>()
                 .Add<DeliveryDefinition>()
                 .Add<Load>()
-                .Add<LoadVolume>();
+                .Add<LoadVolume>()
+                .Add<LoadGreenMass>()
+                .Add<LoadNumberOfItems>()
+                .Add<LocationCoordinates>()
+                .Add<Latitude>()
+                .Add<Longitude>()
+                .Add<DeliveryDensity>()
+                .Add<DeliveryEstimation>();
 
             AddEnumConverters(options);
 
             options.Policies
                 .Add<ForwardedProduction>(new ContextOnlyPolicy())
                 .Add<ForwardedProductionHeader>(new HeaderPolicy())
-                .Add<LocationDefinition>(new DefinitionPolicy<LocationDefinition>(nameof(LocationDefinition.LocationKey)))
-                .Add<DeliveryDefinition>(new DefinitionPolicy<DeliveryDefinition>(nameof(DeliveryDefinition.DeliveryKey)))
+                .Add<LocationDefinition>(new DefinitionPolicy<LocationDefinition>(d => d.LocationKey, nameof(LocationDefinition.LocationKey)))
+                .Add<DeliveryDefinition>(new DefinitionPolicy<DeliveryDefinition>(d => d.DeliveryKey, nameof(DeliveryDefinition.DeliveryKey)))
                 .Add<Load>(new LoadPolicy(forwarding))
                 .Add<Machine>(new MachineUserIDPolicy(forwarding.MachineUserIDMissing))
                 .Add<LoadVolume>(new LoadVolumePolicy(forwarding.Unmatched))
+                .Add<LoadGreenMass>(new LoadGreenMassPolicy(forwarding.Unmatched))
+                .Add<LoadNumberOfItems>(new LoadNumberOfItemsPolicy(forwarding.Unmatched))
+                .Add<Latitude>(new LatitudePolicy(forwarding.Unmatched))
+                .Add<Longitude>(new LongitudePolicy(forwarding.Unmatched))
+                .Add<LocationCoordinates>(new LocationCoordinatesPolicy())
+                .Add<DeliveryDensity>(new DeliveryDensityPolicy())
+                .Add<DeliveryEstimation>(new DeliveryEstimationPolicy())
                 .Add<PartialLoad>(new PartialLoadTripPolicy(forwarding))
                 .Add<PartialLoad>(new PartialLoadLandingPolicy())
                 .Add<PartialLoad>(new PartialLoadDeliveryPolicy())

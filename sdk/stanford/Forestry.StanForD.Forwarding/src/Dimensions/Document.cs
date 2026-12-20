@@ -5,7 +5,7 @@ namespace Forestry.StanForD.Forwarding
 {
     /// <summary>
     /// The root of a Forwarding document, from StanForD <c>ForwardedProduction</c>; never comes out, but gives every
-    /// partial load its units (spec 004, R50)
+    /// partial load its units (spec 004, R50) and, in version 4.1, every landing its coordinate reference system
     /// </summary>
     public sealed class ForwardedProduction : Telemetry
     {
@@ -20,6 +20,13 @@ namespace Forestry.StanForD.Forwarding
         /// </summary>
         [XmlAttributeName("weightUnit")]
         public string WeightUnit { get; set; } = string.Empty;
+
+        /// <summary>
+        /// What every coordinate in the document refers to, from the <c>coordinateReferenceSystem</c> attribute of version
+        /// 4.1; earlier versions write it on the coordinates
+        /// </summary>
+        [XmlAttributeName("coordinateReferenceSystem")]
+        public CoordinateReferenceSystem? CoordinateReferenceSystem { get; set; }
     }
 
     /// <summary>

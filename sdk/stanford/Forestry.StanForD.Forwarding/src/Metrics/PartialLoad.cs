@@ -54,6 +54,7 @@ namespace Forestry.StanForD.Forwarding
         /// Solid volume over bark, in <see cref="VolumeUnit"/>, from StanForD <c>LoadVolume</c> with category
         /// "Volume, m3sob"; <c>null</c> when missing
         /// </summary>
+        [StanForDCategory("LoadVolume", "loadVolumeCategory", "Volume, m3sob")]
         public decimal? VolumeOverBark { get; set; }
 
         /// <summary>
@@ -61,42 +62,49 @@ namespace Forestry.StanForD.Forwarding
         /// <c>LoadVolume</c> with category "Solid volume of bundles (length*cross sectional area), m3"; <c>null</c> when
         /// missing
         /// </summary>
+        [StanForDCategory("LoadVolume", "loadVolumeCategory", "Solid volume of bundles (length*cross sectional area), m3")]
         public decimal? BundleVolume { get; set; }
 
         /// <summary>
         /// Loose volume, in <see cref="VolumeUnit"/>, from StanForD <c>LoadVolume</c> with category "Loose volume, m3";
         /// <c>null</c> when missing
         /// </summary>
+        [StanForDCategory("LoadVolume", "loadVolumeCategory", "Loose volume, m3")]
         public decimal? LooseVolume { get; set; }
 
         /// <summary>
         /// Solid volume with bark, branches and needles, in <see cref="VolumeUnit"/>, from StanForD <c>LoadVolume</c>
         /// with category "Solid volume including bark, branches and needles, m3"; <c>null</c> when missing
         /// </summary>
+        [StanForDCategory("LoadVolume", "loadVolumeCategory", "Solid volume including bark, branches and needles, m3")]
         public decimal? WholeTreeVolume { get; set; }
 
         /// <summary>
         /// Weight measured when loading, in <see cref="WeightUnit"/>, from StanForD <c>LoadGreenMass</c> with category
         /// "Loading"; <c>null</c> when missing
         /// </summary>
+        [StanForDCategory("LoadGreenMass", "loadGreenMassMethod", "Loading")]
         public decimal? GreenMassLoading { get; set; }
 
         /// <summary>
         /// Weight measured when unloading, in <see cref="WeightUnit"/>, from StanForD <c>LoadGreenMass</c> with category
         /// "Unloading"; <c>null</c> when missing
         /// </summary>
+        [StanForDCategory("LoadGreenMass", "loadGreenMassMethod", "Unloading")]
         public decimal? GreenMassUnloading { get; set; }
 
         /// <summary>
         /// Estimated number of logs, from StanForD <c>LoadNumberOfItems</c> with category "Estimated number of logs";
         /// <c>null</c> when missing
         /// </summary>
+        [StanForDCategory("LoadNumberOfItems", "loadNumberOfCategory", "Estimated number of logs")]
         public int? EstimatedNumberOfLogs { get; set; }
 
         /// <summary>
         /// Number of bundles, from StanForD <c>LoadNumberOfItems</c> with category "Number of bundles"; <c>null</c> when
         /// missing
         /// </summary>
+        [StanForDCategory("LoadNumberOfItems", "loadNumberOfCategory", "Number of bundles")]
         public int? NumberOfBundles { get; set; }
 
         /// <summary>
@@ -155,23 +163,27 @@ namespace Forestry.StanForD.Forwarding
         /// Free text about the road at the landing, from StanForD <c>LocationDefinition/RoadCondition</c>, as written:
         /// also when it is only dashes
         /// </summary>
+        /// <remarks>
+        /// StanForD has no standard for it. In Sweden it is probably meant to hold the four digits of the road standard,
+        /// but that is a guess: no document seen has a digit in it, so nothing is read out of the text
+        /// </remarks>
         public string RoadCondition { get; set; } = string.Empty;
 
         /// <summary>
-        /// Latitude in decimal degrees, negative south, from StanForD <c>LocationCoordinates/Latitude</c>: where the
-        /// forwarder stood; <c>null</c> when missing
+        /// Latitude in decimal degrees, negative south, from StanForD <c>LocationCoordinates/Latitude</c>: usually
+        /// where the forwarder stood; <c>null</c> when missing
         /// </summary>
         public decimal? LocationLatitude { get; set; }
 
         /// <summary>
-        /// Longitude in decimal degrees, negative west, from StanForD <c>LocationCoordinates/Longitude</c>: where the
-        /// forwarder stood; <c>null</c> when missing
+        /// Longitude in decimal degrees, negative west, from StanForD <c>LocationCoordinates/Longitude</c>: usually
+        /// where the forwarder stood; <c>null</c> when missing
         /// </summary>
         public decimal? LocationLongitude { get; set; }
 
         /// <summary>
-        /// What the coordinates refer to, from StanForD <c>LocationCoordinates@coordinateReferenceSystem</c>;
-        /// <c>null</c> when missing
+        /// What the coordinates refer to, from StanForD <c>LocationCoordinates@coordinateReferenceSystem</c>
+        /// or, in version 4.1, <c>ForwardedProduction@coordinateReferenceSystem</c>; <c>null</c> when missing
         /// </summary>
         public CoordinateReferenceSystem? CoordinateReferenceSystem { get; set; }
         #endregion

@@ -22,9 +22,14 @@ namespace Forestry.StanForD.Forwarding.Policies
         {
             ContextTelemetry? load = Enclosing<Load>(partialLoad, context);
 
-            if (load is null || !load.IsSet(nameof(Forwarding.Load.LoadKey)))
+            if (load is null)
             {
-                throw new InvalidDataException($"A {nameof(PartialLoad)} cannot be identified: it is not inside a {nameof(Forwarding.Load)} with a {nameof(Forwarding.Load.LoadKey)}.");
+                throw new InvalidDataException($"A {nameof(PartialLoad)} cannot be identified: it is not inside a {nameof(Forwarding.Load)}.");
+            }
+
+            if (load.Telemetry.AsType<Load>().LoadKey == 0)
+            {
+                throw new InvalidDataException($"A {nameof(PartialLoad)} cannot be identified: its {nameof(Forwarding.Load)} has no {nameof(Forwarding.Load.LoadKey)}.");
             }
 
             return load;
@@ -38,24 +43,27 @@ namespace Forestry.StanForD.Forwarding.Policies
         {
             long loadKey = Load(partialLoad, context).Telemetry.AsType<Load>().LoadKey;
 
-            if (!partialLoad.IsSet(nameof(PartialLoad.PartialLoadKey)))
+            int partialLoadKey = partialLoad.Telemetry.AsType<PartialLoad>().PartialLoadKey;
+
+            if (partialLoadKey == 0)
             {
                 throw new InvalidDataException($"A {nameof(PartialLoad)} of Load {loadKey} cannot be identified: it has no {nameof(PartialLoad.PartialLoadKey)}.");
             }
 
-            return $"{nameof(PartialLoad)} {partialLoad.Telemetry.AsType<PartialLoad>().PartialLoadKey} of Load {loadKey}";
+            return $"{nameof(PartialLoad)} {partialLoadKey} of Load {loadKey}";
         }
 
         /// <summary>
-        /// Fails when the document left out a member a partial load cannot do without
+        /// Fails when the document has no key or time a partial load cannot do without. An empty element is read as 0, or
+        /// the year 1, so those count as missing: no machine in the samples writes a key of 0 (R53)
         /// </summary>
-        /// <param name="telemetry">The telemetry that should have it</param>
+        /// <param name="value">The key or time</param>
         /// <param name="member">The member, named as StanForD's element</param>
         /// <param name="what">The telemetry, as named in an error</param>
-        /// <exception cref="InvalidDataException">The member is not set</exception>
-        public static void Require(ContextTelemetry telemetry, string member, string what)
+        /// <exception cref="InvalidDataException">The document has none</exception>
+        public static void Require<TValue>(TValue value, string member, string what) where TValue : struct, IEquatable<TValue>
         {
-            if (!telemetry.IsSet(member))
+            if (value.Equals(default))
             {
                 throw new InvalidDataException($"{what} has no {member}.");
             }
@@ -96,7 +104,7 @@ namespace Forestry.StanForD.Forwarding.Policies
         {
             ContextTelemetry? header = context.Telemetries<ForwardedProductionHeader>().FirstOrDefault();
 
-            if (header is null || !header.IsSet(nameof(ForwardedProductionHeader.CreationDate)))
+            if (header is null || header.Telemetry.AsType<ForwardedProductionHeader>().CreationDate == default)
             {
                 throw new InvalidDataException($"{what} has no creation time: no {nameof(ForwardedProductionHeader)}/{nameof(ForwardedProductionHeader.CreationDate)} is read before it.");
             }

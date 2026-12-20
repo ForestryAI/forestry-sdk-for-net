@@ -15,15 +15,16 @@ namespace Forestry.StanForD {
         public string LatitudeCategory { get; set; } = string.Empty;
 
         /// <summary>
-        /// The latitude's absolute value in decimal degrees
+        /// The latitude's absolute value in decimal degrees; <c>null</c> when the element is empty
         /// </summary>
         [XmlElementText]
-        public decimal Value { get; set; }
+        public decimal? Value { get; set; }
 
         /// <summary>
         /// The latitude with its sign: positive north of the equator, negative south
         /// </summary>
-        /// <param name="degrees">The signed decimal degrees, or 0 when the category is another</param>
+        /// <param name="degrees">The signed decimal degrees; 0 when the category is another, or
+        /// <see cref="Value"/> is <c>null</c></param>
         /// <returns>Whether the category is "North" or "South"; another is not guessed, the caller decides what
         /// happens (<see cref="UnmatchedOccurrence"/>)</returns>
         public bool TryGetSigned(out decimal degrees)
@@ -31,10 +32,10 @@ namespace Forestry.StanForD {
             switch (LatitudeCategory)
             {
                 case "North":
-                    degrees = Value;
+                    degrees = Value ?? 0m;
                     return true;
                 case "South":
-                    degrees = -Value;
+                    degrees = -(Value ?? 0m);
                     return true;
                 default:
                     degrees = 0m;
@@ -56,15 +57,16 @@ namespace Forestry.StanForD {
         public string LongitudeCategory { get; set; } = string.Empty;
 
         /// <summary>
-        /// The longitude's absolute value in decimal degrees
+        /// The longitude's absolute value in decimal degrees; <c>null</c> when the element is empty
         /// </summary>
         [XmlElementText]
-        public decimal Value { get; set; }
+        public decimal? Value { get; set; }
 
         /// <summary>
         /// The longitude with its sign: positive east of the prime meridian, negative west
         /// </summary>
-        /// <param name="degrees">The signed decimal degrees, or 0 when the category is another</param>
+        /// <param name="degrees">The signed decimal degrees; 0 when the category is another, or
+        /// <see cref="Value"/> is <c>null</c></param>
         /// <returns>Whether the category is "East" or "West"; another is not guessed, the caller decides what
         /// happens (<see cref="UnmatchedOccurrence"/>)</returns>
         public bool TryGetSigned(out decimal degrees)
@@ -72,10 +74,10 @@ namespace Forestry.StanForD {
             switch (LongitudeCategory)
             {
                 case "East":
-                    degrees = Value;
+                    degrees = Value ?? 0m;
                     return true;
                 case "West":
-                    degrees = -Value;
+                    degrees = -(Value ?? 0m);
                     return true;
                 default:
                     degrees = 0m;
