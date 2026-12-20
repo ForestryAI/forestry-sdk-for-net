@@ -1,0 +1,70 @@
+What forwarders put at each landing, as their documents say. Volumes are estimates, in m3 under bark. Times are UTC.
+DeliveryInfo is free text in StanForD. In Sweden it usually holds the assortment code, the goods that are traded.
+
+Contract 03686401, landing 1
+  coordinates:     not filled in
+  road condition:  not filled in
+  forwarding:      finished 2026-01-28 09:01
+  volumes from:    Estimation through Harvested Production message
+
+  DeliveryInfo   DeliveryDestination    m3   trips   latest unloading
+  872-JCZ        Destination 12        0.1       1   2026-01-28 09:01
+
+  Missing: landing name, coordinates, road condition
+
+Contract 03687424, landing 1
+  coordinates:     51, -26
+  road condition:  not filled in
+  forwarding:      no end date
+  volumes from:    Manual estimation by operator
+
+  DeliveryInfo   DeliveryDestination     m3   trips   latest unloading
+  921-0          -                     15.0       1   2026-01-29 17:55
+
+  Missing: landing name, road condition, destination of 1 delivery
+
+Contract 03690497, landing Location 2
+  coordinates:     51.88355, -23.9195
+  road condition:  ----
+  forwarding:      no end date
+  volumes from:    Manual estimation by operator
+
+  DeliveryInfo   DeliveryDestination     m3   trips   latest unloading
+  020-XQD        Destination 14        18.0       1   2026-04-13 05:56
+
+  Missing: road condition
+
+Contract 03700738, landing 1
+  coordinates:     not filled in
+  road condition:  not filled in
+  forwarding:      no end date
+  volumes from:    Estimation through Harvested Production message
+
+  DeliveryInfo   DeliveryDestination    m3   trips   latest unloading
+  279-1          Destination 18        4.2       1   2026-02-19 07:39
+
+  Missing: landing name, coordinates, road condition
+
+Contract 03700739, landing 1
+  coordinates:     53, -23
+  road condition:  not filled in
+  forwarding:      no end date
+  volumes from:    Manual estimation by operator
+
+  DeliveryInfo   DeliveryDestination     m3   trips   latest unloading
+  009-8          Destination 21        12.0       1   2026-02-20 13:31
+  921-0          Destination 19        12.0       1   2026-02-20 13:31
+  502-1          Destination 19         5.0       1   2026-02-20 13:31
+  566-2          Destination 20         2.0       1   2026-02-20 13:31
+
+  Missing: landing name, road condition
+
+Total
+  documents read                      6
+  partial loads read                  8
+  partial loads without copies        8
+  trips                               5
+  landings                            5
+
+Each document repeats earlier loads, so remove copies by Id before adding anything up.
+This sample does it in memory, which is no way to do it for real data.

@@ -181,9 +181,9 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Tests for User Story 4
 
-- [ ] T053 [US4] Create `samples/stanford/forwarding/{src,test}/` with projects as Harvesting's, in `samples/stanford/Forestry.Samples.StanForD.slnx`
-- [ ] T054 [US4] Test shells in `samples/stanford/forwarding/test/ForwardingSampleTests.cs`: the totals 217, 5,755, 371, 242 and 6; a block per landing with what is missing; StanForD's column names and the line explaining `DeliveryInfo`; copies of ends removed by `Id` and contract; the latest value that is not empty; exit code 1 naming a document that cannot be read
-- [ ] T055 [US4] **Test review gate**: the developer reviews T054 and the printed text
+- [x] T053 [US4] Create `samples/stanford/forwarding/{src,test}/` with projects as Harvesting's, in `samples/stanford/Forestry.Samples.StanForD.slnx`
+- [x] T054 [US4] Test shells in `samples/stanford/forwarding/test/ForwardingSampleTests.cs`: the totals 217, 5,755, 371, 242 and 6; a block per landing with what is missing; StanForD's column names and the line explaining `DeliveryInfo`; copies of ends removed by `Id` and contract; the latest value that is not empty; exit code 1 naming a document that cannot be read
+- [x] T055 [US4] **Test review gate**: the developer reviews T054 and the printed text
 
 ### Implementation for User Story 4
 

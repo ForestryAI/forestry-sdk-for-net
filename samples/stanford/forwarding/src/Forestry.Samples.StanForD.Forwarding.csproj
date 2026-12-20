@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What lies at each landing in the masked Forwarding documents (StanForD spec 004, contracts/forwarding-sample.md) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\sdk\stanford\Forestry.StanForD.Forwarding\src\Forestry.StanForD.Forwarding.csproj" />
+    <ProjectReference Include="..\..\..\..\sdk\serialization\Forestry.Serialization.Xml\src\Forestry.Serialization.Xml.csproj" />
+    <ProjectReference Include="..\..\..\..\sdk\serialization\Forestry.Serialization.JsonLines\src\Forestry.Serialization.JsonLines.csproj" />
+  </ItemGroup>
+</Project>
