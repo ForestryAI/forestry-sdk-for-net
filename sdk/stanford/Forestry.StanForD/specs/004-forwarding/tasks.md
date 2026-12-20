@@ -223,10 +223,10 @@ documents**, which are outside the repository.
 
 Found in US1, when Forwarding copied texts the same way. A commit of its own.
 
-- [ ] T070 Test shells in `Forestry.StanForD.Harvesting/test/EmptyElementTests.cs`: every copied text is empty, not `null`, in JSON Lines too; an empty or missing stem key, log key or creation date fails, naming it
-- [ ] T071 **Test review gate**: the developer reviews T070
-- [ ] T072 The fix in `Forestry.StanForD.Harvesting/src/Policies/`, and its changelog
-- [ ] T073 All Harvesting tests pass, and the masked samples give the same stems and logs as before, except `null` texts that are now empty
+- [x] T070 Test shells in `Forestry.StanForD.Harvesting/test/EmptyElementTests.cs`: every copied text is empty, not `null`, in JSON Lines too; an empty or missing stem key, log key or creation date fails, naming it
+- [x] T071 **Test review gate**: the developer reviews T070
+- [x] T072 The fix in `Forestry.StanForD.Harvesting/src/Policies/`, and its changelog
+- [x] T073 All Harvesting tests pass, and the masked samples give the same stems and logs as before, except `null` texts that are now empty
 
 ---
 

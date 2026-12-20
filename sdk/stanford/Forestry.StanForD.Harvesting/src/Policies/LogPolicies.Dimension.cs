@@ -12,13 +12,19 @@ namespace Forestry.StanForD.Harvesting.Policies {
     internal sealed class LogDimensionPolicy : EnumerationPolicy
     {
         /// <inheritdoc/>
-        /// <exception cref="InvalidDataException">No machine key, no machine user id, no enclosing stem, no object key
+        /// <exception cref="InvalidDataException">No log key, no machine key, no machine user id, no enclosing stem, no object key
         /// on the stem, or a reference to an undefined definition</exception>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
             Log log = telemetry.Telemetry.AsType<Log>();
             ContextTelemetry stem = HarvestingContext.StemTelemetry(telemetry, context);
             int stemKey = stem.Telemetry.AsType<Stem>().StemKey;
+
+            if (log.LogKey == 0)
+            {
+                throw new InvalidDataException($"A {nameof(Log)} of Stem {stemKey} cannot be identified: its {nameof(Log.LogKey)} is missing, empty or 0.");
+            }
+
             string what = $"Log {log.LogKey} of Stem {stemKey}";
             string machineKey = StanForDContext.MachineKey(telemetry, context, what);
             string machineUserId = StanForDContext.MachineUserID(telemetry, context, what);
@@ -27,8 +33,8 @@ namespace Forestry.StanForD.Harvesting.Policies {
 
             telemetry.Set(nameof(Log.MachineKey), machineKey);
             telemetry.Set(nameof(Log.StemKey), stemKey);
-            telemetry.Set(nameof(Log.OperationalContractNumber), HarvestingContext.Contract(stem, context, what));
-            telemetry.Set(nameof(Log.MachineUserID), machineUserId);
+            telemetry.SetText(nameof(Log.OperationalContractNumber), HarvestingContext.Contract(stem, context, what));
+            telemetry.SetText(nameof(Log.MachineUserID), machineUserId);
 
             Dimensions.FromStem(stem, telemetry, context, what);
 
@@ -42,12 +48,12 @@ namespace Forestry.StanForD.Harvesting.Policies {
             if (telemetry.IsSet(nameof(Log.ProductKey)))
             {
                 ProductDefinition product = Dimensions.Definition<ProductDefinition>(context, d => d.ProductKey == log.ProductKey, what, nameof(Log.ProductKey), log.ProductKey);
-                telemetry.Set(nameof(Log.ProductName), product.ProductName);
-                telemetry.Set(nameof(Log.ProductInfo), product.ProductInfo);
-                telemetry.Set(nameof(Log.ProductVersion), product.ProductVersion);
-                telemetry.Set(nameof(Log.ProductUserID), product.ProductUserID);
-                telemetry.Set(nameof(Log.ProductDestinationBusinessName), product.ProductDestinationBusinessName);
-                telemetry.Set(nameof(Log.ProductDestinationBusinessID), product.ProductDestinationBusinessID);
+                telemetry.SetText(nameof(Log.ProductName), product.ProductName);
+                telemetry.SetText(nameof(Log.ProductInfo), product.ProductInfo);
+                telemetry.SetText(nameof(Log.ProductVersion), product.ProductVersion);
+                telemetry.SetText(nameof(Log.ProductUserID), product.ProductUserID);
+                telemetry.SetText(nameof(Log.ProductDestinationBusinessName), product.ProductDestinationBusinessName);
+                telemetry.SetText(nameof(Log.ProductDestinationBusinessID), product.ProductDestinationBusinessID);
             }
 
             next(telemetry);

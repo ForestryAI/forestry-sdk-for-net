@@ -49,7 +49,7 @@ namespace Forestry.StanForD.Harvesting.Policies {
             if (stemTelemetry.IsSet(nameof(Stem.ObjectKey)))
             {
                 ObjectDefinition definition = Definition<ObjectDefinition>(context, d => d.ObjectKey == stem.ObjectKey, what, nameof(Stem.ObjectKey), stem.ObjectKey);
-                target.Set(nameof(Stem.ObjectUserID), definition.ObjectUserID);
+                target.SetText(nameof(Stem.ObjectUserID), definition.ObjectUserID);
 
                 // KNOWN PROBLEM, cause not known yet (README "Known problems", #155): real documents hold stems
                 // of sub-objects only their contract's earlier documents define. Until it is understood, such a
@@ -61,35 +61,45 @@ namespace Forestry.StanForD.Harvesting.Policies {
                         .Select(telemetry => telemetry.Telemetry.AsType<SubObject>())
                         .FirstOrDefault(s => s.ObjectKey == stem.ObjectKey && s.SubObjectKey == stem.SubObjectKey) is { } subObject)
                 {
-                    target.Set(nameof(Stem.SubObjectName), subObject.SubObjectName);
-                    target.Set(nameof(Stem.SubObjectUserID), subObject.SubObjectUserID);
+                    target.SetText(nameof(Stem.SubObjectName), subObject.SubObjectName);
+                    target.SetText(nameof(Stem.SubObjectUserID), subObject.SubObjectUserID);
                 }
             }
 
             if (stemTelemetry.IsSet(nameof(Stem.SpeciesGroupKey)))
             {
                 SpeciesGroupDefinition definition = Definition<SpeciesGroupDefinition>(context, d => d.SpeciesGroupKey == stem.SpeciesGroupKey, what, nameof(Stem.SpeciesGroupKey), stem.SpeciesGroupKey);
-                target.Set(nameof(Stem.SpeciesGroupName), definition.SpeciesGroupName);
-                target.Set(nameof(Stem.SpeciesGroupInfo), definition.SpeciesGroupInfo);
-                target.Set(nameof(Stem.SpeciesGroupUserID), definition.SpeciesGroupUserID);
-                target.Set(nameof(Stem.SpeciesGroupVersion), definition.SpeciesGroupVersion);
+                target.SetText(nameof(Stem.SpeciesGroupName), definition.SpeciesGroupName);
+                target.SetText(nameof(Stem.SpeciesGroupInfo), definition.SpeciesGroupInfo);
+                target.SetText(nameof(Stem.SpeciesGroupUserID), definition.SpeciesGroupUserID);
+                target.SetText(nameof(Stem.SpeciesGroupVersion), definition.SpeciesGroupVersion);
             }
 
             if (stemTelemetry.IsSet(nameof(Stem.OperatorKey)))
             {
                 OperatorDefinition definition = Definition<OperatorDefinition>(context, d => d.OperatorKey == stem.OperatorKey, what, nameof(Stem.OperatorKey), stem.OperatorKey);
-                target.Set(nameof(Stem.OperatorBusinessName), definition.OperatorBusinessName);
-                target.Set(nameof(Stem.OperatorUserID), definition.OperatorUserID);
+                target.SetText(nameof(Stem.OperatorBusinessName), definition.OperatorBusinessName);
+                target.SetText(nameof(Stem.OperatorUserID), definition.OperatorUserID);
             }
 
             if (HarvestingContext.Enclosing<Machine>(stemTelemetry, context) is { } machine)
             {
                 Machine value = machine.Telemetry.AsType<Machine>();
-                target.Set(nameof(Stem.LoggingContractorBusinessID), value.LoggingContractorBusinessID);
+                target.SetText(nameof(Stem.LoggingContractorBusinessID), value.LoggingContractorBusinessID);
                 target.Set(nameof(Stem.MachineKey), value.MachineKey);
-                target.Set(nameof(Stem.MachineOwnerID), value.MachineOwnerID);
+                target.SetText(nameof(Stem.MachineOwnerID), value.MachineOwnerID);
             }
         }
+
+        /// <summary>
+        /// Sets a text, empty when the document has none. An empty element, e.g. <c>&lt;MachineOwnerID&gt;&lt;/MachineOwnerID&gt;</c>,
+        /// is read as <c>null</c>, as StanForD means it; a metric's text is never <c>null</c> (spec 004, R53)
+        /// </summary>
+        /// <param name="telemetry">The stem or log</param>
+        /// <param name="member">The text member to set</param>
+        /// <param name="value">The text, as written, or <c>null</c></param>
+        public static void SetText(this ContextTelemetry telemetry, string member, string? value) =>
+            telemetry.Set(member, value ?? string.Empty);
 
         private static void CopyIfSet(ContextTelemetry from, ContextTelemetry to, string member, int value)
         {
