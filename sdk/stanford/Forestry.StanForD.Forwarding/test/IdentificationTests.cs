@@ -117,6 +117,8 @@ namespace Forestry.StanForD.Forwarding.Tests
             public override string PartialLoadId(PartialLoad partialLoad) =>
                 $"{partialLoad.OperationalContractNumber}/{partialLoad.ObjectKey}/{partialLoad.LoadKey}/{partialLoad.PartialLoadKey} " +
                 $"at {partialLoad.LocationKey} for {partialLoad.DeliveryInfo} by {partialLoad.MachineUserID}";
+
+            public override string ObjectEndId(ObjectEnd objectEnd) => StanForD.ObjectEndId(objectEnd);
         }
     }
 }

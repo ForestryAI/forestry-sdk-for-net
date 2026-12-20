@@ -9,8 +9,8 @@ namespace Forestry.StanForD.Forwarding.Tests
     /// StanForD's names (tasks.md T022, constitution C0 and C3, FR-001, FR-012)
     /// </summary>
     /// <remarks>
-    /// Test shell written before the review gate (C6); it compiles once T025 declares the metric. <c>ObjectEnd</c> joins
-    /// in User Story 3
+    /// Test shell written before the review gate (C6); it compiles once T025 declares the metric. User Story 3
+    /// added <c>ObjectEnd</c> (T043)
     /// </remarks>
     public sealed partial class TelemetryShapeTests
     {
@@ -25,32 +25,37 @@ namespace Forestry.StanForD.Forwarding.Tests
             ["long"] = typeof(long),
             ["decimal?"] = typeof(decimal?),
             ["DateTimeOffset"] = typeof(DateTimeOffset),
+            ["DateTimeOffset?"] = typeof(DateTimeOffset?),
             ["CoordinateReferenceSystem?"] = typeof(CoordinateReferenceSystem?),
         };
 
-        // T022 - C3, FR-012: the members and their types are the data model's, no more and no fewer
-        [Fact]
-        public void PartialLoad_ItShould_HaveTheDataModelsMembers()
+        // T022, T043 - C3, FR-012: the members and their types are the data model's, no more and no fewer
+        [Theory]
+        [InlineData(typeof(PartialLoad), 47)]
+        [InlineData(typeof(ObjectEnd), 12)]
+        public void Metric_ItShould_HaveTheDataModelsMembers(Type metric, int count)
         {
             // Arrange
-            List<(string Name, Type Type)> expected = InTheDataModel(nameof(PartialLoad));
+            List<(string Name, Type Type)> expected = InTheDataModel(metric.Name);
 
             // Act
             List<(string Name, Type Type)> members =
             [
-                .. typeof(PartialLoad).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .. metric.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                     .Select(member => (member.Name, member.PropertyType))
                     .OrderBy(member => member.Name, StringComparer.Ordinal),
             ];
 
             // Assert
-            Assert.Equal(47, expected.Count);
+            Assert.Equal(count, expected.Count);
             Assert.Equal(expected, members);
         }
 
-        // T022 - C0: every member is one value, so a partial load is one row
-        [Fact]
-        public void PartialLoad_ItShould_HaveSingleValuesOnly()
+        // T022, T043 - C0: every member is one value, so a metric is one row
+        [Theory]
+        [InlineData(typeof(PartialLoad))]
+        [InlineData(typeof(ObjectEnd))]
+        public void Metric_ItShould_HaveSingleValuesOnly(Type metric)
         {
             // Arrange
             HashSet<Type> single = [typeof(string), typeof(int), typeof(long), typeof(decimal), typeof(DateTimeOffset)];
@@ -58,7 +63,7 @@ namespace Forestry.StanForD.Forwarding.Tests
             // Act
             string[] others =
             [
-                .. typeof(PartialLoad).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .. metric.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                     .Select(member => (member.Name, Type: Nullable.GetUnderlyingType(member.PropertyType) ?? member.PropertyType))
                     .Where(member => !member.Type.IsEnum && !single.Contains(member.Type))
                     .Select(member => member.Name),

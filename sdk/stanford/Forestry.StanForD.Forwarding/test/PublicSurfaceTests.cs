@@ -15,22 +15,15 @@ namespace Forestry.StanForD.Forwarding.Tests
         private static readonly Assembly Package = typeof(PartialLoad).Assembly;
 
         /// <summary>
-        /// What User Story 1 needs, by simple name
+        /// The public types, by simple name
         /// </summary>
-        private static readonly string[] Needed =
+        private static readonly string[] Planned =
         [
-            "PartialLoad", "ForwardingOptions", "ForwardingOptionsExtensions", "MetricIdentification",
+            "PartialLoad", "ObjectEnd", "ForwardingOptions", "ForwardingOptionsExtensions", "MetricIdentification",
 
             // Read so their values can be copied; they never come out
             "ForwardedProduction", "ForwardedProductionHeader", "LocationDefinition", "DeliveryDefinition", "Load", "LoadVolume",
-        ];
-
-        /// <summary>
-        /// What User Stories 2 and 3 add
-        /// </summary>
-        private static readonly string[] Later =
-        [
-            "LocationCoordinates", "DeliveryEstimation", "DeliveryDensity", "LoadGreenMass", "LoadNumberOfItems", "ObjectEnd",
+            "LocationCoordinates", "DeliveryEstimation", "DeliveryDensity", "LoadGreenMass", "LoadNumberOfItems",
         ];
 
         // T022 - contracts/public-api.md: the planned types, in the package's own namespace, and no others
@@ -38,27 +31,24 @@ namespace Forestry.StanForD.Forwarding.Tests
         public void ExportedTypes_ItShould_BeThePlannedOnes()
         {
             // Arrange
-            string[] needed = [.. Needed.Select(name => $"Forestry.StanForD.Forwarding.{name}")];
-            string[] planned = [.. needed, .. Later.Select(name => $"Forestry.StanForD.Forwarding.{name}")];
+            string[] planned = [.. Planned.Select(name => $"Forestry.StanForD.Forwarding.{name}").Order(StringComparer.Ordinal)];
 
             // Act
-            string[] exported = [.. Package.GetExportedTypes().Select(type => type.FullName!)];
+            string[] exported = [.. Package.GetExportedTypes().Select(type => type.FullName!).Order(StringComparer.Ordinal)];
 
             // Assert
-            Assert.Empty(needed.Except(exported, StringComparer.Ordinal));
-            Assert.Empty(exported.Except(planned, StringComparer.Ordinal));
+            Assert.Equal(planned, exported);
         }
 
-        // T022 - FR-001, P3: the partial load is a metric, and the load is not; User Story 3 adds ObjectEnd
+        // T022, T043 - FR-001, P3: the partial load and the object's end are the metrics, and the load is not
         [Fact]
-        public void Metrics_ItShould_HavePartialLoadAndNoLoad()
+        public void Metrics_ItShould_BePartialLoadAndObjectEnd()
         {
             // Arrange, Act
             string[] metrics = [.. Package.GetTypes().Where(type => type.IsSubclassOf(typeof(Metric))).Select(type => type.Name)];
 
             // Assert
-            Assert.Contains("PartialLoad", metrics);
-            Assert.DoesNotContain("Load", metrics);
+            Assert.Equal(["ObjectEnd", "PartialLoad"], metrics.Order(StringComparer.Ordinal));
         }
 
         // T022 - A1: the two message packages do not know each other

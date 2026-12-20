@@ -141,9 +141,9 @@ adding one; copies removed by `Id`, then summed per landing and delivery.
 
 ### Tests for User Story 3
 
-- [ ] T043 [US3] Test shells in `Forwarding/test/ObjectEndTests.cs`: scenarios 1-4, with an end date and no loads, and `ForwardEndDate` not used; a missing start date is `null`; one machine with object key 1 on two contracts gives the same `Id` twice with different contracts (R52); a harvester's document with an end date gives nothing; `ObjectEnd` in `TelemetryShapeTests.cs` and `PublicSurfaceTests.cs`
-- [ ] T044 [US3] Add to `Forwarding/test/MaskedSamplesTests.cs`: 5 ends on 5 contracts (SC-004)
-- [ ] T045 [US3] **Test review gate**: the developer reviews T043-T044
+- [x] T043 [US3] Test shells in `Forwarding/test/ObjectEndTests.cs`: scenarios 1-4, with an end date and no loads, and `ForwardEndDate` not used; a missing start date is `null`; one machine with object key 1 on two contracts gives the same `Id` twice with different contracts (R52); a harvester's document with an end date gives nothing; `ObjectEnd` in `TelemetryShapeTests.cs` and `PublicSurfaceTests.cs`
+- [x] T044 [US3] Add to `Forwarding/test/MaskedSamplesTests.cs`: 5 ends on 5 contracts (SC-004)
+- [x] T045 [US3] **Test review gate**: the developer reviews T043-T044
 
 ### Implementation for User Story 3
 

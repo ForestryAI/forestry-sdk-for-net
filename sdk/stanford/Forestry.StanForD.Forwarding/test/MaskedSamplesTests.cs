@@ -1,11 +1,12 @@
 using System.Reflection;
+using Forestry.Serialization;
 using Xunit;
 
 namespace Forestry.StanForD.Forwarding.Tests
 {
     /// <summary>
     /// StanForD spec 004, User Story 2: the masked samples are read with the defaults, and missing is told from 0 in them
-    /// (tasks.md T040, SC-001 to SC-003, quickstart rows 1-4 and 13)
+    /// (tasks.md T040, SC-001 to SC-003, quickstart rows 1-4 and 13). User Story 3: which objects have ended (T044, SC-004)
     /// </summary>
     /// <remarks>
     /// The expected numbers were first counted straight from the XML, without this package. Only one document per contract
@@ -15,21 +16,21 @@ namespace Forestry.StanForD.Forwarding.Tests
     {
         private const int LocalDocuments = 217;
 
-        private static List<PartialLoad> Read(IEnumerable<(string Name, string Xml)> documents) =>
-            [.. documents.SelectMany(document => Fragments.Fragment.PartialLoads(document.Xml))];
+        private static List<Telemetry> Read(IEnumerable<(string Name, string Xml)> documents) =>
+            [.. documents.SelectMany(document => Fragments.Fragment.Deserialize(document.Xml))];
 
         /// <summary>
-        /// Every partial load of the local documents, read once for the tests that need them
+        /// Every partial load and object end of the local documents, read once for the tests that need them
         /// </summary>
-        private static readonly Lazy<(int Documents, List<PartialLoad> PartialLoads)> s_local = new(() =>
+        private static readonly Lazy<(int Documents, List<PartialLoad> PartialLoads, List<ObjectEnd> Ends)> s_local = new(() =>
         {
             int documents = 0;
-            List<PartialLoad> partialLoads = Read(RealDocuments.Read(null, RealDocuments.SamplesFolder).Select(document =>
+            List<Telemetry> telemetries = Read(RealDocuments.Read(null, RealDocuments.SamplesFolder).Select(document =>
             {
                 documents++;
                 return document;
             }));
-            return (documents, partialLoads);
+            return (documents, [.. telemetries.OfType<PartialLoad>()], [.. telemetries.OfType<ObjectEnd>()]);
         });
 
         /// <summary>
@@ -47,7 +48,8 @@ namespace Forestry.StanForD.Forwarding.Tests
             string[] paths = Directory.GetFiles(RealDocuments.SamplesFolder!, "*.fpr.xml", SearchOption.AllDirectories);
 
             // Act
-            List<PartialLoad> partialLoads = Read(paths.Select(path => (path, File.ReadAllText(path))));
+            List<Telemetry> telemetries = Read(paths.Select(path => (path, File.ReadAllText(path))));
+            List<PartialLoad> partialLoads = [.. telemetries.OfType<PartialLoad>()];
 
             // Assert
             Assert.Equal(6, paths.Length);
@@ -57,6 +59,7 @@ namespace Forestry.StanForD.Forwarding.Tests
                 partialLoads.Select(partialLoad => partialLoad.OperationalContractNumber).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
             Assert.All(partialLoads, partialLoad => Assert.Equal(("m3", "kg"), (partialLoad.VolumeUnit, partialLoad.WeightUnit)));
             Assert.All(partialLoads, partialLoad => Assert.NotNull(partialLoad.VolumeUnderBark));
+            Assert.Equal(["03686401"], telemetries.OfType<ObjectEnd>().Select(end => end.OperationalContractNumber));
         }
 
         // T040 - SC-001 to SC-003, quickstart rows 1-4 and 13, over every local masked document
@@ -64,7 +67,7 @@ namespace Forestry.StanForD.Forwarding.Tests
         public void LocalSamples_ItShould_GiveTheCountsTakenFromTheXml()
         {
             // Arrange, Act
-            (int documents, List<PartialLoad> all) = s_local.Value;
+            (int documents, List<PartialLoad> all, _) = s_local.Value;
             List<PartialLoad> partialLoads = WithoutCopies(all);
 
             // Assert: row 1
@@ -85,6 +88,19 @@ namespace Forestry.StanForD.Forwarding.Tests
 
             // Row 13
             Assert.All(partialLoads, partialLoad => Assert.Equal(("m3", "kg"), (partialLoad.VolumeUnit, partialLoad.WeightUnit)));
+        }
+
+        // T044 - SC-004, quickstart row 5: 5 of the 6 contracts have ended, each said once, in its last document
+        [LocalSamplesFact(LocalDocuments)]
+        public void LocalSamples_ItShould_GiveFiveEndsOnFiveContracts()
+        {
+            // Arrange, Act
+            List<ObjectEnd> ends = s_local.Value.Ends;
+
+            // Assert
+            Assert.Equal(
+                ["03686401", "03687424", "03690497", "03700738", "03700739"],
+                ends.Select(end => end.OperationalContractNumber).Order(StringComparer.Ordinal));
         }
 
         // T040 - FR-004, quickstart row 2: copies of a partial load differ only in when their document was created
