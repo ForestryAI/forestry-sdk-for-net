@@ -122,3 +122,21 @@ jobs:
       package: ${{ matrix.package }}
       test-project: ${{ matrix.test-project }}
       test-folder: ${{ matrix.test-folder }}
+
+  # The one check required on main (doc/dev/Pipelines.md), so a new package needs no ruleset change (#242).
+  # always(): without it GitHub skips this job when another fails, and a skipped required check counts as passed.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [build-test, pack, performance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          BUILD_TEST: ${{ needs.build-test.result }}
+          PACK: ${{ needs.pack.result }}
+          PERFORMANCE: ${{ needs.performance.result }}
+        run: |
+          echo "build-test: $BUILD_TEST, pack: $PACK, performance: $PERFORMANCE"
+          [ "$BUILD_TEST" = success ] && [ "$PACK" = success ] && [ "$PERFORMANCE" = success ]

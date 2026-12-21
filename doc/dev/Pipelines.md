@@ -43,6 +43,10 @@ so the shared steps sit in `eng/` and a step refers to them by path (`uses: ./en
 - **`ci.yml` is the orchestrator.** It holds the triggers, the permissions (read-only) and one
   *matrix* per phase: a list of the packages in scope. GitHub runs the phase once per package, as
   its own job, so a failure shows on that package's job only (`build-test / Forestry.Xml`).
+- **`ci-ok` is the last job**, and the one check `main` requires. It fails when a job in any phase failed or
+  was cancelled.
+- **Every job has a time limit** (`timeout-minutes`, 15 for a phase). Jobs take 1-2 minutes; without a limit a
+  job that hangs would wait for GitHub's 6 hours.
 - **A phase is a reusable workflow** (`on: workflow_call`): a whole job that another workflow calls
   with inputs, like a method. It cannot run on its own. The GitHub equivalent of an Azure DevOps job
   template. Reusable workflows must sit directly in `.github/workflows/` (no subfolders).
@@ -174,9 +178,10 @@ all of them, and CI only proves it for the packages in the matrix.
 
 - Settings → Advanced Security: Dependabot alerts and security updates, Secret Protection and push
   protection on.
-- Settings → Rules → Rulesets → `main`: the `build-test` jobs required before merging; deleting
-  `main` and force-pushing to it blocked. A required name must match a job exactly: renaming a job in
-  `ci.yml` means updating this list.
+- Settings → Rules → Rulesets → `main`: `ci-ok` is the only check required before merging; deleting
+  `main` and force-pushing to it blocked. `ci-ok` passes only when every other job in `ci.yml` passed, so
+  a new package needs no change here. A new phase does need adding to the `needs` of `ci-ok`, and to its
+  step. The required name must match the job exactly.
 - Settings → Environments → `nuget`: the developer as required reviewer, deployment branches limited
   to `main`, and the environment variable `NUGET_USER` holding the developer's nuget.org user name (not
   a secret: it is public on nuget.org).
