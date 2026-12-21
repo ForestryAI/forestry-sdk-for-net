@@ -94,14 +94,14 @@ developer reviews them, then code. Shells may not compile until the code declare
 
 **Goal**: a script defines the tables, and queries give each load once.
 
-- [ ] T011 [US3] Test shells in `test/ForwardingKustoTests.cs`:
+- [x] T011 [US3] Test shells in `test/ForwardingKustoTests.cs`:
   - each table has the uploaded columns with the right types, `long` for `LoadKey` and `LoadNumber` (US3-1, FR-009)
   - each table's path matches the folder uploaded to
   - the functions group by the columns R7 names, never by `Id`
   - a copy counts once; a reused key with another fingerprint counts twice (US3-2)
   - of two object ends, the one from the latest document is kept (US3-3)
-- [ ] T012 [US3] **Test review gate**: the developer reviews T011
-- [ ] T013 [US3] Write `kusto/Forwarding.kql`
+- [x] T012 [US3] **Test review gate**: the developer reviews T011 (2026-12-21: approved)
+- [x] T013 [US3] Write `kusto/Forwarding.kql`
 
 **Checkpoint**: T011's tests pass.
 
