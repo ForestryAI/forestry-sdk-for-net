@@ -33,6 +33,17 @@ namespace Forestry.ADX.StanForD
         public static ForwardingIdentification ForestryAI { get; } = new(new ForestryAIMetrics(), new ForestryAIUpload());
 
         /// <summary>
+        /// <c>stanford-forwarding</c>: only the keys StanForD's documentation names. A partial load is
+        /// <c>{MachineKey}_{LoadKey}_{PartialLoadKey}</c> and an object end <c>{MachineKey}_{ObjectKey}</c>, kept per machine,
+        /// without a fingerprint
+        /// </summary>
+        /// <remarks>
+        /// Some machines give every object the same key. The end of such a machine's next object is then taken for a copy
+        /// and not stored, and nothing says so; <see cref="ForestryAI"/> stores it
+        /// </remarks>
+        public static ForwardingIdentification StanForD { get; } = new(MetricIdentification.StanForD, new StanForDUpload());
+
+        /// <summary>
         /// The name, and the manifests' folder: <c>manifest/{Name}/</c>
         /// </summary>
         public string Name => _identification.Name;
@@ -94,6 +105,22 @@ namespace Forestry.ADX.StanForD
 
             private static string Fingerprint(PartialLoad load) =>
                 string.Join(':', Text(load.ObjectKey), Text(load.LocationKey), Text(load.DeliveryKey), Text(load.UnloadingTime));
+        }
+
+        /// <summary>
+        /// One manifest per machine, not split as Harvesting's: some machines use dates as load keys, so a block of keys
+        /// would hold one load (R6)
+        /// </summary>
+        private sealed class StanForDUpload : TelemetryIdentification
+        {
+            public override string Name => "stanford-forwarding";
+
+            public override TelemetryIdentity? Identify(Telemetry telemetry) => telemetry switch
+            {
+                PartialLoad { MachineKey.Length: > 0 } load => TelemetryIdentity.Identified([load.MachineKey], PartialLoadKey(load)),
+                ObjectEnd { MachineKey.Length: > 0 } end => TelemetryIdentity.Identified([end.MachineKey], ObjectEndKey(end)),
+                _ => null
+            };
         }
     }
 }

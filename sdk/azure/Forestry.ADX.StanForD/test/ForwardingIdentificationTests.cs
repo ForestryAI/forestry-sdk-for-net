@@ -10,7 +10,7 @@ namespace Forestry.ADX.StanForD.Tests
 {
     /// <summary>
     /// ADX spec 005, User Story 2: a forwarder's documents repeat earlier loads, and each partial load and object end is
-    /// stored once (tasks.md T007, FR-005, FR-007, R3 to R5)
+    /// stored once (tasks.md T007, FR-005, FR-007, R3 to R5). User Story 4: StanForD's identification as a choice (T014, FR-006)
     /// </summary>
     public class ForwardingIdentificationTests
     {
@@ -32,16 +32,7 @@ namespace Forestry.ADX.StanForD.Tests
         public async Task UploadForwardingAsync_WhenLoadsAreRepeated_ItShould_StoreEachOnce(string order)
         {
             // Arrange
-            string[] documents = [.. MaskedSamples.AllForwarding];
-
-            if (order is "reversed")
-            {
-                Array.Reverse(documents);
-            }
-            else if (order is "shuffled")
-            {
-                new Random(5).Shuffle(documents);
-            }
+            string[] documents = Order(order);
 
             // Act
             foreach (string document in documents)
@@ -253,6 +244,155 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Contains($"\"Id\":\"77523_{Contract}_253_1\"", line, StringComparison.Ordinal);
             Assert.Contains($"manifest/forestry-ai-forwarding/{Contract}-77523.json", _storage.Blobs.Keys);
         }
+
+        #region User Story 4: StanForD's identification, with only the keys its documentation names (T014)
+
+        // US4-1, SC-001: no load key is used again on any of the samples' machines, so the counts are the same
+        [AllForwardingTheory]
+        [InlineData("in order")]
+        [InlineData("reversed")]
+        [InlineData("shuffled")]
+        public async Task UploadForwardingAsync_WithStanForD_ItShould_StoreEachOnce(string order)
+        {
+            // Arrange
+            string[] documents = Order(order);
+
+            // Act
+            foreach (string document in documents)
+            {
+                await UploadAsync(MaskedSamples.ReadText(document), UseStanForD);
+            }
+
+            // Assert
+            Assert.Equal(MaskedSamples.PartialLoads, Count("partial-load/"));
+            Assert.Equal(MaskedSamples.ObjectEnds, Count("object-end/"));
+        }
+
+        // US4-1, FR-006, data-model.md: machine, load and partial load; machine and object. Nothing else, and no fingerprint
+        [Fact]
+        public void StanForD_ItShould_IdentifyByTheDocumentationsKeysOnly()
+        {
+            // Arrange
+            TelemetryIdentification identification = ForwardingIdentification.StanForD.CreateIdentification();
+
+            // Act
+            TelemetryIdentity load = identification.Identify(CreatePartialLoad())!;
+            TelemetryIdentity end = identification.Identify(CreateObjectEnd())!;
+
+            // Assert
+            Assert.Equal(["M"], load.Scope);
+            Assert.Equal(load.Scope, end.Scope);
+            Assert.Equal(("12_2", "end_3"), (load.Key, end.Key));
+            Assert.Null(load.Fingerprint);
+            Assert.Null(end.Fingerprint);
+        }
+
+        // US4-1, FR-006: one choice sets the Id and the manifest
+        [Fact]
+        public async Task UseIdentification_StanForD_ItShould_SetTheIdsAndTheManifest()
+        {
+            // Arrange
+            const string MachineKey = "4919617V-166N7VDT-X4693H15-W376S758-336";
+
+            // Act
+            await UploadAsync(Ended, UseStanForD);
+
+            // Assert
+            Assert.Contains($"\"Id\":\"{MachineKey}_253_1\"", Line("partial-load/"), StringComparison.Ordinal);
+            Assert.Contains($"\"Id\":\"{MachineKey}_605952\"", Line("object-end/"), StringComparison.Ordinal);
+            Assert.Equal(
+                ManifestNames.Create("stanford-forwarding", [MachineKey]),
+                Assert.Single(_storage.Blobs.Keys, name => name.StartsWith("manifest/", StringComparison.Ordinal)));
+        }
+
+        // R6: this machine's load keys are dates and times of 18 digits, and still share one manifest
+        [Fact]
+        public async Task UploadForwardingAsync_WithStanForD_WhenLoadKeysAreDates_ItShould_KeepOneManifest()
+        {
+            // Arrange
+            string longKeys = File.ReadAllText(MaskedSamples.Forwarding.Single(path => path.EndsWith("2026-02-20-1331.fpr.xml", StringComparison.Ordinal)));
+
+            // Act
+            UploadResult result = await UploadAsync(longKeys, UseStanForD);
+
+            // Assert
+            Assert.Equal(4, Assert.Single(result.Manifests).Added);
+        }
+
+        // The known limit (spec, User Story 4): some machines give every object the key 1. The end of the next object, on
+        // another contract, is taken for a copy, while its load, under a new key, is stored
+        [Fact]
+        public async Task UploadForwardingAsync_WithStanForD_WhenTheNextObjectHasTheSameKey_ItShould_LoseItsEnd()
+        {
+            // Arrange
+            await UploadAsync(Ended, UseStanForD);
+            string next = Later(Replace(Replace(Ended, $"<ContractNumber>{Contract}<", "<ContractNumber>10000001<"), "<LoadKey>253<", "<LoadKey>254<"));
+
+            // Act
+            UploadResult result = await UploadAsync(next, UseStanForD);
+
+            // Assert
+            Assert.Equal(typeof(PartialLoad), Assert.Single(result.Blobs).TelemetryType);
+            Assert.Equal(1, result.Copies[typeof(ObjectEnd)]);
+        }
+
+        // The same two documents with the default: nothing is lost
+        [Fact]
+        public async Task UploadForwardingAsync_WhenTheNextObjectHasTheSameKey_ItShould_StoreItsEnd()
+        {
+            // Arrange
+            await UploadAsync(Ended);
+            string next = Later(Replace(Replace(Ended, $"<ContractNumber>{Contract}<", "<ContractNumber>10000001<"), "<LoadKey>253<", "<LoadKey>254<"));
+
+            // Act
+            UploadResult result = await UploadAsync(next);
+
+            // Assert
+            Assert.Equal([typeof(ObjectEnd), typeof(PartialLoad)], result.Blobs.Select(blob => blob.TelemetryType).OrderBy(type => type.Name));
+        }
+
+        // The machine key is missing: no identity, and UploadOptions.InvalidIdentity decides
+        [Fact]
+        public void StanForD_WhenTheMachineKeyIsMissing_ItShould_GiveNoIdentity()
+        {
+            // Arrange
+            TelemetryIdentification identification = ForwardingIdentification.StanForD.CreateIdentification();
+            PartialLoad load = CreatePartialLoad();
+            ObjectEnd end = CreateObjectEnd();
+            load.MachineKey = end.MachineKey = string.Empty;
+
+            // Act
+            TelemetryIdentity?[] identities = [identification.Identify(load), identification.Identify(end)];
+
+            // Assert
+            Assert.All(identities, Assert.Null);
+        }
+
+        private static void UseStanForD(UploadOptions forwarding) => forwarding.UseIdentification(ForwardingIdentification.StanForD);
+
+        #endregion
+
+        /// <summary>
+        /// The 217 local documents, in one of the orders tested
+        /// </summary>
+        private static string[] Order(string order)
+        {
+            string[] documents = [.. MaskedSamples.AllForwarding];
+
+            if (order is "reversed")
+            {
+                Array.Reverse(documents);
+            }
+            else if (order is "shuffled")
+            {
+                new Random(5).Shuffle(documents);
+            }
+
+            return documents;
+        }
+
+        private string Line(string folder) =>
+            Assert.Single(_storage.Blobs, blob => blob.Key.StartsWith(folder, StringComparison.Ordinal)).Value.ReadLines().Single();
 
         private static PartialLoad CreatePartialLoad() => new()
         {

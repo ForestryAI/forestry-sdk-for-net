@@ -111,13 +111,13 @@ developer reviews them, then code. Shells may not compile until the code declare
 
 **Goal**: StanForD's identification, with only the documentation's keys.
 
-- [ ] T014 [US4] Test shells in `test/ForwardingIdentificationTests.cs`:
+- [x] T014 [US4] Test shells in `test/ForwardingIdentificationTests.cs`:
   - each identification gives the `Id`s, scopes and keys in data-model.md (US4-1, FR-006)
   - all 217 documents store 371 and 5 with StanForD's (SC-001; local)
   - with StanForD's, a machine has one manifest, also when its load keys are dates (R6)
   - with StanForD's, a second object end with the same object key is a copy: the known limit
-- [ ] T015 [US4] **Test review gate**: the developer reviews T014
-- [ ] T016 [US4] Implement `ForwardingIdentification.StanForD`
+- [x] T015 [US4] **Test review gate**: the developer reviews T014 (2026-12-21: approved)
+- [x] T016 [US4] Implement `ForwardingIdentification.StanForD`
 
 **Checkpoint**: T014's tests pass.
 
