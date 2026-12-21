@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-21
 
-**Status**: Draft
+**Status**: Agreed by the developer, 2026-12-21
 
 **Input**: The developer (2026-12-21): Forestry.ADX.StanForD uploads Forwarding documents too, and can reference
 Forestry.StanForD.Forwarding as a project before it is released. Same setup as Forestry AI's for Harvesting; the folder
@@ -226,7 +226,7 @@ Forestry.StanForD.Forwarding added there, a MINOR amendment (1.3.0), proposed wi
   ends.
 - **SC-002**: Ten times as many loads need less than one more block of memory, beyond the manifest that lists their keys.
 - **SC-003**: On a real cluster, `UniquePartialLoads() | count` gives 371 and `UniqueObjectEnds() | count` gives 5.
-- **SC-004**: Every existing test of Forestry.ADX.StanForD passes unchanged.
+- **SC-004**: Every existing test of Forestry.ADX.StanForD passes unchanged, except the list of packages it may reference.
 
 ## Assumptions
 

@@ -8,7 +8,8 @@ defined under Definitions. 1.0.0 agreed by the developer (2026-12-02), drafted b
 Explorer client, which observes deserializations into partitioned collections of telemetries and
 sends the sealed collections to Azure Blob Storage, where ADX reads them as external tables. And the
 bridge package `Forestry.ADX.StanForD` in `sdk/azure/Forestry.ADX.StanForD/` and its tests: presets and
-upload methods for StanForD documents (e.g. `AddHarvesting`, `UploadHarvestingAsync`), and scripts
+upload methods for StanForD documents (e.g. `AddHarvesting`, `UploadHarvestingAsync`, `AddForwarding`,
+`UploadForwardingAsync`), and scripts
 defining ADX's external tables and functions over the uploaded blobs, which the user runs. Out of
 scope: querying (NL→KQL lives in Chat); calling ADX itself; reading documents into telemetries (Forestry.Serialization and the format and
 standard packages); replaying documents already sent; SDK engineering (governed by `eng/`).
@@ -109,8 +110,9 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 - **A1** (Architecture): References the SDK's own packages (Forestry.Serialization and its JSON
   Lines writer, Forestry.Core) and System.ClientModel, nothing else: no Azure.Core, no Azure.Identity,
   no Azure.Storage.Blobs, no Kusto library, no third-party NuGet package. Forestry.ADX knows no
-  standard (e.g. StanForD); the bridge Forestry.ADX.StanForD references Forestry.ADX and
-  Forestry.StanForD.Harvesting (and what they bring, Forestry.StanForD included) and nothing else.
+  standard (e.g. StanForD); the bridge Forestry.ADX.StanForD references Forestry.ADX and the StanForD
+  packages that read a message, Forestry.StanForD.Harvesting and Forestry.StanForD.Forwarding (and what
+  they bring, Forestry.StanForD included) and nothing else.
 - **A2** (Workflow): Builds follow the SDK's shared engineering (`Directory.Build.props`, `eng/`,
   `doc/dev/`), referenced, not copied.
 - **A3** (Code quality): Every test labels its steps `// Arrange`, `// Act`, `// Assert`, and no test
@@ -143,6 +145,11 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 
 ## Amendments
 
+- **1.3.0** (2026-12-21, agreed by the developer, takes effect on merge to `main`). Reason: Forwarding
+  documents are now read by a package of their own, Forestry.StanForD.Forwarding, and the bridge uploads
+  them too (spec 005). MINOR: Scope adds Forwarding's upload methods; A1 adds the package to what the
+  bridge references.
+
 - **1.2.2** (2026-12-10, agreed by the developer, takes effect on merge to `main`). Reason: other Azure
   products may ingest metrics too, so the folder is named for Azure rather than for ADX (developer,
   2026-12-10). PATCH: Scope's folders move from `sdk/adx/` to `sdk/azure/`; the packages and their names
@@ -166,4 +173,4 @@ standard packages); replaying documents already sent; SDK engineering (governed 
 - **1.0.0** (2026-12-02, agreed by the developer as drafted, takes effect on merge to `main`). First
   version, drafted by Claude.
 
-**Version**: 1.2.2 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-10
+**Version**: 1.3.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-21
