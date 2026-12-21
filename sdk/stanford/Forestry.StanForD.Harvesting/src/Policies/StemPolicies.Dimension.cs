@@ -11,11 +11,17 @@ namespace Forestry.StanForD.Harvesting.Policies {
     internal sealed class StemDimensionPolicy : EnumerationPolicy
     {
         /// <inheritdoc/>
-        /// <exception cref="InvalidDataException">No machine key, no machine user id, no object key, or a reference
+        /// <exception cref="InvalidDataException">No stem key, no machine key, no machine user id, no object key, or a reference
         /// to an undefined definition</exception>
         public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
         {
             Stem stem = telemetry.Telemetry.AsType<Stem>();
+
+            if (stem.StemKey == 0)
+            {
+                throw new InvalidDataException($"A {nameof(Stem)} cannot be identified: its {nameof(Stem.StemKey)} is missing, empty or 0.");
+            }
+
             string what = $"Stem {stem.StemKey}";
             string machineKey = StanForDContext.MachineKey(telemetry, context, what);
             string machineUserId = StanForDContext.MachineUserID(telemetry, context, what);
@@ -25,8 +31,8 @@ namespace Forestry.StanForD.Harvesting.Policies {
             StanForDContext.RequireDefinition<OperatorDefinition>(telemetry, context, what, nameof(Stem.OperatorKey), stem.OperatorKey, definition => definition.OperatorKey);
 
             telemetry.Set(nameof(Stem.MachineKey), machineKey);
-            telemetry.Set(nameof(Stem.OperationalContractNumber), HarvestingContext.Contract(telemetry, context, what));
-            telemetry.Set(nameof(Stem.MachineUserID), machineUserId);
+            telemetry.SetText(nameof(Stem.OperationalContractNumber), HarvestingContext.Contract(telemetry, context, what));
+            telemetry.SetText(nameof(Stem.MachineUserID), machineUserId);
 
             Dimensions.FromStem(telemetry, telemetry, context, what);
             next(telemetry);

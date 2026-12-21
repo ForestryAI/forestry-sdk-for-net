@@ -1,5 +1,18 @@
 # Release History
 
+## 1.0.0-rc.2 (Unreleased)
+
+### Breaking Changes
+- `UnmatchedOccurrence`, `CoordinateReferenceSystem`, `Latitude` and `Longitude` moved to Forestry.StanForD, since
+  Forwarding uses them too (StanForD spec 004). Code naming one of them needs `using Forestry.StanForD;`. Every value
+  and `Id` of `Stem` and `Log` is the same.
+- A stem or log whose key is missing, empty or 0, and a document with an empty creation date, fail, naming it. The key
+  used to come out as 0, in the `Id` too, and the date as the year 1.
+
+### Bugs Fixed
+- An empty element, e.g. `<MachineOwnerID></MachineOwnerID>`, gives an empty text. It gave `null`, although the members
+  are not nullable, and so `null` in JSON Lines.
+
 ## 1.0.0-rc.1 (2026-12-14)
 
 The first release, on nuget.org.

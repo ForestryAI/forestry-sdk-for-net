@@ -13,7 +13,7 @@ namespace Forestry.StanForD.Harvesting {
     {
         /// <summary>
         /// StanForD's identification: a stem <c>{MachineKey}_{StemKey}</c>, a log <c>{MachineKey}_{StemKey}_{LogKey}</c>
-        /// (<see cref="Identification.Create"/>)
+        /// (<see cref="Identification.Create(string, ReadOnlySpan{int})"/>)
         /// </summary>
         public static MetricIdentification StanForD { get; } = new StanForDMetricIdentification();
 

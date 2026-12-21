@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One trip to three landings on two contracts (spec 004, tasks.md T016): allowed by StanForD, in none of the samples.
+  Landings 181 and 183 belong to object 182, landing 191 to object 192. Values are made up.
+-->
+<ForwardedProduction xmlns="urn:skogforsk:stanford2010" messageType="fpr" areaUnit="ha" diameterUnit="mm" lengthUnit="cm" volumeUnit="m3" weightUnit="kg" coordinateReferenceSystem="WGS84" version="4.1" versionDate="2025-08-29">
+  <ForwardedProductionHeader>
+    <CreationDate>2026-05-04T16:00:00+02:00</CreationDate>
+    <ModificationDate>2026-05-04T16:00:00+02:00</ModificationDate>
+    <ApplicationVersionCreated>Example 1.0</ApplicationVersionCreated>
+    <ApplicationVersionModified>Example 1.0</ApplicationVersionModified>
+    <CountryCode countryCodeCategory="ISO 3166">752</CountryCode>
+  </ForwardedProductionHeader>
+  <Machine machineCategory="Forwarder">
+    <MachineKey>3c2b1a09-8d7e-4f6a-9b5c-4d3e2f1a0b9c</MachineKey>
+    <MachineUserID>EX-F01</MachineUserID>
+    <MachineOwnerID>EX-OWNER</MachineOwnerID>
+    <MachineApplicationVersion>Example 1.0</MachineApplicationVersion>
+    <MachineBaseManufacturer>Example</MachineBaseManufacturer>
+    <MachineBaseModel>Example</MachineBaseModel>
+    <MachineOwner>
+      <BusinessName>Example owner</BusinessName>
+      <BusinessID>0000000002</BusinessID>
+    </MachineOwner>
+    <LoggingContractor>
+      <BusinessName>Example contractor</BusinessName>
+      <BusinessID>0000000001</BusinessID>
+    </LoggingContractor>
+    <OperatorDefinition>
+      <OperatorKey>4</OperatorKey>
+      <OperatorUserID>EX-OPERATOR</OperatorUserID>
+      <ContactInformation>
+        <BusinessName>Example forwarding</BusinessName>
+      </ContactInformation>
+    </OperatorDefinition>
+    <ObjectDefinition>
+      <ObjectUserID>EX-OBJECT-1</ObjectUserID>
+      <ObjectName>Example object</ObjectName>
+      <ObjectModificationDate>2026-05-04T06:00:00+02:00</ObjectModificationDate>
+      <ForestCertification>None</ForestCertification>
+      <ContractNumber>10000001</ContractNumber>
+      <ObjectKey>182</ObjectKey>
+      <StartDate>2026-05-04T06:10:00+02:00</StartDate>
+    </ObjectDefinition>
+    <ObjectDefinition>
+      <ObjectUserID>EX-OBJECT-2</ObjectUserID>
+      <ObjectName>Another example object</ObjectName>
+      <ObjectModificationDate>2026-05-04T06:00:00+02:00</ObjectModificationDate>
+      <ForestCertification>None</ForestCertification>
+      <ContractNumber>10000002</ContractNumber>
+      <ObjectKey>192</ObjectKey>
+      <StartDate>2026-05-04T06:10:00+02:00</StartDate>
+    </ObjectDefinition>
+    <LocationDefinition>
+      <LocationUserID>EX-LANDING-1</LocationUserID>
+      <LocationName>Example landing</LocationName>
+      <LocationInfo modificationRestricted="false">By the gate</LocationInfo>
+      <RoadCondition>----</RoadCondition>
+      <LocationKey>181</LocationKey>
+      <ObjectKey>182</ObjectKey>
+    </LocationDefinition>
+    <LocationDefinition>
+      <LocationUserID>EX-LANDING-3</LocationUserID>
+      <LocationName>Second landing</LocationName>
+      <LocationInfo modificationRestricted="false"></LocationInfo>
+      <RoadCondition></RoadCondition>
+      <LocationKey>183</LocationKey>
+      <ObjectKey>182</ObjectKey>
+    </LocationDefinition>
+    <LocationDefinition>
+      <LocationUserID>EX-LANDING-2</LocationUserID>
+      <LocationName>Other contract</LocationName>
+      <LocationInfo modificationRestricted="false"></LocationInfo>
+      <RoadCondition></RoadCondition>
+      <LocationKey>191</LocationKey>
+      <ObjectKey>192</ObjectKey>
+    </LocationDefinition>
+    <DeliveryDefinition>
+      <DeliveryUserID>EX-DELIVERY-1</DeliveryUserID>
+      <DeliveryName>Birch pulpwood</DeliveryName>
+      <ModificationDate>2026-05-04T06:00:00+02:00</ModificationDate>
+      <DeliveryInfo modificationRestricted="false">104-1</DeliveryInfo>
+      <DeliveryVersion modificationRestricted="false">1</DeliveryVersion>
+      <DeliveryDestination>Example terminal</DeliveryDestination>
+      <Density>800</Density>
+      <ForwardingVolumeCategory>Volume, m3sub</ForwardingVolumeCategory>
+      <DeliveryKey>1</DeliveryKey>
+      <DeliveryEstimation>
+        <DeliveryEstimationMethod>Manual estimation by operator</DeliveryEstimationMethod>
+        <DeliveryEstimationUnit>Volume, m3sub</DeliveryEstimationUnit>
+      </DeliveryEstimation>
+    </DeliveryDefinition>
+    <DeliveryDefinition>
+      <DeliveryUserID>EX-DELIVERY-2</DeliveryUserID>
+      <DeliveryName>Conifer pulpwood</DeliveryName>
+      <ModificationDate>2026-05-04T06:00:00+02:00</ModificationDate>
+      <DeliveryInfo modificationRestricted="false">100-1</DeliveryInfo>
+      <DeliveryVersion modificationRestricted="false">1</DeliveryVersion>
+      <DeliveryDestination>Example industry</DeliveryDestination>
+      <Density>800</Density>
+      <ForwardingVolumeCategory>Volume, m3sub</ForwardingVolumeCategory>
+      <DeliveryKey>2</DeliveryKey>
+      <DeliveryEstimation>
+        <DeliveryEstimationMethod>Manual estimation by operator</DeliveryEstimationMethod>
+        <DeliveryEstimationUnit>Volume, m3sub</DeliveryEstimationUnit>
+      </DeliveryEstimation>
+    </DeliveryDefinition>
+    <Load>
+      <LoadKey>4801</LoadKey>
+      <OperatorKey>4</OperatorKey>
+      <LoadNumber>1</LoadNumber>
+      <DistanceFromLastUnloading>700</DistanceFromLastUnloading>
+      <UnloadingTime>2026-05-04T14:30:00+02:00</UnloadingTime>
+      <PartialLoad>
+        <PartialLoadKey>1</PartialLoadKey>
+        <DeliveryKey>1</DeliveryKey>
+        <LocationKey>181</LocationKey>
+        <LoadVolume loadVolumeCategory="Volume, m3sub">3</LoadVolume>
+      </PartialLoad>
+      <PartialLoad>
+        <PartialLoadKey>2</PartialLoadKey>
+        <DeliveryKey>1</DeliveryKey>
+        <LocationKey>183</LocationKey>
+        <LoadVolume loadVolumeCategory="Volume, m3sub">2.5</LoadVolume>
+      </PartialLoad>
+      <PartialLoad>
+        <PartialLoadKey>3</PartialLoadKey>
+        <DeliveryKey>2</DeliveryKey>
+        <LocationKey>191</LocationKey>
+        <LoadVolume loadVolumeCategory="Volume, m3sub">6</LoadVolume>
+      </PartialLoad>
+    </Load>
+  </Machine>
+</ForwardedProduction>

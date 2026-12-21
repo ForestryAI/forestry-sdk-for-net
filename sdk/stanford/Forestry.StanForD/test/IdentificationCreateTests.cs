@@ -76,6 +76,63 @@ namespace Forestry.StanForD.Tests
             Assert.Equal("M_1_2", id);
         }
 
+        // Spec 004 T004 - FR-003, R41: a load key of 18 digits, which an int cannot hold, keeps every digit
+        [Fact]
+        public void Create_WithAnEighteenDigitKey_ItShould_KeepEveryDigit()
+        {
+            // Arrange
+            const long loadKey = 202601020304050607;
+
+            // Act
+            string id = Identification.Create("M", loadKey, 2);
+
+            // Assert
+            Assert.Equal("M_202601020304050607_2", id);
+        }
+
+        // Spec 004 T004 - R41: the longest key a long can hold fits too
+        [Theory]
+        [InlineData(long.MaxValue, "M_9223372036854775807_9223372036854775807")]
+        [InlineData(long.MinValue, "M_-9223372036854775808_-9223372036854775808")]
+        public void Create_WithTheLongestKeys_ItShould_WriteThemWhole(long key, string expected)
+        {
+            // Arrange, Act
+            string id = Identification.Create("M", key, key);
+
+            // Assert
+            Assert.Equal(expected, id);
+        }
+
+        // Spec 004 T004 - SC-006, R41: a key gives the same text as an int and as a long, so no Id changes
+        [Theory]
+        [InlineData(0)]
+        [InlineData(619254)]
+        [InlineData(int.MaxValue)]
+        public void Create_WithTheSameKeyAsIntAndLong_ItShould_GiveTheSameText(int key)
+        {
+            // Arrange
+            string asInt = Identification.Create("M", key, 3);
+
+            // Act
+            string asLong = Identification.Create("M", (long)key, 3L);
+
+            // Assert
+            Assert.Equal(asInt, asLong);
+        }
+
+        // Spec 004 T004 - FR-014 of spec 003: long keys need a machine reference too
+        [Theory]
+        [InlineData("")]
+        [InlineData(null)]
+        public void Create_WithLongKeysAndNoMachineReference_ItShould_Throw(string? machine)
+        {
+            // Arrange, Act
+            Exception thrown = Record.Exception(() => Identification.Create(machine!, 1L));
+
+            // Assert
+            Assert.IsAssignableFrom<ArgumentException>(thrown);
+        }
+
         // T019 - R25: the delimiter is the underscore
         [Fact]
         public void Delimiter_ItShould_BeTheUnderscore()

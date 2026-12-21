@@ -70,8 +70,8 @@ namespace Forestry.ADX.StanForD
 
         /// <summary>
         /// Forestry AI's <c>Id</c>, joined with <see cref="Identification.Delimiter"/>: not with
-        /// <see cref="Identification.Create"/>, whose keys are numbers and would lose the contract's leading zero. It reads
-        /// from the right: the keys and the contract are digits, so a machine user id holding the delimiter is still
+        /// <see cref="Identification.Create(string, ReadOnlySpan{int})"/>, whose keys are numbers and
+        /// would lose the contract's leading zero. It reads from the right: the keys and the contract are digits, so a machine user id holding the delimiter is still
         /// unambiguous
         /// </summary>
         private sealed class ForestryAIMetrics : MetricIdentification

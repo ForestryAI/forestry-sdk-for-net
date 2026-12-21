@@ -9,6 +9,7 @@ harvesters and forwarders write, and the stem and log telemetries the SDK reads 
 | [`documents/`](documents) | Masked documents: one folder per contract, one folder per message |
 | [`masking/`](masking) | The masking tool, run on the developer's machine against real documents that never enter the repository |
 | [`harvesting/`](harvesting) | A sample turning the masked Harvesting documents into stem and log telemetries as JSON Lines (StanForD spec 002, User Story 3) |
+| [`forwarding/`](forwarding) | A sample printing what was put at each landing in the masked Forwarding documents, and what is missing (StanForD spec 004, User Story 4) |
 | [`upload/`](upload) | A sample uploading the masked Harvesting documents to Azure Blob Storage, for Azure Data Explorer (ADX) to read |
 
 ## StanForD and its messages
@@ -38,7 +39,7 @@ written in it.
 **Only one document per message is committed**: the smallest of each message folder, as plain XML, so it
 can be read in a browser. Masking also writes every document of the contract compressed (`.gz`); those
 are ignored by git and stay on the developer's machine, where local runs of the tests and of the
-Harvesting sample read whole contracts. The smallest document shows the structure; fewer documents
+Harvesting and Forwarding samples read whole contracts. The smallest document shows the structure; fewer documents
 derived from real ones are published.
 
 ## What masking does
@@ -170,6 +171,33 @@ too, and a plain XML with a `.gz` twin is read once.
 A document repeats the previous document's last stem, so that stem is written twice with the same `Id`;
 removing duplicates is left to the reader. `Id` is not a global identifier: see Forestry.StanForD's
 README, "Identification".
+
+## Running the Forwarding sample
+
+The Forwarding sample reads the masked Forwarding documents and prints, for each landing, which deliveries were put
+there, how much, and which facts the documents leave out:
+
+```powershell
+dotnet run --project samples/stanford/forwarding/src
+dotnet run --project samples/stanford/forwarding/src -- --contract <masked contract>
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `--contract <masked contract>` | every contract | Only that masked contract's documents, by its folder name under `documents/`. |
+| `--output <folder>` | `samples/stanford/forwarding/out/` (ignored by git) | Where `partial-loads.jsonl` and `object-ends.jsonl` go. |
+| `--documents <folder>` | `samples/stanford/documents/` | The folder of masked contracts to read. |
+
+- **The files keep the copies**, as a client would send them; the printed text removes them by `Id`. It does so in
+  memory, which is no way to do it for real data.
+- **`DeliveryInfo` is free text in StanForD.** In Sweden it usually holds the assortment code, the goods that are traded
+  (Skogforsk, *Introduction to StanForD 2010*, appendix 3). The samples' codes are masked, so they do not say what the
+  wood is.
+- **A clone holds one small document per contract**: 6 documents, 8 partial loads at 5 landings, since one document has
+  no loads.
+
+The exit code is 0, 1 when no document is found or one cannot be read, or 2 for a wrong option. What the numbers mean is
+in [Forestry.StanForD.Forwarding](../../sdk/stanford/Forestry.StanForD.Forwarding/README.md).
 
 ## Running the upload sample
 

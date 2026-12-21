@@ -19,7 +19,7 @@ namespace Forestry.StanForD.Harvesting.Policies {
             ObjectDefinition definition = HarvestingContext.Object(stem, context, what);
 
             telemetry.Set(nameof(Log.HarvestingCreationTime), creationTime);
-            telemetry.Set(nameof(Log.ObjectName), definition.ObjectName);
+            telemetry.SetText(nameof(Log.ObjectName), definition.ObjectName);
 
             next(telemetry);
         }

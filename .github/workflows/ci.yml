@@ -39,6 +39,8 @@ jobs:
             slnx: sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
           - package: Forestry.StanForD.Harvesting
             slnx: sdk/stanford/Forestry.StanForD.Harvesting/Forestry.StanForD.Harvesting.slnx
+          - package: Forestry.StanForD.Forwarding
+            slnx: sdk/stanford/Forestry.StanForD.Forwarding/Forestry.StanForD.Forwarding.slnx
           - package: Forestry.Raindrop
             slnx: sdk/raindrop/Forestry.Raindrop/Forestry.Raindrop.slnx
           - package: Forestry.Samples.StanForD
@@ -73,6 +75,8 @@ jobs:
             slnx: sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
           - package: Forestry.StanForD.Harvesting
             slnx: sdk/stanford/Forestry.StanForD.Harvesting/Forestry.StanForD.Harvesting.slnx
+          - package: Forestry.StanForD.Forwarding
+            slnx: sdk/stanford/Forestry.StanForD.Forwarding/Forestry.StanForD.Forwarding.slnx
           - package: Forestry.ADX
             slnx: sdk/azure/Forestry.ADX/Forestry.ADX.slnx
           - package: Forestry.ADX.StanForD
@@ -101,6 +105,9 @@ jobs:
           - package: Forestry.Serialization.Xml
             test-folder: sdk/serialization/Forestry.Serialization.Xml/test
             test-project: sdk/serialization/Forestry.Serialization.Xml/test/Forestry.Serialization.Xml.Tests.csproj
+          - package: Forestry.StanForD.Forwarding
+            test-folder: sdk/stanford/Forestry.StanForD.Forwarding/test
+            test-project: sdk/stanford/Forestry.StanForD.Forwarding/test/Forestry.StanForD.Forwarding.Tests.csproj
           - package: Forestry.Raindrop
             test-folder: sdk/raindrop/Forestry.Raindrop/test
             test-project: sdk/raindrop/Forestry.Raindrop/test/Forestry.Raindrop.Tests.csproj

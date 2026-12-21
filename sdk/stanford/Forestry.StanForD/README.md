@@ -17,9 +17,12 @@ format package, and is also an example of how to flatten a standard with them: e
 StanForD-specific lives in this package's telemetry types and policies, nothing in the deserialization core.
 For how it is put together, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-Each message has a package of its own, built on this one. The first is
-[Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md), for Harvesting documents (`hpr`):
-**to flatten a Harvesting document into stems and logs, start there.**
+Each message has a package of its own, built on this one. Start there:
+
+- [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md) flattens Harvesting documents (`hpr`) into
+  stems and logs.
+- [Forestry.StanForD.Forwarding](../Forestry.StanForD.Forwarding/README.md) flattens Forwarding documents (`fpr`) into
+  what was put at which landing. Not released yet.
 
 ## Install
 
@@ -32,7 +35,7 @@ From [nuget.org](https://www.nuget.org/packages/Forestry.StanForD); `--prereleas
 ## What it holds
 
 What a document measures depends on its message (a Harvesting document stems and logs, a Forwarding document
-loads), but every production message is read against the same machine and common definitions. Those stay
+partial loads), but every production message is read against the same machine and common definitions. Those stay
 here, in namespace `Forestry.StanForD`:
 
 - **`Dimensions`**: the `Machine` and the object, species group, operator and product definitions, read so
@@ -47,9 +50,10 @@ here, in namespace `Forestry.StanForD`:
   number.
 - **Tools for message packages**:
   - `AddStanForD()` registers the shared telemetries and their policies; a message package's own options call
-    it first (`AddHarvesting()` does).
+    it first (`AddHarvesting()` and `AddForwarding()` do). One options object reads one message: a second call on the same options
+    throws.
   - `Metric`, the base of what a message measures, with its required `Id`.
-  - `Identification.Create` builds an `Id` from a machine reference and keys (see "Identification").
+  - `Identification.Create` builds an `Id` from a machine reference and keys, `int` or `long` (see "Identification").
   - `StanForDContext` finds the machine, its key or user id, an object or a definition in the deserialization
     context for a metric, failing with an `InvalidDataException` that names what is missing.
   - `StanForDOptions`, given to `AddStanForD()`: `MachineKeyNotGuid` (fail by default) and `ContractNumberMissing`
@@ -57,6 +61,8 @@ here, in namespace `Forestry.StanForD`:
     source `Forestry-StanForD`.
   - `[StanForDCategory]` names the StanForD element and attribute values a member takes, and
     `StanForDCategoryAttribute.Members<T>()` reads them for a policy.
+  - `Latitude` and `Longitude`, whose `TryGetSigned` gives a coordinate its sign, and `CoordinateReferenceSystem`.
+  - `UnmatchedOccurrence`: whether a category matching no member fails or is ignored.
   - `StanForDEnumConverter<TEnum>` reads and writes StanForD texts with spaces (e.g. "Other manual").
 
 ## Identification
@@ -125,26 +131,12 @@ StanForD's schemas and its introduction leave some things unsaid. Each point, wi
 
 ## How often machines send documents
 
-How often forwarders send documents, and how often harvesters send quality control, is not information in circulation
-in the forestry industry. Measured on the masked samples by creation time, per scope (a contract and a machine), until
-each message has a package of its own; how it is measured, and its limits, are in the
-[samples README](../../../samples/stanford/README.md#how-often-machines-send-documents). Harvesting's table is in
-[Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md#how-often-harvesters-send-documents).
-
-<!-- transfers:forwarding -->
-Forwarding (`fpr`): 217 documents of 6 contracts, January to April 2026. A sample of the masked documents in this repository, not an industry average. To measure again: `dotnet run --project samples/stanford/transfers/src -- --update`.
-
-| Measure | Value |
-|---|---|
-| Documents | 217 |
-| Scopes (contract × machine) | 6 |
-| Contracts with more than one machine | 0 |
-| Time between a scope's documents, median | 49 min |
-| 25th / 75th / 90th percentile | 9 min / 1.7 h / 8.3 h |
-| Under 1 minute / under 5 minutes | 52 / 52 of 211 |
-| Each scope's median | 0 min to 6.0 h |
-| Sent 06-12 / 12-18 / 18-06 (the machine's time) | 35% / 45% / 19% |
-<!-- /transfers -->
+How often harvesters send quality control is not information in circulation in the forestry industry. Measured on the
+masked samples by creation time, per scope (a contract and a machine), until that message has a package of its own; how
+it is measured, and its limits, are in the
+[samples README](../../../samples/stanford/README.md#how-often-machines-send-documents). The other messages' tables are
+in [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md#how-often-harvesters-send-documents) and
+[Forestry.StanForD.Forwarding](../Forestry.StanForD.Forwarding/README.md#how-often-forwarders-send-documents).
 
 <!-- transfers:harvesting-quality -->
 Harvesting quality (`hqc`): 52 documents of 8 contracts, January to April 2026. A sample of the masked documents in this repository, not an industry average. To measure again: `dotnet run --project samples/stanford/transfers/src -- --update`.
@@ -163,9 +155,9 @@ Harvesting quality (`hqc`): 52 documents of 8 contracts, January to April 2026. 
 
 ## Scope
 
-- **Harvesting (`hpr`) is the only message package so far.** Harvesting holds the most valuable metrics (the
-  value of cut products, how much of a contract has been cut over time) and the widest range of questions.
-  Forwarding, Quality and Production Instructions packages are out of scope for now.
+- **Harvesting (`hpr`) and Forwarding (`fpr`) are the message packages so far.** Harvesting holds the most valuable
+  metrics (the value of cut products, how much of a contract has been cut over time) and the widest range of questions.
+  Forwarding says what was put at which landing. Quality and Production Instructions packages are out of scope for now.
 - **The latest schema version only**, V4p1, for the POC; the document's version is not checked. The
   real documents tested against are version 3.5.
 - **XML only.** StanForD's older, non-XML format is out of scope.

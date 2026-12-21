@@ -37,6 +37,12 @@ namespace Forestry.StanForD.Tests
             "Forestry.StanForD.ProductDestination",
             "Forestry.StanForD.LoggingContractor",
 
+            // What both Harvesting and Forwarding use (spec 004 T008, R43)
+            "Forestry.StanForD.CoordinateReferenceSystem",
+            "Forestry.StanForD.Latitude",
+            "Forestry.StanForD.Longitude",
+            "Forestry.StanForD.UnmatchedOccurrence",
+
             // The tools message packages build on (R24)
             "Forestry.StanForD.StanForDCategoryAttribute",
             "Forestry.StanForD.Converters.StanForDEnumConverter`1",
@@ -54,8 +60,8 @@ namespace Forestry.StanForD.Tests
         private static readonly string[] Harvesting =
         [
             "Stem", "Log", "HarvestedProductionHeader", "HarvestingOptions", "HarvestingOptionsExtensions",
-            "UnmatchedOccurrence", "CuttingReason", "ProcessingCategory", "CoordinateReferenceSystem",
-            "StemCoordinates", "Latitude", "Longitude", "BoomPositioning", "SingleTreeProcessedStem",
+            "CuttingReason", "ProcessingCategory",
+            "StemCoordinates", "BoomPositioning", "SingleTreeProcessedStem",
             "LogVolume", "LogMeasurement", "LogDiameter",
         ];
 

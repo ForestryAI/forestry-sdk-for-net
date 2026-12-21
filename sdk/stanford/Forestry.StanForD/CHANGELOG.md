@@ -1,5 +1,23 @@
 # Release History
 
+## 1.0.0-rc.2 (Unreleased)
+
+### Features Added
+- **Shared by Harvesting and Forwarding**, moved from Forestry.StanForD.Harvesting: `UnmatchedOccurrence`,
+  `CoordinateReferenceSystem`, `Latitude` and `Longitude` (StanForD spec 004). `TryGetSigned` is new: it gives a
+  coordinate its sign, and says when its category is unknown.
+- **Long keys**: `Identification.Create` also takes `long` keys, for keys of up to 18 digits. An `int` key gives the
+  same text as before.
+- **`ObjectDefinition.StartDate`**, `null` when missing.
+- **`StanForDContext.WarnRequiredValueMissing`**, for message packages: writes the new warning `RequiredValueMissing`,
+  naming the element, to the `Forestry-StanForD` event source.
+
+### Breaking Changes
+- `Latitude.Value` and `Longitude.Value` are `decimal?`, `null` when the element is empty, so a message package can tell
+  that from 0 degrees. Harvesting's values are the same.
+- `AddStanForD()` called a second time on the same options throws `InvalidOperationException`. One options object reads
+  one message. Reading used to fail later, without naming the cause.
+
 ## 1.0.0-rc.1 (2026-12-14)
 
 The first release, on nuget.org.

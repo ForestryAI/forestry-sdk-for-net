@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Forestry.StanForD.Harvesting.CoordinateReferenceSystem</Target>
+    <Left>lib/net10.0/Forestry.StanForD.Harvesting.dll</Left>
+    <Right>lib/net10.0/Forestry.StanForD.Harvesting.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Forestry.StanForD.Harvesting.Latitude</Target>
+    <Left>lib/net10.0/Forestry.StanForD.Harvesting.dll</Left>
+    <Right>lib/net10.0/Forestry.StanForD.Harvesting.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Forestry.StanForD.Harvesting.Longitude</Target>
+    <Left>lib/net10.0/Forestry.StanForD.Harvesting.dll</Left>
+    <Right>lib/net10.0/Forestry.StanForD.Harvesting.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0001</DiagnosticId>
+    <Target>T:Forestry.StanForD.Harvesting.UnmatchedOccurrence</Target>
+    <Left>lib/net10.0/Forestry.StanForD.Harvesting.dll</Left>
+    <Right>lib/net10.0/Forestry.StanForD.Harvesting.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Forestry.StanForD.Harvesting.HarvestingOptions.get_Unmatched</Target>
+    <Left>lib/net10.0/Forestry.StanForD.Harvesting.dll</Left>
+    <Right>lib/net10.0/Forestry.StanForD.Harvesting.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Forestry.StanForD.Harvesting.Stem.get_CoordinateReferenceSystem</Target>
+    <Left>lib/net10.0/Forestry.StanForD.Harvesting.dll</Left>
+    <Right>lib/net10.0/Forestry.StanForD.Harvesting.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Forestry.StanForD.Harvesting.StemCoordinates.get_CoordinateReferenceSystem</Target>
+    <Left>lib/net10.0/Forestry.StanForD.Harvesting.dll</Left>
+    <Right>lib/net10.0/Forestry.StanForD.Harvesting.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>

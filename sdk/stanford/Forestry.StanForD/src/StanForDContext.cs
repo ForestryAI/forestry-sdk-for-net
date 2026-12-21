@@ -1,5 +1,6 @@
 using Forestry.Serialization;
 using Forestry.Serialization.Reading;
+using Forestry.StanForD.Diagnostics;
 
 namespace Forestry.StanForD
 {
@@ -100,6 +101,24 @@ namespace Forestry.StanForD
             }
 
             return definition.Telemetry.AsType<ObjectDefinition>();
+        }
+
+        /// <summary>
+        /// Writes the warning <c>RequiredValueMissing</c> to the <c>Forestry-StanForD</c> event source, naming the machine
+        /// and the element: for a message package whose setting for that element is <see cref="PolicyReaction.Warn"/>
+        /// </summary>
+        /// <param name="telemetry">The telemetry without the value, e.g. a forwarder's load</param>
+        /// <param name="context"></param>
+        /// <param name="element">The missing StanForD element, e.g. "OperatorKey"; never a value of the document</param>
+        public static void WarnRequiredValueMissing(ContextTelemetry telemetry, DeserializeContext context, string element)
+        {
+            ArgumentNullException.ThrowIfNull(telemetry);
+            ArgumentNullException.ThrowIfNull(context);
+
+            Machine? machine = telemetry.Telemetry as Machine
+                ?? context.Ancestors(telemetry).Select(ancestor => ancestor.Telemetry).OfType<Machine>().FirstOrDefault();
+            string name = string.IsNullOrEmpty(machine?.MachineUserID) ? "the machine" : machine.MachineUserID;
+            StanForDEventSource.Log.RequiredValueMissing(name, element);
         }
 
         /// <summary>

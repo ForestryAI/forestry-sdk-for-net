@@ -23,7 +23,8 @@ namespace Forestry.Samples.StanForD.Transfers
         [
             ("samples/stanford/README.md", [StanForDKind.Harvesting, StanForDKind.Forwarding, StanForDKind.HarvestingQuality]),
             ("sdk/stanford/Forestry.StanForD.Harvesting/README.md", [StanForDKind.Harvesting]),
-            ("sdk/stanford/Forestry.StanForD/README.md", [StanForDKind.Forwarding, StanForDKind.HarvestingQuality]),
+            ("sdk/stanford/Forestry.StanForD.Forwarding/README.md", [StanForDKind.Forwarding]),
+            ("sdk/stanford/Forestry.StanForD/README.md", [StanForDKind.HarvestingQuality]),
         ];
 
         /// <summary>

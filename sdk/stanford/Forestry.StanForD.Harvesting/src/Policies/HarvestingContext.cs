@@ -35,12 +35,16 @@ namespace Forestry.StanForD.Harvesting.Policies {
         /// <summary>
         /// The <see cref="Stem"/> open around a log, as a context telemetry (to ask what the document set)
         /// </summary>
+        /// <remarks>
+        /// A key of 0 counts as missing, for a stem and a log: that is how an empty element is read, and neither is ever
+        /// numbered 0 in the samples (spec 004, R53)
+        /// </remarks>
         /// <exception cref="InvalidDataException">The log is not inside a stem with a stem key</exception>
         public static ContextTelemetry StemTelemetry(ContextTelemetry log, DeserializeContext context)
         {
             ContextTelemetry? stem = context.Ancestors(log).FirstOrDefault(ancestor => ancestor.Telemetry is Stem);
 
-            if (stem is null || !stem.IsSet(nameof(Harvesting.Stem.StemKey)))
+            if (stem is null || stem.Telemetry.AsType<Stem>().StemKey == 0)
             {
                 throw new InvalidDataException($"Log {log.Telemetry.AsType<Log>().LogKey} is not inside a Stem with a {nameof(Harvesting.Stem.StemKey)}.");
             }
@@ -58,7 +62,8 @@ namespace Forestry.StanForD.Harvesting.Policies {
         {
             ContextTelemetry? header = context.Telemetries<HarvestedProductionHeader>().FirstOrDefault();
 
-            if (header is null || !header.IsSet(nameof(HarvestedProductionHeader.CreationDate)))
+            // An empty element is read as the year 1
+            if (header is null || header.Telemetry.AsType<HarvestedProductionHeader>().CreationDate == default)
             {
                 throw new InvalidDataException($"{what} has no creation time: no {nameof(HarvestedProductionHeader)}/{nameof(HarvestedProductionHeader.CreationDate)} is read before it.");
             }

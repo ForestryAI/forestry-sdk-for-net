@@ -42,6 +42,14 @@ namespace Forestry.StanForD {
         #endregion
 
         #region dimensions
+        /// <summary>
+        /// When production on the object started, with the machine's local offset, from StanForD
+        /// <c>ObjectDefinition/StartDate</c>; <c>null</c> when missing
+        /// </summary>
+        /// <remarks>
+        /// As written. Some machines give the document's own creation time here, in every document (spec 004, R40)
+        /// </remarks>
+        public DateTimeOffset? StartDate { get; set; }
         #endregion
     }
 }

@@ -36,5 +36,13 @@ namespace Forestry.StanForD.Diagnostics
         /// <param name="objectKey">The object's key</param>
         [Event(2, Level = EventLevel.Warning)]
         public void ContractNumberMissing(string machine, int objectKey) => WriteEvent(2, machine, objectKey);
+
+        /// <summary>
+        /// A value StanForD requires is missing, e.g. a load's operator key, and the setting is to warn
+        /// </summary>
+        /// <param name="machine">The machine's user id, or "the machine" when it is not read yet or missing</param>
+        /// <param name="element">The missing element, e.g. "OperatorKey"</param>
+        [Event(3, Level = EventLevel.Warning)]
+        public void RequiredValueMissing(string machine, string element) => WriteEvent(3, machine, element);
     }
 }

@@ -17,9 +17,18 @@ namespace Forestry.StanForD
         /// <param name="options">Options not used yet</param>
         /// <param name="configure">Changes the <see cref="StanForDOptions"/> defaults</param>
         /// <returns>The same options</returns>
+        /// <exception cref="InvalidOperationException">The options have StanForD's telemetries already: one options
+        /// object reads one message</exception>
         public static DeserializeXmlOptions AddStanForD(this DeserializeXmlOptions options, Action<StanForDOptions>? configure = null)
         {
             ArgumentNullException.ThrowIfNull(options);
+
+            if (options.Telemetries.Contains(typeof(Machine)))
+            {
+                throw new InvalidOperationException(
+                    $"StanForD is already added to these options. Use one {nameof(DeserializeXmlOptions)} object per message, " +
+                    "e.g. one for Harvesting and another for Forwarding.");
+            }
 
             StanForDOptions stanForD = new();
             configure?.Invoke(stanForD);

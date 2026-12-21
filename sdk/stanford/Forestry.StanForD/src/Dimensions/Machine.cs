@@ -3,8 +3,8 @@ using Forestry.Serialization;
 namespace Forestry.StanForD {
     /// <summary>
     /// The machine producing the document, from StanForD <c>Machine</c>. Its <see cref="MachineKey"/> starts every
-    /// metric's identification (<see cref="Identification.Create"/>). It never comes out: a context-only telemetry,
-    /// read so its values can be copied onto the metrics as dimensions
+    /// metric's identification (<see cref="Identification.Create(string, ReadOnlySpan{int})"/>). It never
+    /// comes out: a context-only telemetry, read so its values can be copied onto the metrics as dimensions
     /// </summary>
     /// <remarks>
     /// It extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only telemetries;

@@ -18,7 +18,7 @@ namespace Forestry.Samples.StanForD.Transfers.Tests
             { "samples/stanford/README.md", StanForDKind.Forwarding },
             { "samples/stanford/README.md", StanForDKind.HarvestingQuality },
             { "sdk/stanford/Forestry.StanForD.Harvesting/README.md", StanForDKind.Harvesting },
-            { "sdk/stanford/Forestry.StanForD/README.md", StanForDKind.Forwarding },
+            { "sdk/stanford/Forestry.StanForD.Forwarding/README.md", StanForDKind.Forwarding },
             { "sdk/stanford/Forestry.StanForD/README.md", StanForDKind.HarvestingQuality },
         };
 
