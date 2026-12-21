@@ -12,6 +12,9 @@ contracts/public-api.md, quickstart.md); `.specify/memory/constitution.md` 1.3.0
 
 **Prerequisites**: the spec, the plan and constitution 1.3.0, agreed by the developer (2026-12-21).
 
+**Board**: #256 (feature), with #250 (setup), #251 (US1), #252 (US2), #253 (US3), #254 (US4) and #255 (documentation, sample
+and finish), posted 2026-12-21.
+
 **Tests**: Required (constitution C5). In every story: test shells first, then a **test review gate** where the
 developer reviews them, then code. Shells may not compile until the code declares what they call.
 
@@ -35,9 +38,9 @@ developer reviews them, then code. Shells may not compile until the code declare
 
 ## Phase 1: Setup
 
-- [ ] T001 Reference Forestry.StanForD.Forwarding from `src/Forestry.ADX.StanForD.csproj`, and allow it in `HarvestingUploadTests.Bridge_ItShould_ReferenceOnlyWhatItBridges` (constitution A1)
-- [ ] T002 Move the contract check, path building and machine name out of `src/HarvestingBlobDefinition.cs` into internal `src/ContractPartitions.cs` and `src/MachineName.cs` (R2); blob names and error messages stay the same
-- [ ] T003 [P] Add to `test/Fixtures/MaskedSamples.cs` the 6 committed Forwarding documents, the local 217, and an attribute that skips a test where the 217 are missing
+- [x] T001 Reference Forestry.StanForD.Forwarding from `src/Forestry.ADX.StanForD.csproj`, and allow it in `HarvestingUploadTests.Bridge_ItShould_ReferenceOnlyWhatItBridges` (constitution A1)
+- [x] T002 Move the contract check, path building and machine name out of `src/HarvestingBlobDefinition.cs` into internal `src/ContractPartitions.cs` and `src/MachineName.cs` (R2); blob names and error messages stay the same
+- [x] T003 [P] Add to `test/Fixtures/MaskedSamples.cs` the 6 committed Forwarding documents, the local 217, and an attribute that skips a test where the 217 are missing
 
 **Checkpoint**: every existing test passes; the only one changed is T001's (SC-004, FR-011).
 
@@ -47,7 +50,7 @@ developer reviews them, then code. Shells may not compile until the code declare
 
 **Goal**: one call places partial loads and object ends in their folders.
 
-- [ ] T004 [US1] Test shells in `test/ForwardingUploadTests.cs`:
+- [x] T004 [US1] Test shells in `test/ForwardingUploadTests.cs`:
   - partial loads and object ends are placed and named as the layout says (US1-1, US1-2, FR-002, FR-003)
   - every partial load and object end of each committed document is in a blob once
   - a `PipeReader` gives the same blobs as a `Stream` (FR-001)
@@ -58,8 +61,8 @@ developer reviews them, then code. Shells may not compile until the code declare
   - an 18-digit load key keeps every digit, in the blob and its name (edge case)
   - a document without loads or end stores nothing and succeeds (edge case)
   - `AddForwarding` adjusts one setting and keeps the rest; called twice, it adjusts the same options (FR-001)
-- [ ] T005 [US1] **Test review gate**: the developer reviews T004
-- [ ] T006 [US1] Implement `src/ForwardingBlobDefinition.cs` and `src/ForwardingUpload.cs`, without an identification yet
+- [x] T005 [US1] **Test review gate**: the developer reviews T004 (2026-12-21: approved)
+- [x] T006 [US1] Implement `src/ForwardingBlobDefinition.cs` and `src/ForwardingUpload.cs`, without an identification yet
 
 **Checkpoint**: T004's tests pass.
 
@@ -134,7 +137,7 @@ developer reviews them, then code. Shells may not compile until the code declare
 
 - [ ] T022 Run every test of Forestry.ADX.StanForD, its performance tests and the samples' tests; pack against 1.0.0-rc.3 with no breaking change
 - [ ] T023 Compare the spec with the code and set its status to Implemented (G0)
-- [ ] T024 The developer compares the unloading time in the fingerprint with papiNet's practice (spec, Open 1; needs the D drive). **Before release**
+- [ ] T024 The developer compares the unloading time in the fingerprint with papiNet's practice (spec, Open 1). **Before release**
 - [ ] T025 The check on a real cluster (quickstart, SC-003), with the developer. **Before release**
 
 ---
