@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-21
 
-**Status**: Agreed by the developer, 2026-12-21
+**Status**: Implemented, 2026-12-21; before release: the fingerprint compared with papiNet's practice (T024) and the check on a
+real cluster (T025)
 
 **Input**: The developer (2026-12-21): Forestry.ADX.StanForD uploads Forwarding documents too, and can reference
 Forestry.StanForD.Forwarding as a project before it is released. Same setup as Forestry AI's for Harvesting; the folder

@@ -1,5 +1,19 @@
 # Release History
 
+## 1.0.0-rc.4 (Unreleased)
+
+### Features Added
+- **`UploadForwardingAsync`** uploads the partial loads and object ends of a StanForD Forwarding document in one call,
+  with a preset that `AddForwarding` adjusts, shaped as Harvesting's (ADX spec 005).
+- **`ForwardingIdentification`** `ForestryAI` (the preset's) and `StanForD`: a partial load or object end stored before
+  is left out. Forwarding's manifests are apart from Harvesting's.
+- **`kusto/Forwarding.kql`** creates the external tables `PartialLoads` and `ObjectEnds`, and the functions
+  `UniquePartialLoads()` and `UniqueObjectEnds()`, which give each once.
+
+### Other Changes
+- Depends on Forestry.StanForD.Forwarding, and on Forestry.StanForD.Harvesting 1.0.0-rc.2: an empty element is uploaded
+  as an empty text, no longer as `null`, and a stem or log without a key fails the upload.
+
 ## 1.0.0-rc.3 (2026-12-15)
 
 ### Other Changes

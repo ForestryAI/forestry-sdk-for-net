@@ -85,6 +85,40 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Equal("papinet", options.Uploads[HarvestingUpload.Name].CreateIdentification!().Name);
         }
 
+        // ADX spec 005, T017 - README "Forwarding"
+        [Fact]
+        public async Task Readme_UploadForwarding_ItShould_UploadTheDocument()
+        {
+            // Arrange
+            string path = MaskedSamples.Forwarding.Single(sample => sample.EndsWith("2026-01-28-1001.fpr.xml", StringComparison.Ordinal));
+            AzureDataExplorerClient client = new(FakeBlobStorage.Container, new FakeTokenProvider(), _storage.CreateOptions());
+
+            // Act
+            // README: forwarding
+            using FileStream document = File.OpenRead(path);
+            ClientResult<UploadResult> result = await client.UploadForwardingAsync(document);
+            // END README
+
+            // Assert
+            Assert.Equal([1L, 1L], result.Value.Blobs.Select(blob => blob.Count));
+        }
+
+        // ADX spec 005, T017 - README "Forwarding": Harvesting keeps its own identification
+        [Fact]
+        public void Readme_UseForwardingIdentification_ItShould_ChooseBothSides()
+        {
+            // Act
+            // README: forwarding identification
+            AzureDataExplorerClientOptions options = new AzureDataExplorerClientOptions().AddForwarding(forwarding =>
+            {
+                forwarding.UseIdentification(ForwardingIdentification.StanForD);
+            });
+            // END README
+
+            // Assert
+            Assert.Equal("stanford-forwarding", options.Uploads[ForwardingUpload.Name].CreateIdentification!().Name);
+        }
+
         // T057 - every example above is in the README word for word, and the quick start in Forestry.ADX's too
         [Fact]
         public void Readme_ItShould_ShowEveryExampleAsItIsTested()
@@ -93,7 +127,7 @@ namespace Forestry.ADX.StanForD.Tests
             IReadOnlyDictionary<string, string> examples = ReadmeExamples.Read("ReadmeTests.cs");
 
             // Assert
-            Assert.Equal(["adjust", "client", "identification", "upload"], examples.Keys.Order(StringComparer.Ordinal));
+            Assert.Equal(["adjust", "client", "forwarding", "forwarding identification", "identification", "upload"], examples.Keys.Order(StringComparer.Ordinal));
             Assert.All(examples, example => Assert.Contains(example.Value, ReadmeExamples.ReadText("README.md"), StringComparison.Ordinal));
             Assert.All(["client", "upload"], name => Assert.Contains(examples[name], ReadmeExamples.ReadText("Forestry.ADX.md"), StringComparison.Ordinal));
         }
@@ -114,6 +148,25 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.All(
                 ["StanForD", "digits", "Swedish", "partition", "encod"],
                 said => Assert.Contains(said, section, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // ADX spec 005, T017 - FR-010: what a reader would otherwise get wrong about Forwarding is said
+        [Theory]
+        [InlineData("an object end can be lost with StanForD's identification", "stanford-forwarding", "same object key", "not stored")]
+        [InlineData("a finished object can still get loads", "EndDate", "still be unloaded")]
+        [InlineData("each document gives small blobs", "small blobs")]
+        [InlineData("what the fingerprint is", "ObjectKey", "LocationKey", "DeliveryKey", "UnloadingTime")]
+        [InlineData("what to query in ADX", "Forwarding.kql", "UniquePartialLoads()", "UniqueObjectEnds()")]
+        public void Readme_Forwarding_ItShould_SayTheLimits(string subject, params string[] said)
+        {
+            // Arrange
+            string readme = ReadmeExamples.ReadText("README.md");
+
+            // Act
+            string section = Regex.Match(readme, @"^## Forwarding\n(.*?)(?=^## )", RegexOptions.Singleline | RegexOptions.Multiline).Groups[1].Value;
+
+            // Assert
+            Assert.All(said, text => Assert.True(section.Contains(text, StringComparison.OrdinalIgnoreCase), $"{subject}: '{text}' is missing"));
         }
     }
 }

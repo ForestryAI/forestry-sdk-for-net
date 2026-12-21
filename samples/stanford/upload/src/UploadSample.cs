@@ -8,7 +8,7 @@ using Forestry.ADX.StanForD;
 namespace Forestry.Samples.StanForD.Upload
 {
     /// <summary>
-    /// Uploads masked Harvesting documents, oldest first and up to <c>--parallel</c> at a time, to a container ADX reads
+    /// Uploads masked Harvesting documents, or Forwarding ones with <c>--message forwarding</c>, oldest first and up to <c>--parallel</c> at a time, to a container ADX reads
     /// as external tables, and prints Blob Storage's response for each blob
     /// </summary>
     public static class UploadSample
@@ -34,6 +34,7 @@ namespace Forestry.Samples.StanForD.Upload
             int count = DefaultCount;
             int parallel = DefaultParallel;
             string? contract = null;
+            bool forwarding = false;
             string documents = HarvestingDocuments.DefaultFolder;
 
             for (int i = 0; i < args.Length; i += 2)
@@ -59,6 +60,11 @@ namespace Forestry.Samples.StanForD.Upload
                         contract = value;
                         break;
 
+                    case "--message":
+                        forwarding = value is "forwarding";
+                        valid = value is "harvesting" or "forwarding";
+                        break;
+
                     case "--documents":
                         documents = value ?? documents;
                         break;
@@ -79,11 +85,11 @@ namespace Forestry.Samples.StanForD.Upload
                 return Usage(output, "The container is missing.");
             }
 
-            List<(string Name, string Path)> files = [.. HarvestingDocuments.Find(documents, contract).Take(count)];
+            List<(string Name, string Path)> files = [.. (forwarding ? HarvestingDocuments.FindForwarding(documents, contract) : HarvestingDocuments.Find(documents, contract)).Take(count)];
 
             if (files.Count == 0)
             {
-                output.WriteLine($"No masked Harvesting documents{(contract is null ? "" : $" for contract {contract}")} in {Path.GetFullPath(documents)}.");
+                output.WriteLine($"No masked {(forwarding ? "Forwarding" : "Harvesting")} documents{(contract is null ? "" : $" for contract {contract}")} in {Path.GetFullPath(documents)}.");
                 return 1;
             }
 
@@ -103,7 +109,7 @@ namespace Forestry.Samples.StanForD.Upload
                     {
                         using StringWriter lines = new();
                         List<UploadedBlob> uploaded = [];
-                        bool succeeded = await UploadAsync(client, file, lines, uploaded, cancellationToken);
+                        bool succeeded = await UploadAsync(client, forwarding, file, lines, uploaded, cancellationToken);
 
                         lock (printing)
                         {
@@ -133,14 +139,16 @@ namespace Forestry.Samples.StanForD.Upload
         /// </summary>
         /// <returns>False when nothing was committed because the upload failed</returns>
         private static async Task<bool> UploadAsync(
-            AzureDataExplorerClient client, (string Name, string Path) file, TextWriter output, List<UploadedBlob> blobs, CancellationToken cancellationToken)
+            AzureDataExplorerClient client, bool forwarding, (string Name, string Path) file, TextWriter output, List<UploadedBlob> blobs, CancellationToken cancellationToken)
         {
             output.WriteLine(file.Name);
 
             try
             {
                 await using Stream document = HarvestingDocuments.Open(file.Path);
-                ClientResult<UploadResult> result = await client.UploadHarvestingAsync(document, cancellationToken: cancellationToken);
+                ClientResult<UploadResult> result = forwarding
+                    ? await client.UploadForwardingAsync(document, cancellationToken: cancellationToken)
+                    : await client.UploadHarvestingAsync(document, cancellationToken: cancellationToken);
 
                 foreach (UploadedBlob blob in result.Value.Blobs)
                 {
@@ -149,7 +157,7 @@ namespace Forestry.Samples.StanForD.Upload
                     blobs.Add(blob);
                 }
 
-                // ADX spec 003: stems stored before are left out; the manifest records what this upload stored
+                // ADX spec 003: what was stored before is left out; the manifest records what this upload stored
                 PrintCounts(output, "Copies", result.Value.Copies);
                 PrintCounts(output, "Ignored", result.Value.Ignored);
 
@@ -222,7 +230,7 @@ namespace Forestry.Samples.StanForD.Upload
         private static int Usage(TextWriter output, string problem)
         {
             output.WriteLine(problem);
-            output.WriteLine("Usage: --container https://<account>.blob.core.windows.net/<container> [--count <n>] [--parallel <n>] [--contract <masked number>] [--documents <folder>]");
+            output.WriteLine("Usage: --container https://<account>.blob.core.windows.net/<container> [--message harvesting|forwarding] [--count <n>] [--parallel <n>] [--contract <masked number>] [--documents <folder>]");
             return 2;
         }
     }

@@ -125,18 +125,18 @@ developer reviews them, then code. Shells may not compile until the code declare
 
 ## Phase 6: Documentation and sample
 
-- [ ] T017 Test shells for the README's Forwarding examples in `test/ReadmeTests.cs`, and in `samples/stanford/upload/test/UploadSampleTests.cs`: `--message forwarding` uploads Forwarding documents, Harvesting stays the default, another value exits with 2 (R8)
-- [ ] T018 **Test review gate**: the developer reviews T017
-- [ ] T019 [P] README: upload, layout, identification, the fingerprint and why, the limits (StanForD's object ends, small blobs, `finished` is not `no more loads`), and the ADX functions (FR-010); its "Later" section keeps Quality
-- [ ] T020 [P] `--message` in `samples/stanford/upload/src/UploadSample.cs`, finding Forwarding documents too; its row in `samples/stanford/README.md`
-- [ ] T021 `CHANGELOG.md` and the StanForD lines of `sdk/azure/Forestry.ADX/README.md` and the root README, where they say only Harvesting is uploaded
+- [x] T017 Test shells for the README's Forwarding examples in `test/ReadmeTests.cs`, and in `samples/stanford/upload/test/UploadSampleTests.cs`: `--message forwarding` uploads Forwarding documents, Harvesting stays the default, another value exits with 2 (R8)
+- [x] T018 **Test review gate**: the developer reviews T017 (2026-12-21: approved)
+- [x] T019 [P] README: upload, layout, identification, the fingerprint and why, the limits (StanForD's object ends, small blobs, `finished` is not `no more loads`), and the ADX functions (FR-010); its "Later" section keeps Quality
+- [x] T020 [P] `--message` in `samples/stanford/upload/src/UploadSample.cs`, finding Forwarding documents too; its row in `samples/stanford/README.md`
+- [x] T021 `CHANGELOG.md` and the StanForD lines of `sdk/azure/Forestry.ADX/README.md` and the root README, where they say only Harvesting is uploaded
 
 ---
 
 ## Phase 7: Finish
 
-- [ ] T022 Run every test of Forestry.ADX.StanForD, its performance tests and the samples' tests; pack against 1.0.0-rc.3 with no breaking change
-- [ ] T023 Compare the spec with the code and set its status to Implemented (G0)
+- [x] T022 Run every test of Forestry.ADX.StanForD, its performance tests and the samples' tests; pack against 1.0.0-rc.3 with no breaking change
+- [x] T023 Compare the spec with the code and set its status to Implemented (G0)
 - [ ] T024 The developer compares the unloading time in the fingerprint with papiNet's practice (spec, Open 1). **Before release**
 - [ ] T025 The check on a real cluster (quickstart, SC-003), with the developer. **Before release**
 
