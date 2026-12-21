@@ -58,6 +58,7 @@ jobs:
   resolve:
     name: resolve
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       package: ${{ steps.resolve.outputs.package }}
       slnx: ${{ steps.resolve.outputs.slnx }}
@@ -143,6 +144,7 @@ jobs:
     name: pack
     needs: [resolve, checks]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       version: ${{ steps.version.outputs.version }}
     env:
@@ -246,6 +248,7 @@ jobs:
       && (needs.performance.result == 'success' || needs.performance.result == 'skipped')
       && github.event_name == 'workflow_dispatch' && inputs.dry-run == false && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     env:
@@ -294,6 +297,7 @@ jobs:
       && github.event_name == 'workflow_dispatch' && inputs.dry-run == false
       && inputs.destination == 'preview and nuget.org' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: nuget
     permissions:
       contents: read

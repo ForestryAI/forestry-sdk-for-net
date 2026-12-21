@@ -62,6 +62,17 @@ Built apart so that one package's failure never hides another's package (R7).
 |---|---|---|
 | Performance gate for the package's test project | `dotnet test <test project> -s <test folder>/Performance.runsettings` | An allocation or memory-growth gate fails (no timing gates, R6.7) |
 
+## Job `ci-ok` (#242)
+
+Runs last, always, after every phase. The only check the `main` ruleset requires, so a package added to the
+matrices needs no ruleset change.
+
+| Step | Local command | Fails when |
+|---|---|---|
+| Every job passed | – | The result of `build-test`, `pack` or `performance` is anything but `success` |
+
+**Time limits**: every phase job has `timeout-minutes: 15`, `ci-ok` 5.
+
 ## Not in this workflow
 
 Publishing of any kind (C0) — see `release-workflow.md`.
