@@ -311,8 +311,10 @@ which is why they are no real assortment codes (R48).
 None of these stops the plan; the rule for each is in the spec's "What we don't know".
 
 - Who fills in road condition, and with which codes (U1, U2). VIOL Koder (version 11.2, p. 28) has a road standard of
-  four digits that the element is probably meant to hold. No sample has a digit in it, so there is nothing to test a
-  reading on, and the package does not decode it.
+  four digits that the element is probably meant to hold, and lists of their own for reloading, snow ploughing and strip
+  road (p. 29). Checked 2026-12-21: the codes are Swedish industry practice, not StanForD's. The schema says "non
+  standardised codes (free text)", and the introduction names the element without any codes. No sample has a digit in it,
+  so there is nothing to test a reading on, and the package does not decode it.
 - Why 4 of 6 machines start delivery keys again at 1 in every document, although a key should be unique for the machine
   (U9). It does not touch the reader, which uses the key only within a document, nor any `Id`, which has no delivery
   key in it.

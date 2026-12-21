@@ -214,7 +214,7 @@ the document says, leaves empty what it does not, and interprets nothing.
 
 | # | Question | What the package does |
 |---|---|---|
-| U1 | Who fills in road condition, and with which codes? It may be meant for the Swedish road standard of four digits [3, p. 28] | Carries it as written |
+| U1 | Who fills in road condition, and with which codes? StanForD has none. It may be meant for the Swedish ones: a road standard of four digits, and codes for reloading, snow ploughing and strip road [3, pp. 28-29] | Carries it as written |
 | U2 | When it is missing, does the transporter get it some other way? | Nothing |
 | U3 | Is one delivery at one landing one pile? | Never calls it a pile |
 | U4 | Who decides what a delivery contains: the office or the operator? | Carries the delivery as written |

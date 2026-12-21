@@ -261,7 +261,7 @@ later adds to the package without changing what is already stored.
 
 | # | Question | What we do meanwhile | Who could answer |
 |---|---|---|---|
-| U1 | Who fills in road condition, and with which codes? StanForD calls it free text without a standard. VIOL Koder (p. 28) has a road standard of four digits: how much weight public roads bear, access to private roads over the year, how a truck with a trailer gets through, and where it can turn. It is probably what the element is meant to hold: industry practice reads the first three digits the same way, and three more for reloading to a trailer, strip road and snow ploughing. The `----` in the samples may be its four digits left empty, which is a guess | `RoadCondition` as written, empty when missing. The README points to the road standard; nothing is decoded, no default such as "passable" | Transport planner, Skogforsk |
+| U1 | Who fills in road condition, and with which codes? StanForD calls it free text without a standard. VIOL Koder (p. 28) has a road standard of four digits: how much weight public roads bear, access to private roads over the year, how a truck with a trailer gets through, and where it can turn. Beside it are separate lists for reloading to a trailer, snow ploughing and strip road (p. 29), and Södra, a Swedish forest owners' association, describes all of them as one code of seven digits. It is probably what the element is meant to hold. The `----` in the samples may be its four digits left empty, which is a guess | `RoadCondition` as written, empty when missing. The README points to the road standard; nothing is decoded, no default such as "passable" | Transport planner, Skogforsk |
 | U2 | When road condition is missing, does the transporter get it elsewhere (a phone call, an instruction, a map)? | Nothing: missing says nothing about the road | Transport planner |
 | U3 | Is one delivery at one landing one pile? The introduction describes it so, but does not require it | Never called a pile | Forwarder operator |
 | U4 | Who decides what a delivery contains: the office or the operator? | The delivery as written | Forwarder operator, Skogforsk |
@@ -538,7 +538,7 @@ over the StanForD value, and a text that does not fit leaves those members empty
 | Candidate | Reads | What is known | What is not |
 |---|---|---|---|
 | Assortment code | `DeliveryInfo`, and Harvesting's `ProductInfo` | Kind of wood, species and variant, such as `104-1` ("An example of working with scattered documentation") | Codes of a single industry, and use outside Sweden (U5) |
-| Road condition | `RoadCondition` | The road standard in VIOL Koder (p. 28): bearing, access over the year, passability with a trailer, turning | Industry practice reads other digits from the fourth on, for reloading, strip road and snow ploughing. No sample has a value to test with (U1) |
+| Road condition | `RoadCondition` | Swedish codes, not StanForD's: the road standard in VIOL Koder (p. 28), with bearing, access over the year, passability with a trailer and turning; then reloading, snow ploughing and strip road (p. 29). The papiNet code list (version 56.0, pp. 69-70) has the same as four properties of a landing | Whether forwarders write four digits or all seven, and in which order. No sample has a value to test with (U1) |
 | Contract number | `OperationalContractNumber`, also in Harvesting | Today only a missing one is reacted to | Which form a valid one has, and a public source for it |
 
 ## Assumptions
