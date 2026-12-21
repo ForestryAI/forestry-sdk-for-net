@@ -72,7 +72,7 @@ developer reviews them, then code. Shells may not compile until the code declare
 
 **Goal**: 217 documents store 371 partial loads and 5 object ends.
 
-- [ ] T007 [US2] Test shells in `test/ForwardingIdentificationTests.cs`:
+- [x] T007 [US2] Test shells in `test/ForwardingIdentificationTests.cs`:
   - a document uploaded twice stores nothing the second time and counts the copies (CI)
   - all 217 documents, in order, reversed and shuffled, store 371 and 5 (US2-1, SC-001; local)
   - each part of the fingerprint, changed alone, stores the load and reports a likely wipe (US2-2)
@@ -82,9 +82,9 @@ developer reviews them, then code. Shells may not compile until the code declare
   - a partial load's key never equals an object end's (FR-007)
   - `AddForwarding` and a client without it both use Forestry AI's identification (FR-005)
   - a missing machine user id fails the upload, and `InvalidIdentity` can change that
-- [ ] T008 [US2] **Test review gate**: the developer reviews T007
-- [ ] T009 [US2] Implement `src/ForwardingIdentification.cs` with `ForestryAI`, and `UseIdentification` in `src/ForwardingUpload.cs`; the preset uses it
-- [ ] T010 [US2] Performance test in `test/PerformanceTests.cs`: ten times the loads need less than one more block beyond their manifest (SC-002)
+- [x] T008 [US2] **Test review gate**: the developer reviews T007 (2026-12-21: approved)
+- [x] T009 [US2] Implement `src/ForwardingIdentification.cs` with `ForestryAI`, and `UseIdentification` in `src/ForwardingUpload.cs`; the preset uses it
+- [x] T010 [US2] Performance test in `test/PerformanceTests.cs`: ten times the loads need less than one more block beyond their manifest (SC-002)
 
 **Checkpoint**: T007's and T010's tests pass. This is the first useful version.
 

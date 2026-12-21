@@ -23,14 +23,14 @@ namespace Forestry.ADX.StanForD
 
         /// <summary>
         /// Creates the preset: partial loads and object ends, placed by <see cref="ForwardingBlobDefinition"/>, with the
-        /// default sizes
+        /// default sizes, and <see cref="ForwardingIdentification.ForestryAI"/>, so a copy of a load is not stored again
         /// </summary>
         /// <returns>New upload options</returns>
         public static UploadOptions CreateOptions() =>
-            new(static () => new DeserializeXmlOptions().AddForwarding(), new SerializeJsonLinesOptions().AddForwarding())
+            new UploadOptions(static () => new DeserializeXmlOptions().AddForwarding(), new SerializeJsonLinesOptions().AddForwarding())
             {
                 CreateBlobDefinition = static () => new ForwardingBlobDefinition()
-            };
+            }.UseIdentification(ForwardingIdentification.ForestryAI);
 
         /// <summary>
         /// Adds the preset to a client's options, or adjusts the one already there. Only needed to adjust it
@@ -51,6 +51,25 @@ namespace Forestry.ADX.StanForD
             }
 
             configure?.Invoke(forwarding);
+            return options;
+        }
+
+        /// <summary>
+        /// Sets both sides of Forwarding's identity from one choice: the deserialization's <c>MetricIdentification</c> and
+        /// the upload's <see cref="UploadOptions.CreateIdentification"/>, so a partial load's <c>Id</c> and its manifest agree
+        /// </summary>
+        /// <param name="options">Forwarding's upload options, e.g. in <see cref="AddForwarding"/></param>
+        /// <param name="identification">The choice</param>
+        /// <returns>The options</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="identification"/> is null</exception>
+        public static UploadOptions UseIdentification(this UploadOptions options, ForwardingIdentification identification)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+            ArgumentNullException.ThrowIfNull(identification);
+
+            MetricIdentification metricIdentification = identification.MetricIdentification;
+            options.CreateDeserializeOptions = () => new DeserializeXmlOptions().AddForwarding(forwarding => forwarding.MetricIdentification = metricIdentification);
+            options.CreateIdentification = identification.CreateIdentification;
             return options;
         }
 
