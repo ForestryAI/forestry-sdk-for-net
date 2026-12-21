@@ -3,7 +3,7 @@
 ## 1. Purpose
 
 **Forestry.StanForD** holds what StanForD's production messages share, so that each message's own package
-(the first is **Forestry.StanForD.Harvesting**, for Harvesting documents, `hpr`) turns its documents into flat
+(**Forestry.StanForD.Harvesting** for `hpr`, **Forestry.StanForD.Forwarding** for `fpr`) turns its documents into flat
 telemetries ready for big data analysis. StanForD is the XML standard published by [Skogforsk](https://www.skogforsk.se/) for
 exchanging forest machine data.
 
@@ -73,10 +73,9 @@ definitions, never stems or logs (measuring it is a later specification).
 
 ## 3. Scope
 
-- **In**: StanForD 2010 Harvesting documents (`hpr`) in XML, read with telemetry types following the latest
+- **In**: StanForD 2010 Harvesting (`hpr`) and Forwarding (`fpr`) documents in XML, read with telemetry types following the latest
   schema version, V4p1; the document's version is not checked (the real documents tested are 3.5).
-- **Out**: the other StanForD document families (Quality, Production Instructions). Forwarding is being
-  added as a package of its own (spec 004);
+- **Out**: the other StanForD document families (Quality, Production Instructions);
   StanForD's older, non-XML format; writing telemetries to storage (the Azure Blob sink is later work);
   extension elements, which belong to the program that wrote them.
 
@@ -93,8 +92,9 @@ definitions, never stems or logs (measuring it is a later specification).
   media package (spec 002, the deserialization context). They read the document, build telemetries, keep telemetries
   in the deserialization context and call the policies (`Construct`, `Set`, `Complete`, `Clear`).
   Forestry.StanForD references `Forestry.Serialization.Xml`.
-- **`Forestry.StanForD.Forwarding`**: Forwarding's metrics, built on this package the same way, and never on
-  Harvesting. Still empty (spec 004).
+- **`Forestry.StanForD.Forwarding`**: Forwarding's metrics (`PartialLoad`, `ObjectEnd`), their parts, landings,
+  deliveries and policies, set up with `AddForwarding()`, built on this package the same way, and never on Harvesting
+  (constitution A1, spec 004).
 - **Later**: a package per further message.
 
 **Stability:** POC, a working example; fragile in places (section 7).
@@ -112,9 +112,14 @@ definitions, never stems or logs (measuring it is a later specification).
 | StanForD | Parts of definitions | `ContactInformation`, `ClassifiedProductDefinition`, `ProductDestination`, `LoggingContractor` (copied onto their definition or machine) | no |
 | Harvesting | Log measurements | `LogVolume`, `LogMeasurement`, `LogDiameter` (copied onto the open log) | no |
 | Harvesting | Stem metrics | `StemCoordinates`, `BoomPositioning`, `SingleTreeProcessedStem` (copied onto the open stem) | no |
+| Forwarding | Enumerated | `PartialLoad`, `ObjectEnd` | yes |
+| Forwarding | Root and header | `ForwardedProduction`, `ForwardedProductionHeader` (kept until the end) | no |
+| Forwarding | Landings and deliveries | `LocationDefinition`, `DeliveryDefinition` (kept until the end) | no |
+| Forwarding | Trip | `Load` (open around its partial loads) | no |
 | StanForD | Coordinates | `Latitude`, `Longitude` (registered by the message package, which copies them, signed, onto its metric) | no |
 
-Members and their StanForD sources: `specs/001-harvesting-telemetries/data-model.md`.
+Members and their StanForD sources: `specs/001-harvesting-telemetries/data-model.md` and
+`specs/004-forwarding/data-model.md`.
 
 ### 5.2 Policies
 
@@ -157,6 +162,7 @@ often 65535, the schema's default value; a `Latitude` also appears in species gr
 - Spec 001 (#90) is implemented and passes against real Harvesting documents.
 - Spec 003 (#188) is under way: Harvesting moved into Forestry.StanForD.Harvesting (US1); identification by
   StanForD's keys follows.
+- Spec 004 adds Forwarding: both metrics and the sample are built; the package is not released.
 - **#110**: a telemetry type and a member sharing an element name are not rejected (Forestry StanForD relies
   on it for `Latitude` and `Longitude`), and telemetry types match their element name anywhere in the
   document (handled for coordinates by ignoring those outside `StemCoordinates`).

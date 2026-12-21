@@ -196,9 +196,10 @@ Querying the files happens outside this SDK.
   that a copy of a stem is not stored twice, written as JSON Lines, and uploaded to Azure Blob Storage, where a real
   Azure Data Explorer cluster has queried them. Masked, real-shaped documents to try it with are in
   [`samples/`](samples/README.md). Every package on that path is a release candidate on nuget.org.
+- **Under way**: StanForD Forwarding documents, read as what was put at which landing. It works on the
+  [samples](samples/README.md), and is not released yet.
 - **Next**: tracing stems and logs to the file they came from
-  ([#239](https://github.com/ForestryAI/forestry-sdk-for-net/issues/239)), then StanForD's Forwarding and quality
-  documents.
+  ([#239](https://github.com/ForestryAI/forestry-sdk-for-net/issues/239)), then StanForD's quality documents.
 - **Later**: machine monitoring (StanForD's MOM documents); identifying machines as papiNet does
   (`Forestry.PapiNet.Measuring`); clients for other big data resources; a UTF-8 Parquet writer (`Forestry.Parquet`).
 
@@ -217,6 +218,7 @@ In the order of the path from a StanForD document to big data files:
 | [Forestry.Serialization.JsonLines](sdk/serialization/Forestry.Serialization.JsonLines/README.md) | `sdk/serialization` | [JSON Lines](https://jsonlines.org/) format for Forestry.Serialization: writes each telemetry as one line. | [![Forestry.Serialization.JsonLines on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Serialization.JsonLines?label=)](https://www.nuget.org/packages/Forestry.Serialization.JsonLines) |
 | [Forestry.StanForD](sdk/stanford/Forestry.StanForD/README.md) | `sdk/stanford` | What [StanForD](https://www.skogforsk.se/)'s production messages share: the machine, the common definitions and their policies. | [![Forestry.StanForD on nuget.org](https://img.shields.io/nuget/vpre/Forestry.StanForD?label=)](https://www.nuget.org/packages/Forestry.StanForD) |
 | [Forestry.StanForD.Harvesting](sdk/stanford/Forestry.StanForD.Harvesting/README.md) | `sdk/stanford` | Harvesting documents (`.hpr`) as Stem and Log telemetries. | [![Forestry.StanForD.Harvesting on nuget.org](https://img.shields.io/nuget/vpre/Forestry.StanForD.Harvesting?label=)](https://www.nuget.org/packages/Forestry.StanForD.Harvesting) |
+| [Forestry.StanForD.Forwarding](sdk/stanford/Forestry.StanForD.Forwarding/README.md) | `sdk/stanford` | Forwarding documents (`.fpr`) as what was put at which landing. | Not published yet |
 | [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. | [![Forestry.Core on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Core?label=)](https://www.nuget.org/packages/Forestry.Core) |
 | [Forestry.ADX](sdk/azure/Forestry.ADX/README.md) | `sdk/azure` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: collects telemetries into partitions and sends them to Azure Blob Storage for ADX. | [![Forestry.ADX on nuget.org](https://img.shields.io/nuget/vpre/Forestry.ADX?label=)](https://www.nuget.org/packages/Forestry.ADX) |
 | [Forestry.ADX.StanForD](sdk/azure/Forestry.ADX.StanForD/README.md) | `sdk/azure` | Uploads StanForD documents with Forestry.ADX: presets for partitions, blob names and sizes, Harvesting first. | [![Forestry.ADX.StanForD on nuget.org](https://img.shields.io/nuget/vpre/Forestry.ADX.StanForD?label=)](https://www.nuget.org/packages/Forestry.ADX.StanForD) |
