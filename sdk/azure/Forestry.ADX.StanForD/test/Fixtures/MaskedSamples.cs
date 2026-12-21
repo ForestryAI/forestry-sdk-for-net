@@ -38,6 +38,27 @@ namespace Forestry.ADX.StanForD.Tests.Fixtures
             [.. Directory.EnumerateFiles(Path.Combine(Documents, Contract, "harvesting"), "*.hpr.gz").Order(StringComparer.Ordinal)];
 
         /// <summary>
+        /// The committed Forwarding documents, one per contract, by path (ADX spec 005)
+        /// </summary>
+        public static IReadOnlyList<string> Forwarding { get; } =
+            [.. Directory.EnumerateFiles(Documents, "*.fpr.xml", SearchOption.AllDirectories).Order(StringComparer.Ordinal)];
+
+        /// <summary>
+        /// Every contract's local Forwarding documents, compressed, by path; empty where they are not
+        /// </summary>
+        public static IReadOnlyList<string> AllForwarding { get; } =
+            [.. Directory.EnumerateFiles(Documents, "*.fpr.gz", SearchOption.AllDirectories).Order(StringComparer.Ordinal)];
+
+        /// <summary>
+        /// What <see cref="AllForwarding"/> holds: 217 documents, 371 different partial loads and 5 object ends
+        /// </summary>
+        public const int ForwardingDocuments = 217;
+
+        public const int PartialLoads = 371;
+
+        public const int ObjectEnds = 5;
+
+        /// <summary>
         /// Opens a document, decompressing a <c>.gz</c>
         /// </summary>
         public static Stream Open(string path) =>
@@ -92,6 +113,20 @@ namespace Forestry.ADX.StanForD.Tests.Fixtures
             if (MaskedSamples.ContractDocuments.Count < 20)
             {
                 Skip = $"samples/stanford/documents/{MaskedSamples.Contract}/harvesting holds {MaskedSamples.ContractDocuments.Count} compressed documents, not the 20 local ones.";
+            }
+        }
+    }
+
+    /// <summary>
+    /// A test over <see cref="MaskedSamples.AllForwarding"/>: skipped unless the developer's machine has them
+    /// </summary>
+    public sealed class AllForwardingTheoryAttribute : TheoryAttribute
+    {
+        public AllForwardingTheoryAttribute()
+        {
+            if (MaskedSamples.AllForwarding.Count < MaskedSamples.ForwardingDocuments)
+            {
+                Skip = $"samples/stanford/documents holds {MaskedSamples.AllForwarding.Count} compressed Forwarding documents, not the {MaskedSamples.ForwardingDocuments} local ones.";
             }
         }
     }

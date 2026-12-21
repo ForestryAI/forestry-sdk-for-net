@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="$(MSBuildThisFileDirectory)\..\..\Forestry.ADX\src\Forestry.ADX.csproj" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)\..\..\..\stanford\Forestry.StanForD.Harvesting\src\Forestry.StanForD.Harvesting.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)\..\..\..\stanford\Forestry.StanForD.Forwarding\src\Forestry.StanForD.Forwarding.csproj" />
   </ItemGroup>
 
   <ItemGroup>
