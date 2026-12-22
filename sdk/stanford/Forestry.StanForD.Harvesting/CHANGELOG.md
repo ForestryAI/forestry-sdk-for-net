@@ -1,6 +1,6 @@
 # Release History
 
-## 1.0.0-rc.2 (Unreleased)
+## 1.0.0-rc.2 (2026-12-22)
 
 ### Breaking Changes
 - `UnmatchedOccurrence`, `CoordinateReferenceSystem`, `Latitude` and `Longitude` moved to Forestry.StanForD, since

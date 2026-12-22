@@ -22,7 +22,7 @@ Each message has a package of its own, built on this one. Start there:
 - [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md) flattens Harvesting documents (`hpr`) into
   stems and logs.
 - [Forestry.StanForD.Forwarding](../Forestry.StanForD.Forwarding/README.md) flattens Forwarding documents (`fpr`) into
-  what was put at which landing. Not released yet.
+  what was put at which landing.
 
 ## Install
 

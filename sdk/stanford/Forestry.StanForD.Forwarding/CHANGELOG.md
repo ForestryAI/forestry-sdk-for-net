@@ -1,6 +1,8 @@
 # Release History
 
-## 1.0.0-beta.1 (Unreleased)
+## 1.0.0-rc.1 (2026-12-22)
+
+The first release, on nuget.org.
 
 ### Features Added
 - `AddForwarding` reads StanForD Forwarding (`fpr`) documents into flat `PartialLoad` metrics: what was put at which

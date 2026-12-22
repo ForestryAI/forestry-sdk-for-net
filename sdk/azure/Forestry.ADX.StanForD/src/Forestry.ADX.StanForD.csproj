@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Description>Forestry ADX StanForD: presets uploading StanForD documents to Azure Blob Storage for Azure Data Explorer with Forestry.ADX</Description>
     <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>
-    <Version>1.0.0-rc.3</Version>
+    <Version>1.0.0-rc.4</Version>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <PackageTags>Forestry ADX AzureDataExplorer StanForD Telemetry</PackageTags>
