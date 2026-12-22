@@ -34,3 +34,12 @@ Prerequisites as spec 003's quickstart: an empty container, Storage Blob Data Co
    | `UniqueObjectEnds() \| count` | 5 |
 
 4. Long keys: `UniquePartialLoads() | where LoadKey == 202602240909555404 | count` gives at least 1, so no digit is lost.
+
+**Run on 2026-12-22** by the developer (a Dev cluster, `E2a_v4`, and a storage account in North Europe):
+
+| Step | Result |
+|---|---|
+| 1 | 208 partial load blobs, 5 object end blobs and 6 manifests, one per machine |
+| 2 | The two tables and two functions were created as written, with only the container's URL changed |
+| 3 | 371, 371 and 5, as expected |
+| 4 | 6: the load has 6 partial loads in its document, so every digit was kept |

@@ -118,3 +118,16 @@ A throwaway version ran all 217 masked documents against Blob Storage in memory 
 - **Decision**: `samples/stanford/upload` gets `--message forwarding`; Harvesting stays the default.
 - **Rationale**: The check on a real cluster (SC-003) needs a way to upload the documents, and a new user sees that only
   one call differs.
+
+## R9 - The unloading time stays in the fingerprint
+
+- **Decision** (developer, 2026-12-22): Forestry AI's fingerprint keeps the unloading time, after a comparison with
+  papiNet's practice.
+- **papiNet's practice**: a copy has the same machine, object and load key, and a whole load is decided at once. Nothing
+  tells a reused load key from a copy. On the 217 masked documents this also gives 371 partial loads.
+- **Rationale**: Forestry AI's identification uses the machine user id, which stays the same when a computer is wiped,
+  so it needs a check of its own. Object, location and delivery are the same for 4,032 of 14,148 pairs of different
+  loads; with the unloading time, for none. Without it, new loads could be lost and nothing would say so.
+- **Risk accepted**: StanForD gives the time to the load, not to each partial load. A machine that changed it in a later
+  document would have the load's earlier partial loads stored, and counted by `UniquePartialLoads()`, twice. In the
+  samples, 55 of 242 loads have several partial loads, and none changes its time or gains a partial load later.
