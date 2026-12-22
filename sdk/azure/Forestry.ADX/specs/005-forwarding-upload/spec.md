@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-21
 
-**Status**: Implemented, 2026-12-21; before release: the fingerprint compared with papiNet's practice (T024) and the check on a
-real cluster (T025)
+**Status**: Implemented, 2026-12-21; the check on a real cluster passed 2026-12-22 (T025). The fingerprint was compared with
+papiNet's practice and kept the same day (T024)
 
 **Input**: The developer (2026-12-21): Forestry.ADX.StanForD uploads Forwarding documents too, and can reference
 Forestry.StanForD.Forwarding as a project before it is released. Same setup as Forestry AI's for Harvesting; the folder
@@ -251,5 +251,5 @@ Forestry.StanForD.Forwarding added there, a MINOR amendment (1.3.0), proposed wi
 
 ## Open
 
-1. **The unloading time in Forestry AI's fingerprint**: proposed. The developer compares it with papiNet's practice before
-   release; changing it later would take loads already stored for new ones. Building does not wait for it.
+Nothing. The unloading time in Forestry AI's fingerprint was compared with papiNet's practice and kept (developer,
+2026-12-22; research R9).

@@ -226,10 +226,13 @@ UniquePartialLoads()
 ```
 
 `UniqueObjectEnds()` answers which sites are finished. Both group by named columns, never by `Id`, so the counts do not
-depend on the identification. The script has not been run on a real cluster yet.
+depend on the identification. The script was run on a real cluster on 2026-12-22, with the masked documents of the
+[samples](../../../samples/stanford/README.md#running-the-upload-sample): the counts were as expected.
 
 ### Limits of forwarding
 
+- **A changed unloading time counts twice.** The time belongs to the whole load. If a machine changed it in a later
+  document, the load's partial loads would be stored again, and the query would count both. No sample does this.
 - **`stanford-forwarding` can lose object ends.** Some machines give every site the same object key. The end of such a
   machine's next site is then taken for a copy and not stored, and nothing says so. The default stores it.
 - **Finished does not mean no more loads.** A load can still be unloaded after `EndDate`: in the samples up to 19

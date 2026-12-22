@@ -137,8 +137,8 @@ developer reviews them, then code. Shells may not compile until the code declare
 
 - [x] T022 Run every test of Forestry.ADX.StanForD, its performance tests and the samples' tests; pack against 1.0.0-rc.3 with no breaking change
 - [x] T023 Compare the spec with the code and set its status to Implemented (G0)
-- [ ] T024 The developer compares the unloading time in the fingerprint with papiNet's practice (spec, Open 1). **Before release**
-- [ ] T025 The check on a real cluster (quickstart, SC-003), with the developer. **Before release**
+- [ ] T024 The developer compares the unloading time in the fingerprint with papiNet's practice (research R9). **Before release** (2026-12-22: compared, kept)
+- [x] T025 The check on a real cluster (quickstart, SC-003), with the developer. **Before release** (2026-12-22: passed)
 
 ---
 
