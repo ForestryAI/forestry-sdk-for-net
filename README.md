@@ -196,8 +196,8 @@ Querying the files happens outside this SDK.
   that a copy of a stem is not stored twice, written as JSON Lines, and uploaded to Azure Blob Storage, where a real
   Azure Data Explorer cluster has queried them. Masked, real-shaped documents to try it with are in
   [`samples/`](samples/README.md). Every package on that path is a release candidate on nuget.org.
-- **Under way**: StanForD Forwarding documents, read as what was put at which landing. It works on the
-  [samples](samples/README.md), and is not released yet.
+- **Under way**: StanForD Forwarding documents, read as what was put at which landing and uploaded to
+  Azure Blob Storage. It works on the [samples](samples/README.md), and is not released yet.
 - **Next**: tracing stems and logs to the file they came from
   ([#239](https://github.com/ForestryAI/forestry-sdk-for-net/issues/239)), then StanForD's quality documents.
 - **Later**: machine monitoring (StanForD's MOM documents); identifying machines as papiNet does
@@ -221,7 +221,7 @@ In the order of the path from a StanForD document to big data files:
 | [Forestry.StanForD.Forwarding](sdk/stanford/Forestry.StanForD.Forwarding/README.md) | `sdk/stanford` | Forwarding documents (`.fpr`) as what was put at which landing. | Not published yet |
 | [Forestry.Core](sdk/core/Forestry.Core/README.md) | `sdk/core` | Forestry-specific pieces on top of System.ClientModel's client pipeline: defaults, a retry policy with jitter and a maximum delay, a pipeline policy from a delegate. | [![Forestry.Core on nuget.org](https://img.shields.io/nuget/vpre/Forestry.Core?label=)](https://www.nuget.org/packages/Forestry.Core) |
 | [Forestry.ADX](sdk/azure/Forestry.ADX/README.md) | `sdk/azure` | [Azure Data Explorer](https://learn.microsoft.com/en-us/azure/data-explorer/data-explorer-overview) client: collects telemetries into partitions and sends them to Azure Blob Storage for ADX. | [![Forestry.ADX on nuget.org](https://img.shields.io/nuget/vpre/Forestry.ADX?label=)](https://www.nuget.org/packages/Forestry.ADX) |
-| [Forestry.ADX.StanForD](sdk/azure/Forestry.ADX.StanForD/README.md) | `sdk/azure` | Uploads StanForD documents with Forestry.ADX: presets for partitions, blob names and sizes, Harvesting first. | [![Forestry.ADX.StanForD on nuget.org](https://img.shields.io/nuget/vpre/Forestry.ADX.StanForD?label=)](https://www.nuget.org/packages/Forestry.ADX.StanForD) |
+| [Forestry.ADX.StanForD](sdk/azure/Forestry.ADX.StanForD/README.md) | `sdk/azure` | Uploads StanForD documents with Forestry.ADX: presets for partitions, blob names and sizes, for Harvesting and, from the next release, Forwarding. | [![Forestry.ADX.StanForD on nuget.org](https://img.shields.io/nuget/vpre/Forestry.ADX.StanForD?label=)](https://www.nuget.org/packages/Forestry.ADX.StanForD) |
 
 Outside that path:
 

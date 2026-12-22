@@ -6,7 +6,7 @@ published ones on nuget.org), and none of them is shipped.
 
 | Sample | What it shows |
 |---|---|
-| [stanford](stanford/README.md) | Real-shaped StanForD documents (Harvesting, Forwarding, Harvesting quality control), masked so no device, actor, contract or place can be identified, and samples that turn the Harvesting ones into stem and log telemetries, written as JSON Lines or uploaded to Azure Blob Storage for ADX, and print what the Forwarding ones say lies at each landing |
+| [stanford](stanford/README.md) | Real-shaped StanForD documents (Harvesting, Forwarding, Harvesting quality control), masked so no device, actor, contract or place can be identified, and samples that turn the Harvesting ones into stem and log telemetries, written as JSON Lines, print what the Forwarding ones say lies at each landing, and upload both to Azure Blob Storage for ADX |
 
 To run the Harvesting sample:
 

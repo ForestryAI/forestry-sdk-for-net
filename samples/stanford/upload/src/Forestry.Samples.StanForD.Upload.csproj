@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Masked Harvesting documents to a Blob Storage container, for ADX (ADX spec 001, quickstart.md) -->
+  <!-- Masked Harvesting or Forwarding documents to a Blob Storage container, for ADX (ADX spec 001, quickstart.md) -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFrameworks>$(RequiredTargetFrameworks)</TargetFrameworks>

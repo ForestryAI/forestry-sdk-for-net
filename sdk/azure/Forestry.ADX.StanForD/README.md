@@ -2,8 +2,11 @@
 
 Uploads StanForD documents to Azure Blob Storage for Azure Data Explorer (ADX) in one call. It joins
 [Forestry.ADX](../Forestry.ADX/README.md), which uploads, and
-[Forestry.StanForD.Harvesting](../../stanford/Forestry.StanForD.Harvesting/README.md), which reads the documents.
-Harvesting documents come first.
+[Forestry.StanForD.Harvesting](../../stanford/Forestry.StanForD.Harvesting/README.md) and
+[Forestry.StanForD.Forwarding](../../stanford/Forestry.StanForD.Forwarding/README.md), which read the documents.
+
+The sections up to [Adjusting the preset](#adjusting-the-preset) are about Harvesting; [Forwarding](#forwarding) says what
+differs. Forwarding is not in the published package yet; it comes with the next release.
 
 Free under the MIT license.
 
@@ -158,6 +161,84 @@ AzureDataExplorerClientOptions options = new AzureDataExplorerClientOptions().Ad
 
 Give the options to the client; `UploadHarvestingAsync` uses them. Everything not adjusted keeps its value.
 
+## Forwarding
+
+Forwarders write what they put at each landing. A document becomes two kinds of telemetries, described in
+[Forestry.StanForD.Forwarding's README](../../stanford/Forestry.StanForD.Forwarding/README.md):
+
+- **Partial load**: what was put at one landing from one load, of one delivery.
+- **Object end**: the operator marked the object, the site, as finished.
+
+Uploading takes the same one call, with the same client:
+
+```csharp
+using FileStream document = File.OpenRead(path);
+ClientResult<UploadResult> result = await client.UploadForwardingAsync(document);
+```
+
+The date, contract, machine name and sizes follow Harvesting's rules above and below. The rest of the preset is:
+
+| Setting | Value |
+|---|---|
+| Folder | `partial-load` or `object-end`, then `year=…/month=…/day=…/contract=…` |
+| Blob name | `{machine user id}-{document's creation time}-{first load key}.jsonl.gz`, with the object key for object ends |
+| Identification | `forestry-ai-forwarding` |
+
+A number the machine did not give is `null`, never 0.
+
+### Leaving out repeated loads
+
+A forwarder sends its earlier loads again in later documents: in the masked samples a load comes about 15 times on
+average. One setting chooses both what the `Id` is and what counts as a copy:
+
+| Identification | Partial load `Id` | Object end `Id` | Manifest per | Fingerprint |
+|---|---|---|---|---|
+| `forestry-ai-forwarding`, the default | `{MachineUserID}_{contract}_{LoadKey}_{PartialLoadKey}` | `{MachineUserID}_{contract}_{ObjectKey}` | contract and machine user id | below |
+| `stanford-forwarding` | `{MachineKey}_{LoadKey}_{PartialLoadKey}` | `{MachineKey}_{ObjectKey}` | machine | none |
+
+`stanford-forwarding` uses only the keys StanForD's documentation names. Choose it for the client:
+
+```csharp
+AzureDataExplorerClientOptions options = new AzureDataExplorerClientOptions().AddForwarding(forwarding =>
+{
+    forwarding.UseIdentification(ForwardingIdentification.StanForD);
+});
+```
+
+**The fingerprint** is a partial load's `ObjectKey`, `LocationKey`, `DeliveryKey` and `UnloadingTime`. A machine whose
+computer was wiped can start its load keys again; a known key with another fingerprint is then stored, and the event
+`FingerprintMismatch` is written ([a key used again](../Forestry.ADX/README.md#a-key-used-again)). The keys alone are
+not enough, since most loads of a site share all three. In the samples no copy differs in these values, and no two loads
+of one contract and machine share them. No sample is known to come from a wiped computer.
+
+**An object ended twice**, because forwarding went on after the first end, has both ends stored by the default, and the
+query below gives the one from the latest document.
+
+### Querying loads in ADX
+
+The script [`kusto/Forwarding.kql`](kusto/Forwarding.kql) creates the external tables `PartialLoads` and `ObjectEnds`
+over the uploaded blobs, and two functions that give each partial load and object end once, from the latest document:
+
+```kusto
+UniquePartialLoads()
+| where Contract == "03700739"
+| summarize Volume = sum(VolumeUnderBark) by ObjectName, LocationName
+```
+
+`UniqueObjectEnds()` answers which sites are finished. Both group by named columns, never by `Id`, so the counts do not
+depend on the identification. The script has not been run on a real cluster yet.
+
+### Limits of forwarding
+
+- **`stanford-forwarding` can lose object ends.** Some machines give every site the same object key. The end of such a
+  machine's next site is then taken for a copy and not stored, and nothing says so. The default stores it.
+- **Finished does not mean no more loads.** A load can still be unloaded after `EndDate`: in the samples up to 19
+  seconds after.
+- **Many small blobs.** Nearly every document brings a few new loads, so it makes a blob of its own, and ADX reads many
+  small files slowly.
+- **Long load keys.** Some machines write 18 digits. The blobs and the script's `long` columns keep them all, but a tool
+  reading JSON numbers as floating point rounds them.
+
 ## Machine names
 
 A person names the machine, so its name can hold characters a blob name cannot. In the blob's name, letters lose their
@@ -168,8 +249,8 @@ A contract number is not changed this way: it must be digits ([Contract numbers]
 
 ## Contract numbers
 
-Every stem and log needs an operational contract number made of digits (0-9), or the upload fails with
-`InvalidDataException` naming the stem or log:
+Every stem, log, partial load and object end needs an operational contract number made of digits (0-9), or the upload fails with
+`InvalidDataException` naming it:
 
 - **Why a contract**: the blobs are partitioned by contract, and the Forestry AI interpretation above counts stems
   within one.
@@ -183,7 +264,7 @@ A document from outside that market, with letters or no contract, is read as wri
 
 ## Later
 
-Forwarding and Quality documents, once StanForD packages of their own read them.
+Quality documents, once a StanForD package of its own reads them, and papiNet's identification for Forwarding.
 
 ## Tests
 

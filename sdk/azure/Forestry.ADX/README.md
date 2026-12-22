@@ -17,7 +17,7 @@ From [nuget.org](https://www.nuget.org/packages/Forestry.ADX); `--prerelease` wh
 
 ## Quick start
 
-With [Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md), uploading a Harvesting document takes one call. Create
+With [Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md), uploading a Harvesting or Forwarding document takes one call. Create
 the client once:
 
 ```csharp
@@ -128,8 +128,9 @@ external_table("Stems")
 | summarize arg_max(HarvestingCreationTime, *) by Id
 ```
 
-For Harvesting, [Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md#counting-each-stem-and-log-once) has functions
-doing this.
+[Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md) has functions doing this, for
+[Harvesting](../Forestry.ADX.StanForD/README.md#counting-each-stem-and-log-once) and
+[Forwarding](../Forestry.ADX.StanForD/README.md#querying-loads-in-adx).
 
 How unique a name is depends on the machine user id. StanForD's identifiers are globally unique only in theory: a machine
 user id might be unique within a contract, a stem key is unique per machine, and a log key per stem. Give each

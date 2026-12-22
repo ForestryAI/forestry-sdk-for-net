@@ -10,7 +10,7 @@ harvesters and forwarders write, and the stem and log telemetries the SDK reads 
 | [`masking/`](masking) | The masking tool, run on the developer's machine against real documents that never enter the repository |
 | [`harvesting/`](harvesting) | A sample turning the masked Harvesting documents into stem and log telemetries as JSON Lines (StanForD spec 002, User Story 3) |
 | [`forwarding/`](forwarding) | A sample printing what was put at each landing in the masked Forwarding documents, and what is missing (StanForD spec 004, User Story 4) |
-| [`upload/`](upload) | A sample uploading the masked Harvesting documents to Azure Blob Storage, for Azure Data Explorer (ADX) to read |
+| [`upload/`](upload) | A sample uploading the masked Harvesting or Forwarding documents to Azure Blob Storage, for Azure Data Explorer (ADX) to read |
 
 ## StanForD and its messages
 
@@ -201,7 +201,7 @@ in [Forestry.StanForD.Forwarding](../../sdk/stanford/Forestry.StanForD.Forwardin
 
 ## Running the upload sample
 
-The upload sample sends masked Harvesting documents, oldest first by the creation time in each document, to a Blob
+The upload sample sends masked Harvesting documents, or Forwarding ones, oldest first by the creation time in each document, to a Blob
 Storage container with
 [Forestry.ADX.StanForD](../../sdk/azure/Forestry.ADX.StanForD/README.md). The container must exist, and you
 need the role Storage Blob Data Contributor on it; being its Owner is not enough. Sign in first, and name
@@ -216,14 +216,15 @@ dotnet run --project samples/stanford/upload/src -- --container https://<account
 | Option | Default | What it does |
 |---|---|---|
 | `--container <url>` | required | The container, without a SAS |
+| `--message <message>` | `harvesting` | Which documents: `harvesting`, or `forwarding` for partial loads and object ends |
 | `--count <n>` | 5 | The most documents uploaded |
 | `--parallel <n>` | 1 | How many documents are uploaded at a time, in one client: documents of one contract and machine still go one after the other |
 | `--contract <masked contract>` | every contract | Only that masked contract's documents |
 | `--documents <folder>` | `samples/stanford/documents/` | The folder of masked contracts to read |
 
-It prints Blob Storage's response for each blob, the stems and logs left out as copies of earlier documents,
-and each manifest with how many stem keys it gained, then how many stems and logs this run committed. Run it
-again and nothing is committed: every stem is a copy. Manifests are described in
+It prints Blob Storage's response for each blob, what was left out as copies of earlier documents, and each
+manifest with how many keys it gained, then how many telemetries of each type this run committed. Run it again and
+nothing is committed: every stem, or load, is a copy. Manifests are described in
 [Forestry.ADX's README](../../sdk/azure/Forestry.ADX/README.md#leaving-out-copies). It stops at the first document that is refused. The exit code is
 0, 1 when there is no document or an upload failed, or 2 for a wrong option.
 

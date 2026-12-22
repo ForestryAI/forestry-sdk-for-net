@@ -1,0 +1,107 @@
+// Forwarding in Azure Data Explorer (ADX): the uploaded partial loads and object ends as external tables, and functions
+// giving each once. Replace the container's URL in both tables, then run each command by itself.
+//
+// A partial load is what was put at one landing from one load, of one delivery. A number the machine did not give is
+// null, not 0. A load's distance (DistanceFromLastUnloading) is on each of its partial loads: count it once per load.
+//
+// Documents repeat earlier loads. An upload with an identification (Forestry AI's by default) stores a copy only after a
+// failure, and one without stores every copy, so query UniquePartialLoads() and UniqueObjectEnds(), not the tables.
+
+.create-or-alter external table PartialLoads (
+    MachineKey:string,
+    LoadKey:long,
+    PartialLoadKey:int,
+    VolumeUnderBark:real,
+    VolumeOverBark:real,
+    BundleVolume:real,
+    LooseVolume:real,
+    WholeTreeVolume:real,
+    GreenMassLoading:real,
+    GreenMassUnloading:real,
+    EstimatedNumberOfLogs:int,
+    NumberOfBundles:int,
+    DistanceFromLastUnloading:int,
+    UnloadingTime:datetime,
+    ForwardingCreationTime:datetime,
+    LocationKey:int,
+    LocationUserID:string,
+    LocationName:string,
+    LocationInfo:string,
+    RoadCondition:string,
+    LocationLatitude:real,
+    LocationLongitude:real,
+    CoordinateReferenceSystem:string,
+    DeliveryKey:int,
+    DeliveryInfo:string,
+    DeliveryDestination:string,
+    DeliveryName:string,
+    DeliveryUserID:string,
+    DeliveryVersion:string,
+    DeliveryDensity:real,
+    DeliveryDensityCategory:string,
+    DeliveryEstimationMethod:string,
+    DeliveryEstimationUnit:string,
+    OperationalContractNumber:string,
+    ObjectKey:int,
+    ObjectName:string,
+    ObjectUserID:string,
+    LoadNumber:long,
+    OperatorKey:int,
+    OperatorBusinessName:string,
+    OperatorUserID:string,
+    MachineUserID:string,
+    MachineOwnerID:string,
+    LoggingContractorBusinessID:string,
+    VolumeUnit:string,
+    WeightUnit:string,
+    Id:string
+)
+kind=storage
+partition by (Day:datetime, Contract:string)
+pathformat=("partial-load/" datetime_pattern("'year='yyyy'/month='MM'/day='dd", Day) "/contract=" Contract)
+dataformat=json
+(
+    h@'https://account.blob.core.windows.net/telemetries;impersonate'
+)
+with (fileExtension=".jsonl.gz")
+
+.create-or-alter external table ObjectEnds (
+    MachineKey:string,
+    ObjectKey:int,
+    EndDate:datetime,
+    StartDate:datetime,
+    ForwardingCreationTime:datetime,
+    OperationalContractNumber:string,
+    ObjectName:string,
+    ObjectUserID:string,
+    MachineUserID:string,
+    MachineOwnerID:string,
+    LoggingContractorBusinessID:string,
+    Id:string
+)
+kind=storage
+partition by (Day:datetime, Contract:string)
+pathformat=("object-end/" datetime_pattern("'year='yyyy'/month='MM'/day='dd", Day) "/contract=" Contract)
+dataformat=json
+(
+    h@'https://account.blob.core.windows.net/telemetries;impersonate'
+)
+with (fileExtension=".jsonl.gz")
+
+// The Forestry AI interpretation, not StanForD's Id: the contract, the machine's user id, the load key and the partial load
+// key. Copies also have the same object, location and delivery keys and unloading time, the fingerprint the upload
+// compares (ADX spec 005); a machine whose computer was wiped can use a load key again, and those values then tell the two
+// apart. The copy from the latest document is kept.
+.create-or-alter function with (folder="Forwarding", docstring="Each partial load once, from the latest document")
+UniquePartialLoads() {
+    external_table("PartialLoads")
+    | summarize arg_max(ForwardingCreationTime, *) by Contract, MachineUserID, LoadKey, PartialLoadKey, ObjectKey, LocationKey, DeliveryKey, UnloadingTime
+}
+
+// An object is here once its operator has marked it as finished; one that is not here has not been. Finished again later,
+// it has two rows in the table, and the one from the latest document is kept. A load can still be unloaded after EndDate.
+.create-or-alter function with (folder="Forwarding", docstring="Each finished object once, from the latest document")
+UniqueObjectEnds() {
+    external_table("ObjectEnds")
+    | summarize arg_max(ForwardingCreationTime, *) by Contract, MachineUserID, ObjectKey
+}

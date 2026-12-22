@@ -217,6 +217,111 @@ namespace Forestry.Samples.StanForD.Upload.Tests
         }
 
         /// <summary>
+        /// ADX spec 005, T017 (R8): <c>--message forwarding</c> uploads the Forwarding documents, and only those, oldest
+        /// first by the creation time in each document
+        /// </summary>
+        [Fact]
+        public async Task RunAsync_WithMessageForwarding_ItShould_UploadTheForwardingDocuments()
+        {
+            // Arrange
+            using CommittedDocuments documents = new("*.hpr.xml", "*.fpr.xml");
+
+            // Act
+            (int exitCode, string printed) = await RunAsync(
+                "--container", FakeBlobStorage.Container.ToString(), "--message", "forwarding", "--count", "100", "--documents", documents.Folder);
+
+            // Assert
+            Assert.Equal(0, exitCode);
+            Assert.Equal(
+                [
+                    "03686400/2026-01-15-0740.fpr.xml", "03686401/2026-01-28-1001.fpr.xml", "03687424/2026-01-29-1755.fpr.xml",
+                    "03700738/2026-02-19-0839-2.fpr.xml", "03700739/2026-02-20-1331.fpr.xml", "03690497/2026-04-13-0756.fpr.xml",
+                ],
+                Documents(printed));
+            Assert.All(_storage.Blobs.Keys, blob => Assert.Matches("^(partial-load|object-end|manifest/forestry-ai-forwarding)/", blob));
+            Assert.Equal(["ObjectEnd", "PartialLoad"], Totals(printed).Select(total => total.Split(':')[0]).Order(StringComparer.Ordinal));
+        }
+
+        /// <summary>
+        /// ADX spec 005, T017 (R8): run again, every partial load and object end is a copy
+        /// </summary>
+        [Fact]
+        public async Task RunAsync_WithMessageForwarding_WhenRunAgain_ItShould_CommitNothing()
+        {
+            // Arrange
+            using CommittedDocuments documents = new("2026-01-28-1001.fpr.xml");
+            string[] args = ["--container", FakeBlobStorage.Container.ToString(), "--message", "forwarding", "--documents", documents.Folder];
+            await RunAsync(args);
+
+            // Act
+            (int exitCode, string printed) = await RunAsync(args);
+
+            // Assert
+            Assert.Equal(0, exitCode);
+            Assert.DoesNotContain("Committed", printed, StringComparison.Ordinal);
+            Assert.Matches("Copies: (PartialLoad 1, ObjectEnd 1|ObjectEnd 1, PartialLoad 1)", printed);
+        }
+
+        /// <summary>
+        /// ADX spec 005, T017 (R8): Harvesting unless <c>--message</c> says otherwise
+        /// </summary>
+        [Theory]
+        [InlineData()]
+        [InlineData("--message", "harvesting")]
+        public async Task RunAsync_WithoutMessageForwarding_ItShould_UploadTheHarvestingDocuments(params string[] message)
+        {
+            // Arrange
+            using CommittedDocuments documents = new("2026-01-14-0725.hpr.xml", "*.fpr.xml");
+
+            // Act
+            (int exitCode, string printed) = await RunAsync(
+                ["--container", FakeBlobStorage.Container.ToString(), "--documents", documents.Folder, .. message]);
+
+            // Assert
+            Assert.Equal(0, exitCode);
+            Assert.Equal(["03686400/2026-01-14-0725.hpr.xml"], Documents(printed));
+        }
+
+        /// <summary>
+        /// ADX spec 005, T017 (R8): what is missing is named, so nobody looks for the wrong documents
+        /// </summary>
+        [Fact]
+        public async Task RunAsync_WithMessageForwarding_WithoutDocuments_ItShould_SayWhichAreMissing()
+        {
+            // Arrange
+            using CommittedDocuments documents = new("2026-01-14-0725.hpr.xml");
+
+            // Act
+            (int exitCode, string printed) = await RunAsync(
+                "--container", FakeBlobStorage.Container.ToString(), "--message", "forwarding", "--documents", documents.Folder);
+
+            // Assert
+            Assert.Equal(1, exitCode);
+            Assert.Contains("No masked Forwarding documents", printed, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// A temporary folder with the committed masked documents of these names: the whole contracts' documents, on the
+        /// developer's machine only, would change what the tests find
+        /// </summary>
+        private sealed class CommittedDocuments : IDisposable
+        {
+            public CommittedDocuments(params string[] names)
+            {
+                foreach (string committed in names.SelectMany(name => Directory.EnumerateFiles(HarvestingDocuments.DefaultFolder, name, SearchOption.AllDirectories)))
+                {
+                    string copy = Path.Combine(Folder, Path.GetRelativePath(HarvestingDocuments.DefaultFolder, committed));
+                    Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+                    File.Copy(committed, copy);
+                }
+            }
+
+            public string Folder { get; } = Path.Combine(Path.GetTempPath(), $"forestry-upload-{Guid.NewGuid():N}");
+
+            public void Dispose() => Directory.Delete(Folder, recursive: true);
+        }
+
+        /// <summary>
         /// The documents in the order printed: the lines that are not indented and not totals
         /// </summary>
         private static List<string> Documents(string printed) =>
@@ -266,6 +371,8 @@ namespace Forestry.Samples.StanForD.Upload.Tests
         [InlineData("--container", "https://forestry.blob.test/telemetries", "--count", "0")]
         [InlineData("--container", "https://forestry.blob.test/telemetries", "--parallel", "0")]
         [InlineData("--container", "https://forestry.blob.test/telemetries", "--parallel", "many")]
+        [InlineData("--container", "https://forestry.blob.test/telemetries", "--message")]
+        [InlineData("--container", "https://forestry.blob.test/telemetries", "--message", "quality")]
         [InlineData("--unknown", "1")]
         public async Task RunAsync_WithWrongOptions_ItShould_ExitWith2(params string[] args)
         {
