@@ -1,6 +1,6 @@
 # Release History
 
-## 1.0.0-rc.4 (Unreleased)
+## 1.0.0-rc.4 (2026-12-22)
 
 ### Features Added
 - **`UploadForwardingAsync`** uploads the partial loads and object ends of a StanForD Forwarding document in one call,
@@ -11,7 +11,7 @@
   `UniquePartialLoads()` and `UniqueObjectEnds()`, which give each once.
 
 ### Other Changes
-- Depends on Forestry.StanForD.Forwarding, and on Forestry.StanForD.Harvesting 1.0.0-rc.2: an empty element is uploaded
+- Depends on Forestry.StanForD.Forwarding 1.0.0-rc.1, new, and on Forestry.StanForD.Harvesting 1.0.0-rc.2: an empty element is uploaded
   as an empty text, no longer as `null`, and a stem or log without a key fails the upload.
 
 ## 1.0.0-rc.3 (2026-12-15)

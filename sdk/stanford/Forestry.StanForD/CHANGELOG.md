@@ -1,6 +1,6 @@
 # Release History
 
-## 1.0.0-rc.2 (Unreleased)
+## 1.0.0-rc.2 (2026-12-22)
 
 ### Features Added
 - **Shared by Harvesting and Forwarding**, moved from Forestry.StanForD.Harvesting: `UnmatchedOccurrence`,

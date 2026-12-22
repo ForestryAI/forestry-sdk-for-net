@@ -12,7 +12,15 @@ object has ended.
 
 It says what was **put** at a landing, not what is there now: a forwarder does not know what a truck has taken.
 
-**Status**: not released yet. Use it from this repository.
+Free under the MIT license.
+
+## Install
+
+```bash
+dotnet add package Forestry.StanForD.Forwarding --prerelease
+```
+
+From [nuget.org](https://www.nuget.org/packages/Forestry.StanForD.Forwarding); `--prerelease` while the version is a release candidate.
 
 It is built on [Forestry.StanForD](../Forestry.StanForD/README.md), which keeps what StanForD's production messages
 share. [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md) does the same for harvesters'

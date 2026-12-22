@@ -6,7 +6,7 @@ Uploads StanForD documents to Azure Blob Storage for Azure Data Explorer (ADX) i
 [Forestry.StanForD.Forwarding](../../stanford/Forestry.StanForD.Forwarding/README.md), which read the documents.
 
 The sections up to [Adjusting the preset](#adjusting-the-preset) are about Harvesting; [Forwarding](#forwarding) says what
-differs. Forwarding is not in the published package yet; it comes with the next release.
+differs.
 
 Free under the MIT license.
 
