@@ -84,6 +84,7 @@ jobs:
             Forestry.Serialization.JsonLines
             Forestry.StanForD
             Forestry.StanForD.Harvesting
+            Forestry.StanForD.Forwarding
             Forestry.ADX
             Forestry.ADX.StanForD
             Forestry.Raindrop
