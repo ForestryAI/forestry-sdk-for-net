@@ -11,7 +11,7 @@
 
     <!-- Client pipeline: Forestry.Core builds on it (Core spec 001, R1) -->
     <ItemGroup>
-        <PackageVersion Include="System.ClientModel" Version="1.17.0" />
+        <PackageVersion Include="System.ClientModel" Version="1.18.0" />
     </ItemGroup>
 
     <!-- Forestry packages as published on nuget.org, for samples that use them as others do (StanForD spec 002, R20) -->
