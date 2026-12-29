@@ -33,4 +33,4 @@
 
 - P1-P3 confirmed by the developer, 2026-12-29.
 - Member and type names appear because they are the packages' public vocabulary, as in specs 001-004.
-- That choosing an interpretation replaces the reading options (US2-3) was read in the code, not run.
+- That choosing an interpretation replaces the reading options (US2-3) was confirmed by running it, 2026-12-29 (R57).
