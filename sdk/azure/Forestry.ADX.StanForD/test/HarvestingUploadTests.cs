@@ -142,6 +142,38 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Equal((1024, 2048), (harvesting.BlockSize, harvesting.TargetSize));
         }
 
+        // StanForD spec 005, T004 - US2-3, FR-010: choosing an interpretation keeps the user's reading options, whichever is
+        // set first. The document has a category nothing takes: it is only read when the option to ignore it is kept
+        [Theory]
+        [InlineData("reading option first")]
+        [InlineData("interpretation first")]
+        public async Task UseIdentification_ItShould_KeepTheReadingOptions(string order)
+        {
+            // Arrange
+            string sample = await File.ReadAllTextAsync(Sample);
+            string xml = sample.Replace("logVolumeCategory=\"m3sob\"", "logVolumeCategory=\"unknown\"", StringComparison.Ordinal);
+            Assert.NotEqual(sample, xml);
+            void Ignore(UploadOptions upload) => upload.CreateDeserializeOptions =
+                () => new DeserializeXmlOptions().AddHarvesting(options => options.Unmatched = UnmatchedOccurrence.Ignore);
+            void Choose(UploadOptions upload) => upload.UseIdentification(HarvestingIdentification.PapiNet);
+            AzureDataExplorerClientOptions options = _storage.CreateOptions().AddHarvesting(harvesting =>
+            {
+                (Action<UploadOptions> first, Action<UploadOptions> second) = order == "reading option first"
+                    ? ((Action<UploadOptions>)Ignore, (Action<UploadOptions>)Choose)
+                    : (Choose, Ignore);
+                first(harvesting);
+                second(harvesting);
+            });
+            using MemoryStream document = new(System.Text.Encoding.UTF8.GetBytes(xml));
+
+            // Act
+            ClientResult<UploadResult> result = await CreateClient(options).UploadHarvestingAsync(document);
+
+            // Assert
+            Assert.Equal(108, result.Value.Blobs.Where(blob => blob.TelemetryType == typeof(Stem)).Sum(blob => blob.Count));
+            Assert.Contains(_storage.Blobs.Keys, name => name.StartsWith("manifest/papinet/", StringComparison.Ordinal));
+        }
+
         /// <summary>
         /// R7: a Harvesting upload starting in the middle of another works, though Harvesting's deserialize options read
         /// one document at a time

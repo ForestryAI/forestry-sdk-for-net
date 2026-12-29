@@ -56,6 +56,21 @@ namespace Forestry.StanForD.Tests
             Assert.True(required);
         }
 
+        // StanForD spec 005, T005 - FR-001, FR-005: a metric only says that it is written; what identifies it is on the
+        // message package's own metrics
+        [Fact]
+        public void Metric_ItShould_HaveNoMembersOfItsOwn()
+        {
+            // Arrange
+            const BindingFlags Own = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+
+            // Act
+            string[] members = [.. typeof(Metric).GetProperties(Own).Select(member => member.Name)];
+
+            // Assert
+            Assert.Empty(members);
+        }
+
         // T020 - R26: Forestry.Serialization constructs a metric from a document, C#'s required notwithstanding
         [Fact]
         public void Deserialize_AMetric_ItShould_ConstructIt()

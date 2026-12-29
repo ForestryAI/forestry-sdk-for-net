@@ -1,6 +1,7 @@
 using Forestry.Serialization;
 using Forestry.Serialization.Xml;
 using Forestry.StanForD.Harvesting.Tests.Fixtures;
+using Forestry.StanForD.Harvesting.Tests.Fragments;
 using Xunit;
 
 namespace Forestry.StanForD.Harvesting.Tests
@@ -93,6 +94,39 @@ namespace Forestry.StanForD.Harvesting.Tests
                 logs,
                 log => (log.OperationalContractNumber, log.MachineUserID, log.StemKey, log.LogKey),
                 log => log.OperationalContractNumber, log => log.MachineUserID, log => log.StemKey, log => log.LogKey);
+        }
+
+        // StanForD spec 005, T007 - US1-3, C1: another machine, with a key and a user id of its own, wrote equal stem and log
+        // keys on the same contract
+        [Theory]
+        [InlineData("stanford")]
+        [InlineData("papinet")]
+        [InlineData("forestry-ai")]
+        public void TwoMachinesWithEqualKeys_ItShould_BeToldApart(string interpretation)
+        {
+            // Arrange
+            string first = Fragment.Read(Fragment.MinimalHarvesting);
+            string second = first
+                .Replace($"<MachineKey>{Fragment.MachineKey:D}</MachineKey>", "<MachineKey>0a9b8c7d-6e5f-4a3b-9c2d-1e0f2a3b4c5d</MachineKey>", StringComparison.Ordinal)
+                .Replace(">EX-H01</MachineUserID>", ">EX-H02</MachineUserID>", StringComparison.Ordinal);
+            string Identification(Telemetry metric) => (interpretation, metric) switch
+            {
+                ("stanford", Stem stem) => $"{stem.MachineKey} | {stem.StemKey}",
+                ("stanford", Log log) => $"{log.MachineKey} | {log.StemKey} | {log.LogKey}",
+                ("papinet", Stem stem) => $"{stem.MachineKey} | {stem.ObjectKey} | {stem.StemKey}",
+                ("papinet", Log log) => $"{log.MachineKey} | {log.ObjectKey} | {log.StemKey} | {log.LogKey}",
+                (_, Stem stem) => $"{stem.OperationalContractNumber} | {stem.MachineUserID} | {stem.StemKey}",
+                (_, Log log) => $"{log.OperationalContractNumber} | {log.MachineUserID} | {log.StemKey} | {log.LogKey}",
+                _ => throw new ArgumentOutOfRangeException(nameof(metric)),
+            };
+
+            // Act
+            HashSet<string> ofFirst = [.. TelemetrySerialization.Deserialize(first, new DeserializeXmlOptions().AddHarvesting()).Select(Identification)];
+            HashSet<string> ofSecond = [.. TelemetrySerialization.Deserialize(second, new DeserializeXmlOptions().AddHarvesting()).Select(Identification)];
+
+            // Assert: two stems and three logs of each
+            Assert.Equal((5, 5), (ofFirst.Count, ofSecond.Count));
+            Assert.Empty(ofFirst.Intersect(ofSecond, StringComparer.Ordinal));
         }
     }
 }

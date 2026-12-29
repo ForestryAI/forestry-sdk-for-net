@@ -38,17 +38,17 @@ real Azure (R62).
 
 - [x] T001 The developer agrees to the plan, R54-R62 (C7) (developer, 2026-12-29). The constitution is amended to 4.0.0 (FR-014)
 - [x] T002 The baseline before the change, over all 463 masked documents: `specs/005-remove-id/baseline.cs`, run twice, results in `research.md` R56
-- [ ] T003 All tests of the five solutions in `quickstart.md` pass before anything changes, so a later failure is this spec's
+- [x] T003 All tests of the five solutions in `quickstart.md` pass before anything changes, so a later failure is this spec's (2026-12-29: 695 passed, 2 skipped)
 
 ---
 
 ## Phase 2: Test shells for all stories
 
-- [ ] T004 [P] [US2] Test shells in `ADX.StanForD/test/HarvestingUploadTests.cs` and `ForwardingUploadTests.cs`: a reading option set before `UseIdentification` is kept after it, in both messages; so is one set after it (US2-3, FR-010). The first fails today
-- [ ] T005 [P] [US1] Test shell in `StanForD/test/MetricTests.cs`: `Metric` has no members of its own. In `Harvesting/test/TelemetryShapeTests.cs` and `Forwarding/test/TelemetryShapeTests.cs`: no metric has an `Id` (FR-001)
-- [ ] T006 [P] [US1] Test shells in a new `Forwarding/test/InterpretationTests.cs`, as Harvesting's: over the committed samples, StanForD's and Forestry AI's identities are built from the members alone and none needed is missing (US1-2, FR-004)
-- [ ] T007 [P] [US1] Test shells in `Harvesting/test/InterpretationTests.cs` and `Forwarding/test/InterpretationTests.cs`: two machines with equal keys are told apart by every interpretation's members (US1-3, C1)
-- [ ] T008 **Test review gate**: the developer reviews T004-T007
+- [x] T004 [P] [US2] Test shells in `ADX.StanForD/test/HarvestingUploadTests.cs` and `ForwardingUploadTests.cs`: a reading option set before `UseIdentification` is kept after it, in both messages; so is one set after it (US2-3, FR-010). The first fails today
+- [x] T005 [P] [US1] Test shell in `StanForD/test/MetricTests.cs`: `Metric` has no members of its own. In `Harvesting/test/TelemetryShapeTests.cs` and `Forwarding/test/TelemetryShapeTests.cs`: no metric has an `Id` (FR-001)
+- [x] T006 [P] [US1] Test shells in a new `Forwarding/test/InterpretationTests.cs`, as Harvesting's: over the committed samples, StanForD's and Forestry AI's identities are built from the members alone and none needed is missing (US1-2, FR-004)
+- [x] T007 [P] [US1] Test shells in `Harvesting/test/InterpretationTests.cs` and `Forwarding/test/InterpretationTests.cs`: two machines with equal keys are told apart by every interpretation's members (US1-3, C1)
+- [x] T008 **Test review gate**: the developer reviews T004-T007 (approved 2026-12-29)
 
 **Checkpoint**: the shells say what will be true afterwards. No code before this.
 
@@ -96,7 +96,7 @@ real Azure (R62).
 - [ ] T020 [P] [US1] Forwarding: remove `src/MetricIdentification.cs`, its policy in `src/Policies/PartialLoadPolicies.cs`, the line setting `Id` in `src/Policies/ObjectEndPolicies.cs`, and the setting and the registration in `src/ForwardingOptions.cs` (FR-002)
 - [ ] T021 [US1] Forestry.StanForD: remove `Id` from `src/Metric.cs` and the file `src/Identification.cs` (FR-001, FR-003, FR-005). Remove the exception for `Id` in T014
 - [ ] T022 [US1] Doc comments on `Metric`, `Stem`, `Log`, `PartialLoad`, `ObjectEnd` and `Machine` say which members identify a metric, for each interpretation (D0, FR-013)
-- [ ] T023 [US1] Tests of the three StanForD packages, as R60: remove `IdentificationCreateTests.cs`, the `Id` test in `MetricTests.cs` and those replacing `MetricIdentification`; the others compare members. **The tests of what fails do not change** (FR-006). The lists of public types lose `Identification` and `MetricIdentification`
+- [ ] T023 [US1] Tests of the three StanForD packages, as R60: remove `IdentificationCreateTests.cs`, the `Id` test in `MetricTests.cs` and those replacing `MetricIdentification`; the others compare members. **The tests of what fails do not change** (FR-006). The lists of public types lose `Identification` and `MetricIdentification`. `specs/004-forwarding/data-model.md` loses its two `Id` rows, since `Forwarding/test/TelemetryShapeTests.cs` compares the metrics with it (46 and 11 members)
 - [ ] T024 [US1] `Id = string.Empty` leaves the tests of ADX.StanForD that create metrics
 - [ ] T025 [US1] All tests of the five solutions pass, and the performance tests (`Category=Performance`) (SC-005)
 

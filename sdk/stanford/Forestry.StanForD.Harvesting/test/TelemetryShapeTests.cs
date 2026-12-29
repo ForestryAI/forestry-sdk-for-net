@@ -60,6 +60,19 @@ namespace Forestry.StanForD.Harvesting.Tests
             Assert.Empty(others);
         }
 
+        // StanForD spec 005, T005 - FR-001: what identifies a metric is members of their own, never combined into an Id
+        [Theory]
+        [InlineData(typeof(Stem))]
+        [InlineData(typeof(Log))]
+        public void Metric_ItShould_HaveNoId(Type metric)
+        {
+            // Arrange, Act
+            string[] members = [.. metric.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(member => member.Name)];
+
+            // Assert
+            Assert.DoesNotContain("Id", members);
+        }
+
         /// <summary>
         /// T059, C3, FR-017: every member of Stem and Log is named in the data model, which traces it to the
         /// query groups

@@ -51,6 +51,19 @@ namespace Forestry.StanForD.Forwarding.Tests
             Assert.Equal(expected, members);
         }
 
+        // StanForD spec 005, T005 - FR-001: what identifies a metric is members of their own, never combined into an Id
+        [Theory]
+        [InlineData(typeof(PartialLoad))]
+        [InlineData(typeof(ObjectEnd))]
+        public void Metric_ItShould_HaveNoId(Type metric)
+        {
+            // Arrange, Act
+            string[] members = [.. metric.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(member => member.Name)];
+
+            // Assert
+            Assert.DoesNotContain("Id", members);
+        }
+
         // T022, T043 - C0: every member is one value, so a metric is one row
         [Theory]
         [InlineData(typeof(PartialLoad))]
