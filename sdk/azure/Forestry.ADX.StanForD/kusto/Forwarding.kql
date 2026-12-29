@@ -53,8 +53,7 @@
     MachineOwnerID:string,
     LoggingContractorBusinessID:string,
     VolumeUnit:string,
-    WeightUnit:string,
-    Id:string
+    WeightUnit:string
 )
 kind=storage
 partition by (Day:datetime, Contract:string)
@@ -76,8 +75,7 @@ with (fileExtension=".jsonl.gz")
     ObjectUserID:string,
     MachineUserID:string,
     MachineOwnerID:string,
-    LoggingContractorBusinessID:string,
-    Id:string
+    LoggingContractorBusinessID:string
 )
 kind=storage
 partition by (Day:datetime, Contract:string)
@@ -88,8 +86,8 @@ dataformat=json
 )
 with (fileExtension=".jsonl.gz")
 
-// The Forestry AI interpretation, not StanForD's Id: the contract, the machine's user id, the load key and the partial load
-// key. Copies also have the same object, location and delivery keys and unloading time, the fingerprint the upload
+// Forestry AI's interpretation: the contract, the machine's user id, the load key and the partial load key. Duplicates
+// also have the same object, location and delivery keys and unloading time, the fingerprint the upload
 // compares (ADX spec 005); a machine whose computer was wiped can use a load key again, and those values then tell the two
 // apart. The copy from the latest document is kept.
 .create-or-alter function with (folder="Forwarding", docstring="Each partial load once, from the latest document")

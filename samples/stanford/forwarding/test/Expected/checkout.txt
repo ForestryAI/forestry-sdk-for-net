@@ -66,5 +66,5 @@ Total
   trips                               5
   landings                            5
 
-Each document repeats earlier loads, so remove copies by Id before adding anything up.
+Each document repeats earlier loads, so remove copies by MachineKey, LoadKey and PartialLoadKey before adding anything up.
 This sample does it in memory, which is no way to do it for real data.

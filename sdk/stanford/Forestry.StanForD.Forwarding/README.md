@@ -84,10 +84,10 @@ harvester's document read this way gives nothing.
 > **Warning**: some forwarders repeat every load so far in each new document. In the samples, one control system's 95
 > loads appear 5,040 times. A sum over everything that was read is far too high.
 
-The copies of a partial load have the same `Id`, so keep one of each:
+The copies of a partial load have the same machine, load and partial load key, so keep one of each:
 
 ```csharp
-List<PartialLoad> partialLoads = [.. read.DistinctBy(partialLoad => partialLoad.Id)];
+List<PartialLoad> partialLoads = [.. read.DistinctBy(p => (p.MachineKey, p.LoadKey, p.PartialLoadKey))];
 ```
 
 This package does not remove them, since a client may run on several nodes at once. Holding everything in memory, as
@@ -116,11 +116,11 @@ var landings = partialLoads
 
 ### Is it finished?
 
-When an object has an end date, an `ObjectEnd` comes out. Remove its copies by `Id` **and** contract, since some
-machines use object key 1 on every contract:
+When an object has an end date, an `ObjectEnd` comes out. Remove its copies by machine key, object key **and**
+contract, since some machines use object key 1 on every contract:
 
 ```csharp
-List<ObjectEnd> finished = [.. ends.DistinctBy(end => (end.Id, end.OperationalContractNumber))];
+List<ObjectEnd> finished = [.. ends.DistinctBy(end => (end.MachineKey, end.ObjectKey, end.OperationalContractNumber))];
 ```
 
 No `ObjectEnd` means only that no document read so far has an end date. A contract with several objects or machines is

@@ -75,12 +75,12 @@ real Azure (R62).
 
 **Independent test**: the samples print the same figures, and the Kusto tests pass without the column.
 
-- [ ] T013 [P] [US3] Remove `Id:string` from the four tables in `ADX.StanForD/kusto/Harvesting.kql` and `Forwarding.kql`, and `Id` from their comments; the functions do not change (FR-011)
-- [ ] T014 [P] [US3] In `ADX.StanForD/test/KustoTests.cs` and `ForwardingKustoTests.cs`, count distinct members instead of distinct `Id`s, and build the test's stems without one. The comparison of columns ignores `Id` until T021 removes it
-- [ ] T015 [P] [US3] In `samples/stanford/forwarding/src/ForwardingSample.cs`, group by the members in R59 and name them in the printed sentence; the same sentence in `samples/stanford/forwarding/test/Expected/checkout.txt`, where **nothing else may change** (SC-003, FR-012); `ForwardingSampleTests.cs` compares members
-- [ ] T016 [P] [US3] In `samples/stanford/harvesting/test/HarvestingSampleTests.cs`, match logs with stems by machine key and stem key; the comment in `samples/stanford/harvesting/src/HarvestingSample.cs` (FR-012)
-- [ ] T017 [P] [US3] Examples in the READMEs name members: `sdk/azure/Forestry.ADX/README.md` (table, query and the note on `Id`), `ADX.StanForD/README.md` (both tables of identifications), `Forwarding/README.md` (both examples) and `samples/stanford/README.md`; the comment in `sdk/azure/Forestry.ADX/src/TelemetryIdentification.cs` (FR-013)
-- [ ] T018 [US3] All tests of ADX.StanForD, Forestry.ADX and `samples/stanford/` pass, the READMEs' own among them
+- [x] T013 [P] [US3] Remove `Id:string` from the four tables in `ADX.StanForD/kusto/Harvesting.kql` and `Forwarding.kql`, and `Id` from their comments; the functions do not change (FR-011)
+- [x] T014 [P] [US3] In `ADX.StanForD/test/KustoTests.cs` and `ForwardingKustoTests.cs`, count distinct members instead of distinct `Id`s, and build the test's stems without one. The comparison of columns ignores `Id` until T021 removes it
+- [x] T015 [P] [US3] In `samples/stanford/forwarding/src/ForwardingSample.cs`, group by the members in R59 and name them in the printed sentence; the same sentence in `samples/stanford/forwarding/test/Expected/checkout.txt`, where **nothing else may change** (SC-003, FR-012); `ForwardingSampleTests.cs` compares members
+- [x] T016 [P] [US3] In `samples/stanford/harvesting/test/HarvestingSampleTests.cs`, match logs with stems by machine key and stem key; the comment in `samples/stanford/harvesting/src/HarvestingSample.cs` (FR-012)
+- [x] T017 [P] [US3] Examples in the READMEs name members: `sdk/azure/Forestry.ADX/README.md` (table, query and the note on `Id`), `ADX.StanForD/README.md` (both tables of identifications), `Forwarding/README.md` (both examples) and `samples/stanford/README.md`; the comment in `sdk/azure/Forestry.ADX/src/TelemetryIdentification.cs` (FR-013)
+- [x] T018 [US3] All tests of ADX.StanForD, Forestry.ADX and `samples/stanford/` pass, the READMEs' own among them
 
 **Checkpoint**: nothing outside the StanForD packages uses `Id`.
 

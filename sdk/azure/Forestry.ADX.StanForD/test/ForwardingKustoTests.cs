@@ -35,7 +35,7 @@ namespace Forestry.ADX.StanForD.Tests
             IEnumerable<string> columns = Columns(table);
 
             // Assert
-            Assert.Equal(uploaded.Select(member => $"{member.Key}:{KustoType(telemetry.GetProperty(member.Key)!.PropertyType)}"), columns);
+            Assert.Equal(uploaded.Where(member => member.Key != "Id").Select(member => $"{member.Key}:{KustoType(telemetry.GetProperty(member.Key)!.PropertyType)}"), columns);
         }
 
         // US3-1: an int column would lose an 18-digit key, and a real one its last digits
@@ -72,7 +72,7 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Matches($"^{folder}year=[0-9]{{4}}/month=[0-9]{{2}}/day=[0-9]{{2}}/contract=[0-9]+/", blob);
         }
 
-        // R7: named columns, never Id, so the counts do not depend on the identification the upload used
+        // R7: named columns, so the counts do not depend on the interpretation the upload used
         [Theory]
         [InlineData("UniquePartialLoads", "Contract, MachineUserID, LoadKey, PartialLoadKey, ObjectKey, LocationKey, DeliveryKey, UnloadingTime")]
         [InlineData("UniqueObjectEnds", "Contract, MachineUserID, ObjectKey")]

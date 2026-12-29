@@ -71,15 +71,16 @@ namespace Forestry.Samples.StanForD.Harvesting.Tests
             (_, _, _, List<JsonElement> allLogs) = Run(large.Path, "--cap", "1000");
 
             // Assert
-            HashSet<string> stemIds = [.. stems.Select(stem => Member(stem, "Id"))];
-            Assert.All(logs, log => Assert.Contains(Member(log, "Id")[..Member(log, "Id").LastIndexOf(Identification.Delimiter)], stemIds));
+            HashSet<string> stemKeys = [.. stems.Select(Stem)];
+            Assert.All(logs, log => Assert.Contains(Stem(log), stemKeys));
 
-            foreach (string stemId in stemIds)
+            foreach (string stem in stemKeys)
             {
-                Assert.Equal(
-                    allLogs.Count(log => Member(log, "Id").StartsWith(stemId + Identification.Delimiter, StringComparison.Ordinal)),
-                    logs.Count(log => Member(log, "Id").StartsWith(stemId + Identification.Delimiter, StringComparison.Ordinal)));
+                Assert.Equal(allLogs.Count(log => Stem(log) == stem), logs.Count(log => Stem(log) == stem));
             }
+
+            // a stem's own members, and its logs'
+            static string Stem(JsonElement telemetry) => $"{Member(telemetry, "MachineKey")} {telemetry.GetProperty("StemKey").GetInt32()}";
         }
 
         // T028 - US3-2: a cap too small for the first stem and its logs writes nothing, and says the cap stopped it

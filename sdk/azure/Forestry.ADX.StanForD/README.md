@@ -59,15 +59,17 @@ duplicates.
 
 Harvesters send the same stems again in later documents. The preset gives each upload an
 [identification](../Forestry.ADX/README.md#leaving-out-copies), so a stem stored before is left out with its logs and
-counted in `UploadResult.Copies`. One setting chooses both what a stem's `Id` is and what counts as a copy:
+counted in `UploadResult.Copies`. One setting chooses which members identify a
+stem, and so what counts as a copy:
 
-| Identification | Stem `Id` | Manifest per | Fingerprint |
+| Identification | A stem is its | Manifest per | Fingerprint |
 |---|---|---|---|
-| `forestry-ai`, the default | `{MachineUserID}_{contract}_{StemKey}` | contract and machine user id | stem number, `DBH`, butt log length |
-| `papinet` | `{MachineKey}_{ObjectKey}_{StemKey}` | machine and object | none |
-| `stanford` | `{MachineKey}_{StemKey}` | machine and 100,000 stem keys | none |
+| `forestry-ai`, the default | contract number, `MachineUserID`, `StemKey` | contract and machine user id | stem number, `DBH`, butt log length |
+| `papinet` | `MachineKey`, `ObjectKey`, `StemKey` | machine and object | none |
+| `stanford` | `MachineKey`, `StemKey` | machine and 100,000 stem keys | none |
 
-A log's `Id` adds `_{LogKey}`. The key is the stem key in all three. Choose another identification for the client:
+A log is stored or left out with its stem. The key in the manifest is the stem key in all three. The choice changes nothing
+about how documents are read or what the blobs hold. Choose another identification for the client:
 
 ```csharp
 AzureDataExplorerClientOptions options = new AzureDataExplorerClientOptions().AddHarvesting(harvesting =>
@@ -129,7 +131,7 @@ UniqueStems()
 | Check | stem number, diameter (`DBH`), butt log length | stem number, length, butt and top diameter over bark |
 
 This is the `forestry-ai` identification's, whatever identification the upload used: the functions group by named
-columns, never by `Id`, so what `Id` is made of does not change the counts. The tables also hold
+columns, so the choice does not change what they count. The tables also hold
 `MachineKey` and `MachineOwnerID`, and on stems the tree's position when felled (`AttachmentCenterLatitude`,
 `AttachmentCenterLongitude`, `AttachmentCenterAltitude`), for other interpretations and queries.
 
@@ -189,12 +191,12 @@ A number the machine did not give is `null`, never 0.
 ### Leaving out repeated loads
 
 A forwarder sends its earlier loads again in later documents: in the masked samples a load comes about 15 times on
-average. One setting chooses both what the `Id` is and what counts as a copy:
+average. One setting chooses which members identify them, and so what counts as a copy:
 
-| Identification | Partial load `Id` | Object end `Id` | Manifest per | Fingerprint |
+| Identification | A partial load is its | An object end is its | Manifest per | Fingerprint |
 |---|---|---|---|---|
-| `forestry-ai-forwarding`, the default | `{MachineUserID}_{contract}_{LoadKey}_{PartialLoadKey}` | `{MachineUserID}_{contract}_{ObjectKey}` | contract and machine user id | below |
-| `stanford-forwarding` | `{MachineKey}_{LoadKey}_{PartialLoadKey}` | `{MachineKey}_{ObjectKey}` | machine | none |
+| `forestry-ai-forwarding`, the default | contract number, `MachineUserID`, `LoadKey`, `PartialLoadKey` | contract number, `MachineUserID`, `ObjectKey`, `EndDate` | contract and machine user id | below |
+| `stanford-forwarding` | `MachineKey`, `LoadKey`, `PartialLoadKey` | `MachineKey`, `ObjectKey` | machine | none |
 
 `stanford-forwarding` uses only the keys StanForD's documentation names. Choose it for the client:
 
@@ -225,7 +227,7 @@ UniquePartialLoads()
 | summarize Volume = sum(VolumeUnderBark) by ObjectName, LocationName
 ```
 
-`UniqueObjectEnds()` answers which sites are finished. Both group by named columns, never by `Id`, so the counts do not
+`UniqueObjectEnds()` answers which sites are finished. Both group by named columns, so the counts do not
 depend on the identification. The script was run on a real cluster on 2026-12-22, with the masked documents of the
 [samples](../../../samples/stanford/README.md#running-the-upload-sample): the counts were as expected.
 

@@ -168,9 +168,9 @@ cap stopped it. The exit code is 0, or 1 when no masked Harvesting document is f
 the committed plain XML documents; on the developer's machine the compressed whole contracts are read
 too, and a plain XML with a `.gz` twin is read once.
 
-A document repeats the previous document's last stem, so that stem is written twice with the same `Id`;
-removing duplicates is left to the reader. `Id` is not a global identifier: see Forestry.StanForD's
-README, "Identification".
+A document repeats the previous document's last stem, so that stem is written twice, with the same
+`MachineKey` and `StemKey`; removing duplicates is left to the reader. How far those keys can be trusted is in
+Forestry.StanForD's README, "Identification".
 
 ## Running the Forwarding sample
 
@@ -188,8 +188,8 @@ dotnet run --project samples/stanford/forwarding/src -- --contract <masked contr
 | `--output <folder>` | `samples/stanford/forwarding/out/` (ignored by git) | Where `partial-loads.jsonl` and `object-ends.jsonl` go. |
 | `--documents <folder>` | `samples/stanford/documents/` | The folder of masked contracts to read. |
 
-- **The files keep the copies**, as a client would send them; the printed text removes them by `Id`. It does so in
-  memory, which is no way to do it for real data.
+- **The files keep the copies**, as a client would send them; the printed text removes them by
+  `MachineKey`, `LoadKey` and `PartialLoadKey`. It does so in memory, which is no way to do it for real data.
 - **`DeliveryInfo` is free text in StanForD.** In Sweden it usually holds the assortment code, the goods that are traded
   (Skogforsk, *Introduction to StanForD 2010*, appendix 3). The samples' codes are masked, so they do not say what the
   wood is.

@@ -16,7 +16,7 @@ namespace Forestry.Samples.StanForD.Harvesting
     /// A log completes before its stem, so the logs read since the last stem are held until their stem comes,
     /// and the stem and its logs are written together only when they all fit under the cap; the first stem that
     /// does not fit stops the run. A document repeats the previous document's last stem, so that stem is written
-    /// twice, with the same <c>Id</c>: removing duplicates is the reader's (README, "Duplicates across
+    /// twice, with the same machine key and stem key: removing duplicates is the reader's (README, "Duplicates across
     /// documents").
     /// </remarks>
     public static class HarvestingSample

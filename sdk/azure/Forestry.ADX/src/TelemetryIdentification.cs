@@ -28,8 +28,8 @@ namespace Forestry.ADX
     /// <see cref="UploadOptions.InvalidIdentity"/>.</item>
     /// </list>
     /// <para>
-    /// Not to be confused with a telemetry's <c>Id</c> column, which an interpretation such as Forestry.StanForD.Harvesting's
-    /// <c>MetricIdentification</c> sets for queries. A bridge such as Forestry.ADX.StanForD sets both from one choice.
+    /// It only decides what is stored, and adds nothing to the telemetries: queries see their own columns. A bridge such
+    /// as Forestry.ADX.StanForD has ready-made ones.
     /// </para>
     /// </remarks>
     public abstract class TelemetryIdentification
