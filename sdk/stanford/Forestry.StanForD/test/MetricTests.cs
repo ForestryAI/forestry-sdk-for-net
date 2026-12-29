@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using Forestry.Serialization;
 using Forestry.Serialization.Xml;
 using Xunit;
@@ -7,8 +6,8 @@ using Xunit;
 namespace Forestry.StanForD.Tests
 {
     /// <summary>
-    /// StanForD spec 003, the tools (#199): what is written out extends <see cref="Metric"/>, a telemetry with a
-    /// required <c>Id</c> (tasks.md T020, FR-016, R26)
+    /// StanForD spec 003, the tools (#199): what is written out extends <see cref="Metric"/>, a telemetry
+    /// (tasks.md T020, FR-016, R26), without an <c>Id</c> since spec 005
     /// </summary>
     /// <remarks>
     /// Test shell written before the review gate (C6). <see cref="Metric"/> is declared already so the shell compiles;
@@ -38,22 +37,6 @@ namespace Forestry.StanForD.Tests
             Assert.True(metric.IsPublic);
             Assert.True(metric.IsAbstract);
             Assert.True(metric.IsSubclassOf(typeof(Telemetry)));
-        }
-
-        // T020 - FR-016: Id is a string every metric must have
-        [Fact]
-        public void Id_ItShould_BeARequiredString()
-        {
-            // Arrange
-            PropertyInfo? id = typeof(Metric).GetProperty(nameof(Metric.Id));
-
-            // Act
-            bool required = id?.GetCustomAttribute<RequiredMemberAttribute>() is not null;
-
-            // Assert
-            Assert.NotNull(id);
-            Assert.Equal(typeof(string), id.PropertyType);
-            Assert.True(required);
         }
 
         // StanForD spec 005, T005 - FR-001, FR-005: a metric only says that it is written; what identifies it is on the

@@ -92,13 +92,13 @@ real Azure (R62).
 
 **Independent test**: T005-T007 pass, and the baseline gives the same hashes.
 
-- [ ] T019 [P] [US1] Harvesting: remove `src/MetricIdentification.cs`, `src/Policies/StemPolicies.MetricIdentification.cs`, `src/Policies/LogPolicies.MetricIdentification.cs`, and the setting and the two registrations in `src/HarvestingOptions.cs` (FR-002)
-- [ ] T020 [P] [US1] Forwarding: remove `src/MetricIdentification.cs`, its policy in `src/Policies/PartialLoadPolicies.cs`, the line setting `Id` in `src/Policies/ObjectEndPolicies.cs`, and the setting and the registration in `src/ForwardingOptions.cs` (FR-002)
-- [ ] T021 [US1] Forestry.StanForD: remove `Id` from `src/Metric.cs` and the file `src/Identification.cs` (FR-001, FR-003, FR-005). Remove the exception for `Id` in T014
-- [ ] T022 [US1] Doc comments on `Metric`, `Stem`, `Log`, `PartialLoad`, `ObjectEnd` and `Machine` say which members identify a metric, for each interpretation (D0, FR-013)
-- [ ] T023 [US1] Tests of the three StanForD packages, as R60: remove `IdentificationCreateTests.cs`, the `Id` test in `MetricTests.cs` and those replacing `MetricIdentification`; the others compare members. **The tests of what fails do not change** (FR-006). The lists of public types lose `Identification` and `MetricIdentification`. `specs/004-forwarding/data-model.md` loses its two `Id` rows, since `Forwarding/test/TelemetryShapeTests.cs` compares the metrics with it (46 and 11 members)
-- [ ] T024 [US1] `Id = string.Empty` leaves the tests of ADX.StanForD that create metrics
-- [ ] T025 [US1] All tests of the five solutions pass, and the performance tests (`Category=Performance`) (SC-005)
+- [x] T019 [P] [US1] Harvesting: remove `src/MetricIdentification.cs`, `src/Policies/StemPolicies.MetricIdentification.cs`, `src/Policies/LogPolicies.MetricIdentification.cs`, and the setting and the two registrations in `src/HarvestingOptions.cs` (FR-002)
+- [x] T020 [P] [US1] Forwarding: remove `src/MetricIdentification.cs`, its policy in `src/Policies/PartialLoadPolicies.cs`, the line setting `Id` in `src/Policies/ObjectEndPolicies.cs`, and the setting and the registration in `src/ForwardingOptions.cs` (FR-002)
+- [x] T021 [US1] Forestry.StanForD: remove `Id` from `src/Metric.cs` and the file `src/Identification.cs` (FR-001, FR-003, FR-005). Remove the exception for `Id` in T014
+- [x] T022 [US1] Doc comments on `Metric`, `Stem`, `Log`, `PartialLoad`, `ObjectEnd` and `Machine` say which members identify a metric, for each interpretation (D0, FR-013)
+- [x] T023 [US1] Tests of the three StanForD packages, as R60: remove `IdentificationCreateTests.cs`, the `Id` test in `MetricTests.cs` and those replacing `MetricIdentification`; the others compare members. **The tests of what fails do not change** (FR-006). The lists of public types lose `Identification` and `MetricIdentification`. `specs/004-forwarding/data-model.md` loses its two `Id` rows, since `Forwarding/test/TelemetryShapeTests.cs` compares the metrics with it (46 and 11 members)
+- [x] T024 [US1] `Id = string.Empty` leaves the tests of ADX.StanForD that create metrics
+- [x] T025 [US1] All tests of the five solutions pass, and the performance tests (`Category=Performance`) (SC-005)
 
 **Checkpoint**: `Id` is gone.
 

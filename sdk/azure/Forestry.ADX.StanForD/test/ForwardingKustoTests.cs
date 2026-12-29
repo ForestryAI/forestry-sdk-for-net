@@ -35,7 +35,7 @@ namespace Forestry.ADX.StanForD.Tests
             IEnumerable<string> columns = Columns(table);
 
             // Assert
-            Assert.Equal(uploaded.Where(member => member.Key != "Id").Select(member => $"{member.Key}:{KustoType(telemetry.GetProperty(member.Key)!.PropertyType)}"), columns);
+            Assert.Equal(uploaded.Select(member => $"{member.Key}:{KustoType(telemetry.GetProperty(member.Key)!.PropertyType)}"), columns);
         }
 
         // US3-1: an int column would lose an 18-digit key, and a real one its last digits

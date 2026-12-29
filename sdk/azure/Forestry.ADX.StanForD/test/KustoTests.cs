@@ -33,7 +33,7 @@ namespace Forestry.ADX.StanForD.Tests
 
             // Assert
             Assert.Equal(
-                uploaded.RootElement.EnumerateObject().Where(member => member.Name != "Id").Select(member => $"{member.Name}:{KustoType(telemetry.GetProperty(member.Name)!.PropertyType)}"),
+                uploaded.RootElement.EnumerateObject().Select(member => $"{member.Name}:{KustoType(telemetry.GetProperty(member.Name)!.PropertyType)}"),
                 Column().Matches(columns).Select(column => column.Value));
         }
 

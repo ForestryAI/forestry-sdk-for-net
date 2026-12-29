@@ -2,9 +2,10 @@ using Forestry.Serialization;
 
 namespace Forestry.StanForD {
     /// <summary>
-    /// The machine producing the document, from StanForD <c>Machine</c>. Its <see cref="MachineKey"/> starts every
-    /// metric's identification (<see cref="Identification.Create(string, ReadOnlySpan{int})"/>). It never
-    /// comes out: a context-only telemetry, read so its values can be copied onto the metrics as dimensions
+    /// The machine producing the document, from StanForD <c>Machine</c>. StanForD identifies every metric by its
+    /// <see cref="MachineKey"/> and the metric's own keys; Forestry AI by the contract number and its
+    /// <see cref="MachineUserID"/> instead of the machine key. It never comes out: a context-only telemetry,
+    /// read so its values can be copied onto the metrics as dimensions
     /// </summary>
     /// <remarks>
     /// It extends <see cref="Telemetry"/> for a mechanical reason, since deserialization materialises only telemetries;

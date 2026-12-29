@@ -4,19 +4,29 @@ using Forestry.Serialization.Xml;
 namespace Forestry.StanForD.Harvesting {
     /// <summary>
     /// A harvested tree (stem), from StanForD Harvesting <c>Stem</c>: its position and the tree's when felled,
-    /// processing, the boom's positions and DBH, with the dimensions it was harvested under copied on. Identified the way
-    /// StanForD intends, <c>{MachineKey}_{StemKey}</c> (<see cref="Metric.Id"/>, <see cref="Identification"/>)
+    /// processing, the boom's positions and DBH, with the dimensions it was harvested under copied on
     /// </summary>
     /// <remarks>
-    /// Members are set by policies from StanForD Harvesting (hpr) elements; each member names its source. Other
-    /// interpretations of which stems are the same are built from its members elsewhere (README, "Identification").
+    /// <para>
+    /// Members are set by policies from StanForD Harvesting (hpr) elements; each member names its source.
+    /// </para>
+    /// <para>
+    /// <b>What identifies it</b> is members of its own, and which ones is an interpretation, chosen where metrics are written:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><b>Forestry AI</b>: <see cref="OperationalContractNumber"/>, <see cref="MachineUserID"/>,
+    /// <see cref="StemKey"/>. A machine can use a stem key again; <see cref="StemNumber"/>, <see cref="DBH"/> and
+    /// <see cref="ButtLogLength"/> then tell the stems apart</item>
+    /// <item><b>papiNet</b>: <see cref="MachineKey"/>, <see cref="ObjectKey"/>, <see cref="StemKey"/></item>
+    /// <item><b>StanForD</b>: <see cref="MachineKey"/>, <see cref="StemKey"/></item>
+    /// </list>
     /// </remarks>
     public sealed class Stem : Metric
     {
         #region identification
         /// <summary>
-        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written: the start of <c>Id</c>
-        /// (<see cref="Identification"/>). Meant as a GUID; machines of some control systems write other forms
+        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written. Meant as a GUID; machines of
+        /// some control systems write other forms
         /// </summary>
         public string MachineKey { get; set; } = string.Empty;
 
@@ -75,7 +85,7 @@ namespace Forestry.StanForD.Harvesting {
         /// (StanForD 2010 version 3) or "Attachment center" (V4); 0 when the stem has none
         /// </summary>
         /// <remarks>
-        /// A dimension, never part of <c>Id</c>: with the stem number, DBH and species group, a strong value for
+        /// A dimension: with the stem number, DBH and species group, a strong value for
         /// telling copies of one stem from other stems (spec 003, R37)
         /// </remarks>
         [StanForDCategory("StemCoordinates/Latitude", "receiverPosition", "Crane tip position when felling the tree", "Attachment center")]
@@ -87,7 +97,7 @@ namespace Forestry.StanForD.Harvesting {
         /// (StanForD 2010 version 3) or "Attachment center" (V4); 0 when the stem has none
         /// </summary>
         /// <remarks>
-        /// A dimension, never part of <c>Id</c>: with the stem number, DBH and species group, a strong value for
+        /// A dimension: with the stem number, DBH and species group, a strong value for
         /// telling copies of one stem from other stems (spec 003, R37)
         /// </remarks>
         [StanForDCategory("StemCoordinates/Longitude", "receiverPosition", "Crane tip position when felling the tree", "Attachment center")]
@@ -99,7 +109,7 @@ namespace Forestry.StanForD.Harvesting {
         /// (StanForD 2010 version 3) or "Attachment center" (V4); 0 when the stem has none
         /// </summary>
         /// <remarks>
-        /// A dimension, never part of <c>Id</c>: with the stem number, DBH and species group, a strong value for
+        /// A dimension: with the stem number, DBH and species group, a strong value for
         /// telling copies of one stem from other stems (spec 003, R37)
         /// </remarks>
         [StanForDCategory("StemCoordinates/Altitude", "receiverPosition", "Crane tip position when felling the tree", "Attachment center")]
@@ -168,23 +178,22 @@ namespace Forestry.StanForD.Harvesting {
         /// The operational contract number, from StanForD <c>ObjectDefinition/ContractNumber</c>: the contract
         /// under which the machine works the object (harvesting, measuring and other processes), one of
         /// possibly several under the financial contract between the forest's seller and its buyer. Likely
-        /// unique within the Swedish forest industry, not globally. A dimension, not part of StanForD's <c>Id</c>;
-        /// other interpretations may build theirs from it (<see cref="MetricIdentification"/>)
+        /// unique within the Swedish forest industry, not globally. Forestry AI
+        /// identifies a stem by it
         /// </summary>
         [XmlElementName("ContractNumber")]
         public string OperationalContractNumber { get; set; } = string.Empty;
 
         /// <summary>
         /// The machine as its user names it, from StanForD <c>Machine/MachineUserID</c>: set by a person or
-        /// business (likely the logging organisation), so unique within that organisation at best. A dimension,
-        /// not part of StanForD's <c>Id</c>; other interpretations may build theirs from it
-        /// (<see cref="MetricIdentification"/>)
+        /// business (likely the logging organisation), so unique within that organisation at best. Forestry AI
+        /// identifies a stem by it
         /// </summary>
         public string MachineUserID { get; set; } = string.Empty;
 
         /// <summary>
         /// The machine's owner, from StanForD <c>Machine/MachineOwnerID</c>, as written; empty when the document has
-        /// none. A dimension, never part of <c>Id</c>
+        /// none. A dimension
         /// </summary>
         public string MachineOwnerID { get; set; } = string.Empty;
 

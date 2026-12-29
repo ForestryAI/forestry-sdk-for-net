@@ -30,20 +30,6 @@ namespace Forestry.StanForD.Harvesting {
         /// <c>OperationalContractNumber</c> is then empty
         /// </summary>
         public PolicyReaction ContractNumberMissing { get; set; } = PolicyReaction.Warn;
-
-        /// <summary>
-        /// How each stem's and log's <c>Id</c> is built; <see cref="MetricIdentification.StanForD"/> by default
-        /// (Forestry.StanForD constitution 3.0.0, C1). Another interpretation's is set by the package that defines it,
-        /// e.g. Forestry.ADX.StanForD's <c>UseIdentification</c>
-        /// </summary>
-        /// <exception cref="ArgumentNullException">Set to null</exception>
-        public MetricIdentification MetricIdentification
-        {
-            get => _metricIdentification;
-            set => _metricIdentification = value ?? throw new ArgumentNullException(nameof(value));
-        }
-
-        private MetricIdentification _metricIdentification = MetricIdentification.StanForD;
     }
 
     /// <summary>
@@ -56,7 +42,7 @@ namespace Forestry.StanForD.Harvesting {
         /// telemetries that come out; the header and the log measurements, and, through
         /// <see cref="StanForDOptionsExtensions.AddStanForD"/>, the machine and the common definitions, which never
         /// come out but are read for the stems and logs; converters for the StanForD texts the
-        /// telemetries use; and the policies setting each telemetry's identification, creation time and measurements
+        /// telemetries use; and the policies setting each telemetry's dimensions, creation time and measurements
         /// </summary>
         /// <param name="options">Options not used yet</param>
         /// <param name="configure">Changes the <see cref="HarvestingOptions"/> defaults, e.g. ignoring unmatched
@@ -103,10 +89,7 @@ namespace Forestry.StanForD.Harvesting {
                 .Add<Stem>(new StemDimensionPolicy())
                 .Add<Log>(new LogDimensionPolicy())
                 .Add<Stem>(new StemDocumentPolicy())
-                .Add<Log>(new LogDocumentPolicy())
-                // Last: an identification sees every member set before it (ADX spec 003, R15)
-                .Add<Stem>(new StemMetricIdentificationPolicy(harvesting.MetricIdentification))
-                .Add<Log>(new LogMetricIdentificationPolicy(harvesting.MetricIdentification));
+                .Add<Log>(new LogDocumentPolicy());
 
             return options;
         }

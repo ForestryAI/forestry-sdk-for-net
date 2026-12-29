@@ -15,12 +15,12 @@ namespace Forestry.StanForD.Forwarding.Tests
     public sealed class GroupingTests
     {
         /// <summary>
-        /// What has been put at each landing: copies removed by <c>Id</c>, then grouped by the landing and the
+        /// What has been put at each landing: copies removed by StanForD's keys, then grouped by the landing and the
         /// delivery's values, never by the delivery key
         /// </summary>
         private static List<AtLanding> Landings(IEnumerable<PartialLoad> partialLoads) =>
             [.. partialLoads
-                .DistinctBy(partialLoad => partialLoad.Id)
+                .DistinctBy(partialLoad => (partialLoad.MachineKey, partialLoad.LoadKey, partialLoad.PartialLoadKey))
                 .GroupBy(partialLoad => (
                     partialLoad.OperationalContractNumber,
                     partialLoad.MachineKey,

@@ -8,8 +8,7 @@ namespace Forestry.StanForD.Forwarding.Policies
     /// An empty one says nothing, and one in another message, e.g. a harvester's, is not about forwarding: neither comes
     /// out
     /// </summary>
-    /// <param name="options">What a machine without a user id does, and how the <c>Id</c> is built;
-    /// <see cref="MachineUserIDPolicy"/> warns</param>
+    /// <param name="options">What a machine without a user id does; <see cref="MachineUserIDPolicy"/> warns</param>
     internal sealed class ObjectEndPolicy(ForwardingOptions options) : EnumerationPolicy
     {
         /// <inheritdoc/>
@@ -46,9 +45,6 @@ namespace Forestry.StanForD.Forwarding.Policies
             telemetry.SetText(nameof(ObjectEnd.MachineUserID), machine.MachineUserID);
             telemetry.SetText(nameof(ObjectEnd.MachineOwnerID), machine.MachineOwnerID);
             telemetry.SetText(nameof(ObjectEnd.LoggingContractorBusinessID), machine.LoggingContractorBusinessID);
-
-            // Last: the identification sees every member (R47)
-            telemetry.Set(nameof(ObjectEnd.Id), options.MetricIdentification.ObjectEndId(end));
 
             next(telemetry);
         }

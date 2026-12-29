@@ -254,7 +254,7 @@ namespace Forestry.ADX.StanForD.Tests
         public void CreateIdentification_ForestryAI_WhenAStemHasNoLogs_ItShould_UseZero()
         {
             // Arrange
-            Stem stem = new() { Id = string.Empty, MachineUserID = "EX-H01", OperationalContractNumber = "03687424", StemKey = 619254, StemNumber = 7, DBH = 250 };
+            Stem stem = new() { MachineUserID = "EX-H01", OperationalContractNumber = "03687424", StemKey = 619254, StemNumber = 7, DBH = 250 };
 
             // Act
             TelemetryIdentity identity = HarvestingIdentification.ForestryAI.CreateIdentification().Identify(stem)!;
@@ -276,7 +276,7 @@ namespace Forestry.ADX.StanForD.Tests
         public void CreateIdentification_ItShould_ScopeAsR12Says(string name, int stemKey, string[] scope)
         {
             // Arrange
-            Stem stem = new() { Id = string.Empty, MachineKey = "683505030108400376", ObjectKey = 283, StemKey = stemKey, StemNumber = 7, DBH = 250 };
+            Stem stem = new() { MachineKey = "683505030108400376", ObjectKey = 283, StemKey = stemKey, StemNumber = 7, DBH = 250 };
 
             // Act
             TelemetryIdentity identity = Choose(name).CreateIdentification().Identify(stem)!;

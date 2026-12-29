@@ -377,14 +377,14 @@ namespace Forestry.ADX.StanForD.Tests
 
         private static PartialLoad CreatePartialLoad() => new()
         {
-            Id = string.Empty, MachineKey = "M", MachineUserID = "F7", OperationalContractNumber = "10000001",
+            MachineKey = "M", MachineUserID = "F7", OperationalContractNumber = "10000001",
             LoadKey = 12, PartialLoadKey = 2, ObjectKey = 3, LocationKey = 4, DeliveryKey = 5,
             UnloadingTime = new DateTimeOffset(2026, 12, 2, 10, 15, 0, TimeSpan.FromHours(1))
         };
 
         private static ObjectEnd CreateObjectEnd() => new()
         {
-            Id = string.Empty, MachineKey = "M", MachineUserID = "F7", OperationalContractNumber = "10000001",
+            MachineKey = "M", MachineUserID = "F7", OperationalContractNumber = "10000001",
             ObjectKey = 3, EndDate = new DateTimeOffset(2026, 12, 2, 11, 15, 0, TimeSpan.FromHours(1))
         };
 

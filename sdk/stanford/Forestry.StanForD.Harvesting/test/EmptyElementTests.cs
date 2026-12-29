@@ -12,7 +12,7 @@ namespace Forestry.StanForD.Harvesting.Tests
     /// <summary>
     /// StanForD spec 004, R53: an element with nothing in it is a missing one. The reader gives <c>null</c> for an empty
     /// text and 0 for an empty number, so a text came out as <c>null</c> where the member promises an empty one, and an
-    /// empty key as 0, in the <c>Id</c> too (tasks.md T070)
+    /// empty key as 0 (tasks.md T070)
     /// </summary>
     /// <remarks>
     /// Test shell written before the review gate (C6); it passes once T072 is built
@@ -118,7 +118,7 @@ namespace Forestry.StanForD.Harvesting.Tests
         }
 
         // T070 - R53, S0: without these a stem or log has no identity or no time. Read as 0 or the year 1, two stems would
-        // get the same Id, and one would disappear when copies are removed
+        // look like duplicates, and one would disappear when copies are removed
         [Theory]
         [InlineData("Stem", "StemKey", false)]
         [InlineData("Stem", "StemKey", true)]

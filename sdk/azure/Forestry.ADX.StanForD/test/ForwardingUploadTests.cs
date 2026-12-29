@@ -315,13 +315,13 @@ namespace Forestry.ADX.StanForD.Tests
 
         private static PartialLoad CreatePartialLoad(string contract) => new()
         {
-            Id = "M_12_2", LoadKey = 12, PartialLoadKey = 2, OperationalContractNumber = contract, MachineUserID = "F7",
+            LoadKey = 12, PartialLoadKey = 2, OperationalContractNumber = contract, MachineUserID = "F7",
             ForwardingCreationTime = new DateTimeOffset(2026, 12, 2, 10, 15, 0, TimeSpan.Zero)
         };
 
         private static ObjectEnd CreateObjectEnd(string contract) => new()
         {
-            Id = "M_3", ObjectKey = 3, OperationalContractNumber = contract, MachineUserID = "F7",
+            ObjectKey = 3, OperationalContractNumber = contract, MachineUserID = "F7",
             ForwardingCreationTime = new DateTimeOffset(2026, 12, 2, 10, 15, 0, TimeSpan.Zero)
         };
 

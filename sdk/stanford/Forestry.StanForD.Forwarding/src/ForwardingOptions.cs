@@ -52,19 +52,6 @@ namespace Forestry.StanForD.Forwarding
         /// requires one. Otherwise its partial loads come out with an empty <c>MachineUserID</c>
         /// </summary>
         public PolicyReaction MachineUserIDMissing { get; set; } = PolicyReaction.Fail;
-
-        /// <summary>
-        /// How each partial load's and object end's <c>Id</c> is built; <see cref="MetricIdentification.StanForD"/> by default
-        /// (Forestry.StanForD constitution C1)
-        /// </summary>
-        /// <exception cref="ArgumentNullException">Set to null</exception>
-        public MetricIdentification MetricIdentification
-        {
-            get => _metricIdentification;
-            set => _metricIdentification = value ?? throw new ArgumentNullException(nameof(value));
-        }
-
-        private MetricIdentification _metricIdentification = MetricIdentification.StanForD;
     }
 
     /// <summary>
@@ -134,9 +121,7 @@ namespace Forestry.StanForD.Forwarding
                 .Add<ObjectEnd>(new ObjectEndPolicy(forwarding))
                 .Add<PartialLoad>(new PartialLoadTripPolicy(forwarding))
                 .Add<PartialLoad>(new PartialLoadLandingPolicy())
-                .Add<PartialLoad>(new PartialLoadDeliveryPolicy())
-                // Last: an identification sees every member set before it (R47)
-                .Add<PartialLoad>(new PartialLoadMetricIdentificationPolicy(forwarding.MetricIdentification));
+                .Add<PartialLoad>(new PartialLoadDeliveryPolicy());
 
             return options;
         }

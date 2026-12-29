@@ -9,8 +9,8 @@ namespace Forestry.StanForD.Forwarding.Tests
     /// (tasks.md T006, T007, US1-2, US1-3, FR-004, constitution C1; the members are in the spec's <c>data-model.md</c>)
     /// </summary>
     /// <remarks>
-    /// Test shells written before the review gate (C6). They pass before <c>Id</c> is removed too: they show that nothing
-    /// it held is lost.
+    /// Test shells written before the review gate (C6). They passed before spec 005 removed <c>Id</c> too: nothing it held is
+    /// lost.
     /// </remarks>
     public sealed class InterpretationTests
     {

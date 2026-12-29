@@ -93,14 +93,14 @@ namespace Forestry.StanForD.Forwarding.Tests
         public void EndDate_ItShould_LeaveThePartialLoadsAsTheyAre()
         {
             // Arrange
-            List<string> without = [.. Fragment.PartialLoads(Fragment.Read(Fragment.MinimalForwarding)).Select(partialLoad => partialLoad.Id)];
+            List<(string, long, int)> without = [.. Fragment.PartialLoads(Fragment.Read(Fragment.MinimalForwarding)).Select(partialLoad => (partialLoad.MachineKey, partialLoad.LoadKey, partialLoad.PartialLoadKey))];
 
             // Act
             List<Telemetry> telemetries = Fragment.Deserialize(Ended());
 
             // Assert
             Assert.IsType<ObjectEnd>(telemetries[0]);
-            Assert.Equal(without, telemetries.Skip(1).Cast<PartialLoad>().Select(partialLoad => partialLoad.Id));
+            Assert.Equal(without, telemetries.Skip(1).Cast<PartialLoad>().Select(partialLoad => (partialLoad.MachineKey, partialLoad.LoadKey, partialLoad.PartialLoadKey)));
         }
 
         // T043 - US3-4: a delivery's end date at a landing is not the object's; more loads came after most of them
@@ -175,10 +175,10 @@ namespace Forestry.StanForD.Forwarding.Tests
             Assert.Equal([(182, "10000001"), (192, "10000002")], fromBoth.Select(end => (end.ObjectKey, end.OperationalContractNumber)));
         }
 
-        // T043 - FR-002, R52: {MachineKey}_{ObjectKey}. A machine that always writes object key 1 gives the same Id on two
-        // contracts, so copies are removed by Id and contract
+        // T043 - FR-002, R52: a machine that always writes object key 1 gives the same machine and object key on two contracts,
+        // so copies are removed by them and the contract
         [Fact]
-        public void ObjectKey1OnTwoContracts_ItShould_GiveTheSameIdWithDifferentContracts()
+        public void ObjectKey1OnTwoContracts_ItShould_BeToldApartByTheContract()
         {
             // Arrange
             string first = Ended().Replace("<ObjectKey>182</ObjectKey>", "<ObjectKey>1</ObjectKey>", StringComparison.Ordinal);
@@ -188,22 +188,8 @@ namespace Forestry.StanForD.Forwarding.Tests
             List<ObjectEnd> ends = [.. Ends(first), .. Ends(first), .. Ends(second)];
 
             // Assert
-            Assert.All(ends, end => Assert.Equal($"{Fragment.MachineKey}_1", end.Id));
-            Assert.Equal(["10000001", "10000002"], ends.DistinctBy(end => (end.Id, end.OperationalContractNumber)).Select(end => end.OperationalContractNumber));
-        }
-
-        // T043 - FR-002, R47: another identification replaces StanForD's here too, and sees the members it may need
-        [Fact]
-        public void ReplacedIdentification_ItShould_BuildTheEndsId()
-        {
-            // Arrange
-            string xml = Ended();
-
-            // Act
-            ObjectEnd end = Assert.Single(Ends(xml, forwarding => forwarding.MetricIdentification = new ByContract()));
-
-            // Assert
-            Assert.Equal("10000001/182 by EX-F01, 2026-05-05", end.Id);
+            Assert.All(ends, end => Assert.Equal(($"{Fragment.MachineKey}", 1), (end.MachineKey, end.ObjectKey)));
+            Assert.Equal(["10000001", "10000002"], ends.DistinctBy(end => (end.MachineKey, end.ObjectKey, end.OperationalContractNumber)).Select(end => end.OperationalContractNumber));
         }
 
         // T043 - R40: a harvester's document can have an end date too, but says nothing about forwarding
@@ -283,20 +269,9 @@ namespace Forestry.StanForD.Forwarding.Tests
 
             // Assert
             Assert.Equal(typeof(ObjectEnd).GetProperties().Select(member => member.Name).Order(StringComparer.Ordinal), line.EnumerateObject().Select(member => member.Name).Order(StringComparer.Ordinal));
-            Assert.Equal((end.Id, 182), (line.GetProperty("Id").GetString(), line.GetProperty("ObjectKey").GetInt32()));
+            Assert.Equal((end.MachineKey, 182), (line.GetProperty("MachineKey").GetString(), line.GetProperty("ObjectKey").GetInt32()));
             Assert.Equal(end.EndDate, line.GetProperty("EndDate").GetDateTimeOffset());
             Assert.Equal(JsonValueKind.Null, line.GetProperty("StartDate").ValueKind);
-        }
-
-        /// <summary>
-        /// An identification of the test's own, with the contract in it
-        /// </summary>
-        private sealed class ByContract : MetricIdentification
-        {
-            public override string PartialLoadId(PartialLoad partialLoad) => StanForD.PartialLoadId(partialLoad);
-
-            public override string ObjectEndId(ObjectEnd objectEnd) =>
-                $"{objectEnd.OperationalContractNumber}/{objectEnd.ObjectKey} by {objectEnd.MachineUserID}, {objectEnd.EndDate:yyyy-MM-dd}";
         }
     }
 }

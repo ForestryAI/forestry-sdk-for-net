@@ -28,12 +28,11 @@ what it is meant to hold (U1).
 
 ### `PartialLoad`: one delivery at one landing, on one trip
 
-`Id` = `{MachineKey}_{LoadKey}_{PartialLoadKey}`.
+StanForD identifies it by `MachineKey`, `LoadKey` and `PartialLoadKey`. Spec 005 removed `Id`, which joined them.
 
 | Region | Member | Type | From StanForD | Serves |
 |---|---|---|---|---|
-| identification | `Id` | `string` | built last (R47) | all |
-| | `MachineKey` | `string` | `Machine/MachineKey` | F5 |
+| identification | `MachineKey` | `string` | `Machine/MachineKey` | F5 |
 | | `LoadKey` | `long` | `Load/LoadKey` | F5 |
 | | `PartialLoadKey` | `int` | `PartialLoad/PartialLoadKey` | copies |
 | metrics | `VolumeUnderBark` | `decimal?` | `LoadVolume`, "Volume, m3sub" | F1, F2, F4, F5 |
@@ -71,14 +70,15 @@ what it is meant to hold (U1).
 
 ### `ObjectEnd`: forwarding on one machine's object has ended
 
-`Id` = `{MachineKey}_{ObjectKey}`, which can repeat across contracts: remove copies by `Id` and contract (R52).
+StanForD identifies it by `MachineKey` and `ObjectKey`, which can repeat across contracts: remove copies by them and the
+contract (R52). Spec 005 removed `Id`, which joined them.
 
 The name is ours, not StanForD's: StanForD has an optional `EndDate` in `ObjectDefinition`, "mandatory when object is
 finished". The doc comment says so (R40).
 
 | Region | Member | Type | From StanForD | Serves |
 |---|---|---|---|---|
-| identification | `Id`, `MachineKey` | `string` | as above | F3 |
+| identification | `MachineKey` | `string` | as above | F3 |
 | | `ObjectKey` | `int` | `ObjectDefinition/ObjectKey` | F3 |
 | time | `EndDate` | `DateTimeOffset` | the `EndDate` element itself (R40), in UTC | F3 |
 | | `StartDate` | `DateTimeOffset?` | `ObjectDefinition/StartDate`, in UTC. May be the document's own time (R40) | F3 |

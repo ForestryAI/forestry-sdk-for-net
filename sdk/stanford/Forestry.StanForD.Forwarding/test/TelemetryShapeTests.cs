@@ -31,8 +31,8 @@ namespace Forestry.StanForD.Forwarding.Tests
 
         // T022, T043 - C3, FR-012: the members and their types are the data model's, no more and no fewer
         [Theory]
-        [InlineData(typeof(PartialLoad), 47)]
-        [InlineData(typeof(ObjectEnd), 12)]
+        [InlineData(typeof(PartialLoad), 46)]
+        [InlineData(typeof(ObjectEnd), 11)]
         public void Metric_ItShould_HaveTheDataModelsMembers(Type metric, int count)
         {
             // Arrange

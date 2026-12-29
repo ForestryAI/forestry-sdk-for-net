@@ -428,10 +428,10 @@ namespace Forestry.ADX.StanForD.Tests
         private static readonly DateTimeOffset Created = new(2026, 12, 2, 10, 15, 0, TimeSpan.Zero);
 
         private static Log CreateLog(string contract) =>
-            new() { Id = "M_1_1", OperationalContractNumber = contract, StemKey = 1, LogKey = 1, MachineUserID = "7", HarvestingCreationTime = Created };
+            new() { OperationalContractNumber = contract, StemKey = 1, LogKey = 1, MachineUserID = "7", HarvestingCreationTime = Created };
 
         private static Stem CreateStem(string contract, int key) =>
-            new() { Id = $"M_{key}", OperationalContractNumber = contract, StemKey = key, MachineUserID = "7", HarvestingCreationTime = Created };
+            new() { OperationalContractNumber = contract, StemKey = key, MachineUserID = "7", HarvestingCreationTime = Created };
 
         /// <summary>
         /// Deserializes a document without the client

@@ -27,7 +27,7 @@ namespace Forestry.StanForD.Harvesting.Tests.Fixtures
         public static (int Documents, int Stems, int Logs) Local { get; } = (246, 90374, 246544);
 
         /// <summary>
-        /// Distinct stem identifications over the local documents: today's `Id` and, after US2, `MachineKey` + `StemKey`
+        /// Distinct stems over the local documents, by `MachineKey` and `StemKey`
         /// </summary>
         public const int LocalDistinctStems = 35605;
     }
