@@ -44,21 +44,21 @@ chain is papiNet's, work time and fuel are StanForD's operational monitoring (MO
 **Every telemetry is identified, but never globally.** StanForD has no global identifier for a stem or a
 log (README, "Identification"):
 - A machine's own key is meant as a GUID, but machines write other values and nothing registers it;
-  StanForD tells users of the data to use its **User Id**, set by a person or business. The machine key
-  is not read.
+  StanForD tells users of the data to use its **User Id**, set by a person or business. A metric has both,
+  each as written.
 - Stem keys are created by the machine, unique only for its own key; log keys restart for every stem.
 - Common definitions (object, species group, product, operator) are external entities loaded into the
   machine. Their **User Id** is the external reference; their **key** is a running number created by
   the machine.
-- So `Id` is `{operational contract number}-{machine user id}-{stem key}` on a stem, with `-{log key}`
-  on a log: unique within the Swedish forest industry at best (StanForD spec 002, #155).
+- So a metric has all of them as members, never combined, and which of them identify it is an interpretation,
+  chosen where metrics are written (constitution C1, spec 005).
 
 **Every telemetry carries its document's creation time.** Stems and logs have no timestamp of their own,
 and an object's start date is set once (findings-us5.md). Documents are incremental, so the header's
 creation date, in UTC, is as close to the cut time as the document allows: `HarvestingCreationTime`.
 How a store partitions telemetries (by time, by contract) is the store's choice, not this package's. A
-document repeats the previous document's last stem; both copies share an `Id` and are removed
-downstream.
+document repeats the previous document's last stem; both have the same keys, and one is left out where
+they are written.
 
 **Conditional mapping.** StanForD repeats elements by name and tells them apart by attributes:
 `LogVolume` three times by `logVolumeCategory` and `logMeasurementCategory`, `LogDiameter` eight times by
@@ -83,7 +83,7 @@ definitions, never stems or logs (measuring it is a later specification).
 
 - **`Forestry.StanForD`**: this package. What the production messages share: the machine, the common
   definitions and their parts and policies, set up with `AddStanForD()`; and the tools a message package builds
-  on (`StanForDContext`, `Identification`, `[StanForDCategory]`, `StanForDEnumConverter<TEnum>`,
+  on (`StanForDContext`, `[StanForDCategory]`, `StanForDEnumConverter<TEnum>`,
   `UnmatchedOccurrence`). Coordinates are shared too: `Latitude`, `Longitude` and `CoordinateReferenceSystem`.
 - **`Forestry.StanForD.Harvesting`**: Harvesting's metrics (`Stem`, `Log`), its header, their parts, enums and
   policies, set up with `AddHarvesting()`, which calls `AddStanForD()` first. It references this package
@@ -128,7 +128,7 @@ All act when a telemetry completes (`Complete`), in each package's `src/Policies
 
 | Policies | Story | What they do |
 |---|---|---|
-| `MachinePolicy`, `CommonDefinitionPolicy<T>`, `StemIdentificationPolicy`, `LogIdentificationPolicy` | #93 | Keep definitions out and in the context; set the contract, machine user id, keys and `Id`; fail on a missing machine key or an undefined reference |
+| `MachinePolicy`, `CommonDefinitionPolicy<T>`, `StemIdentificationPolicy`, `LogIdentificationPolicy` | #93 | Keep definitions out and in the context; set the contract, machine user id and keys; fail on a missing machine key or an undefined reference |
 | `HeaderPolicy`, `StemDocumentPolicy`, `LogDocumentPolicy` | #94 | Set `HarvestingCreationTime` (UTC), `ObjectName` |
 | `LogVolumePolicy`, `LogMeasurementPolicy`, `LogDiameterPolicy` | #95 | Set the log's volumes, diameters and length by category |
 | Definition part policies, `StemDimensionPolicy`, `LogDimensionPolicy` | #98 | Copy dimensions onto stems and logs |

@@ -52,8 +52,7 @@ here, in namespace `Forestry.StanForD`:
   - `AddStanForD()` registers the shared telemetries and their policies; a message package's own options call
     it first (`AddHarvesting()` and `AddForwarding()` do). One options object reads one message: a second call on the same options
     throws.
-  - `Metric`, the base of what a message measures, with its required `Id`.
-  - `Identification.Create` builds an `Id` from a machine reference and keys, `int` or `long` (see "Identification").
+  - `Metric`, the base of what a message measures. What identifies a metric is members of its own.
   - `StanForDContext` finds the machine, its key or user id, an object or a definition in the deserialization
     context for a metric, failing with an `InvalidDataException` that names what is missing.
   - `StanForDOptions`, given to `AddStanForD()`: `MachineKeyNotGuid` (fail by default) and `ContractNumberMissing`
@@ -67,12 +66,27 @@ here, in namespace `Forestry.StanForD`:
 
 ## Identification
 
-**Every metric carries an identification: an `Id` combining user ids and keys that make it unique, and, where keys
-can start again, a fingerprint guarding it.** Which user ids, keys and fingerprint is an interpretation's choice, set
-by configuration. **StanForD's is the default**: its machine's `MachineKey`, then the keys that make it unique within
-the machine. A stem is `{MachineKey}_{StemKey}`, a log `{MachineKey}_{StemKey}_{LogKey}`, built by each message package
-with `Identification.Create`. The same stem read from two documents gets the same `Id`, so a copy can be recognised and
-counted once downstream.
+**Every metric has the members that identify it, each a member of its own, never combined.** Which of them say that two
+metrics are the same one is an **interpretation**, somebody's view:
+
+| Interpretation | A stem is its | Told from a reused key by |
+|---|---|---|
+| Forestry AI | contract number, machine user id, stem key | stem number, `DBH`, butt log length |
+| papiNet | machine key, object key, stem key | |
+| StanForD | machine key, stem key | |
+
+A log adds its log key. An interpretation is chosen only where metrics are written, where duplicates are left out: the
+StanForD packages choose none.
+[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) has all three, with Forestry AI's
+as its default. To leave out duplicates yourself, name the members, here StanForD's:
+
+```csharp
+stems.DistinctBy(stem => (stem.MachineKey, stem.StemKey));
+```
+
+Whoever wants one text can join them: `$"{stem.MachineKey}_{stem.StemKey}"`.
+
+### StanForD's keys
 
 The sources are Skogforsk's StanForD 2010 schemas (V4p1, in `schemas/`) and *Introduction to StanForD 2010:
 structural descriptions and implementation recommendations* (Skogforsk and Metsäteho, a draft of 2020-08-20, page 7,
@@ -95,26 +109,17 @@ The masked samples, taken directly from the machines, show otherwise:
   [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md)).
 - **Nothing registers machine keys**, so two machines could share one; and a key hard coded by one manufacturer means
   nothing to another.
-- **Keys are reused against StanForD**: after a machine's computer is wiped, the same `Id` can come back with another
-  stem number or diameter. A **fingerprint**, values a copy always repeats, tells such stems apart; StanForD's
-  identification has none.
+- **Keys are reused against StanForD**: after a machine's computer is wiped, the same key can come back with another
+  stem number or diameter. A **fingerprint**, values a duplicate always repeats, tells such stems apart; StanForD's
+  interpretation has none.
 
 A document without a `MachineKey`, or with an empty one, fails: its metrics cannot be identified.
-
-**Why `_`**: it needs no encoding in URLs, blob paths, KQL, JSON, CSV or file names, and papiNet's use case 05 writes
-a log id as `StemKey_LogKey`. The schema does not exclude `_` from a `MachineKey` (nor from user ids), yet it cannot
-make two `Id`s equal: keys are digits, and each kind of metric has a fixed number of them, so the last parts of an
-`Id` are always its keys.
 
 **Why keys are `int`**: the schema types keys as `unsignedLong` (`LogKey` `positiveInteger`, unbounded) without
 saying why. 2.1 billion stems is beyond a machine's lifetime, so the packages hold keys as `int`; a wider key fails
 where it is read, naming the member (#197).
 
-**Other interpretations are configured outside the StanForD packages.** A message package takes one as configuration,
-such as Forestry.StanForD.Harvesting's `HarvestingOptions.MetricIdentification`, built from the metric's members alone;
-the contract number, the machine user id and the definitions' keys are members of their own for that.
-[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) has papiNet's and Forestry AI's,
-whose fingerprint is the stem number, `DBH` and the butt log's length. This follows the constitution's C1 (3.0.0).
+This follows the constitution's C1 (4.0.0).
 
 ## Where StanForD's documentation falls short
 
@@ -180,6 +185,9 @@ StanForD spec 003 ([#188](https://github.com/ForestryAI/forestry-sdk-for-net/iss
 Harvesting into [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md), leaving here what the
 production messages share, and rewrites identification as StanForD's keys.
 
+StanForD spec 005 removed `Id` from every metric: it only joined members a metric has anyway, and chose an interpretation
+before anyone needed one.
+
 `schemas/` holds Skogforsk's StanForD 2010 schemas at V4p1: every message (Harvesting's
 `HarvestedProduction` included), the common definitions and the envelope, each also without
 documentation.
@@ -190,7 +198,7 @@ documentation.
 dotnet test sdk/stanford/Forestry.StanForD/Forestry.StanForD.slnx
 ```
 
-The tests check the public surface, `Identification.Create`, `Metric`, the settings and their events, and the
+The tests check the public surface, `Metric`, the settings and their events, and the
 machine key and contract number policies over a handwritten fragment (`test/Fragments/`). How the machine and the
 definitions reach stems and logs is tested in
 [Forestry.StanForD.Harvesting](../Forestry.StanForD.Harvesting/README.md#tests).

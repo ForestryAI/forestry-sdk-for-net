@@ -1,5 +1,13 @@
 # Release History
 
+## 1.0.0-rc.3 (Unreleased)
+
+### Breaking Changes
+- **`Id` on `Stem` and `Log`, `MetricIdentification` and `HarvestingOptions.MetricIdentification` are removed**
+  (StanForD spec 005). Every other member has the same values. The README's "Identification" says which members to use.
+- Upgrade Forestry.StanForD, Forestry.StanForD.Harvesting, Forestry.StanForD.Forwarding and Forestry.ADX.StanForD
+  together: an older one calls what is removed here.
+
 ## 1.0.0-rc.2 (2026-12-22)
 
 ### Breaking Changes

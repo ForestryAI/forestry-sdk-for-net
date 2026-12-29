@@ -61,7 +61,7 @@ await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(fi
     if (telemetry.Is<Stem>())
     {
         Stem stem = telemetry.AsType<Stem>();
-        // identification: stem.Id, stem.OperationalContractNumber, stem.MachineUserID
+        // identification: stem.MachineKey, stem.StemKey, stem.OperationalContractNumber, stem.MachineUserID
         // metrics:        stem.DBH, stem.BaseMachineLatitude
         // dimensions:     stem.HarvestingCreationTime, stem.SpeciesGroupName
     }
@@ -99,11 +99,8 @@ compared member by member, on a fragment and on the masked samples.
 
 So that each telemetry is self-contained, every Stem and Log has three kinds of members:
 
-- **Identification**: `Id` is StanForD's by default, the machine's `MachineKey` and the stem's `StemKey`,
-  `{MachineKey}_{StemKey}` on a stem, with `_{LogKey}` added on a log, or another configured (see "Identification"
-  below). The keys are there on their own too
-  (`StemKey`, `LogKey`), and so are the machine key, the contract and the machine's user and owner ids
-  (`MachineKey`, `OperationalContractNumber`, `MachineUserID`, `MachineOwnerID`), as dimensions.
+- **Identification**: the machine's `MachineKey` and `MachineUserID`, the contract number and the keys are members of
+  their own, and none is chosen as the right one (see "Identification").
 - **Metrics**: on a log, the machine's three volumes, eight diameters and length, told apart by their StanForD
   categories; on a stem, the base machine's signed coordinates and altitude, the tree's when felled (the crane
   tip's, `AttachmentCenterLatitude`, `AttachmentCenterLongitude`, `AttachmentCenterAltitude`; 0 when not written),
@@ -119,27 +116,24 @@ Every member is a single value.
 
 ## Identification
 
-Stems and logs extend Forestry.StanForD's `Metric`. By default their `Id` is StanForD's, built with
-`Identification.Create`:
+A stem or log has the members that identify it, never combined into one. Which of them do is an interpretation, chosen
+where metrics are written, not here:
 
-| Metric | `Id` | e.g. |
+| Interpretation | `Stem` | `Log` adds |
 |---|---|---|
-| `Stem` | `{MachineKey}_{StemKey}` | `57455430-a8a3-4c15-91c0-3f355fb56783_618729` |
-| `Log` | `{MachineKey}_{StemKey}_{LogKey}` | `57455430-a8a3-4c15-91c0-3f355fb56783_618729_1` |
+| Forestry AI | `OperationalContractNumber`, `MachineUserID`, `StemKey` | `LogKey` |
+| papiNet | `MachineKey`, `ObjectKey`, `StemKey` | `LogKey` |
+| StanForD | `MachineKey`, `StemKey` | `LogKey` |
 
-This is StanForD's identification: why, its sources and its limits are in Forestry.StanForD's
+What StanForD's keys promise, its sources and its limits are in Forestry.StanForD's
 [Identification](../Forestry.StanForD/README.md#identification). The machine key is used as written, whatever its
-form. A stem or log whose machine has no `MachineKey` fails: it cannot be identified.
+form. A stem or log whose machine has no `MachineKey` fails.
 
-Another interpretation of which stems are the same sets `HarvestingOptions.MetricIdentification`: a
-`MetricIdentification` builds a stem's and a log's `Id` once they are complete, from their members alone, after every
-other policy. This package has only StanForD's;
-[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) has papiNet's (the machine,
-object and stem keys) and Forestry AI's (the machine user id, the contract and the stem key), and sets the same one for
-the upload, which leaves out stems stored before.
+[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) uses an interpretation to leave out
+stems stored before.
 
-A wiped machine can start its stem keys again. `DBH` and `ButtLogLength`, with the stem number, are the values a copy of
-a stem always repeats, so an interpretation can tell a new stem under a used key from a copy, its **fingerprint**.
+A wiped machine can start its stem keys again. `DBH` and `ButtLogLength`, with the stem number, are the values a duplicate
+of a stem always repeats, so an interpretation can tell a new stem under a used key from a duplicate, its **fingerprint**.
 
 ### Where StanForD falls short here
 
@@ -217,12 +211,11 @@ runnable sample that turns the Harvesting ones into stems and logs as JSON Lines
 dotnet run --project samples/stanford/harvesting/src -- --cap 100
 ```
 
-A stem and one of its logs, as it writes them (shortened; the values are masked; `Id`, inherited from `Metric`, comes
-last):
+A stem and one of its logs, as it writes them (shortened; the values are masked):
 
 ```json
-{"MachineKey":"57455430-a8a3-4c15-91c0-3f355fb56783","StemKey":618729,"ProcessingCategory":"SingleTreeProcessing","BaseMachineLatitude":51.228613492196,"BaseMachineLongitude":-24.1432407935713,"DBH":577,"ButtLogLength":551,"OperationalContractNumber":"03686400","MachineUserID":"3261","HarvestingCreationTime":"2026-01-12T12:59:20.6622558+00:00","ObjectName":"Object 1", …, "Id":"57455430-a8a3-4c15-91c0-3f355fb56783_618729"}
-{"MachineKey":"57455430-a8a3-4c15-91c0-3f355fb56783","StemKey":618729,"LogKey":1,"MachineVolumeOverBark":1.3707590,"MachineVolumeUnderBark":1.2354840,"MachineVolumePrice":1.2354840,"MachineLength":551,"MachineDiameterButtOverBark":707, …, "OperationalContractNumber":"03686400","MachineUserID":"3261", …, "Id":"57455430-a8a3-4c15-91c0-3f355fb56783_618729_1"}
+{"MachineKey":"57455430-a8a3-4c15-91c0-3f355fb56783","StemKey":618729,"ProcessingCategory":"SingleTreeProcessing","BaseMachineLatitude":51.228613492196,"BaseMachineLongitude":-24.1432407935713,"DBH":577,"ButtLogLength":551,"OperationalContractNumber":"03686400","MachineUserID":"3261","HarvestingCreationTime":"2026-01-12T12:59:20.6622558+00:00","ObjectName":"Object 1", …}
+{"MachineKey":"57455430-a8a3-4c15-91c0-3f355fb56783","StemKey":618729,"LogKey":1,"MachineVolumeOverBark":1.3707590,"MachineVolumeUnderBark":1.2354840,"MachineVolumePrice":1.2354840,"MachineLength":551,"MachineDiameterButtOverBark":707, …, "OperationalContractNumber":"03686400","MachineUserID":"3261", …}
 ```
 
 The coordinates are on open water in the North Atlantic: masking moves every forest object there.
@@ -251,14 +244,14 @@ Harvesting (`hpr`): 246 documents of 9 contracts, January to April 2026. A sampl
 
 ## Duplicates across documents
 
-The same stem can come out of more than one document: the copies carry the same `Id`, with different
+The same stem can come out of more than one document: the copies carry the same keys, with different
 creation times. This package does not remove them, since a client may run on several nodes at once.
 [Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) leaves them out when uploading;
-elsewhere, remove them downstream by `Id` (e.g. the latest by `HarvestingCreationTime`).
+elsewhere, remove them downstream by the members of your interpretation (e.g. the latest by `HarvestingCreationTime`).
 
 ## Known problems
 
-- **StanForD's `Id` is as unique as machine keys are.** Nothing registers them, and keys are reused against StanForD; see
+- **StanForD's keys are as unique as machine keys are.** Nothing registers them, and keys are reused against StanForD; see
   Forestry.StanForD's [Identification](../Forestry.StanForD/README.md#identification).
 - **A stem refers to a sub-object its document does not define.** Seen in real Harvesting documents: in one
   contract, six documents hold thousands of stems whose `SubObjectKey` only an earlier document of the contract

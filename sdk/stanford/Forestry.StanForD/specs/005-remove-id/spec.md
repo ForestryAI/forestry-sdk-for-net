@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Agreed 2026-12-29, ready for the plan
+**Status**: Implemented 2026-12-29, not released (R61)
 
 **Issue**: not created yet
 

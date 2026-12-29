@@ -75,6 +75,9 @@ document ──▶ members ─────────────────�
 | StanForD | `34a18e8dd5cc23d7` | `74e292b77fedc4d1` |
 | Time per metric, median | 88 and 94 µs | 3,046 and 3,008 µs |
 
+- **Measured again 2026-12-29, after the change**: the same counts and the same seven hashes. The median time per metric
+  was 47 µs for Harvesting and 1,366 µs for Forwarding. That is not slower (SC-005), but it is not proof of anything
+  faster either: the first measurement may have shared the computer with other work.
 - **Its limits**: most of the documents are only on the developer's computer, since 14 of them are committed. CI
   therefore relies on the tests. The time is this computer's, and Forwarding's is high because a document has few metrics
   and many definitions.
@@ -144,7 +147,8 @@ document ──▶ members ─────────────────�
   packages reference each other as projects.
 - **The cost**: if one of the four needs a fix before then, it is released with these changes in it, or from a branch of
   its last release.
-- **The pack** compares each package with its last release and fails on what is removed. Each of the four gets a
+- **The pack** compares each package with its last release and fails on what is removed. The releases compared with were
+  built from their tags, not downloaded; CI compares with the published ones. Each of the four gets a
   `CompatibilitySuppressions.xml`, reviewed in the pull request, and deleted after the release (`doc/dev/Pipelines.md`).
 - **The four must be upgraded together**: Forestry.ADX.StanForD rc.4 calls `MetricIdentification`, so with the new
   StanForD packages it fails while running. The change logs say so.

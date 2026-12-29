@@ -239,14 +239,18 @@ or one machine is useful too. Please don't attach a real document: it can hold p
 
 ## Identification
 
-| Metric | `Id` |
-|---|---|
-| `PartialLoad` | `{MachineKey}_{LoadKey}_{PartialLoadKey}` |
-| `ObjectEnd` | `{MachineKey}_{ObjectKey}`, which can repeat across contracts |
+A metric has the members that identify it, never combined into one. Which of them do is an interpretation, chosen where
+metrics are written, not here:
 
-These are StanForD's keys; why, and their limits, are in Forestry.StanForD's
-[Identification](../Forestry.StanForD/README.md#identification). Another interpretation sets
-`ForwardingOptions.MetricIdentification`. `LoadKey` is a `long`, since some machines write 18 digits.
+| Interpretation | `PartialLoad` | `ObjectEnd` |
+|---|---|---|
+| Forestry AI | `OperationalContractNumber`, `MachineUserID`, `LoadKey`, `PartialLoadKey` | `OperationalContractNumber`, `MachineUserID`, `ObjectKey`, `EndDate` |
+| StanForD | `MachineKey`, `LoadKey`, `PartialLoadKey` | `MachineKey`, `ObjectKey`, which can repeat across contracts |
+
+What StanForD's keys promise, and their limits, are in Forestry.StanForD's
+[Identification](../Forestry.StanForD/README.md#identification).
+[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) uses an interpretation to leave out
+what is stored already. `LoadKey` is a `long`, since some machines write 18 digits.
 
 ## Choices
 

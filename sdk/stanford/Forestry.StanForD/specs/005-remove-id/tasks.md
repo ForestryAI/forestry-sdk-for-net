@@ -106,13 +106,13 @@ real Azure (R62).
 
 ## Phase 6: Proof and paperwork
 
-- [ ] T026 Run `baseline.cs` again: the same counts and hashes as in R56 (SC-001, SC-002). Write the result, and the time per metric, in `research.md`
-- [ ] T027 [P] "Identification" in `StanForD/README.md`, `Harvesting/README.md` and `Forwarding/README.md` rewritten around the members, with one line showing how to join them into one text; `StanForD/ARCHITECTURE.md`, which still describes an `Id` from before spec 003 (R59)
-- [ ] T028 [P] Next versions (R61) in the four `.csproj` files, and in the four `CHANGELOG.md` files a heading with `(Unreleased)`: the removals under Breaking Changes, that the four are upgraded together, and in ADX.StanForD's that reading options are now kept
-- [ ] T029 [P] `doc/Terms.md`: `Id` and `MetricIdentification` leave "Not changed yet" (FR-015)
-- [ ] T030 Pack the four packages against their last releases, and accept the removals in `CompatibilitySuppressions.xml`: only what `contracts/public-api.md` lists (`doc/dev/Pipelines.md`)
-- [ ] T031 Search code, scripts, samples and READMEs for what is left of a metric's `Id`: only change logs and earlier specs (SC-004)
-- [ ] T032 Go through `quickstart.md`'s twelve scenarios, and set the spec's status to Implemented
+- [x] T026 Run `baseline.cs` again: the same counts and hashes as in R56 (SC-001, SC-002). Write the result, and the time per metric, in `research.md`
+- [x] T027 [P] "Identification" in `StanForD/README.md`, `Harvesting/README.md` and `Forwarding/README.md` rewritten around the members, with one line showing how to join them into one text; `StanForD/ARCHITECTURE.md`, which still describes an `Id` from before spec 003 (R59)
+- [x] T028 [P] Next versions (R61) in the four `.csproj` files, and in the four `CHANGELOG.md` files a heading with `(Unreleased)`: the removals under Breaking Changes, that the four are upgraded together, and in ADX.StanForD's that reading options are now kept
+- [x] T029 [P] `doc/Terms.md`: `Id` and `MetricIdentification` leave "Not changed yet" (FR-015)
+- [x] T030 Pack the four packages against their last releases, and accept the removals in `CompatibilitySuppressions.xml`: only what `contracts/public-api.md` lists (`doc/dev/Pipelines.md`)
+- [x] T031 Search code, scripts, samples and READMEs for what is left of a metric's `Id`: only change logs and earlier specs (SC-004)
+- [x] T032 Go through `quickstart.md`'s twelve scenarios, and set the spec's status to Implemented
 - [ ] T033 **The developer reviews** the whole change before the pull request
 
 ---

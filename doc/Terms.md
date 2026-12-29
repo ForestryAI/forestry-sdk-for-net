@@ -74,5 +74,3 @@ not do: the files are read where they are.
 | `UploadResult.Copies` | They are duplicates |
 | `HarvestingIdentification` and `ForwardingIdentification` | Each of their values, such as `PapiNet`, is an interpretation |
 | `Key` and `Scope` in `TelemetryIdentity` | Together they are the identification |
-| `MetricIdentification`, which chooses an interpretation when reading | An interpretation is used only when writing |
-| `Id` on every metric | It only repeats the members that identify the metric, and will be removed |
