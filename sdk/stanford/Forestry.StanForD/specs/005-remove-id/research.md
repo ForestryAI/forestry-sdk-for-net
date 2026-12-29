@@ -113,7 +113,7 @@ document ──▶ members ─────────────────�
 - **Rationale**: the samples keep today's members, so they print the same figures (SC-003). Only the sentence "remove
   copies by Id" changes, to name them. Forestry.ADX's README follows the default interpretation.
 - **Stored files**: an external table reads JSON by column name, so a table without `Id` ignores it in older files. This
-  is how ADX is documented to work; it cannot be tried, since the cluster is gone.
+  is how ADX is documented to work; it is checked on a cluster later (R62).
 - **Found on the way**: the silo's ARCHITECTURE.md still describes an `Id` from before spec 003, with the contract number
   and `-`. FR-013 replaces it.
 
