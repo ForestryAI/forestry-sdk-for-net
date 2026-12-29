@@ -55,8 +55,8 @@ namespace Forestry.ADX.StanForD
         }
 
         /// <summary>
-        /// Sets both sides of Forwarding's identity from one choice: the deserialization's <c>MetricIdentification</c> and
-        /// the upload's <see cref="UploadOptions.CreateIdentification"/>, so a partial load's <c>Id</c> and its manifest agree
+        /// Chooses whose interpretation decides what is a duplicate: sets the upload's
+        /// <see cref="UploadOptions.CreateIdentification"/>, and nothing about how documents are read (StanForD spec 005)
         /// </summary>
         /// <param name="options">Forwarding's upload options, e.g. in <see cref="AddForwarding"/></param>
         /// <param name="identification">The choice</param>
@@ -67,8 +67,6 @@ namespace Forestry.ADX.StanForD
             ArgumentNullException.ThrowIfNull(options);
             ArgumentNullException.ThrowIfNull(identification);
 
-            MetricIdentification metricIdentification = identification.MetricIdentification;
-            options.CreateDeserializeOptions = () => new DeserializeXmlOptions().AddForwarding(forwarding => forwarding.MetricIdentification = metricIdentification);
             options.CreateIdentification = identification.CreateIdentification;
             return options;
         }

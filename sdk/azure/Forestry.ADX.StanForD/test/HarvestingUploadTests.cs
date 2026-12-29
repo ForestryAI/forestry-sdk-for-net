@@ -77,8 +77,8 @@ namespace Forestry.ADX.StanForD.Tests
             await CreateClient().UploadHarvestingAsync(document);
 
             // Assert
-            Assert.Equal(telemetries.OfType<Stem>().Select(stem => stem.Id).Order(StringComparer.Ordinal), ReadIds("stem/"));
-            Assert.Equal(telemetries.OfType<Log>().Select(log => log.Id).Order(StringComparer.Ordinal), ReadIds("log/"));
+            Assert.Equal(telemetries.OfType<Stem>().Select(Keys).Order(StringComparer.Ordinal), ReadKeys("stem/"));
+            Assert.Equal(telemetries.OfType<Log>().Select(Keys).Order(StringComparer.Ordinal), ReadKeys("log/"));
         }
 
         /// <summary>
@@ -120,8 +120,8 @@ namespace Forestry.ADX.StanForD.Tests
             // Assert
             List<Telemetry> telemetries = await ReadAsync(Sample);
             Assert.True(result.Value.Blobs.Count(blob => blob.TelemetryType == typeof(Log)) > 1);
-            Assert.Equal(telemetries.OfType<Stem>().Select(stem => stem.Id).Order(StringComparer.Ordinal), ReadIds("stem/"));
-            Assert.Equal(telemetries.OfType<Log>().Select(log => log.Id).Order(StringComparer.Ordinal), ReadIds("log/"));
+            Assert.Equal(telemetries.OfType<Stem>().Select(Keys).Order(StringComparer.Ordinal), ReadKeys("stem/"));
+            Assert.Equal(telemetries.OfType<Log>().Select(Keys).Order(StringComparer.Ordinal), ReadKeys("log/"));
         }
 
         /// <summary>
@@ -212,8 +212,8 @@ namespace Forestry.ADX.StanForD.Tests
             await overlapping!;
 
             // Assert
-            IEnumerable<string> expected = (await ReadAsync(Sample)).Concat(await ReadAsync(otherSample)).OfType<Stem>().Select(stem => stem.Id);
-            Assert.Equal(expected.Order(StringComparer.Ordinal), ReadIds("stem/"));
+            IEnumerable<string> expected = (await ReadAsync(Sample)).Concat(await ReadAsync(otherSample)).OfType<Stem>().Select(Keys);
+            Assert.Equal(expected.Order(StringComparer.Ordinal), ReadKeys("stem/"));
         }
 
         /// <summary>
@@ -441,9 +441,7 @@ namespace Forestry.ADX.StanForD.Tests
             List<Telemetry> telemetries = [];
             using Stream document = File.OpenRead(path);
 
-            // as the preset reads them: with Forestry AI's Id (ADX spec 003)
-            DeserializeXmlOptions options = new DeserializeXmlOptions().AddHarvesting(
-                harvesting => harvesting.MetricIdentification = HarvestingIdentification.ForestryAI.MetricIdentification);
+            DeserializeXmlOptions options = new DeserializeXmlOptions().AddHarvesting();
 
             await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(document, options))
             {
@@ -454,13 +452,23 @@ namespace Forestry.ADX.StanForD.Tests
         }
 
         /// <summary>
-        /// The ids of the telemetries in the blobs of a folder, in order
+        /// A stem's or log's machine, contract and keys, as one text to compare
         /// </summary>
-        private IEnumerable<string> ReadIds(string folder) =>
+        private static string Keys(Telemetry metric) => metric switch
+        {
+            Stem stem => $"{stem.MachineKey} {stem.MachineUserID} {stem.OperationalContractNumber} {stem.StemKey} ",
+            Log log => $"{log.MachineKey} {log.MachineUserID} {log.OperationalContractNumber} {log.StemKey} {log.LogKey}",
+            _ => throw new ArgumentOutOfRangeException(nameof(metric))
+        };
+
+        /// <summary>
+        /// The same of the telemetries in the blobs of a folder, in order
+        /// </summary>
+        private IEnumerable<string> ReadKeys(string folder) =>
             _storage.Blobs.Where(blob => blob.Key.StartsWith(folder, StringComparison.Ordinal)).SelectMany(blob => blob.Value.ReadLines()).Select(line =>
             {
-                using JsonDocument json = JsonDocument.Parse(line);
-                return json.RootElement.GetProperty(nameof(Stem.Id)).GetString()!;
+                JsonObject json = JsonNode.Parse(line)!.AsObject();
+                return $"{json["MachineKey"]} {json["MachineUserID"]} {json["OperationalContractNumber"]} {json["StemKey"]} {json["LogKey"]}";
             }).Order(StringComparer.Ordinal);
 
         /// <summary>

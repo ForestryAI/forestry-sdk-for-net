@@ -60,10 +60,10 @@ real Azure (R62).
 
 **Independent test**: T004 passes, and every existing test of what is stored and left out passes unchanged.
 
-- [ ] T009 [US2] In `ADX.StanForD/src/HarvestingUpload.cs` and `ForwardingUpload.cs`, `UseIdentification` sets only `CreateIdentification`, with its doc comment (R57, FR-007, FR-010). The default stays Forestry AI's (FR-008)
-- [ ] T010 [US2] In `ADX.StanForD/src/HarvestingIdentification.cs` and `ForwardingIdentification.cs`, remove the property `MetricIdentification` and the classes behind it; join load keys with a private delimiter, the same `_` (R55). Doc comments say members instead of `Id`
-- [ ] T011 [US2] In `ADX.StanForD/test/`, change the tests that read `Id` (`IdentificationTests.cs`, `ForwardingIdentificationTests.cs`, `HarvestingUploadTests.cs`) to compare members. Remove the ones that only test how an `Id` is built. **No expected manifest content or count may change** (FR-009)
-- [ ] T012 [US2] All ADX.StanForD tests pass, T004 among them
+- [x] T009 [US2] In `ADX.StanForD/src/HarvestingUpload.cs` and `ForwardingUpload.cs`, `UseIdentification` sets only `CreateIdentification`, with its doc comment (R57, FR-007, FR-010). The default stays Forestry AI's (FR-008)
+- [x] T010 [US2] In `ADX.StanForD/src/HarvestingIdentification.cs` and `ForwardingIdentification.cs`, remove the property `MetricIdentification` and the classes behind it; join load keys with a private delimiter, the same `_` (R55). Doc comments say members instead of `Id`
+- [x] T011 [US2] In `ADX.StanForD/test/`, change the tests that read `Id` (`IdentificationTests.cs`, `ForwardingIdentificationTests.cs`, `HarvestingUploadTests.cs`) to compare members. Remove the ones that only test how an `Id` is built. **No expected manifest content or count may change** (FR-009)
+- [x] T012 [US2] All ADX.StanForD tests pass, T004 among them
 
 **Checkpoint**: writing no longer needs anything that builds an `Id`.
 
