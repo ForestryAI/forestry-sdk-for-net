@@ -50,7 +50,7 @@ namespace Forestry.StanForD.Forwarding.Tests
             [
                 .. written.SelectMany(pair => members
                     .Where(member => !Same(member.GetValue(pair.PartialLoad), pair.Line.GetProperty(member.Name)))
-                    .Select(member => $"{pair.PartialLoad.Id}: {member.Name} {member.GetValue(pair.PartialLoad)} != {pair.Line.GetProperty(member.Name).GetRawText()}")),
+                    .Select(member => $"{pair.PartialLoad.LoadKey}/{pair.PartialLoad.PartialLoadKey}: {member.Name} {member.GetValue(pair.PartialLoad)} != {pair.Line.GetProperty(member.Name).GetRawText()}")),
             ];
 
             // Assert

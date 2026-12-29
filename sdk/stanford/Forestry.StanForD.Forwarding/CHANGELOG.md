@@ -1,5 +1,14 @@
 # Release History
 
+## 1.0.0-rc.2 (Unreleased)
+
+### Breaking Changes
+- **`Id` on `PartialLoad` and `ObjectEnd`, `MetricIdentification` and `ForwardingOptions.MetricIdentification` are
+  removed** (StanForD spec 005). Every other member has the same values. Remove copies of a partial load by
+  `MachineKey`, `LoadKey` and `PartialLoadKey`, and of an object end by `MachineKey`, `ObjectKey` and the contract number.
+- Upgrade Forestry.StanForD, Forestry.StanForD.Harvesting, Forestry.StanForD.Forwarding and Forestry.ADX.StanForD
+  together: an older one calls what is removed here.
+
 ## 1.0.0-rc.1 (2026-12-22)
 
 The first release, on nuget.org.

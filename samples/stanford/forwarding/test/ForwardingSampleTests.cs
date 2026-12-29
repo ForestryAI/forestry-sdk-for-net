@@ -110,7 +110,7 @@ namespace Forestry.Samples.StanForD.Forwarding.Tests
             Assert.DoesNotContain("Location 2", printed, StringComparison.Ordinal);
         }
 
-        // T054 - R52: the same machine and object key on two contracts give two ends with one Id: both are kept
+        // T054 - R52: the same machine and object key on two contracts give two ends: both are kept
         [Fact]
         public void SameObjectKeyOnTwoContracts_ItShould_KeepBothEnds()
         {
@@ -126,7 +126,7 @@ namespace Forestry.Samples.StanForD.Forwarding.Tests
             // Assert
             List<JsonElement> ends = Lines(checkout.Output, "object-ends.jsonl");
             Assert.Equal(2, ends.Count);
-            Assert.Single(ends.Select(end => end.EnumerateObject().First(member => member.Name.Equals("Id", StringComparison.OrdinalIgnoreCase)).Value.GetString()).Distinct());
+            Assert.Single(ends.Select(end => (end.GetProperty("MachineKey").GetString(), end.GetProperty("ObjectKey").GetInt32())).Distinct());
             Assert.Contains("forwarding:      finished 2026-01-28 09:01\n", printed, StringComparison.Ordinal);
             Assert.Contains("forwarding:      finished 2026-01-30 11:00\n", printed, StringComparison.Ordinal);
         }

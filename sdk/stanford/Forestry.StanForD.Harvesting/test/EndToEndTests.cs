@@ -49,8 +49,8 @@ namespace Forestry.StanForD.Harvesting.Tests
 
                 Assert.True(Count(xml, "<Stem>") == stems.Count, $"{name}: {stems.Count} Stem telemetries for {Count(xml, "<Stem>")} stems");
                 Assert.True(Count(xml, "<Log>") == logs.Count, $"{name}: {logs.Count} Log telemetries for {Count(xml, "<Log>")} logs");
-                Assert.All(stems, stem => Assert.False(string.IsNullOrEmpty(stem.Id), name));
-                Assert.All(logs, log => Assert.False(string.IsNullOrEmpty(log.Id), name));
+                Assert.All(stems, stem => Assert.True(stem.MachineKey.Length > 0 && stem.StemKey != 0, name));
+                Assert.All(logs, log => Assert.True(log.MachineKey.Length > 0 && log.StemKey != 0 && log.LogKey != 0, name));
             }
 
             Assert.True(documents > 0, "There are no documents.");

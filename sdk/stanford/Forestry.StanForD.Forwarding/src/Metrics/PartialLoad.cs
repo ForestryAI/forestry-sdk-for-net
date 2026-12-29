@@ -2,15 +2,22 @@ namespace Forestry.StanForD.Forwarding
 {
     /// <summary>
     /// What a forwarder put at one landing, for one delivery, on one trip, from StanForD Forwarding <c>PartialLoad</c>,
-    /// with its landing, delivery, object, trip and machine copied on, so no query joins. Identified the way StanForD
-    /// intends, <c>{MachineKey}_{LoadKey}_{PartialLoadKey}</c> (<see cref="Metric.Id"/>, <see cref="Identification"/>):
-    /// as unique as machine keys are, not a global identifier
+    /// with its landing, delivery, object, trip and machine copied on, so no query joins
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Some machines repeat every partial load so far in each document. Copies have the same <see cref="Metric.Id"/>:
-    /// keep one of each before adding anything up.
+    /// Some machines repeat every partial load so far in each document. Duplicates have the same values in the members that
+    /// identify them: keep one of each before adding anything up.
     /// </para>
+    /// <para>
+    /// <b>What identifies it</b> is members of its own, and which ones is an interpretation, chosen where metrics are written:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><b>Forestry AI</b>: <see cref="OperationalContractNumber"/>, <see cref="MachineUserID"/>,
+    /// <see cref="LoadKey"/>, <see cref="PartialLoadKey"/>. Duplicates also have the same <see cref="ObjectKey"/>,
+    /// <see cref="LocationKey"/>, <see cref="DeliveryKey"/> and <see cref="UnloadingTime"/></item>
+    /// <item><b>StanForD</b>: <see cref="MachineKey"/>, <see cref="LoadKey"/>, <see cref="PartialLoadKey"/></item>
+    /// </list>
     /// <para>
     /// Members keep StanForD's names, and each names its source. A number is <c>null</c>, and a text empty, when the
     /// document does not say. Where the Swedish market gives a free text a meaning, the member's remarks say so.
@@ -20,8 +27,8 @@ namespace Forestry.StanForD.Forwarding
     {
         #region identification
         /// <summary>
-        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written: the start of <c>Id</c>
-        /// (<see cref="Identification"/>). Meant as a GUID; machines of some control systems write other forms
+        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written. Meant as a GUID; machines of
+        /// some control systems write other forms
         /// </summary>
         public string MachineKey { get; set; } = string.Empty;
 

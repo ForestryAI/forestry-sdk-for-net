@@ -37,7 +37,7 @@ namespace Forestry.StanForD.Forwarding.Tests
         /// One of each partial load, its latest copy
         /// </summary>
         private static List<PartialLoad> WithoutCopies(IEnumerable<PartialLoad> partialLoads) =>
-            [.. partialLoads.GroupBy(partialLoad => partialLoad.Id, StringComparer.Ordinal).Select(copies => copies.MaxBy(copy => copy.ForwardingCreationTime)!)];
+            [.. partialLoads.GroupBy(partialLoad => (partialLoad.MachineKey, partialLoad.LoadKey, partialLoad.PartialLoadKey)).Select(copies => copies.MaxBy(copy => copy.ForwardingCreationTime)!)];
 
         // T040 - SC-001: every committed document, one per contract, is read with the defaults. The
         // first, 03686400, is from before any load was driven, so it gives no partial load
@@ -134,7 +134,7 @@ namespace Forestry.StanForD.Forwarding.Tests
             List<PartialLoad> all = s_local.Value.PartialLoads;
             string[] differing =
             [
-                .. all.GroupBy(partialLoad => partialLoad.Id, StringComparer.Ordinal)
+                .. all.GroupBy(partialLoad => (partialLoad.MachineKey, partialLoad.LoadKey, partialLoad.PartialLoadKey))
                     .SelectMany(copies => members.Where(member => copies.Select(member.GetValue).Distinct().Skip(1).Any()))
                     .Select(member => member.Name)
                     .Distinct(StringComparer.Ordinal),

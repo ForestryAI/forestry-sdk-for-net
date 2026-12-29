@@ -253,6 +253,36 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Empty(_storage.Blobs);
         }
 
+        // StanForD spec 005, T004 - US2-3, FR-010: choosing an interpretation keeps the user's reading options, whichever is
+        // set first. The document has a category nothing takes: it is only read when the option to ignore it is kept
+        [Theory]
+        [InlineData("reading option first")]
+        [InlineData("interpretation first")]
+        public async Task UseIdentification_ItShould_KeepTheReadingOptions(string order)
+        {
+            // Arrange
+            string xml = Replace(File.ReadAllText(Ended), "loadVolumeCategory=\"Volume, m3sub\"", "loadVolumeCategory=\"unknown\"");
+            void Ignore(UploadOptions upload) => upload.CreateDeserializeOptions =
+                () => new DeserializeXmlOptions().AddForwarding(options => options.Unmatched = UnmatchedOccurrence.Ignore);
+            void Choose(UploadOptions upload) => upload.UseIdentification(ForwardingIdentification.StanForD);
+            AzureDataExplorerClientOptions options = _storage.CreateOptions().AddForwarding(forwarding =>
+            {
+                (Action<UploadOptions> first, Action<UploadOptions> second) = order == "reading option first"
+                    ? ((Action<UploadOptions>)Ignore, (Action<UploadOptions>)Choose)
+                    : (Choose, Ignore);
+                first(forwarding);
+                second(forwarding);
+            });
+            using MemoryStream document = new(System.Text.Encoding.UTF8.GetBytes(xml));
+
+            // Act
+            ClientResult<UploadResult> result = await CreateClient(options).UploadForwardingAsync(document);
+
+            // Assert
+            Assert.Equal(2, result.Value.Blobs.Count);
+            Assert.Contains(_storage.Blobs.Keys, name => name.StartsWith("manifest/stanford-forwarding/", StringComparison.Ordinal));
+        }
+
         // FR-001: AddForwarding changes one setting and keeps the rest; called twice, it adjusts the same options
         [Fact]
         public void AddForwarding_WhenCalledTwice_ItShould_AdjustTheSameOptions()
@@ -285,13 +315,13 @@ namespace Forestry.ADX.StanForD.Tests
 
         private static PartialLoad CreatePartialLoad(string contract) => new()
         {
-            Id = "M_12_2", LoadKey = 12, PartialLoadKey = 2, OperationalContractNumber = contract, MachineUserID = "F7",
+            LoadKey = 12, PartialLoadKey = 2, OperationalContractNumber = contract, MachineUserID = "F7",
             ForwardingCreationTime = new DateTimeOffset(2026, 12, 2, 10, 15, 0, TimeSpan.Zero)
         };
 
         private static ObjectEnd CreateObjectEnd(string contract) => new()
         {
-            Id = "M_3", ObjectKey = 3, OperationalContractNumber = contract, MachineUserID = "F7",
+            ObjectKey = 3, OperationalContractNumber = contract, MachineUserID = "F7",
             ForwardingCreationTime = new DateTimeOffset(2026, 12, 2, 10, 15, 0, TimeSpan.Zero)
         };
 

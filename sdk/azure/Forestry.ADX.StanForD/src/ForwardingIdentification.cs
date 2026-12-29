@@ -6,9 +6,9 @@ using Forestry.StanForD.Forwarding;
 namespace Forestry.ADX.StanForD
 {
     /// <summary>
-    /// One choice for both sides of Forwarding's identity (ADX spec 005): the metrics' <c>Id</c>, built while reading, and
-    /// the upload's identification, which decides what is a copy. Set with
-    /// <see cref="ForwardingUpload.UseIdentification"/>; <see cref="ForestryAI"/> unless another is chosen
+    /// Whose interpretation decides which partial loads and object ends are duplicates when uploading: which members
+    /// identify them (StanForD spec 005; ADX spec 005). Set with <see cref="ForwardingUpload.UseIdentification"/>;
+    /// <see cref="ForestryAI"/> unless another is chosen
     /// </summary>
     /// <remarks>
     /// A forwarder repeats its earlier loads in later documents, so most partial loads read are copies. Partial loads and
@@ -16,32 +16,36 @@ namespace Forestry.ADX.StanForD
     /// </remarks>
     public sealed class ForwardingIdentification
     {
+        /// <summary>
+        /// Between the parts of a key in a manifest. Changing it would make every stored key unknown
+        /// </summary>
+        private const char Delimiter = '_';
+
         private readonly TelemetryIdentification _identification;
 
-        private ForwardingIdentification(MetricIdentification metricIdentification, TelemetryIdentification identification)
+        private ForwardingIdentification(TelemetryIdentification identification)
         {
-            MetricIdentification = metricIdentification;
             _identification = identification;
         }
 
         /// <summary>
-        /// <c>forestry-ai-forwarding</c>: a partial load is
-        /// <c>{MachineUserID}_{OperationalContractNumber}_{LoadKey}_{PartialLoadKey}</c>, kept per contract and machine user
-        /// id, with the fingerprint <c>ObjectKey:LocationKey:DeliveryKey:UnloadingTime</c>. An object end is
-        /// <c>{MachineUserID}_{OperationalContractNumber}_{ObjectKey}</c>; ended again at another time, it is stored again
+        /// <c>forestry-ai-forwarding</c>: a partial load is its <c>OperationalContractNumber</c>, <c>MachineUserID</c>,
+        /// <c>LoadKey</c> and <c>PartialLoadKey</c>, kept per contract and machine user id, with the fingerprint
+        /// <c>ObjectKey:LocationKey:DeliveryKey:UnloadingTime</c>. An object end is its contract number, machine user id,
+        /// <c>ObjectKey</c> and <c>EndDate</c>: ended again at another time, it is stored again
         /// </summary>
-        public static ForwardingIdentification ForestryAI { get; } = new(new ForestryAIMetrics(), new ForestryAIUpload());
+        public static ForwardingIdentification ForestryAI { get; } = new(new ForestryAIUpload());
 
         /// <summary>
-        /// <c>stanford-forwarding</c>: only the keys StanForD's documentation names. A partial load is
-        /// <c>{MachineKey}_{LoadKey}_{PartialLoadKey}</c> and an object end <c>{MachineKey}_{ObjectKey}</c>, kept per machine,
-        /// without a fingerprint
+        /// <c>stanford-forwarding</c>: only the keys StanForD's documentation names. A partial load is its
+        /// <c>MachineKey</c>, <c>LoadKey</c> and <c>PartialLoadKey</c>, and an object end its <c>MachineKey</c> and
+        /// <c>ObjectKey</c>, kept per machine, without a fingerprint
         /// </summary>
         /// <remarks>
         /// Some machines give every object the same key. The end of such a machine's next object is then taken for a copy
         /// and not stored, and nothing says so; <see cref="ForestryAI"/> stores it
         /// </remarks>
-        public static ForwardingIdentification StanForD { get; } = new(MetricIdentification.StanForD, new StanForDUpload());
+        public static ForwardingIdentification StanForD { get; } = new(new StanForDUpload());
 
         /// <summary>
         /// The name, and the manifests' folder: <c>manifest/{Name}/</c>
@@ -49,12 +53,7 @@ namespace Forestry.ADX.StanForD
         public string Name => _identification.Name;
 
         /// <summary>
-        /// The reading's side: how <c>PartialLoad.Id</c> and <c>ObjectEnd.Id</c> are built
-        /// </summary>
-        public MetricIdentification MetricIdentification { get; }
-
-        /// <summary>
-        /// The upload's side: a partial load's or object end's scope, key and fingerprint. It keeps nothing between
+        /// What an upload compares: a partial load's or object end's scope, key and fingerprint. It keeps nothing between
         /// telemetries, so one instance serves every upload
         /// </summary>
         public TelemetryIdentification CreateIdentification() => _identification;
@@ -66,25 +65,12 @@ namespace Forestry.ADX.StanForD
         /// </summary>
         private static string Text(DateTimeOffset value) => value.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
 
-        private static string PartialLoadKey(PartialLoad load) => string.Join(Identification.Delimiter, Text(load.LoadKey), Text(load.PartialLoadKey));
+        private static string PartialLoadKey(PartialLoad load) => string.Join(Delimiter, Text(load.LoadKey), Text(load.PartialLoadKey));
 
         /// <summary>
         /// Starts with a word, so it never equals a partial load's key, which is digits (R4)
         /// </summary>
-        private static string ObjectEndKey(ObjectEnd end) => string.Join(Identification.Delimiter, "end", Text(end.ObjectKey));
-
-        /// <summary>
-        /// Forestry AI's <c>Id</c>, joined as Harvesting's is: the contract keeps its leading zero, and it reads from the
-        /// right, so a machine user id holding the delimiter is still unambiguous
-        /// </summary>
-        private sealed class ForestryAIMetrics : MetricIdentification
-        {
-            public override string PartialLoadId(PartialLoad partialLoad) =>
-                string.Join(Identification.Delimiter, partialLoad.MachineUserID, partialLoad.OperationalContractNumber, PartialLoadKey(partialLoad));
-
-            public override string ObjectEndId(ObjectEnd objectEnd) =>
-                string.Join(Identification.Delimiter, objectEnd.MachineUserID, objectEnd.OperationalContractNumber, Text(objectEnd.ObjectKey));
-        }
+        private static string ObjectEndKey(ObjectEnd end) => string.Join(Delimiter, "end", Text(end.ObjectKey));
 
         private sealed class ForestryAIUpload : TelemetryIdentification
         {
@@ -99,7 +85,7 @@ namespace Forestry.ADX.StanForD
                 PartialLoad { OperationalContractNumber.Length: > 0, MachineUserID.Length: > 0 } load => TelemetryIdentity.Identified(
                     [load.OperationalContractNumber, load.MachineUserID], PartialLoadKey(load), Fingerprint(load)),
                 ObjectEnd { OperationalContractNumber.Length: > 0, MachineUserID.Length: > 0 } end => TelemetryIdentity.Identified(
-                    [end.OperationalContractNumber, end.MachineUserID], string.Join(Identification.Delimiter, ObjectEndKey(end), Text(end.EndDate))),
+                    [end.OperationalContractNumber, end.MachineUserID], string.Join(Delimiter, ObjectEndKey(end), Text(end.EndDate))),
                 _ => null
             };
 

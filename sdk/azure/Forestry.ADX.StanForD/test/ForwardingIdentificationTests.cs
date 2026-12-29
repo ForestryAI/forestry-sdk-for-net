@@ -168,21 +168,6 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.False(load.IsFollower || end.IsFollower);
         }
 
-        // FR-006: the same choice sets the Id, which names the object for an object end, whatever its end date
-        [Fact]
-        public void ForestryAI_ItShould_BuildTheIdsFromTheSameValues()
-        {
-            // Arrange
-            Forestry.StanForD.Forwarding.MetricIdentification identification = ForwardingIdentification.ForestryAI.MetricIdentification;
-
-            // Act
-            string load = identification.PartialLoadId(CreatePartialLoad());
-            string end = identification.ObjectEndId(CreateObjectEnd());
-
-            // Assert
-            Assert.Equal(("F7_10000001_12_2", "F7_10000001_3"), (load, end));
-        }
-
         // FR-007: a load key is a number, so no partial load can have a key an object end has
         [Fact]
         public void ForestryAI_ItShould_MarkAnObjectEndsKey()
@@ -240,8 +225,6 @@ namespace Forestry.ADX.StanForD.Tests
             await client.UploadForwardingAsync(document);
 
             // Assert
-            string line = _storage.Blobs.Single(blob => blob.Key.StartsWith("partial-load/", StringComparison.Ordinal)).Value.ReadLines()[0];
-            Assert.Contains($"\"Id\":\"77523_{Contract}_253_1\"", line, StringComparison.Ordinal);
             Assert.Contains($"manifest/forestry-ai-forwarding/{Contract}-77523.json", _storage.Blobs.Keys);
         }
 
@@ -287,9 +270,9 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Null(end.Fingerprint);
         }
 
-        // US4-1, FR-006: one choice sets the Id and the manifest
+        // US4-1, FR-006: the choice sets the manifest
         [Fact]
-        public async Task UseIdentification_StanForD_ItShould_SetTheIdsAndTheManifest()
+        public async Task UseIdentification_StanForD_ItShould_SetTheManifest()
         {
             // Arrange
             const string MachineKey = "4919617V-166N7VDT-X4693H15-W376S758-336";
@@ -298,8 +281,6 @@ namespace Forestry.ADX.StanForD.Tests
             await UploadAsync(Ended, UseStanForD);
 
             // Assert
-            Assert.Contains($"\"Id\":\"{MachineKey}_253_1\"", Line("partial-load/"), StringComparison.Ordinal);
-            Assert.Contains($"\"Id\":\"{MachineKey}_605952\"", Line("object-end/"), StringComparison.Ordinal);
             Assert.Equal(
                 ManifestNames.Create("stanford-forwarding", [MachineKey]),
                 Assert.Single(_storage.Blobs.Keys, name => name.StartsWith("manifest/", StringComparison.Ordinal)));
@@ -396,14 +377,14 @@ namespace Forestry.ADX.StanForD.Tests
 
         private static PartialLoad CreatePartialLoad() => new()
         {
-            Id = string.Empty, MachineKey = "M", MachineUserID = "F7", OperationalContractNumber = "10000001",
+            MachineKey = "M", MachineUserID = "F7", OperationalContractNumber = "10000001",
             LoadKey = 12, PartialLoadKey = 2, ObjectKey = 3, LocationKey = 4, DeliveryKey = 5,
             UnloadingTime = new DateTimeOffset(2026, 12, 2, 10, 15, 0, TimeSpan.FromHours(1))
         };
 
         private static ObjectEnd CreateObjectEnd() => new()
         {
-            Id = string.Empty, MachineKey = "M", MachineUserID = "F7", OperationalContractNumber = "10000001",
+            MachineKey = "M", MachineUserID = "F7", OperationalContractNumber = "10000001",
             ObjectKey = 3, EndDate = new DateTimeOffset(2026, 12, 2, 11, 15, 0, TimeSpan.FromHours(1))
         };
 

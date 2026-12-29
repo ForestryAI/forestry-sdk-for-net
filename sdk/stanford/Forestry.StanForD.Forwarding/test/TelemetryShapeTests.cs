@@ -31,8 +31,8 @@ namespace Forestry.StanForD.Forwarding.Tests
 
         // T022, T043 - C3, FR-012: the members and their types are the data model's, no more and no fewer
         [Theory]
-        [InlineData(typeof(PartialLoad), 47)]
-        [InlineData(typeof(ObjectEnd), 12)]
+        [InlineData(typeof(PartialLoad), 46)]
+        [InlineData(typeof(ObjectEnd), 11)]
         public void Metric_ItShould_HaveTheDataModelsMembers(Type metric, int count)
         {
             // Arrange
@@ -49,6 +49,19 @@ namespace Forestry.StanForD.Forwarding.Tests
             // Assert
             Assert.Equal(count, expected.Count);
             Assert.Equal(expected, members);
+        }
+
+        // StanForD spec 005, T005 - FR-001: what identifies a metric is members of their own, never combined into an Id
+        [Theory]
+        [InlineData(typeof(PartialLoad))]
+        [InlineData(typeof(ObjectEnd))]
+        public void Metric_ItShould_HaveNoId(Type metric)
+        {
+            // Arrange, Act
+            string[] members = [.. metric.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(member => member.Name)];
+
+            // Assert
+            Assert.DoesNotContain("Id", members);
         }
 
         // T022, T043 - C0: every member is one value, so a metric is one row

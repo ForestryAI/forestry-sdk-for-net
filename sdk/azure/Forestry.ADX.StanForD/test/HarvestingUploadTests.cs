@@ -77,8 +77,8 @@ namespace Forestry.ADX.StanForD.Tests
             await CreateClient().UploadHarvestingAsync(document);
 
             // Assert
-            Assert.Equal(telemetries.OfType<Stem>().Select(stem => stem.Id).Order(StringComparer.Ordinal), ReadIds("stem/"));
-            Assert.Equal(telemetries.OfType<Log>().Select(log => log.Id).Order(StringComparer.Ordinal), ReadIds("log/"));
+            Assert.Equal(telemetries.OfType<Stem>().Select(Keys).Order(StringComparer.Ordinal), ReadKeys("stem/"));
+            Assert.Equal(telemetries.OfType<Log>().Select(Keys).Order(StringComparer.Ordinal), ReadKeys("log/"));
         }
 
         /// <summary>
@@ -120,8 +120,8 @@ namespace Forestry.ADX.StanForD.Tests
             // Assert
             List<Telemetry> telemetries = await ReadAsync(Sample);
             Assert.True(result.Value.Blobs.Count(blob => blob.TelemetryType == typeof(Log)) > 1);
-            Assert.Equal(telemetries.OfType<Stem>().Select(stem => stem.Id).Order(StringComparer.Ordinal), ReadIds("stem/"));
-            Assert.Equal(telemetries.OfType<Log>().Select(log => log.Id).Order(StringComparer.Ordinal), ReadIds("log/"));
+            Assert.Equal(telemetries.OfType<Stem>().Select(Keys).Order(StringComparer.Ordinal), ReadKeys("stem/"));
+            Assert.Equal(telemetries.OfType<Log>().Select(Keys).Order(StringComparer.Ordinal), ReadKeys("log/"));
         }
 
         /// <summary>
@@ -140,6 +140,38 @@ namespace Forestry.ADX.StanForD.Tests
             UploadOptions harvesting = Assert.Single(options.Uploads).Value;
             Assert.Same(harvesting, options.Uploads[HarvestingUpload.Name]);
             Assert.Equal((1024, 2048), (harvesting.BlockSize, harvesting.TargetSize));
+        }
+
+        // StanForD spec 005, T004 - US2-3, FR-010: choosing an interpretation keeps the user's reading options, whichever is
+        // set first. The document has a category nothing takes: it is only read when the option to ignore it is kept
+        [Theory]
+        [InlineData("reading option first")]
+        [InlineData("interpretation first")]
+        public async Task UseIdentification_ItShould_KeepTheReadingOptions(string order)
+        {
+            // Arrange
+            string sample = await File.ReadAllTextAsync(Sample);
+            string xml = sample.Replace("logVolumeCategory=\"m3sob\"", "logVolumeCategory=\"unknown\"", StringComparison.Ordinal);
+            Assert.NotEqual(sample, xml);
+            void Ignore(UploadOptions upload) => upload.CreateDeserializeOptions =
+                () => new DeserializeXmlOptions().AddHarvesting(options => options.Unmatched = UnmatchedOccurrence.Ignore);
+            void Choose(UploadOptions upload) => upload.UseIdentification(HarvestingIdentification.PapiNet);
+            AzureDataExplorerClientOptions options = _storage.CreateOptions().AddHarvesting(harvesting =>
+            {
+                (Action<UploadOptions> first, Action<UploadOptions> second) = order == "reading option first"
+                    ? ((Action<UploadOptions>)Ignore, (Action<UploadOptions>)Choose)
+                    : (Choose, Ignore);
+                first(harvesting);
+                second(harvesting);
+            });
+            using MemoryStream document = new(System.Text.Encoding.UTF8.GetBytes(xml));
+
+            // Act
+            ClientResult<UploadResult> result = await CreateClient(options).UploadHarvestingAsync(document);
+
+            // Assert
+            Assert.Equal(108, result.Value.Blobs.Where(blob => blob.TelemetryType == typeof(Stem)).Sum(blob => blob.Count));
+            Assert.Contains(_storage.Blobs.Keys, name => name.StartsWith("manifest/papinet/", StringComparison.Ordinal));
         }
 
         /// <summary>
@@ -180,8 +212,8 @@ namespace Forestry.ADX.StanForD.Tests
             await overlapping!;
 
             // Assert
-            IEnumerable<string> expected = (await ReadAsync(Sample)).Concat(await ReadAsync(otherSample)).OfType<Stem>().Select(stem => stem.Id);
-            Assert.Equal(expected.Order(StringComparer.Ordinal), ReadIds("stem/"));
+            IEnumerable<string> expected = (await ReadAsync(Sample)).Concat(await ReadAsync(otherSample)).OfType<Stem>().Select(Keys);
+            Assert.Equal(expected.Order(StringComparer.Ordinal), ReadKeys("stem/"));
         }
 
         /// <summary>
@@ -396,10 +428,10 @@ namespace Forestry.ADX.StanForD.Tests
         private static readonly DateTimeOffset Created = new(2026, 12, 2, 10, 15, 0, TimeSpan.Zero);
 
         private static Log CreateLog(string contract) =>
-            new() { Id = "M_1_1", OperationalContractNumber = contract, StemKey = 1, LogKey = 1, MachineUserID = "7", HarvestingCreationTime = Created };
+            new() { OperationalContractNumber = contract, StemKey = 1, LogKey = 1, MachineUserID = "7", HarvestingCreationTime = Created };
 
         private static Stem CreateStem(string contract, int key) =>
-            new() { Id = $"M_{key}", OperationalContractNumber = contract, StemKey = key, MachineUserID = "7", HarvestingCreationTime = Created };
+            new() { OperationalContractNumber = contract, StemKey = key, MachineUserID = "7", HarvestingCreationTime = Created };
 
         /// <summary>
         /// Deserializes a document without the client
@@ -409,9 +441,7 @@ namespace Forestry.ADX.StanForD.Tests
             List<Telemetry> telemetries = [];
             using Stream document = File.OpenRead(path);
 
-            // as the preset reads them: with Forestry AI's Id (ADX spec 003)
-            DeserializeXmlOptions options = new DeserializeXmlOptions().AddHarvesting(
-                harvesting => harvesting.MetricIdentification = HarvestingIdentification.ForestryAI.MetricIdentification);
+            DeserializeXmlOptions options = new DeserializeXmlOptions().AddHarvesting();
 
             await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(document, options))
             {
@@ -422,13 +452,23 @@ namespace Forestry.ADX.StanForD.Tests
         }
 
         /// <summary>
-        /// The ids of the telemetries in the blobs of a folder, in order
+        /// A stem's or log's machine, contract and keys, as one text to compare
         /// </summary>
-        private IEnumerable<string> ReadIds(string folder) =>
+        private static string Keys(Telemetry metric) => metric switch
+        {
+            Stem stem => $"{stem.MachineKey} {stem.MachineUserID} {stem.OperationalContractNumber} {stem.StemKey} ",
+            Log log => $"{log.MachineKey} {log.MachineUserID} {log.OperationalContractNumber} {log.StemKey} {log.LogKey}",
+            _ => throw new ArgumentOutOfRangeException(nameof(metric))
+        };
+
+        /// <summary>
+        /// The same of the telemetries in the blobs of a folder, in order
+        /// </summary>
+        private IEnumerable<string> ReadKeys(string folder) =>
             _storage.Blobs.Where(blob => blob.Key.StartsWith(folder, StringComparison.Ordinal)).SelectMany(blob => blob.Value.ReadLines()).Select(line =>
             {
-                using JsonDocument json = JsonDocument.Parse(line);
-                return json.RootElement.GetProperty(nameof(Stem.Id)).GetString()!;
+                JsonObject json = JsonNode.Parse(line)!.AsObject();
+                return $"{json["MachineKey"]} {json["MachineUserID"]} {json["OperationalContractNumber"]} {json["StemKey"]} {json["LogKey"]}";
             }).Order(StringComparer.Ordinal);
 
         /// <summary>

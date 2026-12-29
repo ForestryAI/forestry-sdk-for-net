@@ -15,7 +15,7 @@ namespace Forestry.ADX.StanForD.Tests
 {
     /// <summary>
     /// ADX spec 003, User Story 5 (#212): one identification setting, <c>forestry-ai</c>, <c>papinet</c> or
-    /// <c>stanford</c>, sets both a stem's <c>Id</c> and what an upload takes for a copy (T031, T032)
+    /// <c>stanford</c>, sets what an upload takes for a copy (T031, T032)
     /// </summary>
     /// <remarks>
     /// Shells written before the review gate (T034): they fail until T035-T036. The tests over the whole contract need
@@ -164,15 +164,15 @@ namespace Forestry.ADX.StanForD.Tests
 
         #endregion
 
-        #region T032: UseIdentification sets both sides
+        #region T032: UseIdentification sets the manifests
 
         /// <summary>
-        /// T032, US5 scenario 4, FR-018: <c>UseIdentification</c> sets the stems' and logs' <c>Id</c>s as R12's table and
-        /// keeps the manifests under <c>manifest/{name}/</c>, one per R12's scope
+        /// T032, US5 scenario 4, FR-018: <c>UseIdentification</c> keeps the manifests under <c>manifest/{name}/</c>, one per
+        /// R12's scope
         /// </summary>
         [Theory]
         [MemberData(nameof(Names))]
-        public async Task UseIdentification_ItShould_SetTheIdsAndTheManifests(string name)
+        public async Task UseIdentification_ItShould_SetTheManifests(string name)
         {
             // Arrange
             FakeBlobStorage storage = new();
@@ -182,10 +182,7 @@ namespace Forestry.ADX.StanForD.Tests
 
             // Assert
             List<JsonObject> stems = ReadLines(storage, "stem/");
-            List<JsonObject> logs = ReadLines(storage, "log/");
             Assert.Equal(108, stems.Count);
-            Assert.All(stems, stem => Assert.Equal(ExpectedId(name, stem), (string)stem["Id"]!));
-            Assert.All(logs, log => Assert.Equal($"{ExpectedId(name, log)}_{log["LogKey"]}", (string)log["Id"]!));
             Assert.Equal(
                 stems.Select(stem => ManifestNames.Create(name, ExpectedScope(name, stem))).Distinct().Order(StringComparer.Ordinal),
                 storage.Blobs.Keys.Where(blob => blob.StartsWith("manifest/", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
@@ -215,7 +212,6 @@ namespace Forestry.ADX.StanForD.Tests
             await client.UploadHarvestingAsync(document);
 
             // Assert
-            Assert.All(ReadLines(storage, "stem/"), stem => Assert.Equal(ExpectedId("forestry-ai", stem), (string)stem["Id"]!));
             Assert.Contains(storage.Blobs.Keys, blob => blob.StartsWith("manifest/forestry-ai/", StringComparison.Ordinal));
             Assert.DoesNotContain(storage.Blobs.Keys, blob => blob.StartsWith("manifest/", StringComparison.Ordinal) && !blob.StartsWith("manifest/forestry-ai/", StringComparison.Ordinal));
         }
@@ -229,9 +225,8 @@ namespace Forestry.ADX.StanForD.Tests
         public async Task CreateIdentification_ForestryAI_ItShould_GiveTheButtLogItsStemsFingerprint()
         {
             // Arrange
-            HarvestingIdentification forestryAI = HarvestingIdentification.ForestryAI;
-            TelemetryIdentification identification = forestryAI.CreateIdentification();
-            List<Telemetry> telemetries = await ReadAsync(Small, forestryAI.MetricIdentification);
+            TelemetryIdentification identification = HarvestingIdentification.ForestryAI.CreateIdentification();
+            List<Telemetry> telemetries = await ReadAsync(Small);
             Stem[] stems = [.. telemetries.OfType<Stem>().Where(stem => stem.ButtLogLength > 0)];
             Dictionary<int, Log> buttLogs = telemetries.OfType<Log>().Where(log => log.LogKey == 1).ToDictionary(log => log.StemKey);
 
@@ -259,7 +254,7 @@ namespace Forestry.ADX.StanForD.Tests
         public void CreateIdentification_ForestryAI_WhenAStemHasNoLogs_ItShould_UseZero()
         {
             // Arrange
-            Stem stem = new() { Id = string.Empty, MachineUserID = "EX-H01", OperationalContractNumber = "03687424", StemKey = 619254, StemNumber = 7, DBH = 250 };
+            Stem stem = new() { MachineUserID = "EX-H01", OperationalContractNumber = "03687424", StemKey = 619254, StemNumber = 7, DBH = 250 };
 
             // Act
             TelemetryIdentity identity = HarvestingIdentification.ForestryAI.CreateIdentification().Identify(stem)!;
@@ -268,31 +263,6 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Equal("7:250:0", identity.Fingerprint);
             Assert.Equal(["03687424", "EX-H01"], identity.Scope);
             Assert.Equal("619254", identity.Key);
-        }
-
-        /// <summary>
-        /// T032, R12: Forestry AI's <c>Id</c> keeps the contract as written and reads from the right, though the machine
-        /// user id may hold <c>_</c> and the contract may be empty
-        /// </summary>
-        [Theory]
-        [InlineData("H_9", "03687424", "H_9_03687424_619254")]
-        [InlineData("H9", "", "H9__619254")]
-        public void MetricIdentification_ForestryAI_ItShould_ReadFromTheRight(string machineUserId, string contract, string id)
-        {
-            // Arrange
-            MetricIdentification identification = HarvestingIdentification.ForestryAI.MetricIdentification;
-            Stem stem = new() { Id = string.Empty, MachineUserID = machineUserId, OperationalContractNumber = contract, StemKey = 619254 };
-            Log log = new() { Id = string.Empty, MachineUserID = machineUserId, OperationalContractNumber = contract, StemKey = 619254, LogKey = 3 };
-
-            // Act
-            string stemId = identification.StemId(stem);
-            string logId = identification.LogId(log);
-
-            // Assert
-            Assert.Equal(id, stemId);
-            Assert.Equal($"{id}_3", logId);
-            string[] parts = stemId.Split(Identification.Delimiter);
-            Assert.Equal(("619254", contract), (parts[^1], parts[^2]));
         }
 
         /// <summary>
@@ -306,7 +276,7 @@ namespace Forestry.ADX.StanForD.Tests
         public void CreateIdentification_ItShould_ScopeAsR12Says(string name, int stemKey, string[] scope)
         {
             // Arrange
-            Stem stem = new() { Id = string.Empty, MachineKey = "683505030108400376", ObjectKey = 283, StemKey = stemKey, StemNumber = 7, DBH = 250 };
+            Stem stem = new() { MachineKey = "683505030108400376", ObjectKey = 283, StemKey = stemKey, StemNumber = 7, DBH = 250 };
 
             // Act
             TelemetryIdentity identity = Choose(name).CreateIdentification().Identify(stem)!;
@@ -324,16 +294,6 @@ namespace Forestry.ADX.StanForD.Tests
             "forestry-ai" => HarvestingIdentification.ForestryAI,
             "papinet" => HarvestingIdentification.PapiNet,
             _ => HarvestingIdentification.StanForD
-        };
-
-        /// <summary>
-        /// A stem's <c>Id</c> as R12's table builds it, from its columns; a log's adds <c>_{LogKey}</c>
-        /// </summary>
-        private static string ExpectedId(string name, JsonObject telemetry) => name switch
-        {
-            "forestry-ai" => $"{telemetry["MachineUserID"]}_{telemetry["OperationalContractNumber"]}_{telemetry["StemKey"]}",
-            "papinet" => $"{telemetry["MachineKey"]}_{telemetry["ObjectKey"]}_{telemetry["StemKey"]}",
-            _ => $"{telemetry["MachineKey"]}_{telemetry["StemKey"]}"
         };
 
         /// <summary>
@@ -356,13 +316,13 @@ namespace Forestry.ADX.StanForD.Tests
             return result.Value;
         }
 
-        private static async Task<List<Telemetry>> ReadAsync(string path, MetricIdentification identification)
+        private static async Task<List<Telemetry>> ReadAsync(string path)
         {
             List<Telemetry> telemetries = [];
             using Stream document = File.OpenRead(path);
 
             await foreach (Telemetry telemetry in TelemetrySerialization.DeserializeAsync(
-                document, new DeserializeXmlOptions().AddHarvesting(harvesting => harvesting.MetricIdentification = identification)))
+                document, new DeserializeXmlOptions().AddHarvesting()))
             {
                 telemetries.Add(telemetry);
             }

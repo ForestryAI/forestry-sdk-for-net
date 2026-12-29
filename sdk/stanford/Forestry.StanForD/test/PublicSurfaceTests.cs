@@ -46,7 +46,6 @@ namespace Forestry.StanForD.Tests
             // The tools message packages build on (R24)
             "Forestry.StanForD.StanForDCategoryAttribute",
             "Forestry.StanForD.Converters.StanForDEnumConverter`1",
-            "Forestry.StanForD.Identification",
             "Forestry.StanForD.Metric",
             "Forestry.StanForD.PolicyReaction",
             "Forestry.StanForD.StanForDContext",

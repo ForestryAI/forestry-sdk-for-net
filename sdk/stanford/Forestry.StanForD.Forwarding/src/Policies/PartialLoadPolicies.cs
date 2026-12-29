@@ -133,18 +133,4 @@ namespace Forestry.StanForD.Forwarding.Policies
             next(telemetry);
         }
     }
-
-    /// <summary>
-    /// A partial load's <c>Id</c>, from the configured <see cref="MetricIdentification"/>. Runs last, so the
-    /// identification sees every member (R47)
-    /// </summary>
-    internal sealed class PartialLoadMetricIdentificationPolicy(MetricIdentification identification) : EnumerationPolicy
-    {
-        /// <inheritdoc/>
-        public override void Complete(ContextTelemetry telemetry, DeserializeContext context, Action<ContextTelemetry> next)
-        {
-            telemetry.Set(nameof(PartialLoad.Id), identification.PartialLoadId(telemetry.Telemetry.AsType<PartialLoad>()));
-            next(telemetry);
-        }
-    }
 }

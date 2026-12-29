@@ -4,7 +4,7 @@ namespace Forestry.StanForD
 {
     /// <summary>
     /// What a StanForD message measures and is written out: a harvested stem or log, later a forwarded load.
-    /// Every metric is identified by StanForD's keys (<see cref="Id"/>)
+    /// The members that identify it are on the metric itself, each a member of its own
     /// </summary>
     /// <remarks>
     /// <para>
@@ -13,16 +13,11 @@ namespace Forestry.StanForD
     /// because they are written out. They are context-only. What is written out extends <see cref="Metric"/>.
     /// </para>
     /// <para>
-    /// A message package builds <see cref="Id"/> with
-    /// <see cref="Identification.Create(string, ReadOnlySpan{int})"/>: the machine's key and the keys making the metric unique within the machine (constitution C1).
+    /// Which of those members say that two metrics are the same one is an interpretation, StanForD's or somebody else's
+    /// (README, "Identification"). It is chosen where metrics are written, never here (constitution C1).
     /// </para>
     /// </remarks>
     public abstract class Metric : Telemetry
     {
-        /// <summary>
-        /// StanForD's identification of the metric, e.g. "{MachineKey}_{StemKey}" for a stem. Not a global identifier
-        /// beyond what StanForD's keys promise (README, "Identification")
-        /// </summary>
-        public required string Id { get; set; }
     }
 }

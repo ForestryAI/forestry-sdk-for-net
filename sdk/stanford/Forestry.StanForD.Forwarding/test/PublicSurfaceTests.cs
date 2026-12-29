@@ -19,7 +19,7 @@ namespace Forestry.StanForD.Forwarding.Tests
         /// </summary>
         private static readonly string[] Planned =
         [
-            "PartialLoad", "ObjectEnd", "ForwardingOptions", "ForwardingOptionsExtensions", "MetricIdentification",
+            "PartialLoad", "ObjectEnd", "ForwardingOptions", "ForwardingOptionsExtensions",
 
             // Read so their values can be copied; they never come out
             "ForwardedProduction", "ForwardedProductionHeader", "LocationDefinition", "DeliveryDefinition", "Load", "LoadVolume",

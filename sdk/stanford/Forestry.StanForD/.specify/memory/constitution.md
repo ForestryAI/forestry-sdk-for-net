@@ -7,13 +7,13 @@ Security, Documentation, Workflow). Terms are defined under Definitions. Agreed 
 
 **Scope**: the packages `Forestry.StanForD`, `Forestry.StanForD.Harvesting` and `Forestry.StanForD.Forwarding` in
 `sdk/stanford/` and their tests: Forestry.StanForD holds what StanForD's production messages share (the machine, the
-common definitions, their policies) and the tools message packages build on (`Metric`, the identification
-abstraction, the shared checks); Forestry.StanForD.Harvesting holds the Harvesting telemetry types and the policies
-interpreting StanForD Harvesting (`hpr`) XML; Forestry.StanForD.Forwarding holds the same for StanForD Forwarding
-(`fpr`) XML; and the StanForD samples in `samples/stanford/`: masked documents, the masking tool, and the Harvesting
-and Forwarding samples. Masked documents of Harvesting quality control are committed as samples; reading them is out
-of scope. Also out of scope: reading XML and building telemetries (governed by the reader and deserialization
-constitutions); StanForD's non-XML format; writing telemetries to storage; SDK engineering (governed by `eng/`).
+common definitions, their policies) and the tools message packages build on (`Metric`, the shared checks);
+Forestry.StanForD.Harvesting holds the Harvesting telemetry types and the policies interpreting StanForD Harvesting
+(`hpr`) XML; Forestry.StanForD.Forwarding holds the same for StanForD Forwarding (`fpr`) XML; and the StanForD
+samples in `samples/stanford/`: masked documents, the masking tool, and the Harvesting and Forwarding samples.
+Masked documents of Harvesting quality control are committed as samples; reading them is out of scope. Also out of
+scope: reading XML and building telemetries (governed by the reader and deserialization constitutions); StanForD's
+non-XML format; writing telemetries to storage; SDK engineering (governed by `eng/`).
 
 ## Core Principles
 
@@ -29,19 +29,20 @@ constitutions); StanForD's non-XML format; writing telemetries to storage; SDK e
   an application) is the user's.
 - **Checked by**: A test over every telemetry type's members.
 
-### C1. Every metric identified
+### C1. Every metric can be identified
 
 - **Covers**: Architecture
-- **Rule**: Every metric MUST carry an identification: an `Id` combining user ids and keys that make it unique
-  (stem; stem and log), and, where keys can start again (a wiped machine), the values of a fingerprint that guards the
-  `Id`. Which user ids, keys and fingerprint is an interpretation's choice, set by configuration; StanForD's, the
-  machine key plus the keys making the metric unique within the machine, is the default and the only one the StanForD
-  packages ship. Context-only telemetries carry none.
-- **Rationale**: Metrics from many machines are joined, deduplicated and counted; keys are only unique per machine.
-  StanForD's keys alone meet practical limits: machine keys are not registered and not always GUIDs, papiNet's
-  practice adds the object key, and a wiped machine starts its keys again, which only a fingerprint can show.
-  Context-only telemetries are never written out, so nothing joins or counts them.
-- **Checked by**: Tests per metric over documents from two machines with equal keys.
+- **Rule**: Every metric MUST have the members that identify it, each as a member of its own and never combined into
+  one. Which members those are varies by interpretation: StanForD's are the machine key and the keys that make the
+  metric unique within the machine, while papiNet's add the object key. A metric MUST have at least the members of
+  StanForD's interpretation, and those of every other interpretation its spec names. Where keys can start again (a
+  wiped machine), the members that reveal it are included. The StanForD packages do not choose an interpretation;
+  whoever writes the metrics to storage does. Context-only telemetries need no such members.
+- **Rationale**: Metrics from many machines are joined, deduplicated and counted, and keys are only unique per machine.
+  No single interpretation suits everyone: machine keys are not registered and not always GUIDs, and a wiped machine
+  starts its keys again. A combined `Id` fixes one interpretation in the data and only repeats other members.
+- **Checked by**: Tests per metric that each interpretation's members are set, and that metrics from two machines with
+  equal keys can be told apart by them.
 
 ### C2. Every telemetry timestamped
 
@@ -60,10 +61,10 @@ constitutions); StanForD's non-XML format; writing telemetries to storage; SDK e
   queries.
 - **Checked by**: The spec traces each member to its use(s) in its group(s).
 
-### C4. Interpretation as policies
+### C4. StanForD's rules as policies
 
 - **Covers**: Architecture
-- **Rule**: StanForD interpretation (identification, timestamps, conditional mapping) MUST be
+- **Rule**: What StanForD's rules ask for while reading (timestamps, conditional mapping) MUST be
   policies on `Forestry.Serialization`. The package never reads XML itself. Generic XML attributes
   creating such policies may replace them later.
 - **Rationale**: One reader and one deserializer for every media; StanForD knowledge stays in its
@@ -99,7 +100,7 @@ constitutions); StanForD's non-XML format; writing telemetries to storage; SDK e
 
 - **Covers**: Documentation
 - **Rule**: XML doc comments on every public member; README and ARCHITECTURE describe the telemetries,
-  their identification, timestamps and policies.
+  the members that identify them, their timestamps and policies.
 - **Rationale**: The package is public on GitHub.
 - **Checked by**: The build warns on missing XML docs; the pages match the code.
 
@@ -152,9 +153,9 @@ constitutions); StanForD's non-XML format; writing telemetries to storage; SDK e
 - **Telemetry type**: A class extending `Forestry.Serialization.Telemetry`, flat like a record. The term is
   mechanical: deserialization materialises only telemetries, so an entity read only to give dimensions to others
   extends `Telemetry` too.
-- **Metric**: A telemetry type enumerated by deserialization and written to big data (stem, log, partial
-  load, object end); it extends
-  Forestry.StanForD's `Metric` and carries an `Id`.
+- **Metric**: A written record (stem, log, partial load, object end). Its information comes primarily from one
+  telemetry, but also from related ones, flattened into the same record. Its type is enumerated by deserialization
+  and extends Forestry.StanForD's `Metric`.
 - **Context-only telemetry**: A telemetry type extending `Telemetry` directly (the machine, the common definitions
   and their parts), materialised only so policies can copy its values onto metrics as dimensions; never enumerated.
 - **Common definition**: An external entity loaded into the machine (contract/object, species group,
@@ -162,12 +163,12 @@ constitutions); StanForD's non-XML format; writing telemetries to storage; SDK e
 - **User Id**: A common definition's external reference.
 - **Key**: A running number created by the machine for a stem, log, load or common definition; the machine
   key is meant as a GUID, but machines of some control systems write other forms.
-- **Identification**: An interpretation of what makes a metric unique: user ids and keys combined into its `Id`, and
-  where keys can start again a fingerprint guarding it. StanForD's intent (the machine key plus the keys making the
-  metric unique within the machine) is the default; others (papiNet's, Forestry AI's) are set by configuration,
-  outside the StanForD packages.
-- **Fingerprint**: Values of a metric that never differ between copies of it (e.g. a stem's number, DBH and butt log
-  length), telling a copy from a different metric under a reused key.
+- **Interpretation**: Somebody's view of which members identify a metric, e.g. StanForD's, papiNet's or Forestry
+  AI's. It is used only when writing to storage, and chosen there, outside the StanForD packages.
+- **Identification**: What identifies one metric: the values of the members the interpretation chose.
+- **Duplicate**: A metric whose identification has been written already.
+- **Fingerprint**: Values of a metric that its duplicates always repeat (e.g. a stem's number, DBH and butt log
+  length), telling a duplicate from a different metric under a reused key.
 - **Timestamp**: A creation or modification time carried to a telemetry from what it references.
 - **Conditional mapping**: Setting a member from an element's content when the element's own
   attribute values meet a condition.
@@ -190,6 +191,14 @@ constitutions); StanForD's non-XML format; writing telemetries to storage; SDK e
 - **G2** (Workflow): Until a working `1.0.0-beta` exists, the developer is the only contributor.
 
 ## Amendments
+
+- **4.0.0** (2026-12-29, C1 agreed by the developer; takes effect on merge to `main`). Reason: nobody uses a metric's
+  `Id`, which only repeats other members; identifying a metric matters when it is written to storage (StanForD spec
+  005). MAJOR, since C1 is redefined (G1); the packages are only released as release candidates: C1 asks for the members
+  that identify a metric instead of an `Id`, and the StanForD packages choose no interpretation; C4 no longer covers
+  identification, and is renamed so *interpretation* has one meaning; the Scope drops the identification abstraction;
+  D0 wording; Definitions: *Metric*, *Identification* and *Fingerprint* redefined, *Interpretation* and *Duplicate*
+  added, as in `doc/Terms.md`.
 
 - **3.1.0** (2026-12-17, agreed by the developer; takes effect on merge to `main`). Reason: reading
   Forwarding documents (StanForD spec 004). MINOR, since no principle is removed or redefined: the Scope covers
@@ -228,4 +237,4 @@ constitutions); StanForD's non-XML format; writing telemetries to storage; SDK e
 - **1.0.0** (2026-11-11, agreed by the developer in #90, takes effect on merge to `main`). First
   version, from the assertion table in #90.
 
-**Version**: 3.1.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-12-17
+**Version**: 4.0.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-12-29

@@ -1,5 +1,14 @@
 # Release History
 
+## 1.0.0-rc.3 (Unreleased)
+
+### Breaking Changes
+- **`Metric.Id` and `Identification` are removed** (StanForD spec 005). `Id` only joined members that a metric has
+  anyway. Use the members instead, e.g. `(stem.MachineKey, stem.StemKey)`, or join them:
+  `$"{stem.MachineKey}_{stem.StemKey}"` gives the text `Identification.Create` gave.
+- Upgrade Forestry.StanForD, Forestry.StanForD.Harvesting, Forestry.StanForD.Forwarding and Forestry.ADX.StanForD
+  together: an older one calls what is removed here.
+
 ## 1.0.0-rc.2 (2026-12-22)
 
 ### Features Added

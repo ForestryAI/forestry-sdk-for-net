@@ -71,8 +71,8 @@ namespace Forestry.ADX.StanForD.Tests
             Assert.Contains(column, Column().Matches(columns).Select(match => match.Value));
         }
 
-        // T055 - US4-1, FR-009, R32: the functions group by named columns, the Forestry AI interpretation, never by Id,
-        // so what Id is made of does not change the counts. ADX spec 003, T033, FR-015: UniqueStems() groups by Forestry
+        // T055 - US4-1, FR-009, R32: the functions group by named columns, Forestry AI's interpretation, so the
+        // interpretation an upload used does not change the counts. ADX spec 003, T033, FR-015: UniqueStems() groups by Forestry
         // AI's scope, key and fingerprint, ButtLogLength in place of SpeciesGroupKey
         [Theory]
         [InlineData("UniqueStems", "Contract, MachineUserID, StemKey, StemNumber, DBH, ButtLogLength")]
@@ -84,15 +84,14 @@ namespace Forestry.ADX.StanForD.Tests
 
             // Assert
             Assert.Equal(columns, by);
-            Assert.DoesNotContain("Id", by.Split(", "));
         }
 
         // T055 - US4-1, SC-004: over the committed samples, the functions count each stem and log once, as many as
-        // StanForD's distinct Ids (the quickstart's counts for contract 03687424 need the cluster, T062)
+        // StanForD's members give (the quickstart's counts for contract 03687424 need the cluster, T062)
         [Theory]
         [InlineData("UniqueStems", "stem/")]
         [InlineData("UniqueLogs", "log/")]
-        public async Task Function_ItShould_CountAsManyAsTheDistinctIds(string function, string folder)
+        public async Task Function_ItShould_CountAsManyAsStanForDsMembers(string function, string folder)
         {
             // Arrange
             List<JsonObject> telemetries = [];
@@ -106,7 +105,7 @@ namespace Forestry.ADX.StanForD.Tests
             int unique = telemetries.DistinctBy(telemetry => Key(function, telemetry)).Count();
 
             // Assert
-            Assert.Equal(telemetries.Select(telemetry => (string)telemetry["Id"]!).Distinct(StringComparer.Ordinal).Count(), unique);
+            Assert.Equal(telemetries.DistinctBy(telemetry => ((string)telemetry["MachineKey"]!, (int)telemetry["StemKey"]!, (int?)telemetry["LogKey"])).Count(), unique);
         }
 
         [Theory]
@@ -151,8 +150,7 @@ namespace Forestry.ADX.StanForD.Tests
 
         /// <summary>
         /// After a wipe a machine starts its stem keys and stem numbers again: here the second half of each document's
-        /// stems takes the first half's (StanForD spec 003, T055: the keys and Ids rewritten as members, since the
-        /// functions group by <c>StemKey</c>, not <c>Id</c>)
+        /// stems takes the first half's (StanForD spec 003, T055: the keys rewritten in what was uploaded)
         /// </summary>
         [Fact]
         public async Task WipedComputer_ItShould_KeepNearlyAll()
@@ -174,7 +172,6 @@ namespace Forestry.ADX.StanForD.Tests
                     {
                         log["StemKey"] = to.Key;
                         log["StemNumber"] = to.Number;
-                        log["Id"] = Identification.Create((string)log["MachineKey"]!, to.Key, (int)log["LogKey"]!);
                     }
 
                     logs.Add(log);
@@ -186,7 +183,6 @@ namespace Forestry.ADX.StanForD.Tests
                     {
                         stem["StemKey"] = to.Key;
                         stem["StemNumber"] = to.Number;
-                        stem["Id"] = Identification.Create((string)stem["MachineKey"]!, to.Key);
                     }
 
                     stems.Add(stem);

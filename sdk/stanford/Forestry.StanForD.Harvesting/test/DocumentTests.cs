@@ -87,7 +87,7 @@ namespace Forestry.StanForD.Harvesting.Tests
         }
 
         /// <summary>
-        /// T070, findings-us5.md section 2: the stem a document repeats from the previous one keeps its Id but
+        /// T070, findings-us5.md section 2: the stem a document repeats from the previous one keeps its keys but
         /// carries the later document's creation time, so a store can tell the copies apart
         /// </summary>
         [Fact]
@@ -102,7 +102,7 @@ namespace Forestry.StanForD.Harvesting.Tests
             Stem repeated = Read(next).OfType<Stem>().Single(stem => stem.StemKey == 619255);
 
             // Assert
-            Assert.Equal(first.Id, repeated.Id);
+            Assert.Equal((first.MachineKey, first.StemKey), (repeated.MachineKey, repeated.StemKey));
             Assert.Equal(CreationTimeUtc, first.HarvestingCreationTime);
             Assert.Equal(NextCreationTimeUtc, repeated.HarvestingCreationTime);
         }

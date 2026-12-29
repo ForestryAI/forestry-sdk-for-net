@@ -84,10 +84,10 @@ harvester's document read this way gives nothing.
 > **Warning**: some forwarders repeat every load so far in each new document. In the samples, one control system's 95
 > loads appear 5,040 times. A sum over everything that was read is far too high.
 
-The copies of a partial load have the same `Id`, so keep one of each:
+The copies of a partial load have the same machine, load and partial load key, so keep one of each:
 
 ```csharp
-List<PartialLoad> partialLoads = [.. read.DistinctBy(partialLoad => partialLoad.Id)];
+List<PartialLoad> partialLoads = [.. read.DistinctBy(p => (p.MachineKey, p.LoadKey, p.PartialLoadKey))];
 ```
 
 This package does not remove them, since a client may run on several nodes at once. Holding everything in memory, as
@@ -116,11 +116,11 @@ var landings = partialLoads
 
 ### Is it finished?
 
-When an object has an end date, an `ObjectEnd` comes out. Remove its copies by `Id` **and** contract, since some
-machines use object key 1 on every contract:
+When an object has an end date, an `ObjectEnd` comes out. Remove its copies by machine key, object key **and**
+contract, since some machines use object key 1 on every contract:
 
 ```csharp
-List<ObjectEnd> finished = [.. ends.DistinctBy(end => (end.Id, end.OperationalContractNumber))];
+List<ObjectEnd> finished = [.. ends.DistinctBy(end => (end.MachineKey, end.ObjectKey, end.OperationalContractNumber))];
 ```
 
 No `ObjectEnd` means only that no document read so far has an end date. A contract with several objects or machines is
@@ -239,14 +239,18 @@ or one machine is useful too. Please don't attach a real document: it can hold p
 
 ## Identification
 
-| Metric | `Id` |
-|---|---|
-| `PartialLoad` | `{MachineKey}_{LoadKey}_{PartialLoadKey}` |
-| `ObjectEnd` | `{MachineKey}_{ObjectKey}`, which can repeat across contracts |
+A metric has the members that identify it, never combined into one. Which of them do is an interpretation, chosen where
+metrics are written, not here:
 
-These are StanForD's keys; why, and their limits, are in Forestry.StanForD's
-[Identification](../Forestry.StanForD/README.md#identification). Another interpretation sets
-`ForwardingOptions.MetricIdentification`. `LoadKey` is a `long`, since some machines write 18 digits.
+| Interpretation | `PartialLoad` | `ObjectEnd` |
+|---|---|---|
+| Forestry AI | `OperationalContractNumber`, `MachineUserID`, `LoadKey`, `PartialLoadKey` | `OperationalContractNumber`, `MachineUserID`, `ObjectKey`, `EndDate` |
+| StanForD | `MachineKey`, `LoadKey`, `PartialLoadKey` | `MachineKey`, `ObjectKey`, which can repeat across contracts |
+
+What StanForD's keys promise, and their limits, are in Forestry.StanForD's
+[Identification](../Forestry.StanForD/README.md#identification).
+[Forestry.ADX.StanForD](../../azure/Forestry.ADX.StanForD/README.md#identifications) uses an interpretation to leave out
+what is stored already. `LoadKey` is a `long`, since some machines write 18 digits.
 
 ## Choices
 

@@ -4,8 +4,7 @@ namespace Forestry.StanForD.Forwarding
 {
     /// <summary>
     /// Forwarding on one machine's object has ended, from StanForD <c>ObjectDefinition/EndDate</c>. It comes out only when
-    /// the object has an end date, so "is it finished?" is whether there is one. Identified by
-    /// <c>{MachineKey}_{ObjectKey}</c> (<see cref="Metric.Id"/>, <see cref="Identification"/>)
+    /// the object has an end date, so "is it finished?" is whether there is one
     /// </summary>
     /// <remarks>
     /// <para>
@@ -13,9 +12,14 @@ namespace Forestry.StanForD.Forwarding
     /// finished.
     /// </para>
     /// <para>
-    /// <b>Remove copies by <see cref="Metric.Id"/> and <see cref="OperationalContractNumber"/> together</b>: some machines
-    /// write object key 1 on every contract, so two contracts' ends can have the same <see cref="Metric.Id"/>.
+    /// <b>What identifies it</b> is members of its own, and which ones is an interpretation, chosen where metrics are written:
     /// </para>
+    /// <list type="bullet">
+    /// <item><b>Forestry AI</b>: <see cref="OperationalContractNumber"/>, <see cref="MachineUserID"/>,
+    /// <see cref="ObjectKey"/>, <see cref="EndDate"/></item>
+    /// <item><b>StanForD</b>: <see cref="MachineKey"/>, <see cref="ObjectKey"/>. Some machines write object key 1 on every contract, so
+    /// two contracts' ends then look like duplicates</item>
+    /// </list>
     /// <para>
     /// A contract with several objects or machines is finished only when each of them has ended. In a document the end
     /// comes out before the partial loads, so keep reading after it.
@@ -26,7 +30,7 @@ namespace Forestry.StanForD.Forwarding
     {
         #region identification
         /// <summary>
-        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written: the start of <c>Id</c>
+        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written
         /// </summary>
         public string MachineKey { get; set; } = string.Empty;
 

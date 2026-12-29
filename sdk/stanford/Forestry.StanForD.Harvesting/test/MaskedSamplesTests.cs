@@ -93,55 +93,52 @@ namespace Forestry.StanForD.Harvesting.Tests
             log.MachineDiameterTopUnderBark);
 
         /// <summary>
-        /// Every stem of <paramref name="documents"/>: its Id, and its machine's key as the document writes it with its
-        /// stem key
+        /// Every stem of <paramref name="documents"/>: the machine key as its document writes it, and the stem's own members
         /// </summary>
-        private static List<(string Id, (string MachineKey, int StemKey) Keys)> StemIds(IEnumerable<(string Name, string Xml)> documents)
+        private static List<(string Written, string MachineKey, int StemKey)> StemKeys(IEnumerable<(string Name, string Xml)> documents)
         {
-            List<(string, (string, int))> stems = [];
+            List<(string, string, int)> stems = [];
 
             foreach ((_, string xml) in documents)
             {
-                string machineKey = XDocument.Parse(xml).Descendants().First(element => element.Name.LocalName == "MachineKey").Value;
-                stems.AddRange(Telemetries(xml).OfType<Stem>().Select(stem => (stem.Id, (machineKey, stem.StemKey))));
+                string written = XDocument.Parse(xml).Descendants().First(element => element.Name.LocalName == "MachineKey").Value;
+                stems.AddRange(Telemetries(xml).OfType<Stem>().Select(stem => (written, stem.MachineKey, stem.StemKey)));
             }
 
             return stems;
         }
 
-        // T035 - SC-001, SC-002 (spec 003 US2, #199): over the committed samples, one Id per machine key and stem key,
-        // and every copy of a stem with its copies' Id
+        // T035 - SC-001, SC-002 (spec 003 US2, #199; spec 005): over the committed samples, every stem has its document's
+        // machine key, as written
         [Fact]
-        public void CommittedSamples_ItShould_GiveOneIdPerMachineKeyAndStemKey()
+        public void CommittedSamples_ItShould_GiveStemsTheirDocumentsMachineKey()
         {
             // Arrange
             IEnumerable<(string Name, string Xml)> documents = SampleCounts.Committed.Keys
                 .Select(name => (name, File.ReadAllText(Path.Combine(RealDocuments.SamplesFolder!, name))));
 
             // Act
-            List<(string Id, (string MachineKey, int StemKey) Keys)> stems = StemIds(documents);
+            List<(string Written, string MachineKey, int StemKey)> stems = StemKeys(documents);
 
             // Assert
             Assert.NotEmpty(stems);
-            Assert.All(stems.GroupBy(stem => stem.Keys), copies => Assert.Single(copies.Select(copy => copy.Id).Distinct(StringComparer.Ordinal)));
-            Assert.Equal(stems.Select(stem => stem.Keys).Distinct().Count(), stems.Select(stem => stem.Id).Distinct(StringComparer.Ordinal).Count());
+            Assert.All(stems, stem => Assert.Equal(stem.Written, stem.MachineKey));
         }
 
-        // T035 - SC-001, SC-002 (spec 003 US2, #199): over every local masked sample, 35,605 distinct stems, each with one
-        // Id
+        // T035 - SC-001, SC-002 (spec 003 US2, #199; spec 005): over every local masked sample, 35,605 distinct stems by
+        // machine key and stem key
         [LocalSamplesFact]
-        public void LocalSamples_ItShould_GiveOneIdPerMachineKeyAndStemKey()
+        public void LocalSamples_ItShould_GiveEveryStemOnceByMachineKeyAndStemKey()
         {
             // Arrange
             IEnumerable<(string Name, string Xml)> documents = RealDocuments.Read(null, RealDocuments.SamplesFolder);
 
             // Act
-            List<(string Id, (string MachineKey, int StemKey) Keys)> stems = StemIds(documents);
+            List<(string Written, string MachineKey, int StemKey)> stems = StemKeys(documents);
 
             // Assert
-            Assert.Equal(SampleCounts.LocalDistinctStems, stems.Select(stem => stem.Keys).Distinct().Count());
-            Assert.Equal(SampleCounts.LocalDistinctStems, stems.Select(stem => stem.Id).Distinct(StringComparer.Ordinal).Count());
-            Assert.All(stems.GroupBy(stem => stem.Keys), copies => Assert.Single(copies.Select(copy => copy.Id).Distinct(StringComparer.Ordinal)));
+            Assert.Equal(SampleCounts.LocalDistinctStems, stems.Select(stem => (stem.MachineKey, stem.StemKey)).Distinct().Count());
+            Assert.All(stems, stem => Assert.Equal(stem.Written, stem.MachineKey));
         }
     }
 

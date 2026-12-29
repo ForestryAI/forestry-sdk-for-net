@@ -114,11 +114,11 @@ namespace Forestry.Samples.StanForD.Forwarding
         private static void Print(TextWriter output, int documents, List<PartialLoad> read, List<ObjectEnd> ends)
         {
             // A document repeats the loads of the ones before it: count each partial load once, as last written
-            List<PartialLoad> partialLoads = [.. read.GroupBy(partialLoad => partialLoad.Id).Select(copies => copies.MaxBy(copy => copy.ForwardingCreationTime)!)];
+            List<PartialLoad> partialLoads = [.. read.GroupBy(partialLoad => (partialLoad.MachineKey, partialLoad.LoadKey, partialLoad.PartialLoadKey)).Select(copies => copies.MaxBy(copy => copy.ForwardingCreationTime)!)];
 
-            // Some machines use the same object key on every contract, so an end's Id is not enough
-            Dictionary<(string Id, string Contract), ObjectEnd> finished = ends
-                .GroupBy(end => (end.Id, end.OperationalContractNumber))
+            // Some machines use the same object key on every contract, so the contract is needed too
+            Dictionary<(string Machine, int Object, string Contract), ObjectEnd> finished = ends
+                .GroupBy(end => (end.MachineKey, end.ObjectKey, end.OperationalContractNumber))
                 .ToDictionary(copies => copies.Key, copies => copies.MaxBy(copy => copy.ForwardingCreationTime)!);
 
             output.WriteLine("What forwarders put at each landing, as their documents say. Volumes are estimates, in m3 under bark. Times are UTC.");
@@ -179,7 +179,7 @@ namespace Forestry.Samples.StanForD.Forwarding
             output.WriteLine(string.Create(s_culture, $"  trips                          {trips,6:N0}"));
             output.WriteLine(string.Create(s_culture, $"  landings                       {landings.Count,6:N0}"));
             output.WriteLine();
-            output.WriteLine("Each document repeats earlier loads, so remove copies by Id before adding anything up.");
+            output.WriteLine("Each document repeats earlier loads, so remove copies by MachineKey, LoadKey and PartialLoadKey before adding anything up.");
             output.WriteLine("This sample does it in memory, which is no way to do it for real data.");
         }
 

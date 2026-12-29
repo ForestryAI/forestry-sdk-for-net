@@ -4,20 +4,29 @@ using Forestry.Serialization.Xml;
 namespace Forestry.StanForD.Harvesting {
     /// <summary>
     /// A log cut from a stem, from StanForD Harvesting <c>Log</c>: its volumes, length and diameters are the production
-    /// metrics, with its stem's dimensions and its product copied on. Identified the way StanForD intends,
-    /// <c>{MachineKey}_{StemKey}_{LogKey}</c> (<see cref="Metric.Id"/>, <see cref="Identification"/>): as unique as
-    /// machine keys are, not a global identifier
+    /// metrics, with its stem's dimensions and its product copied on
     /// </summary>
     /// <remarks>
-    /// Members are set by policies from StanForD Harvesting (hpr) elements; each member names
-    /// its source.  Measurements keep the units of the document (see the unit members).
+    /// <para>
+    /// Members are set by policies from StanForD Harvesting (hpr) elements; each member names its source. Measurements keep
+    /// the units of the document (see the unit members).
+    /// </para>
+    /// <para>
+    /// <b>What identifies it</b> is members of its own, and which ones is an interpretation, chosen where metrics are written:
+    /// </para>
+    /// <list type="bullet">
+    /// <item><b>Forestry AI</b>: <see cref="OperationalContractNumber"/>, <see cref="MachineUserID"/>,
+    /// <see cref="StemKey"/>, <see cref="LogKey"/></item>
+    /// <item><b>papiNet</b>: <see cref="MachineKey"/>, <see cref="ObjectKey"/>, <see cref="StemKey"/>, <see cref="LogKey"/></item>
+    /// <item><b>StanForD</b>: <see cref="MachineKey"/>, <see cref="StemKey"/>, <see cref="LogKey"/></item>
+    /// </list>
     /// </remarks>
     public sealed class Log : Metric
     {
         #region identification
         /// <summary>
-        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written: the start of <c>Id</c>
-        /// (<see cref="Identification"/>). Meant as a GUID; machines of some control systems write other forms
+        /// The machine's own key, from StanForD <c>Machine/MachineKey</c>, as written. Meant as a GUID; machines of
+        /// some control systems write other forms
         /// </summary>
         public string MachineKey { get; set; } = string.Empty;
 
@@ -171,23 +180,22 @@ namespace Forestry.StanForD.Harvesting {
         /// The operational contract number, from StanForD <c>ObjectDefinition/ContractNumber</c>: the contract
         /// under which the machine works the object (harvesting, measuring and other processes), one of
         /// possibly several under the financial contract between the forest's seller and its buyer. Likely
-        /// unique within the Swedish forest industry, not globally. A dimension, not part of StanForD's <c>Id</c>;
-        /// other interpretations may build theirs from it (<see cref="MetricIdentification"/>)
+        /// unique within the Swedish forest industry, not globally. Forestry AI
+        /// identifies a log by it
         /// </summary>
         [XmlElementName("ContractNumber")]
         public string OperationalContractNumber { get; set; } = string.Empty;
 
         /// <summary>
         /// The machine as its user names it, from StanForD <c>Machine/MachineUserID</c>: set by a person or
-        /// business (likely the logging organisation), so unique within that organisation at best. A dimension,
-        /// not part of StanForD's <c>Id</c>; other interpretations may build theirs from it
-        /// (<see cref="MetricIdentification"/>)
+        /// business (likely the logging organisation), so unique within that organisation at best. Forestry AI
+        /// identifies a log by it
         /// </summary>
         public string MachineUserID { get; set; } = string.Empty;
 
         /// <summary>
         /// The machine's owner, from StanForD <c>Machine/MachineOwnerID</c>, as written; empty when the document has
-        /// none. A dimension, never part of <c>Id</c>
+        /// none. A dimension
         /// </summary>
         public string MachineOwnerID { get; set; } = string.Empty;
 

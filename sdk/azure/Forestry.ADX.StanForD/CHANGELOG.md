@@ -1,5 +1,19 @@
 # Release History
 
+## 1.0.0-rc.5 (Unreleased)
+
+### Breaking Changes
+- **Stored metrics have no `Id`** (StanForD spec 005), and `kusto/Harvesting.kql` and `kusto/Forwarding.kql` declare no
+  such column. `UniqueStems()`, `UniqueLogs()`, `UniquePartialLoads()` and `UniqueObjectEnds()` never used it and give
+  the same. A query of your own that uses `Id` must name members instead.
+- `MetricIdentification` on `HarvestingIdentification` and `ForwardingIdentification` is removed.
+- Upgrade Forestry.StanForD, Forestry.StanForD.Harvesting, Forestry.StanForD.Forwarding and Forestry.ADX.StanForD
+  together: an older one calls what is removed here.
+
+### Bugs Fixed
+- `UseIdentification` keeps the reading options you have set (`CreateDeserializeOptions`). It used to replace them,
+  without saying so. What is taken for a copy, and the manifests, are unchanged.
+
 ## 1.0.0-rc.4 (2026-12-22)
 
 ### Features Added

@@ -84,7 +84,7 @@ Blobs are gzip [JSON Lines](https://jsonlines.org/) in folders named `key=value`
 declares those folders as partitions, so a query for one day reads only that day's blobs:
 
 ```kusto
-.create external table Stems (Id:string, StemKey:int, DBH:int, SpeciesGroupName:string, HarvestingCreationTime:datetime)
+.create external table Stems (MachineUserID:string, StemKey:int, DBH:int, SpeciesGroupName:string, HarvestingCreationTime:datetime)
 kind=storage
 partition by (Day:datetime, Contract:string)
 pathformat=("stem/" datetime_pattern("'year='yyyy'/month='MM'/day='dd", Day) "/contract=" Contract)
@@ -121,11 +121,11 @@ says `AlreadyUploaded`.
 
 **A name is not safe against duplicates.** A later document often repeats stems of an earlier one, and those are stored
 again, unless an identification leaves out the copies ([Leaving out copies](#leaving-out-copies)). Remove them when
-querying, by keeping the latest of each `Id`:
+querying, by keeping the latest of each. For StanForD's stems, by contract, machine user id and stem key:
 
 ```kusto
 external_table("Stems")
-| summarize arg_max(HarvestingCreationTime, *) by Id
+| summarize arg_max(HarvestingCreationTime, *) by Contract, MachineUserID, StemKey
 ```
 
 [Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md) has functions doing this, for
@@ -215,8 +215,8 @@ The terms, which are easy to mix up:
 | Identified telemetry, followers | the telemetry the key belongs to, and those stored or left out with it | a stem, and its logs |
 | Copy | a telemetry whose key, with its fingerprint, is listed: not stored, counted in `Copies` | the same stem in a later document |
 
-An identification is not a telemetry's `Id` column, which is what queries see. A bridge such as
-[Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md#identifications) sets both from one choice.
+An identification only decides what is stored. It adds nothing to the telemetries: queries see their own columns. A bridge
+such as [Forestry.ADX.StanForD](../Forestry.ADX.StanForD/README.md#identifications) has ready-made ones.
 
 ### The manifest
 
